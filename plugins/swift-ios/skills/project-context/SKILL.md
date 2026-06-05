@@ -1,0 +1,142 @@
+---
+name: project-context
+description: Invoke this skill whenever any Swift skill (swift-ios:style-guide, swift-ios:component, or similar) needs project-specific configuration — type prefix, line length, base classes, design system paths, helpers, conventions. Also invoke directly when the user asks "what are this project's Swift conventions?", "what's the type prefix here?", "where's the design system?", or anything that implies needing project-level Swift configuration. This skill discovers and parses the `## Swift Project Context` section from the project's CLAUDE.md and/or AGENTS.md, merges them, and returns a structured report. Always invoke this skill BEFORE applying any project-specific Swift rules — never guess at project values.
+---
+
+# Swift Project Context
+
+This skill discovers and parses project-specific Swift configuration from the current project's `CLAUDE.md` and/or `AGENTS.md`. It is a pure oracle — it reads and reports; it does not generate code or enforce rules.
+
+## Discovery Algorithm
+
+Walk up the directory tree from the current working directory (CWD). At each level:
+
+1. Look for `CLAUDE.md` and `AGENTS.md` (both names, case-sensitive).
+2. **Stop** when you reach a directory containing `.git/` (the git root) **or** when you reach `$HOME`. Never go above `$HOME`.
+3. **Never read** `~/.claude/CLAUDE.md` or `~/.claude-personal/CLAUDE.md` — those are global Claude Code config files, not project files.
+4. Collect all `CLAUDE.md` and `AGENTS.md` files found during the walk (there may be multiple levels, but typically you'll find files only at the project root).
+
+If no CLAUDE.md or AGENTS.md is found in the entire walk, produce the fallback report (see Fallback section).
+
+## Auto-Discovery: Swift Version & Deployment Target
+
+`Swift version` and `Deployment target` are first-class values consumers need to gate version-specific recommendations (e.g., `@Observable` requires iOS 17+, Swift 6 strict concurrency requires Swift 6 toolchain, `NavigationStack` replaces `NavigationView` in iOS 16+). Few projects curate these in CLAUDE.md, so discover them directly from project sources.
+
+### Discovery sources (in priority order)
+
+**Swift version** — first match wins:
+
+1. **`Package.swift`** at the project root, first line: `// swift-tools-version:5.10` (or `// swift-tools-version: 5.10`). This is the swift-tools-version, which is the most accurate signal for SPM-based projects.
+2. **`*.xcodeproj/project.pbxproj`** — extract `SWIFT_VERSION = X.Y;` lines. If multiple targets disagree, report the highest version found and note the disagreement in Discovery Notes.
+3. **`.swift-version`** file at the project root — single line containing the version number (used by swiftenv and some CI configs).
+4. If nothing found → "not detected — recommendations will use Swift 5.5+ as the safe baseline".
+
+**Deployment target** — first match wins per platform:
+
+1. **`Package.swift`** `platforms:` array — e.g., `platforms: [.iOS(.v17), .macOS(.v14)]`. Extract iOS, macOS, watchOS, tvOS, visionOS as available.
+2. **`*.xcodeproj/project.pbxproj`** — extract `IPHONEOS_DEPLOYMENT_TARGET`, `MACOSX_DEPLOYMENT_TARGET`, `WATCHOS_DEPLOYMENT_TARGET`, `TVOS_DEPLOYMENT_TARGET`, `XROS_DEPLOYMENT_TARGET` settings. If multiple targets disagree, report the **minimum** (the floor the project must support).
+3. If nothing found → "not detected — recommendations will use iOS 15 as the safe baseline".
+
+### Override precedence
+
+If a CLAUDE.md `## Swift Project Context` block contains `Swift version` or `Deployment target` keys, the manual value **overrides** auto-discovery. This is the escape hatch for projects whose source files lie (e.g., Package.swift floor is iOS 13 for compatibility but production targets iOS 17). Always report the source in Discovery Notes:
+
+- `Swift version: 6.0 (from CLAUDE.md, overrides Package.swift 5.10)`
+- `Deployment target iOS: 17 (from Package.swift)`
+- `Deployment target iOS: 16 (from project.pbxproj — Xcode project, IPHONEOS_DEPLOYMENT_TARGET)`
+
+### Edge cases
+
+- **Multi-platform projects**: report each platform's target separately under one heading.
+- **Multi-target projects with different deployment targets**: report the minimum (the project's true floor) and note which target sets the floor.
+- **Package.swift for tests only, app uses Xcode project**: prefer the Xcode project for deployment target; Package.swift's platforms may be artificially low.
+- **No source files at all** (CLAUDE.md-only project): fall back to manual keys or the safe baseline.
+
+## Parsing
+
+For each discovered file, search for a heading matching exactly `## Swift Project Context` (case-sensitive, `##` level). If the heading is absent, treat that file as having no Swift project context.
+
+Under that heading, parse each `###`-level subsection by name:
+
+| Subsection | Format | Contract |
+|---|---|---|
+| `### Style` | Key-value pairs (`- Key: Value`) | Parse as structured data; values are scalars |
+| `### Tooling` | Key-value pairs with file paths | Paths are relative to project root |
+| `### Codebase` | Key-value pairs with paths ± symbol names | Paths are relative to project root |
+| `### Conventions` | Free-form prose (bullet list or paragraphs) | Preserve verbatim; do not interpret |
+
+Ignore any content between `## Swift Project Context` and the first `###` subsection. Stop parsing when you reach the next `##`-level heading or end of file.
+
+All four subsections are optional — a file may have only `### Style` and `### Conventions`, for example.
+
+## Merging
+
+If both CLAUDE.md and AGENTS.md contain a `## Swift Project Context` section, merge them:
+
+- **`### Style`**: For each key, CLAUDE.md's value wins on conflict. Include all keys from both files; mark values sourced from AGENTS.md (not CLAUDE.md) with `(from AGENTS.md)`.
+- **`### Tooling`**: Same merge rule — CLAUDE.md wins on key collision.
+- **`### Codebase`**: Same — CLAUDE.md wins on key collision.
+- **`### Conventions`**: Concatenate prose from both files. CLAUDE.md content comes first.
+
+## Output Format
+
+Always return a report with exactly these five sections, even if some are empty:
+
+```
+## Resolved Style
+- Type prefix: `<value>` (or "not specified — no project prefix enforced")
+- Line length: <value> (or "100 (default)")
+- Indentation: <value> (or "4 spaces (default)")
+- Layout system: <value> (or "NSLayoutConstraint (default)") *(UIKit only)*
+- Callback style: <value> (or "delegate (default)")
+- ViewModel binding: <value> (or "closure (default)")
+- Subview lifecycle: <value> (or "lazy (default)") *(UIKit only; omit for SwiftUI-only projects)*
+- Swift version: <value> (source) (or "not detected — safe baseline 5.5+")
+- Deployment target: iOS <value>, macOS <value>, … (or "not detected — safe baseline iOS 15")
+- [any other Style keys found]
+
+## Tooling Paths
+- SwiftLint config: <absolute path> (or "not specified")
+- swift-format config: <absolute path> (or "not specified")
+- [any other Tooling keys found]
+
+## Codebase Pointers
+- <key>: <value> (or "not specified" if section absent)
+
+## Project Conventions
+<verbatim prose from ### Conventions, or "(none specified)">
+
+## Discovery Notes
+- Searched from: <CWD>
+- Stopped at: <git root path> (or "HOME" if no .git found)
+- Files read: <list of absolute paths actually found>
+- CLAUDE.md context: <"found and parsed" / "found but no Swift Project Context section" / "not found">
+- AGENTS.md context: <"found and parsed" / "found but no Swift Project Context section" / "not found">
+- Swift version source: <"Package.swift (line N)" / "project.pbxproj at <path>" / ".swift-version" / "CLAUDE.md (overrides Package.swift X.Y)" / "not detected">
+- Deployment target source: <"Package.swift platforms array" / "project.pbxproj (IPHONEOS_DEPLOYMENT_TARGET)" / "CLAUDE.md" / "not detected">
+- [any merge decisions, multi-target deployment-target conflicts, or fallback flags]
+```
+
+For **Tooling Paths**, resolve paths to absolute by joining with the directory containing the config file.
+
+## Fallback
+
+When no `## Swift Project Context` section is found in any discovered file (or no CLAUDE.md/AGENTS.md exists in the walk):
+
+1. Return the report with all values marked `(default — no project context found)`.
+2. In `## Discovery Notes`, explain what was searched and what was missing.
+3. Append this notice at the top of the report:
+
+```
+⚠️ No project Swift context found — using generic defaults.
+Add a `## Swift Project Context` section to your project's CLAUDE.md to customize.
+See `references/section-format.md` for the canonical format.
+```
+
+## Canonical Format Reference
+
+The full format specification (with all valid keys, syntax rules, and annotated examples) is in `references/section-format.md`. Read it when:
+- A file contains a `## Swift Project Context` section with unusual or partial content you're unsure how to parse.
+- A consumer skill asks you to validate or generate a `## Swift Project Context` block.
+
+Real-world examples (99.co iOS, vanilla UIKit, SwiftUI-first) are in `references/examples.md`. Read them when asked to show what the section looks like for a given project type.

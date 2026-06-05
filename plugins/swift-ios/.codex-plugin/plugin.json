@@ -1,0 +1,36 @@
+{
+  "name": "swift-ios",
+  "version": "0.1.0",
+  "description": "Swift and iOS skills for style, project context, component architecture, and UIKit/SwiftUI component creation.",
+  "author": {
+    "name": "Abimanyu Pramukti"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "ios",
+    "swift",
+    "swiftui",
+    "uikit",
+    "style-guide",
+    "component-architecture"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Swift iOS",
+    "shortDescription": "Swift and iOS coding skills for UIKit, SwiftUI, style, and component architecture",
+    "longDescription": "Use Swift iOS for project-specific Swift context discovery, style-guide enforcement, iOS component architecture decisions, and UIKit or SwiftUI component creation workflows.",
+    "developerName": "Abimanyu Pramukti",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use the Swift iOS skills to build this UIKit or SwiftUI component.",
+      "Review this Swift code for style, architecture, and project conventions.",
+      "Discover this project's Swift conventions and summarize the resolved style."
+    ],
+    "brandColor": "#F05138",
+    "screenshots": []
+  }
+}

@@ -1,0 +1,21 @@
+# Codex Plugins
+
+Local Codex plugin marketplace for personal and future plugin development.
+
+## Layout
+
+- `.agents/plugins/marketplace.json` defines the marketplace catalog.
+- `plugins/<plugin-name>/` contains each plugin source.
+- Each plugin contains `.codex-plugin/plugin.json`.
+
+## Local Install
+
+From a cloned copy of this repository:
+
+```bash
+codex plugin marketplace add .
+codex plugin add swift-ios@codex-plugins
+```
+
+After updating plugin contents, reinstall the plugin and start a new Codex thread so updated skills are loaded.
+

@@ -1,0 +1,374 @@
+# .swiftlint.yml — generic starter template for the Swift Style Guide
+# Copy this file to your project root and customize it.
+# Reference your customized path in CLAUDE.md: ## Swift Project Context → ### Tooling → SwiftLint config
+#
+# Section numbers (e.g. §4.2) reference rule numbers in the skill's references/ files.
+# Pair this file with .swift-format — they divide work between formatting (swift-format) and lint (SwiftLint).
+#
+# Verified against SwiftLint rule directory:
+# https://realm.github.io/SwiftLint/rule-directory.html
+
+# ─── Rule selection ──────────────────────────────────────────────────────────
+
+disabled_rules:
+  - todo                # §3.9 forbids TODOs in production but tolerates them
+                        # during dev — handled by code review, not the linter.
+
+opt_in_rules:
+  # Formatting / whitespace                                              §4
+  - operator_usage_whitespace            # §4.7 single space around binary ops
+  - closure_spacing                      # §4.7 closure brace spacing
+  - vertical_whitespace_closing_braces   # §3.7 vertical whitespace
+  - vertical_whitespace_opening_braces   # §3.7 vertical whitespace
+  - attributes                           # §4.20 attribute placement
+  - multiline_arguments                  # §4.10 wrap each arg own line
+  - multiline_parameters                 # §4.10 wrap each param own line
+  - multiline_function_chains            # §4.10 chained-call wrapping
+  - multiline_literal_brackets           # §4.11 array/dict bracket placement
+  - vertical_parameter_alignment_on_call # §4.10 don't argument-align
+  # Types / optionals                                                §5, §6
+  - redundant_type_annotation            # §5.3 omit redundant annotations
+  - implicit_return                      # §4.16, §7.1 single-expr implicit
+  - force_unwrapping                     # §6.1 — auto-excludes @IBOutlet
+  - implicitly_unwrapped_optional        # §6.2 — auto-excludes @IBOutlet
+  - unused_optional_binding              # §6.3 no `if let _ =`
+  - shorthand_optional_binding           # §6.4 `if let x` Swift 5.7+
+  - legacy_objc_type                     # §5.1 prefer Swift native types
+  - discouraged_optional_boolean         # §15.2 model absence not "maybe"
+  - discouraged_optional_collection      # §15.2 prefer empty over nil
+  # Properties / classes / enums                                     §7, §8
+  - explicit_init                        # §8.5 no `MyType.init(...)`
+  - pattern_matching_keywords            # §8.7 let/var per element
+  - prefer_self_in_static_references     # readability
+  # Access / control flow                                            §9, §11
+  - no_grouping_extension                # §9.2 no `public extension`
+  - modifier_order                       # §9.3 leading specifiers
+  - for_where                            # §11.7 lift `if` into `where`
+  # Closures / memory                                                    §12
+  - unowned_variable_capture             # §12.4 prefer weak over unowned
+  - unneeded_parentheses_in_closure_argument  # §4.16
+  - closure_end_indentation              # §4.10 closing paren on own line
+  # Idiomatic / performance
+  - first_where
+  - last_where
+  - contains_over_filter_count
+  - contains_over_first_not_nil
+  - sorted_first_last
+  - joined_default_parameter
+  - toggle_bool
+  - empty_collection_literal
+  - empty_count
+  - empty_string
+  # §4.21 backstops
+  - discouraged_object_literal
+
+analyzer_rules:
+  # Run with `swiftlint analyze` (slower, requires compiled module).
+  - unused_declaration
+  - unused_import
+
+# ─── Per-rule configuration ──────────────────────────────────────────────────
+
+# §4.2 — 100 columns, both warning and error at 100.
+line_length:
+  warning: 100
+  error: 100
+  ignores_urls: true
+  ignores_function_declarations: false
+  ignores_comments: true
+
+# §4.7
+comment_spacing:
+  severity: warning
+
+# §4.6
+colon:
+  flexible_right_spacing: false
+  apply_to_dictionaries: true
+  severity: warning
+
+# §4.7
+comma:
+  severity: warning
+
+# §4.7
+trailing_whitespace:
+  ignores_empty_lines: false
+  ignores_comments: false
+  severity: warning
+
+# §4.11
+trailing_comma:
+  mandatory_comma: true
+  severity: warning
+
+# §4.12
+switch_case_alignment:
+  indented_cases: false
+  severity: warning
+
+# §4.20
+attributes:
+  always_on_same_line: ["@IBAction", "@IBOutlet", "@objc", "@nonobjc",
+                       "@discardableResult", "@MainActor"]
+  always_on_line_above: ["@available", "@objc(",
+                         "@dynamicMemberLookup", "@dynamicCallable"]
+
+# §6.1 — force operators are forbidden (auto-excludes @IBOutlet).
+force_unwrapping:
+  severity: error
+force_try:
+  severity: error
+force_cast:
+  severity: error
+
+# §6.2
+implicitly_unwrapped_optional:
+  severity: error
+  mode: all_except_iboutlets
+
+# §9.2
+no_grouping_extension:
+  severity: error
+
+# §9.1
+private_over_fileprivate:
+  severity: warning
+  validate_extensions: true
+
+# §9.3
+modifier_order:
+  preferred_modifier_order:
+    - acl
+    - setterACL
+    - override
+    - owned
+    - mutators
+    - final
+    - typeMethods
+    - required
+    - convenience
+    - lazy
+    - dynamic
+
+# §2.1, §2.13 — names. Wider max_length matches §F.2 clarity-over-brevity.
+identifier_name:
+  min_length:
+    warning: 2
+    error: 1
+  max_length:
+    warning: 50
+    error: 80
+  validates_start_with_lowercase: error
+  excluded:
+    - id
+    - x
+    - y
+    - z
+    - i
+    - j
+    - dx
+    - dy
+    - to
+    - URL
+
+type_name:
+  min_length:
+    warning: 3
+    error: 2
+  max_length:
+    warning: 50
+    error: 80
+  validates_start_with_lowercase: error
+
+# §3.4
+mark:
+  severity: error
+
+# §5.3
+redundant_type_annotation:
+  ignore_attributes:
+    - IBInspectable
+    - IBOutlet
+  ignore_properties: false
+  consider_default_literal_types_redundant: false
+  severity: warning
+
+# §11.7
+for_where:
+  allow_for_as_filter: false
+  severity: warning
+
+# §11.8
+no_fallthrough_only:
+  severity: error
+
+# §12.4
+unowned_variable_capture:
+  severity: warning
+
+# §4.17
+trailing_closure:
+  only_single_muted_parameter: false
+  severity: warning
+empty_parentheses_with_trailing_closure:
+  severity: warning
+
+# §4.16
+closure_parameter_position:
+  severity: warning
+
+# Metrics — generous defaults; the guide doesn't fix numbers.
+function_body_length:
+  warning: 60
+  error: 120
+function_parameter_count:
+  warning: 6
+  error: 8
+type_body_length:
+  warning: 400
+  error: 800
+file_length:
+  warning: 500
+  error: 1000
+  ignore_comment_only_lines: true
+cyclomatic_complexity:
+  warning: 12
+  error: 20
+nesting:
+  type_level:
+    warning: 2
+  function_level:
+    warning: 3
+large_tuple:
+  warning: 3
+  error: 4
+
+# ─── Custom rules ────────────────────────────────────────────────────────────
+
+custom_rules:
+
+  no_emoji_in_source:                # §4.21
+    name: "No emoji in source"
+    regex: '[\x{1F300}-\x{1F9FF}\x{2600}-\x{27BF}\x{1F000}-\x{1F2FF}]'
+    match_kinds:
+      - argument
+      - identifier
+      - parameter
+      - typeidentifier
+      - string
+    message: "§4.21 — emoji are forbidden in source code."
+    severity: error
+
+  no_image_color_literal:            # §4.21
+    name: "No #imageLiteral or #colorLiteral"
+    regex: '#(image|color)Literal\s*\('
+    message: "§4.21 — use named asset catalog entries, not playground literals."
+    severity: error
+
+  no_statement_separator_semicolon:  # §4.4 — SwiftLint's built-in
+                                     # `trailing_semicolon` catches end-of-line
+                                     # only; this catches the `a; b` form.
+    name: "No statement-separator semicolon"
+    regex: '[^\s;]\s*;\s*[A-Za-z_]'
+    match_kinds:
+      - keyword
+      - identifier
+    message: "§4.4 — semicolons are forbidden, including between two statements on a line."
+    severity: error
+
+  no_void_in_closure_type:           # §5.6
+    name: "Use Void in closure types, not ()"
+    regex: '->\s*\(\s*\)'
+    message: "§5.6 — closure types must use `-> Void`, never `-> ()`."
+    severity: warning
+
+  no_redundant_internal:             # §9.1
+    name: "Redundant internal modifier"
+    regex: '^\s*internal\s+(class|struct|enum|protocol|func|var|let|extension|typealias|actor)\b'
+    message: "§9.1 — `internal` is the language default; omit the modifier."
+    severity: warning
+
+  no_leading_underscore_identifier:  # §9.5
+    name: "No leading underscore on identifiers"
+    regex: '\b(let|var|func)\s+_[a-zA-Z]'
+    message: "§9.5 — use access control to hide; do not use leading underscores."
+    severity: error
+
+  no_filepath_outside_tests:         # §10.5
+    name: "Prefer #fileID over #filePath"
+    regex: '#filePath\b'
+    excluded:
+      - ".*Tests/.*\\.swift"
+      - ".*Test\\.swift"
+      - ".*Spec\\.swift"
+    message: "§10.5 — use #fileID for production APIs; #filePath is for development helpers only."
+    severity: warning
+
+  no_abbreviated_identifiers:        # §2.13
+    name: "Avoid abbreviations in identifier names"
+    regex: '\b(let|var|func)\s+(vc|vm|btn|nav|tbl|ctrl|vw|lbl|txt|img|svc|mgr|repo)\b'
+    message: "§2.13 — spell words out (viewController, viewModel, button, etc.)."
+    severity: warning
+
+  final_concrete_class:              # §8.2 — skips `class func`, `class var`,
+                                     # `final class`, and `open class`.
+    name: "Concrete classes must be marked final"
+    regex: '^\s*(public\s+|internal\s+|private\s+|fileprivate\s+|open\s+)?class\s+[A-Z]\w*\s*[:{]'
+    message: "§8.2 — mark concrete classes `final` unless inheritance is part of the design. Use `open` and add `// swiftlint:disable:next final_concrete_class` if subclassing is intentional."
+    severity: warning
+
+  no_nested_ternary:                 # §11.5
+    name: "No nested ternary expressions"
+    regex: '\?[^:?\n]+\?[^:]+:'
+    message: "§11.5 — nested ternaries hurt readability; switch to if/else."
+    severity: error
+
+  # type_prefix_required:            # §2.12 + Appendix A.
+  #   CUSTOMIZE: replace `(?!XX)` with your project's prefix (e.g. `(?!AB)` for an AB* prefix).
+  #   Remove this rule entirely if the project has no prefix convention.
+  #   Discover the project's prefix via the swift-ios:project-context skill.
+  #   name: "First-party types must use the project prefix"
+  #   regex: '^\s*(public\s+|internal\s+|private\s+|fileprivate\s+|open\s+)?(final\s+)?(class|struct|enum|protocol|actor|typealias)\s+(?!XX)[A-Z]\w*'
+  #   excluded:
+  #     - ".*Tests/.*\\.swift"
+  #     - ".*Test\\.swift"
+  #     - ".*Spec\\.swift"
+  #   message: "§2.12 — first-party types must use the project's prefix."
+  #   severity: warning
+
+# ─── Path scoping ────────────────────────────────────────────────────────────
+
+included:
+  - Sources
+  - App
+  - Modules
+  - Targets
+
+excluded:
+  - .build
+  - DerivedData
+  - Pods
+  - Carthage
+  - vendor
+  - "**/*.generated.swift"
+  - "**/Generated"
+
+reporter: "xcode"
+
+# ─── Explicit non-coverage ───────────────────────────────────────────────────
+# Guide sections this file deliberately does NOT enforce — semantic judgement
+# required, no tool support, or the pattern is too noisy to automate reliably.
+#
+# Naming (§2): §2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.14, 2.15, 2.16, 2.17.
+# Organization (§3): §3.4 ordering (format is checked, not order), 3.5, 3.6, 3.8, 3.10.
+# Types (§5): §5.4, 5.7.
+# Properties / classes (§7, §8): §7.2, 7.3, 7.4, 7.5, 8.1, 8.3, 8.4, 8.6, 8.8, 8.9, 8.10.
+# Control flow (§11): §11.1, 11.2, 11.3, 11.4 (default: in switch is allowed
+#   for non-enum domains per the guide), 11.6.
+# Memory (§12): §12.1 (no rule covers method-body redundant self), 12.2, 12.3, 12.5.
+# Concurrency (§13): §13.1.
+# Documentation (§14): §14.2, 14.5.
+# Practices (§15): §15.1, 15.3, 15.6, 15.7.
+# UIKit (§16): §16.1, 16.2, 16.3 (semantic preferences).
+# Tooling (§17): §17.3 IDE preference, §17.4 pre-commit out of scope here.
