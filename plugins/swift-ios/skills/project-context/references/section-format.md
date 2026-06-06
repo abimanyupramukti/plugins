@@ -1,10 +1,10 @@
 # Swift Project Context — Canonical Format Specification
 
-This file defines the authoritative format for the `## Swift Project Context` section that project owners add to their `CLAUDE.md` or `AGENTS.md`. The `swift-ios:project-context` skill uses this spec to parse, validate, and generate context blocks.
+This file defines the authoritative format for the `## Swift Project Context` section that project owners add to a supported project context file (`CLAUDE.md` or `AGENTS.md`). The `swift-ios:project-context` skill uses this spec to parse, validate, and generate context blocks.
 
 ---
 
-## Placement in CLAUDE.md / AGENTS.md
+## Placement in Context Files
 
 Add the section at any location in the file. The heading must be exactly `## Swift Project Context` (two hashes, exact casing). The section ends at the next `##`-level heading or end of file.
 
@@ -57,13 +57,13 @@ All four subsections are optional — include only the ones that differ from the
 
 Additional project-specific keys are allowed and will be surfaced verbatim in the context report.
 
-**Note on `Swift version` and `Deployment target`**: These two keys are normally auto-discovered from source files (`Package.swift`, `*.pbxproj`, `.swift-version`). Add them to CLAUDE.md only when you need to **override** the auto-discovered value — typical reason: the Package.swift floor is artificially low for SPM compatibility but production targets a higher version. When present, the manual value wins; the skill reports both the resolved value and the source in Discovery Notes.
+**Note on `Swift version` and `Deployment target`**: These two keys are normally auto-discovered from source files (`Package.swift`, `*.pbxproj`, `.swift-version`). Add them to a context file only when you need to **override** the auto-discovered value — typical reason: the Package.swift floor is artificially low for SPM compatibility but production targets a higher version. When present, the manual value wins; the skill reports both the resolved value and the source in Discovery Notes.
 
 ---
 
 ## `### Tooling`
 
-**Purpose**: File paths to project-local SwiftLint and swift-format configs, relative to the directory containing this CLAUDE.md/AGENTS.md file.
+**Purpose**: File paths to project-local SwiftLint and swift-format configs, relative to the directory containing the context file.
 
 **Format**: Markdown bullet list, one key-value pair per line:
 
@@ -113,7 +113,7 @@ The `swift-ios:project-context` skill resolves these to absolute paths when repo
 | `Localization strings` | Path to `.strings` or `.xcstrings` |
 | `Network layer` | Symbol ` at ` path |
 
-Paths are relative to the directory containing CLAUDE.md/AGENTS.md.
+Paths are relative to the directory containing the context file.
 
 ---
 

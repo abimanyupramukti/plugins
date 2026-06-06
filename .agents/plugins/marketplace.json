@@ -1,7 +1,7 @@
 {
-  "name": "agent-plugins",
+  "name": "plugin-marketplace",
   "interface": {
-    "displayName": "Agent Plugins"
+    "displayName": "Plugin Marketplace"
   },
   "plugins": [
     {

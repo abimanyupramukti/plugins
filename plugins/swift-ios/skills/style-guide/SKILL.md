@@ -32,7 +32,7 @@ description: Use when writing, reviewing, or refactoring any Swift code — incl
 
 If `swift-ios:project-context` reports no project context found, use the defaults above and prepend your response with:
 
-> ⚠️ No project Swift context found — using generic defaults. Add a `## Swift Project Context` section to your project's CLAUDE.md to customize.
+> ⚠️ No project Swift context found — using generic defaults. Add a `## Swift Project Context` section to your project's CLAUDE.md or AGENTS.md to customize.
 
 ---
 

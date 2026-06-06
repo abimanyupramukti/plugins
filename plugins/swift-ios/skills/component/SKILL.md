@@ -114,7 +114,7 @@ The only exception: if the user explicitly says "just make assumptions", documen
 
 ## Phase 2: Code Generation
 
-After the spec is confirmed, execute this skill chain in order. Steps 1–3 are **mandatory preconditions** for writing any code — skipping them produces a component that hardcodes raw colors/fonts, names types without the project prefix, uses a layout system the project doesn't, and conflicts with project conventions on first review. This is true even for a simple one-paragraph request like "build me a card cell": short requests still need the project's design tokens and conventions, and Claude's general Swift knowledge is not a substitute for what the sibling skills resolve.
+After the spec is confirmed, execute this skill chain in order. Steps 1–3 are **mandatory preconditions** for writing any code — skipping them produces a component that hardcodes raw colors/fonts, names types without the project prefix, uses a layout system the project doesn't, and conflicts with project conventions on first review. This is true even for a simple one-paragraph request like "build me a card cell": short requests still need the project's design tokens and conventions, and a general-purpose agent's Swift knowledge is not a substitute for what the sibling skills resolve.
 
 ### Step 1 — Invoke `swift-ios:project-context` (mandatory)
 

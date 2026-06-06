@@ -2,7 +2,7 @@
     "_documentation": [
         "swift-format generic starter template aligned with the Swift Style Guide.",
         "Copy this file to your project root and customize it (lineLength, indentation).",
-        "Reference your customized path in CLAUDE.md: ## Swift Project Context → ### Tooling → swift-format config",
+        "Reference your customized path in CLAUDE.md or AGENTS.md: ## Swift Project Context → ### Tooling → swift-format config",
         "",
         "Section numbers (e.g. §4.2) reference rule numbers in the skill's references/ files.",
         "Pair this file with .swiftlint.yml — they divide work between formatting (this file) and lint (SwiftLint).",

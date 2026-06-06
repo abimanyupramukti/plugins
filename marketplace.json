@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "name": "plugin-marketplace",
+  "displayName": "Plugin Marketplace",
+  "description": "Agent-agnostic marketplace for reusable coding-agent plugins and skills.",
+  "repository": "https://github.com/abimanyupramukti/plugin-marketplace",
+  "supportedAgents": [
+    {
+      "id": "codex",
+      "displayName": "Codex",
+      "support": "installable-adapter",
+      "marketplaceAdapter": "./.agents/plugins/marketplace.json",
+      "pluginAdapter": ".codex-plugin/plugin.json"
+    },
+    {
+      "id": "claude",
+      "displayName": "Claude",
+      "support": "content-compatible",
+      "notes": "Use the shared plugin skill content and project-context conventions; no installable Claude manifest is defined in v1."
+    }
+  ],
+  "plugins": [
+    {
+      "name": "swift-ios",
+      "displayName": "Swift iOS",
+      "description": "Swift and iOS skills for style, project context, component architecture, and UIKit/SwiftUI component creation.",
+      "path": "./plugins/swift-ios",
+      "manifest": "./plugins/swift-ios/plugin.json",
+      "category": "Developer Tools",
+      "keywords": [
+        "ios",
+        "swift",
+        "swiftui",
+        "uikit",
+        "style-guide",
+        "component-architecture"
+      ],
+      "capabilities": [
+        "Read",
+        "Write"
+      ],
+      "agentTargets": {
+        "codex": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/swift-ios/.codex-plugin/plugin.json"
+        },
+        "claude": {
+          "support": "content-compatible",
+          "notes": "Consume the shared skills content and Swift Project Context conventions from CLAUDE.md or AGENTS.md."
+        }
+      }
+    }
+  ]
+}

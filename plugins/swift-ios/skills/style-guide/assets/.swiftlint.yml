@@ -1,6 +1,6 @@
 # .swiftlint.yml — generic starter template for the Swift Style Guide
 # Copy this file to your project root and customize it.
-# Reference your customized path in CLAUDE.md: ## Swift Project Context → ### Tooling → SwiftLint config
+# Reference your customized path in CLAUDE.md or AGENTS.md: ## Swift Project Context → ### Tooling → SwiftLint config
 #
 # Section numbers (e.g. §4.2) reference rule numbers in the skill's references/ files.
 # Pair this file with .swift-format — they divide work between formatting (swift-format) and lint (SwiftLint).

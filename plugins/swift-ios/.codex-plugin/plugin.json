@@ -1,11 +1,11 @@
 {
   "name": "swift-ios",
   "version": "0.1.0",
-  "description": "Swift and iOS skills for style, project context, component architecture, and UIKit/SwiftUI component creation.",
+  "description": "Agent-neutral Swift and iOS skills for style, project context, component architecture, and UIKit/SwiftUI component creation.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
-  "repository": "https://github.com/abimanyupramukti/agent-plugins",
+  "repository": "https://github.com/abimanyupramukti/plugin-marketplace",
   "license": "UNLICENSED",
   "keywords": [
     "ios",
@@ -19,7 +19,7 @@
   "interface": {
     "displayName": "Swift iOS",
     "shortDescription": "Swift and iOS coding skills for UIKit, SwiftUI, style, and component architecture",
-    "longDescription": "Use Swift iOS for project-specific Swift context discovery, style-guide enforcement, iOS component architecture decisions, and UIKit or SwiftUI component creation workflows.",
+    "longDescription": "Use Swift iOS for project-specific Swift context discovery, style-guide enforcement, iOS component architecture decisions, and UIKit or SwiftUI component creation workflows. This Codex manifest adapts the shared plugin content from ../plugin.json.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
