@@ -1,8 +1,8 @@
-# Codex Plugins
+# Agent Plugins
 
 Local Codex plugin marketplace for personal and future plugin development.
 
-GitHub: https://github.com/abimanyupramukti/codex-plugins
+GitHub: https://github.com/abimanyupramukti/agent-plugins
 
 ## Layout
 
@@ -16,7 +16,7 @@ From a cloned copy of this repository:
 
 ```bash
 codex plugin marketplace add .
-codex plugin add swift-ios@codex-plugins
+codex plugin add swift-ios@agent-plugins
 ```
 
 After updating plugin contents, reinstall the plugin and start a new Codex thread so updated skills are loaded.
