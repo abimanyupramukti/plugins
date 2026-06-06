@@ -2,6 +2,8 @@
 
 Local Codex plugin marketplace for personal and future plugin development.
 
+GitHub: https://github.com/abimanyupramukti/codex-plugins
+
 ## Layout
 
 - `.agents/plugins/marketplace.json` defines the marketplace catalog.
@@ -18,4 +20,3 @@ codex plugin add swift-ios@codex-plugins
 ```
 
 After updating plugin contents, reinstall the plugin and start a new Codex thread so updated skills are loaded.
-
