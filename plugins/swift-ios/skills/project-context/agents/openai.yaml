@@ -1,0 +1,4 @@
+interface:
+  display_name: "Swift Project Context"
+  short_description: "Resolve Swift project conventions"
+  default_prompt: "Use $project-context to discover this project's Swift conventions."

@@ -1,6 +1,6 @@
 # Swift Project Context — Real-World Examples
 
-Three annotated examples showing what the `## Swift Project Context` section looks like for different project types. Use these as reference when helping a project owner write their own section, or when explaining the format to a user.
+Three annotated examples showing what the `## Swift Project Context` section looks like for different project types. Use these as reference when helping a project owner write their own `AGENTS.md` section, or when explaining the format to a user. `CLAUDE.md` can use the same section for compatibility, but shared rules should live in `AGENTS.md`.
 
 ---
 
@@ -55,6 +55,8 @@ A mature production app with a custom prefix, full design system, and strong net
 - Callback style: closure
 - ViewModel binding: closure
 - Subview lifecycle: lazy
+- Swift version: not detected - safe baseline 5.5+ (not detected)
+- Deployment target: not detected - safe baseline iOS 15 (not detected)
 
 ## Tooling Paths
 - SwiftLint config: /path/to/project/tools/.swiftlint.yml
@@ -82,9 +84,9 @@ A mature production app with a custom prefix, full design system, and strong net
 ## Discovery Notes
 - Searched from: /Users/dev/projects/99co-ios
 - Stopped at: /Users/dev/projects/99co-ios (git root found)
-- Files read: /Users/dev/projects/99co-ios/CLAUDE.md
-- CLAUDE.md context: found and parsed
-- AGENTS.md context: not found
+- Files read: /Users/dev/projects/99co-ios/AGENTS.md
+- AGENTS.md context: found and parsed
+- CLAUDE.md context: not found
 ```
 
 ---
@@ -128,6 +130,8 @@ A straightforward project — no custom prefix, stock indentation and line lengt
 - Callback style: delegate (default)
 - ViewModel binding: closure (default)
 - Subview lifecycle: init-time
+- Swift version: not detected - safe baseline 5.5+ (not detected)
+- Deployment target: not detected - safe baseline iOS 15 (not detected)
 
 ## Tooling Paths
 - SwiftLint config: not specified
@@ -136,10 +140,6 @@ A straightforward project — no custom prefix, stock indentation and line lengt
 ## Codebase Pointers
 - Helpers / extensions: `Sources/Extensions/`
 - Asset catalog: `App/Assets.xcassets`
-- Base view controller: not specified
-- Base view model: not specified
-- Design system colors: not specified
-- Design system components: not specified
 ```
 
 ---
@@ -201,17 +201,23 @@ Resolved:
 - Type prefix: not specified — no project prefix enforced
 - Line length: 100 (default)
 - Indentation: 4 spaces (default)
+- Layout system: NSLayoutConstraint (default)
+- Callback style: delegate (default)
+- ViewModel binding: closure (default)
+- Subview lifecycle: lazy (default)
+- Swift version: not detected - safe baseline 5.5+ (not detected)
+- Deployment target: not detected - safe baseline iOS 15 (not detected)
 
 ## Tooling Paths
 - SwiftLint config: not specified
 - swift-format config: not specified
 
 ## Codebase Pointers
-(none specified)
+- not specified
 
 ## Project Conventions
 - Never use `force_cast` or `force_try` — add a comment and file a ticket instead.
 
 ## Discovery Notes
-- CLAUDE.md context: found and parsed (### Style, ### Tooling, ### Codebase absent — using defaults)
+- AGENTS.md context: found and parsed (### Style, ### Tooling, ### Codebase absent — using defaults)
 ```

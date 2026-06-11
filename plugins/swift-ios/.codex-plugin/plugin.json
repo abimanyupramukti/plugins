@@ -19,7 +19,7 @@
   "interface": {
     "displayName": "Swift iOS",
     "shortDescription": "Swift and iOS coding skills for UIKit, SwiftUI, style, and component architecture",
-    "longDescription": "Use Swift iOS for project-specific Swift context discovery, style-guide enforcement, iOS component architecture decisions, and UIKit or SwiftUI component creation workflows. This Codex manifest adapts the shared plugin content from ../plugin.json.",
+    "longDescription": "Use Swift iOS for project-specific Swift context discovery, style-guide enforcement, iOS component architecture decisions, and UIKit or SwiftUI component creation workflows. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Swift Component Architecture"
+  short_description: "Decide iOS component architecture"
+  default_prompt: "Use $component-architecture to choose the right UIKit or SwiftUI component architecture."

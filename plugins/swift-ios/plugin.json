@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "name": "swift-ios",
   "version": "0.1.0",
-  "description": "Swift and iOS skills for style, project context, component architecture, and UIKit/SwiftUI component creation.",
+  "description": "Agent-neutral Swift and iOS skills for style, project context, component architecture, and UIKit/SwiftUI component creation.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Swift iOS",
     "shortDescription": "Swift and iOS coding skills for UIKit, SwiftUI, style, and component architecture",
-    "longDescription": "Use Swift iOS for project-specific Swift context discovery, style-guide enforcement, iOS component architecture decisions, and UIKit or SwiftUI component creation workflows.",
+    "longDescription": "Use Swift iOS for project-specific Swift context discovery, style-guide enforcement, iOS component architecture decisions, and UIKit or SwiftUI component creation workflows. Shared skill files are agent-neutral; install adapters should stay thin.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
@@ -42,7 +42,7 @@
     },
     "claude": {
       "support": "content-compatible",
-      "notes": "Use the shared skills content and Swift Project Context section in CLAUDE.md or AGENTS.md."
+      "notes": "Use the shared skills content and Swift Project Context section in AGENTS.md, with CLAUDE.md supported for backward compatibility."
     }
   }
 }

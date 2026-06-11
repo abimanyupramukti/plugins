@@ -1,8 +1,8 @@
 # Plugin Marketplace
 
-Agent-agnostic marketplace for reusable coding-agent plugins and skills.
-The canonical marketplace metadata is neutral; client-specific files are
-compatibility adapters for agents that require their own manifest shape.
+Agent-neutral marketplace for reusable coding-agent plugins and skills.
+The shared plugin content is the source of truth; client-specific files are
+thin compatibility adapters for agents that require their own manifest shape.
 
 GitHub: https://github.com/abimanyupramukti/plugin-marketplace
 
@@ -18,6 +18,14 @@ GitHub: https://github.com/abimanyupramukti/plugin-marketplace
 
 - Codex: installable through the adapter files in `.agents/` and `.codex-plugin/`.
 - Claude: content-compatible through shared skill files and project-context conventions; no installable Claude manifest is defined in v1.
+- Other agents: content-compatible when they can read `SKILL.md` files and bundled resources.
+
+## Cross-Agent Conventions
+
+- Keep `plugins/<plugin-name>/plugin.json` and skill `SKILL.md` files agent-neutral.
+- Put only adapter-specific metadata in `.agents/`, `.codex-plugin/`, or future agent manifest folders.
+- Use `AGENTS.md` as the canonical shared project context file. `CLAUDE.md` remains supported for backward compatibility.
+- Treat namespaced skill IDs such as `swift-ios:project-context` as canonical references. If an agent cannot invoke namespaced skills directly, read the referenced sibling skill's `SKILL.md` and follow it inline.
 
 ## Codex Local Install
 

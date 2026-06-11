@@ -1,0 +1,4 @@
+interface:
+  display_name: "Swift Style Guide"
+  short_description: "Review Swift style and conventions"
+  default_prompt: "Use $style-guide to review this Swift code for style and conventions."

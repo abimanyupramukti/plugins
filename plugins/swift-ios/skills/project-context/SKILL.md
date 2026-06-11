@@ -1,20 +1,39 @@
 ---
 name: project-context
-description: Invoke this skill whenever any Swift skill (swift-ios:style-guide, swift-ios:component, or similar) needs project-specific configuration — type prefix, line length, base classes, design system paths, helpers, conventions. Also invoke directly when the user asks "what are this project's Swift conventions?", "what's the type prefix here?", "where's the design system?", or anything that implies needing project-level Swift configuration. This skill discovers and parses the `## Swift Project Context` section from supported project context files (`CLAUDE.md` and/or `AGENTS.md`), merges them, and returns a structured report. Always invoke this skill BEFORE applying any project-specific Swift rules — never guess at project values.
+description: Invoke this skill whenever any Swift skill (swift-ios:style-guide, swift-ios:component, or similar) needs project-specific configuration — type prefix, line length, base classes, design system paths, helpers, conventions. Also invoke directly when the user asks "what are this project's Swift conventions?", "what's the type prefix here?", "where's the design system?", or anything that implies needing project-level Swift configuration. This skill discovers and parses the `## Swift Project Context` section from supported project context files (`AGENTS.md`, with `CLAUDE.md` supported for compatibility), merges them, and returns a structured report. Always invoke this skill BEFORE applying any project-specific Swift rules — never guess at project values.
 ---
 
 # Swift Project Context
 
-This skill discovers and parses project-specific Swift configuration from supported project context files in the current project: `CLAUDE.md` and/or `AGENTS.md`. It is a pure oracle — it reads and reports; it does not generate code or enforce rules.
+This skill discovers and parses project-specific Swift configuration from supported project context files in the current project: `AGENTS.md`, plus `CLAUDE.md` for compatibility with existing Claude projects. It is a pure oracle: it reads and reports; it does not generate code or enforce rules.
+
+## Cross-Agent Contract
+
+`AGENTS.md` is the canonical shared project context file for this marketplace. `CLAUDE.md` remains a compatibility input so existing Claude projects keep working.
+
+When another skill says to invoke `swift-ios:project-context`, do one of these:
+
+- If your agent supports direct skill invocation, invoke this skill normally.
+- If your agent only has file access, read this `SKILL.md` and either run the bundled resolver or follow the manual procedure inline.
+
+## Quick Start
+
+Prefer the bundled resolver when shell access is available:
+
+```bash
+python3 scripts/resolve_project_context.py <start-path>
+```
+
+Run it from this skill directory, or call it by absolute path if the skill has been installed elsewhere. Use the current working directory when the user does not provide a target path. The script implements the discovery, merge, auto-detection, and output format below. If the script cannot run, follow the manual procedure in this file.
 
 ## Discovery Algorithm
 
 Walk up the directory tree from the current working directory (CWD). At each level:
 
-1. Look for `CLAUDE.md` and `AGENTS.md` (both names, case-sensitive).
+1. Look for `AGENTS.md` and `CLAUDE.md` (both names, case-sensitive).
 2. **Stop** when you reach a directory containing `.git/` (the git root) **or** when you reach `$HOME`. Never go above `$HOME`.
 3. **Never read** `~/.claude/CLAUDE.md` or `~/.claude-personal/CLAUDE.md` — those are global Claude Code config files, not project files.
-4. Collect all `CLAUDE.md` and `AGENTS.md` files found during the walk (there may be multiple levels, but typically you'll find files only at the project root).
+4. Collect all `AGENTS.md` and `CLAUDE.md` files found during the walk (there may be multiple levels, but typically you'll find files only at the project root).
 
 If no supported context file is found in the entire walk, produce the fallback report (see Fallback section).
 
@@ -61,8 +80,8 @@ Under that heading, parse each `###`-level subsection by name:
 | Subsection | Format | Contract |
 |---|---|---|
 | `### Style` | Key-value pairs (`- Key: Value`) | Parse as structured data; values are scalars |
-| `### Tooling` | Key-value pairs with file paths | Paths are relative to project root |
-| `### Codebase` | Key-value pairs with paths ± symbol names | Paths are relative to project root |
+| `### Tooling` | Key-value pairs with file paths | Paths are relative to the context file that declared them unless already absolute |
+| `### Codebase` | Key-value pairs with paths plus optional symbol names | Paths are relative to the context file that declared them unless already absolute |
 | `### Conventions` | Free-form prose (bullet list or paragraphs) | Preserve verbatim; do not interpret |
 
 Ignore any content between `## Swift Project Context` and the first `###` subsection. Stop parsing when you reach the next `##`-level heading or end of file.
@@ -71,12 +90,14 @@ All four subsections are optional — a file may have only `### Style` and `### 
 
 ## Merging
 
-If both `CLAUDE.md` and `AGENTS.md` contain a `## Swift Project Context` section, merge them:
+If both `AGENTS.md` and `CLAUDE.md` contain a `## Swift Project Context` section, merge them:
 
-- **`### Style`**: For each key, `CLAUDE.md`'s value wins on conflict for backward compatibility. Include all keys from both files; mark values sourced from `AGENTS.md` (not `CLAUDE.md`) with `(from AGENTS.md)`.
-- **`### Tooling`**: Same merge rule — `CLAUDE.md` wins on key collision for backward compatibility.
-- **`### Codebase`**: Same — `CLAUDE.md` wins on key collision for backward compatibility.
-- **`### Conventions`**: Concatenate prose from both files. `CLAUDE.md` content comes first.
+- **`### Style`**: For each key, `AGENTS.md` wins on conflict because it is the shared cross-agent contract. Include all keys from both files; mark values sourced only from `CLAUDE.md` with `(from CLAUDE.md compatibility)`.
+- **`### Tooling`**: Same merge rule — `AGENTS.md` wins on key collision.
+- **`### Codebase`**: Same — `AGENTS.md` wins on key collision.
+- **`### Conventions`**: Concatenate prose from both files. `CLAUDE.md` compatibility content comes first, then `AGENTS.md`, so shared agent-neutral rules can refine earlier Claude-only notes.
+
+When multiple context files with the same name are found at different directory levels, process broader parent files first and let the file nearest to the starting path override keys from broader files of the same name.
 
 ## Output Format
 
@@ -110,26 +131,26 @@ Always return a report with exactly these five sections, even if some are empty:
 - Searched from: <CWD>
 - Stopped at: <git root path> (or "HOME" if no .git found)
 - Files read: <list of absolute paths actually found>
-- CLAUDE.md context: <"found and parsed" / "found but no Swift Project Context section" / "not found">
 - AGENTS.md context: <"found and parsed" / "found but no Swift Project Context section" / "not found">
+- CLAUDE.md context: <"found and parsed" / "found but no Swift Project Context section" / "not found">
 - Swift version source: <"Package.swift (line N)" / "project.pbxproj at <path>" / ".swift-version" / "context file (overrides Package.swift X.Y)" / "not detected">
 - Deployment target source: <"Package.swift platforms array" / "project.pbxproj (IPHONEOS_DEPLOYMENT_TARGET)" / "context file" / "not detected">
 - [any merge decisions, multi-target deployment-target conflicts, or fallback flags]
 ```
 
-For **Tooling Paths**, resolve paths to absolute by joining with the directory containing the config file.
+For **Tooling Paths**, resolve paths to absolute by joining with the directory containing the context file that declared the path. Preserve already absolute paths unchanged.
 
 ## Fallback
 
 When no `## Swift Project Context` section is found in any discovered context file (or no supported context file exists in the walk):
 
-1. Return the report with all values marked `(default — no project context found)`.
+1. Return the standard report with generic defaults, auto-discovered Swift/deployment values if available, and `not specified` for missing paths.
 2. In `## Discovery Notes`, explain what was searched and what was missing.
 3. Append this notice at the top of the report:
 
 ```
-⚠️ No project Swift context found — using generic defaults.
-Add a `## Swift Project Context` section to your project's CLAUDE.md or AGENTS.md to customize.
+Warning: No project Swift context found - using generic defaults.
+Add a `## Swift Project Context` section to your project's AGENTS.md to customize. CLAUDE.md is also supported for compatibility.
 See `references/section-format.md` for the canonical format.
 ```
 

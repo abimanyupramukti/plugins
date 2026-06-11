@@ -1,6 +1,6 @@
 ---
 name: component-architecture
-description: Use when designing or reviewing iOS component architecture — view communication (closures vs. delegate vs. Combine vs. enum-closure), data binding (closure-based VM vs. @Published vs. @Observable), layout system choice, UIView/SwiftUI component internals (subview lifecycle, Constant enum organization, MARK structure), or whether an existing architectural pattern fits the component being built. Evaluates project conventions from swift-ios:project-context against architectural principles — surfaces conflicts rather than blindly applying conventions. Also invoked by swift-ios:component during codegen to get the correct patterns for the current project.
+description: Use when designing or reviewing iOS component architecture — view communication (closures vs. delegate vs. Combine vs. enum-closure), data binding (closure-based VM vs. @Published vs. @Observable), layout system choice, UIView/SwiftUI component internals (subview lifecycle, Constant enum organization, MARK structure), or whether an existing architectural pattern fits the component being built. Evaluates project conventions from swift-ios:project-context against architectural principles — surfaces conflicts rather than blindly applying conventions. Also invoked by swift-ios:component during codegen to get the correct patterns for the current project. Works across agents: if direct skill chaining is unavailable, read the referenced sibling SKILL.md files and follow them inline.
 ---
 
 # Swift Component Architecture
@@ -9,7 +9,7 @@ Architectural advisor for iOS UI components. Reads the project's chosen patterns
 
 ## Before Applying Patterns
 
-Always invoke `swift-ios:project-context` first. Read `## Resolved Style` for:
+Always invoke `swift-ios:project-context` first. If your agent cannot invoke that skill directly, read `../project-context/SKILL.md` and run its resolver or follow it inline. Read `## Resolved Style` for:
 
 | Key | Drives | Applies to |
 |---|---|---|
@@ -18,7 +18,7 @@ Always invoke `swift-ios:project-context` first. Read `## Resolved Style` for:
 | `ViewModel binding` | Data binding pattern | UIKit + SwiftUI |
 | `Subview lifecycle` | `lazy` vs init-time subview setup | UIKit only (SwiftUI has no equivalent concept) |
 
-If no project context is found: apply the generic defaults and prepend the standard `⚠️ No project Swift context found` warning.
+If no project context is found: apply the generic defaults and prepend the standard `Warning: No project Swift context found` notice.
 
 ## Foundations
 
@@ -33,12 +33,14 @@ One optional callback → a closure is simpler than a 5-method delegate. Eight r
 **F.3 Conflicts are surfaced, not silently applied.**
 When a project convention is detected as a poor fit for the specific component, raise a conflict before generating code. The human decides which path to take; this skill does not override silently.
 
-**F.4 New code uses current idioms.**
-Storyboards, XIBs, `UIViewRepresentable` for non-bridging use, KVO, and `@IBAction`/`@IBOutlet` patterns belong in legacy or migration contexts. New components start from the current idiom for the project's platform target. When you're working *inside* an existing legacy module (so you must match its style) or weighing a migration, see `references/legacy-patterns.md` — it covers when to keep vs. when to migrate, and an explicit risk-assessment table.
+**F.4 New code uses current idioms gated by deployment target.**
+Storyboards, XIBs, `UIViewRepresentable` for non-bridging use, KVO, and `@IBAction`/`@IBOutlet` patterns belong in legacy or migration contexts. New components start from the current idiom that compiles for the project's platform target. When you're working *inside* an existing legacy module (so you must match its style) or weighing a migration, see `references/legacy-patterns.md` — it covers when to keep vs. when to migrate, and an explicit risk-assessment table.
 
 ## Component Anatomy
 
 When generating code, read `references/component-anatomy.md` — it contains the UIKit and SwiftUI shell templates (MARK structure, initializer pattern, subview lifecycle, root `mainStackView` rule) and the `private enum Constant` organization rules (when to use it, semantic naming, multi-component grouping).
+
+For SwiftUI components, also read `references/swiftui-patterns.md` before code generation. It covers `@Observable` vs `ObservableObject`, navigation, previews, UIKit bridging, and deployment-target gates that the anatomy shell intentionally omits.
 
 For architecture questions that don't generate code (pattern decisions, conflict surfacing), skip the anatomy file — it's only needed at codegen time, and loading it for "should I use Combine or closures?" is pure context overhead.
 
@@ -119,3 +121,5 @@ Recommended: [what fits better for this specific component]
 - **`swift-ios:project-context`** — always invoke first; supplies layout system, callback style, ViewModel binding, subview lifecycle
 - **`swift-ios:style-guide`** — invoke after architecture decisions; enforces naming, formatting, access control, `[weak self]`, `@MainActor`
 - **`swift-ios:component`** — workflow orchestrator; invokes this skill during codegen
+
+If your agent cannot invoke namespaced sibling skills directly, read the sibling skill directory's `SKILL.md` and follow the relevant section inline.

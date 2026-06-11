@@ -1,12 +1,12 @@
 # Swift Project Context — Canonical Format Specification
 
-This file defines the authoritative format for the `## Swift Project Context` section that project owners add to a supported project context file (`CLAUDE.md` or `AGENTS.md`). The `swift-ios:project-context` skill uses this spec to parse, validate, and generate context blocks.
+This file defines the authoritative format for the `## Swift Project Context` section that project owners add to a supported project context file. Prefer `AGENTS.md` for shared cross-agent context. `CLAUDE.md` is supported for compatibility with existing Claude projects. The `swift-ios:project-context` skill uses this spec to parse, validate, and generate context blocks.
 
 ---
 
 ## Placement in Context Files
 
-Add the section at any location in the file. The heading must be exactly `## Swift Project Context` (two hashes, exact casing). The section ends at the next `##`-level heading or end of file.
+Add the section at any location in `AGENTS.md` unless you are maintaining a Claude-only legacy project. The heading must be exactly `## Swift Project Context` (two hashes, exact casing). The section ends at the next `##`-level heading or end of file.
 
 ```markdown
 ## Swift Project Context
@@ -25,6 +25,8 @@ Add the section at any location in the file. The heading must be exactly `## Swi
 ```
 
 All four subsections are optional — include only the ones that differ from the generic defaults.
+
+When both `AGENTS.md` and `CLAUDE.md` exist, `AGENTS.md` wins for duplicate structured keys. Use `CLAUDE.md` only as a compatibility source; migrate shared rules into `AGENTS.md`.
 
 ---
 

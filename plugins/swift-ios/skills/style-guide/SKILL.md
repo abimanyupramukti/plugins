@@ -1,13 +1,13 @@
 ---
 name: style-guide
-description: Use when writing, reviewing, or refactoring any Swift code — including new files, PR review, naming questions, formatting fixes, and any Swift-language design choice. Always invoke this skill before touching Swift files, when the user mentions Swift code quality, style, or conventions, or asks "how should I name/organize/format X" even when they don't explicitly ask for the style guide. Also invoke when reviewing Swift PRs, writing doc comments, choosing between class/struct, deciding on [weak self], or configuring SwiftLint/swift-format. Enforces a Swift Style Guide synthesized from Apple's Swift API Design Guidelines, the Google Swift Style Guide, and the RedMadRobot Swift Style Guide — adapted to project-specific values discovered via the swift-ios:project-context skill.
+description: Use when writing, reviewing, or refactoring any Swift code — including new files, PR review, naming questions, formatting fixes, and any Swift-language design choice. Always invoke this skill before touching Swift files, when the user mentions Swift code quality, style, or conventions, or asks "how should I name/organize/format X" even when they don't explicitly ask for the style guide. Also invoke when reviewing Swift PRs, writing doc comments, choosing between class/struct, deciding on [weak self], or configuring SwiftLint/swift-format. Enforces a Swift Style Guide synthesized from Apple's Swift API Design Guidelines, the Google Swift Style Guide, and the RedMadRobot Swift Style Guide — adapted to project-specific values discovered via swift-ios:project-context. Works across agents: if direct skill chaining is unavailable, read the referenced sibling SKILL.md files and follow them inline.
 ---
 
 # Swift Style Guide
 
 ## Before applying any rule
 
-**Invoke the `swift-ios:project-context` skill first.** Use its output to fill in project-specific values referenced throughout the topic files. Three values are overridable by the project — everything else is non-negotiable correctness, applied uniformly.
+**Invoke `swift-ios:project-context` first.** Use its output to fill in project-specific values referenced throughout the topic files. If your agent cannot invoke that skill directly, read `../project-context/SKILL.md` and run its resolver or follow it inline. Three values are overridable by the project — everything else is non-negotiable correctness, applied uniformly.
 
 **Overridable defaults** (substituted by `swift-ios:project-context` when set):
 
@@ -32,7 +32,7 @@ description: Use when writing, reviewing, or refactoring any Swift code — incl
 
 If `swift-ios:project-context` reports no project context found, use the defaults above and prepend your response with:
 
-> ⚠️ No project Swift context found — using generic defaults. Add a `## Swift Project Context` section to your project's CLAUDE.md or AGENTS.md to customize.
+> Warning: No project Swift context found - using generic defaults. Add a `## Swift Project Context` section to your project's AGENTS.md to customize. CLAUDE.md is also supported for compatibility.
 
 ---
 
@@ -127,12 +127,12 @@ Each reference file is a complete chapter. Cross-references within the guide use
 
 ## Bundled tooling configs
 
-When the user needs to configure SwiftLint or swift-format for a project (not for a code review), read the relevant asset:
+When the user needs to configure SwiftLint or swift-format for a project (not for a code review), read or copy the relevant asset:
 
 - `assets/.swiftlint.yml` — fully commented SwiftLint config; references guide §-numbers inline. Generic starter template — copy to your project and customize.
 - `assets/.swift-format` — JSON swift-format config with `lineLength: 100`, 4-space indent, and inline rationale comments. Generic starter template — copy to your project and customize.
 
-Only surface these when the user is configuring tooling — do not paste config contents during a code review.
+Only surface these when the user is configuring tooling — do not paste config contents during a code review. If `swift-ios:project-context` reports existing tooling paths, inspect those project-local configs first and patch them instead of replacing them with the generic assets.
 
 ---
 
