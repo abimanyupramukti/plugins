@@ -1,6 +1,17 @@
 ---
 name: project-context
-description: Invoke this skill whenever any Swift skill (swift-ios:style-guide, swift-ios:component, or similar) needs project-specific configuration — type prefix, line length, base classes, design system paths, helpers, conventions. Also invoke directly when the user asks "what are this project's Swift conventions?", "what's the type prefix here?", "where's the design system?", or anything that implies needing project-level Swift configuration. This skill discovers and parses the `## Swift Project Context` section from supported project context files (`AGENTS.md`, with `CLAUDE.md` supported for compatibility), merges them, and returns a structured report. Always invoke this skill BEFORE applying any project-specific Swift rules — never guess at project values.
+description: >-
+  Invoke this skill whenever any Swift skill (swift-ios:style-guide,
+  swift-ios:component, or similar) needs project-specific configuration — type
+  prefix, line length, base classes, design system paths, helpers, conventions.
+  Also invoke directly when the user asks "what are this project's Swift
+  conventions?", "what's the type prefix here?", "where's the design system?",
+  or anything that implies needing project-level Swift configuration. This skill
+  discovers and parses the `## Swift Project Context` section from supported
+  project context files (`AGENTS.md`, with `CLAUDE.md` supported for
+  compatibility), merges them, and returns a structured report. Always invoke
+  this skill BEFORE applying any project-specific Swift rules — never guess at
+  project values.
 ---
 
 # Swift Project Context

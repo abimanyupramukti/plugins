@@ -1,6 +1,18 @@
 ---
 name: style-guide
-description: Use when writing, reviewing, or refactoring any Swift code — including new files, PR review, naming questions, formatting fixes, and any Swift-language design choice. Always invoke this skill before touching Swift files, when the user mentions Swift code quality, style, or conventions, or asks "how should I name/organize/format X" even when they don't explicitly ask for the style guide. Also invoke when reviewing Swift PRs, writing doc comments, choosing between class/struct, deciding on [weak self], or configuring SwiftLint/swift-format. Enforces a Swift Style Guide synthesized from Apple's Swift API Design Guidelines, the Google Swift Style Guide, and the RedMadRobot Swift Style Guide — adapted to project-specific values discovered via swift-ios:project-context. Works across agents: if direct skill chaining is unavailable, read the referenced sibling SKILL.md files and follow them inline.
+description: >-
+  Use when writing, reviewing, or refactoring any Swift code — including new
+  files, PR review, naming questions, formatting fixes, and any Swift-language
+  design choice. Always invoke this skill before touching Swift files, when the
+  user mentions Swift code quality, style, or conventions, or asks "how should I
+  name/organize/format X" even when they don't explicitly ask for the style
+  guide. Also invoke when reviewing Swift PRs, writing doc comments, choosing
+  between class/struct, deciding on [weak self], or configuring
+  SwiftLint/swift-format. Enforces a Swift Style Guide synthesized from Apple's
+  Swift API Design Guidelines, the Google Swift Style Guide, and the RedMadRobot
+  Swift Style Guide — adapted to project-specific values discovered via
+  swift-ios:project-context. Works across agents: if direct skill chaining is
+  unavailable, read the referenced sibling SKILL.md files and follow them inline.
 ---
 
 # Swift Style Guide

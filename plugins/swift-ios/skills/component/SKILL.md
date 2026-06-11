@@ -1,6 +1,15 @@
 ---
 name: component
-description: Use when the user wants to create or modify a Swift UIKit or SwiftUI component, view, screen, cell, control, or reusable UI element. Trigger for Figma URLs, images, screenshots, "implement this design", "build this screen", "create a component", component brainstorming, or codegen from an existing UI spec. Handles design intake, repo data checks, spec drafting, and Swift code generation by chaining swift-ios:project-context, swift-ios:component-architecture, and swift-ios:style-guide. Works across agents: if direct skill chaining is unavailable, read the referenced sibling SKILL.md files and follow them inline.
+description: >-
+  Use when the user wants to create or modify a Swift UIKit or SwiftUI
+  component, view, screen, cell, control, or reusable UI element. Trigger for
+  Figma URLs, images, screenshots, "implement this design", "build this screen",
+  "create a component", component brainstorming, or codegen from an existing UI
+  spec. Handles design intake, repo data checks, spec drafting, and Swift code
+  generation by chaining swift-ios:project-context,
+  swift-ios:component-architecture, and swift-ios:style-guide. Works across
+  agents: if direct skill chaining is unavailable, read the referenced sibling
+  SKILL.md files and follow them inline.
 ---
 
 # Swift Component Builder

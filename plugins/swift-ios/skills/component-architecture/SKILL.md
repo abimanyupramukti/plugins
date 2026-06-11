@@ -1,6 +1,17 @@
 ---
 name: component-architecture
-description: Use when designing or reviewing iOS component architecture — view communication (closures vs. delegate vs. Combine vs. enum-closure), data binding (closure-based VM vs. @Published vs. @Observable), layout system choice, UIView/SwiftUI component internals (subview lifecycle, Constant enum organization, MARK structure), or whether an existing architectural pattern fits the component being built. Evaluates project conventions from swift-ios:project-context against architectural principles — surfaces conflicts rather than blindly applying conventions. Also invoked by swift-ios:component during codegen to get the correct patterns for the current project. Works across agents: if direct skill chaining is unavailable, read the referenced sibling SKILL.md files and follow them inline.
+description: >-
+  Use when designing or reviewing iOS component architecture — view communication
+  (closures vs. delegate vs. Combine vs. enum-closure), data binding
+  (closure-based VM vs. @Published vs. @Observable), layout system choice,
+  UIView/SwiftUI component internals (subview lifecycle, Constant enum
+  organization, MARK structure), or whether an existing architectural pattern
+  fits the component being built. Evaluates project conventions from
+  swift-ios:project-context against architectural principles — surfaces
+  conflicts rather than blindly applying conventions. Also invoked by
+  swift-ios:component during codegen to get the correct patterns for the
+  current project. Works across agents: if direct skill chaining is unavailable,
+  read the referenced sibling SKILL.md files and follow them inline.
 ---
 
 # Swift Component Architecture
