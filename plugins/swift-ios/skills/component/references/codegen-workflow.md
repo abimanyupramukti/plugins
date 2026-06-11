@@ -41,6 +41,7 @@ Gate `@Observable`, `NavigationStack`, `#Preview`, and modern UIKit configuratio
 - Implement all states in the spec, including empty/error/loading when applicable.
 - Add accessibility labels for icon-only controls and preserve minimum tap targets.
 - Keep raw numeric constants local to layout unless they are reused or represent design tokens.
+- In `Constant`, create a nested sub-enum for any logical scope with 3+ related constants; keep one or two scoped constants flat with semantic names.
 - Put protocol conformances in their own extensions with `// MARK: -`.
 - Prefer project-local test, snapshot, preview, or fixture patterns when adding verification.
 

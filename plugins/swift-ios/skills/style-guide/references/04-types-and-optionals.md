@@ -99,6 +99,8 @@ typealias Completion = (Result<Data, Error>) -> ()
 
 Group related constants in a case-less `enum` (impossible to instantiate, no boilerplate needed).
 
+Within a constants enum, create a nested case-less enum for any logical scope that has 3+ related constants. Keep one or two scoped constants flat with semantic names unless a local convention already groups that scope.
+
 ```swift
 // ✅
 enum Math {
@@ -109,6 +111,18 @@ enum Math {
 enum LayoutConstants {
     static let cardCornerRadius: CGFloat = 12
     static let interItemSpacing: CGFloat = 8
+}
+
+private enum Constant {
+    static let titleFont: UIFont = DesignSystem.demiBold(16)
+    static let tagCornerRadius: CGFloat = 4
+    static let tagHorizontalInset: CGFloat = 8
+
+    enum Card {
+        static let cornerRadius: CGFloat = 12
+        static let shadowRadius: CGFloat = 8
+        static let contentInset: CGFloat = 16
+    }
 }
 
 // ❌ — global constants pollute the module namespace

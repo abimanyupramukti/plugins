@@ -141,23 +141,25 @@ private enum Constant {
 }
 ```
 
-**Multi-component grouping**: when the view has 2+ named visual sub-components, group into nested enums:
+**Scoped grouping**: create a nested case-less enum for each logical scope once that scope has 3+ related constants. A scope can be a visual sub-component, animation group, image asset family, formatter group, or any other cohesive design/behavior area. Scopes with only one or two constants stay flat in `Constant` with semantic names.
 
 ```swift
 private enum Constant {
+    static let titleFont: UIFont = DesignSystem.demiBold(16)
+    static let tagCornerRadius: CGFloat = 4
+    static let tagHorizontalInset: CGFloat = 8
+
     enum Container {
         static let inset: CGFloat = 12
         static let cornerRadius: CGFloat = 16
-    }
-    enum Tag {
-        static let font: UIFont = DesignSystem.demiBold(12)
-        static let cornerRadius: CGFloat = 4
+        static let shadowRadius: CGFloat = 8
     }
     enum ActionButton {
         static let height: CGFloat = 36
         static let font: UIFont = DesignSystem.demiBold(16)
+        static let horizontalInset: CGFloat = 20
     }
 }
 ```
 
-Drop redundant prefixes from leaf names (`Tag.font` not `tagFont`). Keep disambiguating qualifiers (`Container.topCornerRadius` retains `top` because *which corner* is the meaningful detail). Single-component views use the flat layout — nesting adds no value.
+When a scope grows to 3+ constants, move all constants for that scope into the nested enum in the same change. Drop redundant prefixes from leaf names (`ActionButton.font` not `actionButtonFont`). Keep disambiguating qualifiers (`Container.topCornerRadius` retains `top` because *which corner* is the meaningful detail). Single-scope views with fewer than 3 constants use the flat layout — nesting adds no value.
