@@ -13,7 +13,8 @@ Run these sibling skills in order:
    - Resolve component anatomy, communication, binding, layout, and SwiftUI deployment-target gates.
    - Surface conflicts before generating code.
 3. `swift-ios:style-guide`
-   - Apply naming, formatting, MARK ordering, access control, weak-self discipline, force-operator restrictions, and tooling guidance.
+   - Use `SKILL.md` as the high-level router, then read the reference files for each rule family before applying them.
+   - For component codegen, use the `New Swift file, component, screen, cell, or broad rewrite` standard reference set, then add any conditional references named there for the code being written.
 
 Do not write Swift code before these three checks unless the user is explicitly asking for generic sample code outside a project.
 

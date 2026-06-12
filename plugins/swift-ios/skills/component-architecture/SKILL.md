@@ -49,7 +49,7 @@ Storyboards, XIBs, `UIViewRepresentable` for non-bridging use, KVO, and `@IBActi
 
 ## Component Anatomy
 
-When generating code, read `references/component-anatomy.md` — it contains the UIKit and SwiftUI shell templates (MARK structure, initializer pattern, subview lifecycle, root `mainStackView` rule) and the `private enum Constant` organization rules (when to use it, semantic naming, multi-component grouping).
+When generating code, read `references/component-anatomy.md` — it contains the UIKit and SwiftUI shell templates (MARK structure, initializer pattern, subview lifecycle, root `mainStackView` rule) and the `private enum Constant` organization rules (when to use it, semantic naming, scoped grouping).
 
 For SwiftUI components, also read `references/swiftui-patterns.md` before code generation. It covers `@Observable` vs `ObservableObject`, navigation, previews, UIKit bridging, and deployment-target gates that the anatomy shell intentionally omits.
 

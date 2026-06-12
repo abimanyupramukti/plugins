@@ -24,7 +24,7 @@ final class <PREFIX>[Name]View: UIView {
     // MARK: - Public Callbacks
     var on[Action]: (() -> Void)?
 
-    // MARK: - Private Properties
+    // MARK: - Subviews
     private lazy var titleLabel: UILabel = {
         let label = UILabel()
         label.font = Constant.titleFont

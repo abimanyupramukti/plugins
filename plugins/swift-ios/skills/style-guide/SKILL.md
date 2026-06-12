@@ -48,11 +48,14 @@ If `swift-ios:project-context` reports no project context found, use the default
 
 ---
 
-This skill uses **progressive disclosure**. The Foundations and navigation tables below are your daily reference. Detailed rules live in the `references/` files — consult them on demand.
+This skill uses **progressive disclosure with a hard application contract**. `SKILL.md` is the high-level router: use the Foundations and navigation tables below to identify which rule families apply. The `references/` files are the source of truth for applying those rules.
 
-- **Quick rule lookup** → use the [Topic index](#topic-index) to jump to the right reference file.
+- **Before generating, editing, or reviewing Swift for a rule family**, read the matching reference file from the [Topic index](#topic-index). Do not apply a rule category from the top-level summary alone.
+- **For new Swift files or broad Swift rewrites**, use the [Standard reference sets](#standard-reference-sets) before writing code.
+- **For narrow edits**, load only the references tied to the changed rule families, then apply those detailed rules.
+- **Quick rule lookup**: use the [Topic index](#topic-index) to jump to the right reference file.
 - **Resolving a code-review disagreement** → see `references/appendix.md` Appendix A. It records every contested rule and why it landed where it did.
-- **New contributor onboarding** → read Foundations below, then skim `references/01-naming.md` and `references/03a-whitespace-and-declarations.md`. The rest is reference-on-demand.
+- **New contributor onboarding** → read Foundations below, then skim `references/01-naming.md` and `references/03a-whitespace-and-declarations.md`. Load the rest when applying those rule families.
 
 ---
 
@@ -95,6 +98,21 @@ button.addTarget(self, action: #selector(refreshTapped), for: .touchUpInside)
 // ❌ — silently breaks if refreshTapped is renamed
 button.addTarget(self, action: Selector("refreshTapped"), for: .touchUpInside)
 ```
+
+---
+
+## Standard reference sets
+
+Use these as loading bundles before applying style rules:
+
+| Work type | Read before applying |
+|---|---|
+| New Swift file, component, screen, cell, or broad rewrite | `01-naming.md`, `02-organization.md`, `03a-whitespace-and-declarations.md`, `04-types-and-optionals.md`, `06-access-and-functions.md`, `08-memory-and-concurrency.md` |
+| Control flow, collections, switches, closures, or literals | Add `03b-statements-and-literals.md` and `07-control-flow.md` |
+| New or changed stored/computed properties, classes, structs, enums | Add `05-properties-classes-enums.md` |
+| Documentation, error modeling, optional-vs-sentinel choices | Add `09-documentation-and-practices.md` |
+| UIKit-specific APIs, IBOutlets/IBActions, lint or format tooling | Add `10-uikit-and-tooling.md` |
+| PR review | Read all files relevant to changed rule families; for broad Swift reviews, read all reference files |
 
 ---
 
