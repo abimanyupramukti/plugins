@@ -86,7 +86,7 @@ Warnings are errors held back by a deadline. Either fix the underlying issue or,
 
 ### F.5 Fail at compile time, not runtime
 
-Prefer compile-time-checked constructs over string-based ones. Use `#selector(method)` over `Selector("method")`. Use `#keyPath(\.path)` over string key paths. Use exhaustive `switch` over `default:` so adding a new enum case forces a compile error.
+Prefer compile-time-checked constructs over string-based ones. Use `#selector(method)` over `Selector("method")`. Use `#keyPath(Person.name)` over string key paths. Use exhaustive `switch` over `default:` so adding a new enum case forces a compile error.
 
 ```swift
 // ✅

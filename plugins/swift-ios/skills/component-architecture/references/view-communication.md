@@ -86,9 +86,9 @@ final class <PREFIX>CardView: UIView {
 
 // Caller — with transformation:
 card.events
-    .filter { $0 == .select }
+    .filter { if case .select = $0 { true } else { false } }
     .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
-    .sink { [weak self] event in self?.handleSelect() }
+    .sink { [weak self] _ in self?.handleSelect() }
     .store(in: &cancellables)
 ```
 

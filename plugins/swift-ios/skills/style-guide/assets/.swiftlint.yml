@@ -28,14 +28,15 @@ opt_in_rules:
   - vertical_parameter_alignment_on_call # §4.10 don't argument-align
   # Types / optionals                                                §5, §6
   - redundant_type_annotation            # §5.3 omit redundant annotations
-  - implicit_return                      # §4.16, §7.1 single-expr implicit
+  # implicit_return — owned by swift-format's OmitExplicitReturns (formatting);
+  # not opted in here, to avoid duplicate diagnostics (§4.16, §7.1)
   - force_unwrapping                     # §6.1 — auto-excludes @IBOutlet
   - implicitly_unwrapped_optional        # §6.2 — auto-excludes @IBOutlet
   - unused_optional_binding              # §6.3 no `if let _ =`
   - shorthand_optional_binding           # §6.4 `if let x` Swift 5.7+
   - legacy_objc_type                     # §5.1 prefer Swift native types
-  - discouraged_optional_boolean         # §15.2 model absence not "maybe"
-  - discouraged_optional_collection      # §15.2 prefer empty over nil
+  - discouraged_optional_boolean         # avoid `Bool?` — model the third state explicitly
+  - discouraged_optional_collection      # prefer an empty collection over `nil`
   # Properties / classes / enums                                     §7, §8
   - explicit_init                        # §8.5 no `MyType.init(...)`
   - pattern_matching_keywords            # §8.7 let/var per element
@@ -110,8 +111,9 @@ switch_case_alignment:
 # §4.20
 attributes:
   always_on_same_line: ["@IBAction", "@IBOutlet", "@objc", "@nonobjc",
-                       "@discardableResult", "@MainActor"]
-  always_on_line_above: ["@available", "@objc(",
+                       "@discardableResult"]
+  # @MainActor on its own line above the declaration — see §13.1/§13.2.
+  always_on_line_above: ["@available", "@objc(", "@MainActor",
                          "@dynamicMemberLookup", "@dynamicCallable"]
 
 # §6.1 — force operators are forbidden (auto-excludes @IBOutlet).

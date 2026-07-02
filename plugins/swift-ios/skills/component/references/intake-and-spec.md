@@ -6,7 +6,7 @@ Read this when the user provides a Figma URL, image, screenshot, rough idea, or 
 
 ### Figma URL
 
-Use the Figma tool available in the current environment to retrieve design context and screenshots. For Codex Apps, prefer `get_design_context` for a design node; for other Figma MCPs, use the equivalent design-data and image-download tools.
+Use the Figma tool available in the current environment to retrieve design context and screenshots. Tool names vary by agent — use the connected Figma MCP's design-context call for a design node (e.g. a `get_design_context`-style tool) plus its image-export tool.
 
 - Extract `fileKey` and `nodeId` from `figma.com/design/:fileKey/...?...node-id=:nodeId`.
 - Convert URL node IDs from `1-2` to `1:2`.

@@ -138,7 +138,7 @@ struct <PREFIX>[Name]View: View {
 - You want to move away from `ObservableObject` / `@Published` boilerplate
 
 **Breaks down when:**
-- Deployment target is below iOS 17 — use `@ObservableObject` + `@Published` instead
+- Deployment target is below iOS 17 — use `ObservableObject` + `@Published` instead
 - UIKit integration — `@Observable` requires `withObservationTracking` for UIKit; Combine-based `@Published` is simpler
 
 **`@Observable` vs `ObservableObject`:**
@@ -149,6 +149,8 @@ struct <PREFIX>[Name]View: View {
 | Boilerplate | Less — `@Observable` macro handles it | More — `@Published` on each property |
 | UIKit use | `withObservationTracking` (awkward) | `sink` on `$property` (natural Combine) |
 | SwiftUI integration | `@State` / `@Bindable` | `@StateObject` / `@ObservedObject` |
+
+> **Wiring matters:** hold an `@Observable` view model with `@State` (view-owned) or inject it as a plain `let` / `@Bindable`. Applying `@StateObject`/`@ObservedObject` to an `@Observable` type **silently fails to trigger updates** — those wrappers are for `ObservableObject`.
 
 ---
 

@@ -148,7 +148,7 @@ extension MyViewController: UIScrollViewDelegate {
 
 Multiple `init`s, subscripts, or same-base-name methods appear consecutively with no other code between them.
 
-## 3.10 Setup and configure methods
+## 3.9 Setup and configure methods
 
 Extract view-setup into dedicated methods rather than writing all configuration inline in `init` or `viewDidLoad`.
 
@@ -202,7 +202,7 @@ func configure(with item: ListingItem) {
 
 The label `with:` is the default. Use a different preposition (`for:`, `as:`) when it reads more naturally at the call site.
 
-## 3.9 Remove dead code
+## 3.10 Remove dead code
 
 Delete:
 - Xcode template boilerplate (`override func didReceiveMemoryWarning() { super.didReceiveMemoryWarning() }`).

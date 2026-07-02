@@ -93,7 +93,7 @@ let value = condition ? a : b
 
 ## 4.7 Horizontal whitespace
 
-- Single space between control keyword and `(`: `if (condition)` → wait, no parens; see §4.9. Same idea applies to `switch (value)` if you ever had them.
+- Swift conditions take no parentheses (see §4.9), so the space-before-`(` rule applies only to calls: `foo(bar)`, never `foo (bar)`.
 - Single space around binary and ternary operators: `a + b`, `a == b`, `a ? b : c`.
 - Single space around `=` in assignment, initialization, default values.
 - Single space around `->` in return types.

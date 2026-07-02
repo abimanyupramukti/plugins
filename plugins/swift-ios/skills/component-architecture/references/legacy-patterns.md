@@ -35,17 +35,22 @@ Keep them as-is in existing storyboard/XIB components. Do not convert to program
 Acceptable when bridging a **mature UIKit component** into SwiftUI where no native SwiftUI equivalent exists:
 
 ```swift
-struct VideoPlayerView: UIViewRepresentable {
-    let player: AVPlayer
+import WebKit
 
-    func makeUIView(context: Context) -> AVPlayerView {
-        let view = AVPlayerView()
-        view.player = player
-        return view
+struct WebContentView: UIViewRepresentable {
+    let url: URL
+
+    func makeUIView(context: Context) -> WKWebView {
+        let webView = WKWebView()
+        webView.load(URLRequest(url: url))
+        return webView
     }
 
-    func updateUIView(_ view: AVPlayerView, context: Context) {
-        view.player = player
+    func updateUIView(_ webView: WKWebView, context: Context) {
+        // Reload only when the URL actually changes, to avoid redundant loads.
+        if webView.url != url {
+            webView.load(URLRequest(url: url))
+        }
     }
 }
 ```

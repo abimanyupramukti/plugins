@@ -54,8 +54,8 @@ When both `AGENTS.md` and `CLAUDE.md` exist, `AGENTS.md` wins for duplicate stru
 | `Callback style` | `closure`, `delegate`, or `combine` | `delegate` | `swift-ios:component-architecture` |
 | `ViewModel binding` | `closure`, `@Published`, `@Observable`, or `Rx` | `closure` | `swift-ios:component-architecture` |
 | `Subview lifecycle` | `lazy` or `init-time` | `lazy` | `swift-ios:component-architecture` |
-| `Swift version` | Version number, e.g. `5.10` or `6.0` | auto-discovered from `Package.swift` / `*.pbxproj` / `.swift-version` | all skills (gates version-specific recommendations) |
-| `Deployment target` | Per-platform, e.g. `iOS 17, macOS 14` | auto-discovered from `Package.swift` `platforms:` / `*.pbxproj` deployment-target settings | all skills (gates `@Observable`, `NavigationStack`, etc.) |
+| `Swift version` | Version number, e.g. `5.10` or `6.0` | auto-discovered from `Package.swift` / `*.pbxproj` / `.swift-version` | `swift-ios:component-architecture`, `swift-ios:component` (gate version-specific recommendations) |
+| `Deployment target` | Per-platform, e.g. `iOS 17, macOS 14` | auto-discovered from `Package.swift` `platforms:` / `*.pbxproj` deployment-target settings | `swift-ios:component-architecture`, `swift-ios:component` (gate `@Observable`, `NavigationStack`, etc.) |
 
 Additional project-specific keys are allowed and will be surfaced verbatim in the context report.
 

@@ -7,7 +7,7 @@ Read this after the component spec is ready and before writing UIKit or SwiftUI 
 Run these sibling skills in order:
 
 1. `swift-ios:project-context`
-   - Read `Resolved Style` for type prefix, layout system, callback style, ViewModel binding, subview lifecycle, Swift version, and deployment target.
+   - Read `Resolved Style` for type prefix, line length, indentation, layout system, callback style, ViewModel binding, subview lifecycle, Swift version, and deployment target.
    - Read `Codebase Pointers` for design-system colors, fonts, assets, base classes, helpers, and localization.
 2. `swift-ios:component-architecture`
    - Resolve component anatomy, communication, binding, layout, and SwiftUI deployment-target gates.
