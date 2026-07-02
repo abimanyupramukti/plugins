@@ -24,9 +24,9 @@ func login(user: User?) {
 }
 ```
 
-## 11.2 `guard` else block — single-line exit only
+## 11.2 `guard` else — exit-focused, no business logic
 
-The `else` of a guard should be a single statement: `return`, `throw`, `break`, `continue`, or `fatalError()`. If the failure path needs work (logging, metrics, fallback UI), call a helper that does that work.
+The `else` of a guard must exit — `return`, `throw`, `break`, `continue`, or `fatalError()` — optionally preceded by a single diagnostic line (a `log`/metrics call). If the failure path needs real work (fallback UI, multi-step cleanup), call a helper that does it.
 
 ```swift
 // ✅

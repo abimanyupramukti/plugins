@@ -86,7 +86,7 @@ Read `ViewModel binding` from project-context, then evaluate fit:
 |---|---|---|
 | `closure` | `var on[State]: ((DisplayState) -> Void)?`; call `bindViewModel()` from `init`/`viewDidLoad` | 3+ async sources updating independently → suggest Combine |
 | `@Published` | Single `@Published var state: DisplayState`; one `sink` + cancellable | Multiple fine-grained `@Published` properties in UIKit → ⚠️ UIKit anti-pattern |
-| `@Observable` | `@Observable` class ViewModel; direct SwiftUI binding or `withObservationTracking` | Check deployment target — iOS 17+ only |
+| `@Observable` | `@Observable` class ViewModel; direct SwiftUI binding, or `withObservationTracking` for UIKit (one-shot — re-register on each change) | Check deployment target — iOS 17+ only |
 | `Rx` | RxSwift `Observable` + `DisposeBag` | — |
 
 → Pattern details, code examples, when-each-fits, anti-pattern signals: `references/data-binding.md`
@@ -99,7 +99,7 @@ For components with **4+ distinct constraint configurations** across states (loa
 
 | Layout system | Remake approach |
 |---|---|
-| `NSLayoutConstraint` | `view.removeConstraints(view.constraints)` + reinstall |
+| `NSLayoutConstraint` | track installed constraints; `NSLayoutConstraint.deactivate(tracked)` + reinstall |
 | `SnapKit` | `snp.remakeConstraints { }` block per state |
 | Other DSL | Equivalent reset method |
 

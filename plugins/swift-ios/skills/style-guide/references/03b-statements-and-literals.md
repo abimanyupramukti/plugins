@@ -280,8 +280,8 @@ public func coolNewFeature() { }
 
 @IBOutlet weak var titleLabel: UILabel!
 
-@objc @MainActor
-private func didTapButton() { }
+@discardableResult @objc
+private func reloadData() -> Bool { ... }
 ```
 
 ## 4.21 No emoji in source

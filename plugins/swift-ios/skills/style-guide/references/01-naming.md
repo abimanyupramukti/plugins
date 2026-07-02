@@ -1,6 +1,6 @@
 # 2. Naming
 
-> Apple's API Design Guidelines provide the naming *philosophy*; this section combines them with concrete formatting and prefix rules. The Foundations section in [`../README.md`](../README.md) — clarity at point of use, clarity over brevity — sits above every rule here.
+> Apple's API Design Guidelines provide the naming *philosophy*; this section combines them with concrete formatting and prefix rules. The Foundations section in [`../SKILL.md`](../SKILL.md) — clarity at point of use, clarity over brevity — sits above every rule here.
 
 ## 2.1 Case conventions
 

@@ -44,17 +44,13 @@ public extension String {
 
 ## 9.3 Access control as leading specifier
 
-Place access control before other modifiers, except for `static` and attributes like `@IBAction` which come first.
+Place access control before other declaration modifiers, including `static`/`class` (`private static`, not `static private`). Attributes (`@IBAction`, `@objc`, …) come before the access modifier. This matches the `modifier_order` sequence enforced by SwiftLint (§17).
 
 ```swift
-// ✅
+// ✅ — attribute, then access control, then static / other modifiers
+@IBAction private func didTap(_ sender: UIButton) { }
 private dynamic lazy var fluxCapacitor = ...
-@IBAction private func didTap(_ sender: UIButton) { }
-static private let configKey = "..."             // wait, see below
-
-// More idiomatic order:
-@IBAction private func didTap(_ sender: UIButton) { }
-private static let configKey = "..."              // access modifier before `static`
+private static let configKey = "..."
 ```
 
 ## 9.4 Don't loosen visibility during refactors
