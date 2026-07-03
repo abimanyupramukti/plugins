@@ -15,8 +15,9 @@
     {
       "id": "claude",
       "displayName": "Claude",
-      "support": "content-compatible",
-      "notes": "Use the shared plugin skill content and project-context conventions; no installable Claude manifest is defined in v1."
+      "support": "installable-adapter",
+      "marketplaceAdapter": "./.claude-plugin/marketplace.json",
+      "pluginAdapter": ".claude-plugin/plugin.json"
     }
   ],
   "plugins": [
@@ -45,8 +46,8 @@
           "manifest": "./plugins/swift-ios/.codex-plugin/plugin.json"
         },
         "claude": {
-          "support": "content-compatible",
-          "notes": "Consume the shared skills content and Swift Project Context conventions from AGENTS.md, with CLAUDE.md supported for backward compatibility."
+          "support": "installable-adapter",
+          "manifest": "./plugins/swift-ios/.claude-plugin/plugin.json"
         }
       }
     }

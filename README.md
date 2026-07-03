@@ -13,11 +13,13 @@ GitHub: https://github.com/abimanyupramukti/plugin-marketplace
 - `plugins/<plugin-name>/plugin.json` defines neutral plugin metadata.
 - `.agents/plugins/marketplace.json` is the Codex marketplace adapter.
 - `plugins/<plugin-name>/.codex-plugin/plugin.json` is the Codex plugin adapter.
+- `.claude-plugin/marketplace.json` is the Claude Code marketplace adapter.
+- `plugins/<plugin-name>/.claude-plugin/plugin.json` is the Claude Code plugin adapter.
 
 ## Supported Agent Targets
 
 - Codex: installable through the adapter files in `.agents/` and `.codex-plugin/`.
-- Claude: content-compatible through shared skill files and project-context conventions; no installable Claude manifest is defined in v1.
+- Claude Code: installable through the adapter files in `.claude-plugin/`. Skills are auto-discovered from each plugin's `skills/` directory and namespaced as `<plugin-name>:<skill-name>` (e.g. `swift-ios:project-context`).
 - Other agents: content-compatible when they can read `SKILL.md` files and bundled resources.
 
 ## Cross-Agent Conventions
@@ -38,6 +40,27 @@ codex plugin add swift-ios@plugin-marketplace
 
 After updating plugin contents, reinstall the plugin and start a new Codex thread
 so updated skills are loaded.
+
+## Claude Code Local Install
+
+From a cloned copy of this repository (use the repo path, not a bare `.`):
+
+```bash
+claude plugin marketplace add ./path/to/plugin-marketplace
+claude plugin install swift-ios@plugin-marketplace
+```
+
+Or from inside a Claude Code session:
+
+```
+/plugin marketplace add ./path/to/plugin-marketplace
+/plugin install swift-ios@plugin-marketplace
+```
+
+Validate the adapters before publishing with `claude plugin validate .` (marketplace)
+and `claude plugin validate ./plugins/swift-ios` (plugin + skill frontmatter). After
+updating plugin contents, run `claude plugin marketplace update plugin-marketplace`
+and start a new session so updated skills are loaded.
 
 ## Adding Plugins
 
