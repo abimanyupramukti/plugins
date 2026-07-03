@@ -57,14 +57,14 @@ If no supported context file is found in the entire walk, produce the fallback r
 **Swift version** — first match wins:
 
 1. **`Package.swift`** at the project root, first line: `// swift-tools-version:5.10` (or `// swift-tools-version: 5.10`). This is the swift-tools-version, which is the most accurate signal for SPM-based projects.
-2. **`*.xcodeproj/project.pbxproj`** — extract `SWIFT_VERSION = X.Y;` lines. If multiple targets disagree, report the highest version found and note the disagreement in Discovery Notes.
+2. **`*.xcodeproj/project.pbxproj`** — extract `SWIFT_VERSION = X.Y;` lines (skip vendored/generated projects under `Pods/`, `Carthage/`, `.build/`, `DerivedData/`). If multiple targets disagree, report the highest version found and note the disagreement in Discovery Notes.
 3. **`.swift-version`** file at the project root — single line containing the version number (used by swiftenv and some CI configs).
 4. If nothing found → "not detected — recommendations will use Swift 5.5+ as the safe baseline".
 
 **Deployment target** — first match wins per platform:
 
 1. **`Package.swift`** `platforms:` array — e.g., `platforms: [.iOS(.v17), .macOS(.v14)]`. Extract iOS, macOS, watchOS, tvOS, visionOS as available.
-2. **`*.xcodeproj/project.pbxproj`** — extract `IPHONEOS_DEPLOYMENT_TARGET`, `MACOSX_DEPLOYMENT_TARGET`, `WATCHOS_DEPLOYMENT_TARGET`, `TVOS_DEPLOYMENT_TARGET`, `XROS_DEPLOYMENT_TARGET` settings. If multiple targets disagree, report the **minimum** (the floor the project must support).
+2. **`*.xcodeproj/project.pbxproj`** — extract `IPHONEOS_DEPLOYMENT_TARGET`, `MACOSX_DEPLOYMENT_TARGET`, `WATCHOS_DEPLOYMENT_TARGET`, `TVOS_DEPLOYMENT_TARGET`, `XROS_DEPLOYMENT_TARGET` settings (skip vendored/generated projects under `Pods/`, `Carthage/`, `.build/`, `DerivedData/` — a Pod's low deployment floor must not override the app's). If multiple targets disagree, report the **minimum** (the floor the project must support).
 3. If nothing found → "not detected — recommendations will use iOS 15 as the safe baseline".
 
 ### Override precedence
@@ -122,7 +122,7 @@ Always return a report with exactly these five sections, even if some are empty:
 - Layout system: <value> (or "NSLayoutConstraint (default)") *(UIKit only)*
 - Callback style: <value> (or "delegate (default)")
 - ViewModel binding: <value> (or "closure (default)")
-- Subview lifecycle: <value> (or "lazy (default)") *(UIKit only; omit for SwiftUI-only projects)*
+- Subview lifecycle: <value> (or "lazy (default)") *(UIKit only)*
 - Swift version: <value> (source) (or "not detected — safe baseline 5.5+")
 - Deployment target: iOS <value>, macOS <value>, … (or "not detected — safe baseline iOS 15")
 - [any other Style keys found]

@@ -1,0 +1,29 @@
+{
+  "name": "plugin-marketplace",
+  "owner": {
+    "name": "Abimanyu Pramukti"
+  },
+  "description": "Agent-neutral marketplace for reusable coding-agent plugins and skills.",
+  "plugins": [
+    {
+      "name": "swift-ios",
+      "source": "./plugins/swift-ios",
+      "description": "Agent-neutral Swift and iOS skills for style, project context, component architecture, and UIKit/SwiftUI component creation.",
+      "author": {
+        "name": "Abimanyu Pramukti"
+      },
+      "homepage": "https://github.com/abimanyupramukti/plugin-marketplace",
+      "repository": "https://github.com/abimanyupramukti/plugin-marketplace",
+      "license": "UNLICENSED",
+      "category": "Developer Tools",
+      "keywords": [
+        "ios",
+        "swift",
+        "swiftui",
+        "uikit",
+        "style-guide",
+        "component-architecture"
+      ]
+    }
+  ]
+}

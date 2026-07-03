@@ -69,6 +69,8 @@ final class <PREFIX>[Name]View: UIView {
 - `lazy` (default): `private lazy var label: UILabel = { ... }()` — deferred init, configuration closure captures `self`
 - `init-time`: declare as `private let` or `private var`, initialize in `init(frame:)` before `setupViews()`
 
+**Layout system** — the shell above uses SnapKit (`.snp.makeConstraints`); substitute the project's `Layout system` from project-context. For native constraints, set `translatesAutoresizingMaskIntoConstraints = false` on subviews and use `NSLayoutConstraint.activate([...])`.
+
 ---
 
 ## SwiftUI shell

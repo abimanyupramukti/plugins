@@ -78,32 +78,34 @@ If any deactivation is forgotten, old constraints conflict with new ones — the
 
 **The "clear and remake" approach:**
 
-Install only what the current state needs. Previous constraints are gone; no conflict is possible.
+Track the constraints you install for each state and deactivate that exact set before installing the next. Don't reach for `view.removeConstraints(view.constraints)`: a constraint pinning a subview to its container is owned by the **nearest common ancestor** (here, `self`), not the subview, so `subview.removeConstraints(...)` silently misses it and leaves the stale constraint behind — causing the very conflict this approach is meant to prevent.
 
 **NSLayoutConstraint — remake per state:**
 
 ```swift
+private var stateConstraints: [NSLayoutConstraint] = []
+
 private func applyState(_ state: ViewState) {
-    // Remove all constraints on managed views
-    [titleLabel, subtitleLabel, actionButton].forEach {
-        $0.removeConstraints($0.constraints)
-    }
-    removeConstraints(constraints) // remove from self if self-relative constraints exist
+    // Deactivate exactly what the previous state installed — tracked explicitly,
+    // because container-owned constraints wouldn't be found via a subview's `.constraints`.
+    NSLayoutConstraint.deactivate(stateConstraints)
 
     switch state {
     case .loading:
-        NSLayoutConstraint.activate([
+        stateConstraints = [
             titleLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
             titleLabel.centerYAnchor.constraint(equalTo: centerYAnchor)
-        ])
-    case .content(let model):
-        NSLayoutConstraint.activate([
+        ]
+    case .content:
+        stateConstraints = [
             titleLabel.topAnchor.constraint(equalTo: topAnchor, constant: 16),
             titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
             subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 8),
             // ...
-        ])
+        ]
     }
+
+    NSLayoutConstraint.activate(stateConstraints)
 }
 ```
 

@@ -75,7 +75,9 @@ viewModel.fetchData { [weak self] result in
 
 ## 12.3 Non-escaping closures don't need `[weak self]`
 
-`map`, `filter`, `forEach`, `compactMap` etc. are non-escaping — they're guaranteed to finish before the enclosing function returns, so no retain cycle is possible.
+A closure the compiler types as **non-escaping** cannot outlive the call, so it can't form a retain cycle — no `[weak self]` needed. The synchronous `Sequence` operators (`map`, `filter`, `forEach`, `compactMap`) take non-escaping closures, so capturing `self` inside them is safe.
+
+The signal is the closure's escaping-ness, not the method name: `@escaping` parameters, stored closures, `Task { }`, and Combine operators (`sink`, `handleEvents`) **do** escape and still require `[weak self]`. When unsure, check whether the API marks the closure `@escaping`.
 
 ## 12.4 Prefer `weak` over `unowned`
 
@@ -83,9 +85,16 @@ viewModel.fetchData { [weak self] result in
 
 `unowned` is acceptable only when the captured object's lifetime is provably longer than the closure's.
 
-## 12.5 Lazy properties don't create cycles
+## 12.5 Lazy value initializers don't create cycles
 
-`lazy` initializer closures are non-escaping — they don't need `[weak self]` or `[unowned self]`.
+A `lazy var` that computes and stores a **value** (`lazy var formatter = makeFormatter()`) runs its initializer once and discards the closure, so referencing `self` inside it is safe — no `[weak self]` needed (it would only make `self` optional for no benefit).
+
+The exception is a lazy property that **stores a closure** capturing `self` — the property retains the closure, forming a permanent cycle, exactly like any stored escaping closure (§12.2):
+
+```swift
+// ❌ — the stored closure captures self strongly: retain cycle
+lazy var onTap: () -> Void = { self.handleTap() }
+```
 
 ---
 

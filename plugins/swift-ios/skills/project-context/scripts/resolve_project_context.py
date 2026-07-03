@@ -12,7 +12,7 @@ from pathlib import Path
 SUPPORTED_CONTEXT_FILES = ("AGENTS.md", "CLAUDE.md")
 
 STYLE_DEFAULTS = {
-    "type prefix": "not specified - no project prefix enforced",
+    "type prefix": "not specified — no project prefix enforced",
     "line length": "100 (default)",
     "indentation": "4 spaces (default)",
     "layout system": "NSLayoutConstraint (default)",
@@ -36,6 +36,27 @@ PACKAGE_PLATFORM_NAMES = {
     "tvOS": "tvOS",
     "visionOS": "visionOS",
 }
+
+# Directories holding vendored or generated Xcode projects whose SWIFT_VERSION
+# and *_DEPLOYMENT_TARGET values must NOT be read as the project's own — e.g.
+# CocoaPods' Pods.xcodeproj commonly floors iOS far below what the app targets,
+# which would make the reported deployment target (a minimum) wrong. Pruning
+# these keeps auto-discovery accurate.
+VENDORED_DIR_PARTS = frozenset(
+    {"Pods", "Carthage", "Checkouts", ".build", "DerivedData", ".git"}
+)
+
+
+def iter_project_pbxproj(project_root: Path):
+    """Yield project.pbxproj paths under an *.xcodeproj, skipping vendored/generated projects."""
+    for path in project_root.rglob("project.pbxproj"):
+        if ".xcodeproj" not in path.parent.name:
+            continue
+        # Check only the segments *below* project_root, so a vendored-looking
+        # name in the project's own absolute path can't prune everything.
+        if VENDORED_DIR_PARTS.intersection(path.relative_to(project_root).parts):
+            continue
+        yield path
 
 
 @dataclass
@@ -218,9 +239,7 @@ def package_swift_version(project_root: Path) -> tuple[str, str, list[str]] | No
 
 def pbxproj_swift_version(project_root: Path) -> tuple[str, str, list[str]] | None:
     versions: list[tuple[str, Path]] = []
-    for path in project_root.rglob("project.pbxproj"):
-        if ".xcodeproj" not in str(path.parent):
-            continue
+    for path in iter_project_pbxproj(project_root):
         text = path.read_text(errors="ignore")
         for match in re.finditer(r"SWIFT_VERSION\s*=\s*([0-9.]+)\s*;", text):
             versions.append((match.group(1), path))
@@ -253,7 +272,7 @@ def discover_swift_version(project_root: Path) -> tuple[str, str, list[str]]:
         result = discover(project_root)
         if result:
             return result
-    return "not detected - safe baseline 5.5+", "not detected", []
+    return "not detected — safe baseline 5.5+", "not detected", []
 
 
 def package_deployment_targets(project_root: Path) -> tuple[dict[str, str], str, list[str]] | None:
@@ -276,9 +295,7 @@ def package_deployment_targets(project_root: Path) -> tuple[dict[str, str], str,
 def pbxproj_deployment_targets(project_root: Path) -> tuple[dict[str, str], str, list[str]] | None:
     values: dict[str, list[str]] = {}
     source_paths: list[str] = []
-    for path in project_root.rglob("project.pbxproj"):
-        if ".xcodeproj" not in str(path.parent):
-            continue
+    for path in iter_project_pbxproj(project_root):
         text = path.read_text(errors="ignore")
         for key, platform in PLATFORM_KEYS.items():
             for match in re.finditer(rf"{key}\s*=\s*([0-9.]+)\s*;", text):
@@ -306,7 +323,7 @@ def discover_deployment_targets(project_root: Path) -> tuple[str, str, list[str]
             targets, source, notes = result
             ordered = [f"{platform} {targets[platform]}" for platform in sorted(targets)]
             return ", ".join(ordered), source, notes
-    return "not detected - safe baseline iOS 15", "not detected", []
+    return "not detected — safe baseline iOS 15", "not detected", []
 
 
 def get_merged_value(merged: dict[str, tuple[str, Path, str]], key: str) -> tuple[str, Path, str] | None:
@@ -324,7 +341,7 @@ def format_value(
     if not value:
         return default
     text, source, _ = value
-    if wrap_prefix and text != "not specified - no project prefix enforced":
+    if wrap_prefix and text != "not specified — no project prefix enforced":
         text = f"`{text}`"
     if source.name == "CLAUDE.md":
         text = f"{text} (from CLAUDE.md compatibility)"
@@ -377,6 +394,19 @@ def render_report(start: Path) -> str:
             deployment_target_source = f"context file {manual_source}"
         deployment_target = manual_value
 
+    # Only annotate with a source when one was actually found; the "not detected"
+    # baselines are self-describing, so a trailing "(not detected)" is redundant.
+    swift_version_line = (
+        swift_version
+        if swift_version_source == "not detected"
+        else f"{swift_version} ({swift_version_source})"
+    )
+    deployment_target_line = (
+        deployment_target
+        if deployment_target_source == "not detected"
+        else f"{deployment_target} ({deployment_target_source})"
+    )
+
     lines: list[str] = []
     if not parsed_contexts:
         lines.extend(
@@ -398,8 +428,8 @@ def render_report(start: Path) -> str:
             f"- Callback style: {format_value(style, 'Callback style', STYLE_DEFAULTS['callback style'])}",
             f"- ViewModel binding: {format_value(style, 'ViewModel binding', STYLE_DEFAULTS['viewmodel binding'])}",
             f"- Subview lifecycle: {format_value(style, 'Subview lifecycle', STYLE_DEFAULTS['subview lifecycle'])}",
-            f"- Swift version: {swift_version} ({swift_version_source})",
-            f"- Deployment target: {deployment_target} ({deployment_target_source})",
+            f"- Swift version: {swift_version_line}",
+            f"- Deployment target: {deployment_target_line}",
         ]
     )
 
