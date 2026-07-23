@@ -143,7 +143,7 @@ private enum Constant {
 }
 ```
 
-**Scoped grouping**: create a nested case-less enum for each logical scope once that scope has 3+ related constants. A scope can be a visual sub-component, animation group, image asset family, formatter group, or any other cohesive design/behavior area. Scopes with only one or two constants stay flat in `Constant` with semantic names.
+**Scoped grouping** — the canonical rule for when and how to nest a scope's constants (the 3+ threshold, leaf-naming, and "move in the same change" details) lives in `swift-ios:style-guide → references/04-types-and-optionals.md §5.7`. This file's concern is only where the nested enum sits: as another member of `Constant`, inside the same `// MARK: - Constants` block shown in the shell above — it doesn't introduce a new MARK section.
 
 ```swift
 private enum Constant {
@@ -163,5 +163,3 @@ private enum Constant {
     }
 }
 ```
-
-When a scope grows to 3+ constants, move all constants for that scope into the nested enum in the same change. Drop redundant prefixes from leaf names (`ActionButton.font` not `actionButtonFont`). Keep disambiguating qualifiers (`Container.topCornerRadius` retains `top` because *which corner* is the meaningful detail). Single-scope views with fewer than 3 constants use the flat layout — nesting adds no value.

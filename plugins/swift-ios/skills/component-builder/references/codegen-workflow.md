@@ -42,7 +42,7 @@ Gate `@Observable`, `NavigationStack`, `#Preview`, and modern UIKit configuratio
 - Implement all states in the spec, including empty/error/loading when applicable.
 - Add accessibility labels for icon-only controls and preserve minimum tap targets.
 - Keep raw numeric constants local to layout unless they are reused or represent design tokens.
-- In `Constant`, create a nested sub-enum for any logical scope with 3+ related constants; keep one or two scoped constants flat with semantic names.
+- For nesting constants into a sub-enum by scope, follow the rule owned by `swift-ios:style-guide → references/04-types-and-optionals.md §5.7`.
 - Put protocol conformances in their own extensions with `// MARK: -`.
 - Prefer project-local test, snapshot, preview, or fixture patterns when adding verification.
 
@@ -56,7 +56,7 @@ Gate `@Observable`, `NavigationStack`, `#Preview`, and modern UIKit configuratio
 | Model | `[Prefix][Feature]Model` |
 | Constants enum | `Constant` as a private nested enum |
 
-Omit the prefix when `project-context` reports no project prefix.
+The prefix rule itself (including the no-prefix-configured case) is owned by `swift-ios:style-guide → references/01-naming.md §2.12`.
 
 ## Verification
 

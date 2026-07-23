@@ -36,7 +36,7 @@ Do not invent:
 - analytics event names
 - localization keys
 
-Ask for these values when they are required and not discoverable. If the user explicitly says to make assumptions, document each assumption inline in the generated code as `// ASSUMPTION: ...`.
+Ask for these values when they are required and not discoverable. For how to document explicit assumptions, see this skill's Ambiguity Policy.
 
 ## Brainstorming Without a Design
 

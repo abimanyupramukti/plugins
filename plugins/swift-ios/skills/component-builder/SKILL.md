@@ -24,8 +24,8 @@ This skill owns the component workflow:
 It does not define style rules, architecture rules, or project facts. Use:
 
 - `swift-ios:project-context` for type prefix, line length, indentation, tooling, design-system paths, layout system, callback style, ViewModel binding, subview lifecycle, deployment target, and Swift version.
-- `swift-ios:component-architecture` for component anatomy, communication, data binding, layout, SwiftUI patterns, and conflict detection.
-- `swift-ios:style-guide` for naming, formatting, MARK ordering, access control, weak-self discipline, force-operator restrictions, and tooling guidance.
+- `swift-ios:component-architecture` for component anatomy, communication, data binding, layout, SwiftUI patterns, and conflict detection — including *where* the `Constant` enum sits in a component's shell.
+- `swift-ios:style-guide` for naming, formatting, MARK ordering, access control, weak-self discipline, force-operator restrictions, and tooling guidance — including the `Constant` scoping/nesting and naming rule itself.
 
 If your agent cannot invoke namespaced sibling skills directly, read the sibling skill directory's `SKILL.md` and follow the relevant section inline.
 

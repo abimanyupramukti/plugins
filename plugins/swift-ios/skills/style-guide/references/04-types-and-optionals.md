@@ -99,7 +99,9 @@ typealias Completion = (Result<Data, Error>) -> ()
 
 Group related constants in a case-less `enum` (impossible to instantiate, no boilerplate needed).
 
-Within a constants enum, create a nested case-less enum for any logical scope that has 3+ related constants. Keep one or two scoped constants flat with semantic names unless a local convention already groups that scope.
+Within a constants enum, create a nested case-less enum for any logical scope that has 3+ related constants. A scope can be a visual sub-component, animation group, image asset family, formatter group, or any other cohesive design/behavior area. Keep one or two scoped constants flat with semantic names unless a local convention already groups that scope. When a scope grows to 3+, move all of that scope's constants into the nested enum in the same change — don't leave some flat and some nested.
+
+Once nested, drop redundant prefixes from leaf names — the enum name already disambiguates (`Card.cornerRadius`, not `Card.cardCornerRadius`). Keep a qualifier when it distinguishes two real values, e.g. `Card.topCornerRadius` if a card has both a base corner radius and a header-only top radius.
 
 ```swift
 // ✅

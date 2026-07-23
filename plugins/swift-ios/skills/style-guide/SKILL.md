@@ -39,6 +39,8 @@ If `swift-ios:project-context` reports no project context found, use the default
 
 > Warning: No project Swift context found - using generic defaults. Add a `## Swift Project Context` section to your project's AGENTS.md to customize. CLAUDE.md is also supported for compatibility.
 
+The canonical wording for this warning is owned by `swift-ios:project-context`; edit it there.
+
 ---
 
 This skill uses **progressive disclosure with a hard application contract**. `SKILL.md` is the high-level router: use the Foundations and navigation tables below to identify which rule families apply. The `references/` files are the source of truth for applying those rules.
