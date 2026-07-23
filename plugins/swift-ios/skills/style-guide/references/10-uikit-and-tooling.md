@@ -8,7 +8,7 @@
 
 Use `UIButton.Configuration` plus `UIAction` over the legacy `setTitle`/`setImage`/`contentEdgeInsets`/`addTarget` chain.
 
-`UIAction` is type-checked at compile time — it eliminates the need for `@objc` and `#selector` for the button's own tap handler. The `#selector` rule from §1.5 still applies to non-button targets (`NotificationCenter`, KVO, `UIGestureRecognizer`).
+`UIAction` is type-checked at compile time — it eliminates the need for `@objc` and `#selector` for the button's own tap handler. The `#selector` rule from F.5 still applies to non-button targets (`NotificationCenter`, KVO, `UIGestureRecognizer`).
 
 ```swift
 // ✅

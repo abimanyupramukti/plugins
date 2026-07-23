@@ -100,26 +100,7 @@ struct MapView: UIViewRepresentable {
 
 ## `@MainActor` Placement
 
-For SwiftUI ViewModels: annotate the **class type**, not individual methods.
-
-```swift
-// ✅ Annotate the type — all methods inherit the actor
-@MainActor
-@Observable
-final class <PREFIX>[Name]ViewModel {
-    var title: String = ""
-
-    func load() async {
-        title = await fetchTitle()
-    }
-}
-
-// ❌ Annotating per-method is verbose and easy to miss
-final class <PREFIX>[Name]ViewModel: ObservableObject {
-    @MainActor @Published var title: String = ""
-    @MainActor func load() async { ... }
-}
-```
+The type-vs-per-method rule is owned by `swift-ios:style-guide → references/08-memory-and-concurrency.md §13.2`: annotate the ViewModel's class type, not its individual methods. The SwiftUI-specific wrinkle: for `@Observable` ViewModels, `@MainActor` and `@Observable` both apply to the type declaration, so the two attributes stack directly above the `final class` line (see `@Observable` vs `ObservableObject` above for the deployment-target gating between the two ViewModel styles).
 
 ---
 

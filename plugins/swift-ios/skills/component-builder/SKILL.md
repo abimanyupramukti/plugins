@@ -1,15 +1,11 @@
 ---
-name: component
+name: component-builder
 description: >-
   Use when the user wants to create or modify a Swift UIKit or SwiftUI
-  component, view, screen, cell, control, or reusable UI element. Trigger for
-  Figma URLs, images, screenshots, "implement this design", "build this screen",
-  "create a component", component brainstorming, or codegen from an existing UI
-  spec. Handles design intake, repo data checks, spec drafting, and Swift code
-  generation by chaining swift-ios:project-context,
-  swift-ios:component-architecture, and swift-ios:style-guide. Works across
-  agents: if direct skill chaining is unavailable, read the referenced sibling
-  SKILL.md files and follow them inline.
+  component, view, screen, cell, control, or reusable UI element — from a
+  Figma URL, image, or screenshot, an "implement this design" / "build this
+  screen" / "create a component" request, a rough idea to brainstorm, or an
+  existing UI spec to code-generate.
 ---
 
 # Swift Component Builder
@@ -28,8 +24,8 @@ This skill owns the component workflow:
 It does not define style rules, architecture rules, or project facts. Use:
 
 - `swift-ios:project-context` for type prefix, line length, indentation, tooling, design-system paths, layout system, callback style, ViewModel binding, subview lifecycle, deployment target, and Swift version.
-- `swift-ios:component-architecture` for component anatomy, communication, data binding, layout, SwiftUI patterns, and conflict detection.
-- `swift-ios:style-guide` for naming, formatting, MARK ordering, access control, weak-self discipline, force-operator restrictions, and tooling guidance.
+- `swift-ios:component-architecture` for component anatomy, communication, data binding, layout, SwiftUI patterns, and conflict detection — including *where* the `Constant` enum sits in a component's shell.
+- `swift-ios:style-guide` for naming, formatting, MARK ordering, access control, weak-self discipline, force-operator restrictions, and tooling guidance — including the `Constant` scoping/nesting and naming rule itself.
 
 If your agent cannot invoke namespaced sibling skills directly, read the sibling skill directory's `SKILL.md` and follow the relevant section inline.
 
