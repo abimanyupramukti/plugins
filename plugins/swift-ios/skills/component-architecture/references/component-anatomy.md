@@ -21,9 +21,6 @@ final class <PREFIX>[Name]View: UIView {
         static let cornerRadius: CGFloat = 12  // reused in background + shadow layer
     }
 
-    // MARK: - Public Callbacks
-    var on[Action]: (() -> Void)?
-
     // MARK: - Subviews
     private lazy var titleLabel: UILabel = {
         let label = UILabel()
@@ -36,6 +33,9 @@ final class <PREFIX>[Name]View: UIView {
         stack.axis = .vertical
         return stack
     }()
+
+    // MARK: - Public Callbacks
+    var on[Action]: (() -> Void)?
 
     // MARK: - Initializers
     override init(frame: CGRect) {
