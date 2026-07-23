@@ -1,4 +1,4 @@
 interface:
   display_name: "Swift Component Builder"
   short_description: "Build UIKit and SwiftUI components"
-  default_prompt: "Use $component to build a UIKit or SwiftUI component from this design or spec."
+  default_prompt: "Use $component-builder to build a UIKit or SwiftUI component from this design or spec."
