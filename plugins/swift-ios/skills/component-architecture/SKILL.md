@@ -131,6 +131,6 @@ Recommended: [what fits better for this specific component]
 
 - **`swift-ios:project-context`** — always invoke first; supplies layout system, callback style, ViewModel binding, subview lifecycle
 - **`swift-ios:style-guide`** — invoke after architecture decisions; enforces naming, formatting, access control, `[weak self]`, `@MainActor`
-- **`swift-ios:component`** — workflow orchestrator; invokes this skill during codegen
+- **`swift-ios:component-builder`** — workflow orchestrator; invokes this skill during codegen
 
 If your agent cannot invoke namespaced sibling skills directly, read the sibling skill directory's `SKILL.md` and follow the relevant section inline.

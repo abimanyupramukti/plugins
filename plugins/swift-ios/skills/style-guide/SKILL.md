@@ -168,4 +168,4 @@ Only surface these when the user is configuring tooling — do not paste config 
 
 ## Sibling skill
 
-For creating new UIKit/SwiftUI components (views, screens, cells), use the `swift-ios:component` skill — it handles architecture, design-to-code translation, and component generation. This skill (`swift-ios:style-guide`) handles style enforcement only.
+For creating new UIKit/SwiftUI components (views, screens, cells), use the `swift-ios:component-builder` skill — it handles architecture, design-to-code translation, and component generation. This skill (`swift-ios:style-guide`) handles style enforcement only.

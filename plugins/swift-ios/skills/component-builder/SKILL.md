@@ -1,5 +1,5 @@
 ---
-name: component
+name: component-builder
 description: >-
   Use when the user wants to create or modify a Swift UIKit or SwiftUI
   component, view, screen, cell, control, or reusable UI element. Trigger for
