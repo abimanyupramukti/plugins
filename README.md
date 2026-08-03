@@ -11,7 +11,7 @@ GitHub: https://github.com/abimanyupramukti/plugin-marketplace
 | Plugin | Skills | Use for |
 |---|---|---|
 | `swift-ios` | `project-context`, `style-guide`, `component-architecture`, `component-builder` | Swift and iOS style, project conventions, and UIKit/SwiftUI component work |
-| `git-workflow` | `conventional-commits` | Atomic commit boundaries and Conventional Commits v1.0.0 messages |
+| `git-workflow` | `conventional-commits`, `repo-conventions`, `syncing-with-target` | Atomic commit boundaries, Conventional Commits v1.0.0 messages, resolving a repo's enforced commit types, and catching a branch up to its target without rewriting shared history |
 
 ## Layout
 

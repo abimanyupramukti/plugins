@@ -1,7 +1,7 @@
 {
   "name": "git-workflow",
   "version": "0.1.0+codex.20260803054907",
-  "description": "Agent-neutral git workflow skills for atomic commits and Conventional Commits v1.0.0 messages.",
+  "description": "Agent-neutral git workflow skills for atomic commits, Conventional Commits v1.0.0 messages, repo commit conventions, and safely syncing a branch with its target.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -13,13 +13,17 @@
     "conventional-commits",
     "commitlint",
     "changelog",
-    "semver"
+    "semver",
+    "rebase",
+    "merge",
+    "force-push",
+    "branch"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Git Workflow",
     "shortDescription": "Atomic commits and Conventional Commits v1.0.0 message formatting",
-    "longDescription": "Use Git Workflow to decide commit boundaries before staging, keep every commit atomic, and write Conventional Commits v1.0.0 messages that drive CHANGELOG generation and SemVer bumps. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
+    "longDescription": "Use Git Workflow to decide commit boundaries before staging, keep every commit atomic, write Conventional Commits v1.0.0 messages, resolve a repo's enforced commit types from its own config rather than its history, and catch a branch up to its target without rewriting history other people hold. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
@@ -29,9 +33,12 @@
     "defaultPrompt": [
       "Write a Conventional Commits message for my staged changes.",
       "Split my working tree into atomic commits and commit them.",
-      "Review this commit message against Conventional Commits v1.0.0."
+      "What commit types does this repo actually allow?",
+      "My branch is behind main - get it up to date safely."
     ],
     "brandColor": "#F05033",
-    "screenshots": []
+    "screenshots": [
+
+    ]
   }
 }

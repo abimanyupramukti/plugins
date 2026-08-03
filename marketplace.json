@@ -54,7 +54,7 @@
     {
       "name": "git-workflow",
       "displayName": "Git Workflow",
-      "description": "Agent-neutral git workflow skills for atomic commits and Conventional Commits v1.0.0 messages.",
+      "description": "Agent-neutral git workflow skills for atomic commits, Conventional Commits v1.0.0 messages, repo commit conventions, and safely syncing a branch with its target.",
       "path": "./plugins/git-workflow",
       "manifest": "./plugins/git-workflow/plugin.json",
       "category": "Developer Tools",
@@ -64,7 +64,11 @@
         "conventional-commits",
         "commitlint",
         "changelog",
-        "semver"
+        "semver",
+        "rebase",
+        "merge",
+        "force-push",
+        "branch"
       ],
       "capabilities": [
         "Read",
