@@ -24,6 +24,26 @@
         "style-guide",
         "component-architecture"
       ]
+    },
+    {
+      "name": "git-workflow",
+      "source": "./plugins/git-workflow",
+      "description": "Agent-neutral git workflow skills for atomic commits and Conventional Commits v1.0.0 messages.",
+      "author": {
+        "name": "Abimanyu Pramukti"
+      },
+      "homepage": "https://github.com/abimanyupramukti/plugin-marketplace",
+      "repository": "https://github.com/abimanyupramukti/plugin-marketplace",
+      "license": "UNLICENSED",
+      "category": "Developer Tools",
+      "keywords": [
+        "git",
+        "commit",
+        "conventional-commits",
+        "commitlint",
+        "changelog",
+        "semver"
+      ]
     }
   ]
 }

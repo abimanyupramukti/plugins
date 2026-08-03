@@ -1,0 +1,37 @@
+{
+  "name": "git-workflow",
+  "version": "0.1.0+codex.20260803054907",
+  "description": "Agent-neutral git workflow skills for atomic commits and Conventional Commits v1.0.0 messages.",
+  "author": {
+    "name": "Abimanyu Pramukti"
+  },
+  "repository": "https://github.com/abimanyupramukti/plugin-marketplace",
+  "license": "UNLICENSED",
+  "keywords": [
+    "git",
+    "commit",
+    "conventional-commits",
+    "commitlint",
+    "changelog",
+    "semver"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Git Workflow",
+    "shortDescription": "Atomic commits and Conventional Commits v1.0.0 message formatting",
+    "longDescription": "Use Git Workflow to decide commit boundaries before staging, keep every commit atomic, and write Conventional Commits v1.0.0 messages that drive CHANGELOG generation and SemVer bumps. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
+    "developerName": "Abimanyu Pramukti",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Write a Conventional Commits message for my staged changes.",
+      "Split my working tree into atomic commits and commit them.",
+      "Review this commit message against Conventional Commits v1.0.0."
+    ],
+    "brandColor": "#F05033",
+    "screenshots": []
+  }
+}
