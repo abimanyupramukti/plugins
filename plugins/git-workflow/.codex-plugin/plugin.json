@@ -1,6 +1,6 @@
 {
   "name": "git-workflow",
-  "version": "0.1.0+codex.20260803054907",
+  "version": "0.2.0+codex.20260803054907",
   "description": "Agent-neutral git workflow skills for atomic commits, Conventional Commits v1.0.0 messages, repo commit conventions, and safely syncing a branch with its target.",
   "author": {
     "name": "Abimanyu Pramukti"
