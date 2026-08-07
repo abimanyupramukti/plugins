@@ -50,6 +50,40 @@
           "manifest": "./plugins/swift-ios/.claude-plugin/plugin.json"
         }
       }
+    },
+    {
+      "name": "git-workflow",
+      "displayName": "Git Workflow",
+      "description": "Agent-neutral git workflow skills for atomic commits, Conventional Commits v1.0.0 messages, repo commit conventions, and safely syncing a branch with its target.",
+      "path": "./plugins/git-workflow",
+      "manifest": "./plugins/git-workflow/plugin.json",
+      "category": "Developer Tools",
+      "keywords": [
+        "git",
+        "commit",
+        "conventional-commits",
+        "commitlint",
+        "changelog",
+        "semver",
+        "rebase",
+        "merge",
+        "force-push",
+        "branch"
+      ],
+      "capabilities": [
+        "Read",
+        "Write"
+      ],
+      "agentTargets": {
+        "codex": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/git-workflow/.codex-plugin/plugin.json"
+        },
+        "claude": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/git-workflow/.claude-plugin/plugin.json"
+        }
+      }
     }
   ]
 }

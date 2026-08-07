@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0",
+  "name": "git-workflow",
+  "version": "0.2.0",
+  "description": "Agent-neutral git workflow skills for atomic commits, Conventional Commits v1.0.0 messages, repo commit conventions, and safely syncing a branch with its target.",
+  "author": {
+    "name": "Abimanyu Pramukti"
+  },
+  "repository": "https://github.com/abimanyupramukti/plugin-marketplace",
+  "license": "UNLICENSED",
+  "keywords": [
+    "git",
+    "commit",
+    "conventional-commits",
+    "commitlint",
+    "changelog",
+    "semver",
+    "rebase",
+    "merge",
+    "force-push",
+    "branch"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Git Workflow",
+    "shortDescription": "Atomic commits and Conventional Commits v1.0.0 message formatting",
+    "longDescription": "Use Git Workflow to decide commit boundaries before staging, keep every commit atomic, write Conventional Commits v1.0.0 messages, resolve a repo's enforced commit types from its own config rather than its history, and catch a branch up to its target without rewriting history other people hold. Shared skill files are agent-neutral; install adapters should stay thin.",
+    "developerName": "Abimanyu Pramukti",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Write a Conventional Commits message for my staged changes.",
+      "Split my working tree into atomic commits and commit them.",
+      "What commit types does this repo actually allow?",
+      "My branch is behind main - get it up to date safely."
+    ],
+    "brandColor": "#F05033",
+    "screenshots": [
+
+    ]
+  },
+  "agentTargets": {
+    "codex": {
+      "support": "installable-adapter",
+      "manifest": "./.codex-plugin/plugin.json"
+    },
+    "claude": {
+      "support": "installable-adapter",
+      "manifest": "./.claude-plugin/plugin.json"
+    }
+  }
+}

@@ -6,6 +6,13 @@ thin compatibility adapters for agents that require their own manifest shape.
 
 GitHub: https://github.com/abimanyupramukti/plugin-marketplace
 
+## Plugins
+
+| Plugin | Skills | Use for |
+|---|---|---|
+| `swift-ios` | `project-context`, `style-guide`, `component-architecture`, `component-builder` | Swift and iOS style, project conventions, and UIKit/SwiftUI component work |
+| `git-workflow` | `conventional-commits`, `repo-conventions`, `syncing-with-target` | Atomic commit boundaries, Conventional Commits v1.0.0 messages, resolving a repo's enforced commit types, and catching a branch up to its target without rewriting shared history |
+
 ## Layout
 
 - `marketplace.json` defines the neutral marketplace catalog.
@@ -36,6 +43,7 @@ From a cloned copy of this repository:
 ```bash
 codex plugin marketplace add .
 codex plugin add swift-ios@plugin-marketplace
+codex plugin add git-workflow@plugin-marketplace
 ```
 
 After updating plugin contents, reinstall the plugin and start a new Codex thread
@@ -48,6 +56,7 @@ From a cloned copy of this repository (use the repo path, not a bare `.`):
 ```bash
 claude plugin marketplace add ./path/to/plugin-marketplace
 claude plugin install swift-ios@plugin-marketplace
+claude plugin install git-workflow@plugin-marketplace
 ```
 
 Or from inside a Claude Code session:
@@ -55,10 +64,14 @@ Or from inside a Claude Code session:
 ```
 /plugin marketplace add ./path/to/plugin-marketplace
 /plugin install swift-ios@plugin-marketplace
+/plugin install git-workflow@plugin-marketplace
 ```
 
 Validate the adapters before publishing with `claude plugin validate .` (marketplace)
-and `claude plugin validate ./plugins/swift-ios` (plugin + skill frontmatter). After
+and `claude plugin validate ./plugins/<plugin-name>` (plugin + skill frontmatter), for
+each plugin. Note that `claude plugin validate` reads only the Claude adapter files, so
+it does **not** catch version drift between a plugin's neutral `plugin.json` and its
+adapters — check those by hand when bumping a version. After
 updating plugin contents, run `claude plugin marketplace update plugin-marketplace`
 and start a new session so updated skills are loaded.
 
