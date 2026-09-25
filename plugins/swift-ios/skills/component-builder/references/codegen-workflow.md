@@ -33,7 +33,7 @@ Gate `@Observable`, `NavigationStack`, `#Preview`, and modern UIKit configuratio
 ## Implementation Checklist
 
 - Match target-folder imports, base classes, access levels, and dependency style.
-- Reuse existing design-system components before creating new primitives.
+- Reuse existing components before creating new ones — see the reuse search in this skill's `SKILL.md`, step 2.
 - Use design-system colors, fonts, images, spacing tokens, and localization helpers when project context points to them.
 - Use a ViewModel or display-state struct for business decisions; views should render state, not interpret domain models.
 - Keep public API small: display properties in, explicit events out.
