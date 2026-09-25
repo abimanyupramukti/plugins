@@ -16,7 +16,7 @@ Checks Swift changes against the style guide one rule at a time. Reviewing is mo
 - **After writing** (your own code, or `swift-ios:component-builder` step 7): review → fix every `FAIL` → review again. Stop after two passes and report anything still failing.
 - **Standalone** ("review this PR / file for style"): report only. Do not edit unless the user asks.
 
-If your agent can run a subtask in a fresh context, run the review there so the checklist doesn't compete with the code you just wrote.
+Run the review in the current session. Hand it to a sub-agent only when your context is nearly full, and then pick a smaller, cheaper model if your agent lets you choose — checking a list against a diff doesn't need the largest model.
 
 ## Before checking
 
