@@ -37,8 +37,14 @@ If your agent cannot invoke namespaced sibling skills directly, read the sibling
    - Existing spec: read `references/intake-and-spec.md` only long enough to confirm unresolved assumptions.
 2. Search the codebase for existing models, network responses, feature flags, localization, assets, and design-system components needed by the spec.
 3. Produce or confirm a written spec. Ask only about blocking ambiguity: API fields, visibility rules, target framework, component location, missing assets, or unsupported states.
-4. After the spec is ready, read `references/codegen-workflow.md` and execute its mandatory skill chain.
-5. Generate code, then run the narrowest available verification.
+4. After the spec is ready, run these sibling skills in order, before writing any Swift. They carry the project's type prefix, design tokens, layout system, and callback conventions; code written without them compiles but does not match the codebase.
+   1. `swift-ios:project-context`
+   2. `swift-ios:component-architecture`
+   3. `swift-ios:style-guide`
+
+   Skip them only when the user asks for generic sample code outside a project.
+5. Read `references/codegen-workflow.md` for what to take from each of those skills, the UIKit/SwiftUI decision, and the implementation checklist.
+6. Generate code, then run the narrowest available verification.
 
 ## Ambiguity Policy
 
