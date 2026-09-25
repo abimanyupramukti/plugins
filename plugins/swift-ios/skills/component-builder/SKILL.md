@@ -26,6 +26,7 @@ It does not define style rules, architecture rules, or project facts. Use:
 - `swift-ios:project-context` for type prefix, line length, indentation, tooling, design-system paths, layout system, callback style, ViewModel binding, subview lifecycle, deployment target, and Swift version.
 - `swift-ios:component-architecture` for component anatomy, communication, data binding, layout, SwiftUI patterns, and conflict detection — including *where* the `Constant` enum sits in a component's shell.
 - `swift-ios:style-guide` for naming, formatting, MARK ordering, access control, weak-self discipline, force-operator restrictions, and tooling guidance — including the `Constant` scoping/nesting and naming rule itself.
+- `swift-ios:style-review` for checking the finished code against the style guide rule by rule.
 
 If your agent cannot invoke namespaced sibling skills directly, read the sibling skill directory's `SKILL.md` and follow the relevant section inline.
 
@@ -45,6 +46,7 @@ If your agent cannot invoke namespaced sibling skills directly, read the sibling
    Skip them only when the user asks for generic sample code outside a project.
 5. Read `references/codegen-workflow.md` for what to take from each of those skills, the UIKit/SwiftUI decision, and the implementation checklist.
 6. Generate code, run `swift-ios:style-guide`'s linter step (`swiftlint lint --config …`, config path as that skill specifies) on every file you created or changed and fix what it reports, then run the narrowest available verification. Your final response states the lint command and its result — a component isn't done until that's reported.
+7. Review the files with `swift-ios:style-review` in after-writing mode: fix every `FAIL`, review again, and stop after two passes. Include its summary in your final response.
 
 ## Ambiguity Policy
 

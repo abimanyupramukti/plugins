@@ -1,4 +1,4 @@
 interface:
   display_name: "Swift Style Guide"
-  short_description: "Review Swift style and conventions"
-  default_prompt: "Use $style-guide to review this Swift code for style and conventions."
+  short_description: "Write Swift to the project style"
+  default_prompt: "Use $style-guide to write this Swift code to the project's style rules."

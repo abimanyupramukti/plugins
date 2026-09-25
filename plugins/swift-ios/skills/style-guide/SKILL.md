@@ -72,7 +72,8 @@ Fix every violation in the files you touched and run it again until it is clean.
 
 The `references/` files are the source of truth; the list above summarizes them.
 
-- **Reviewing a PR or a file for style**: read the references for every rule family the change touches — for broad reviews, all of them. See [Standard reference sets](#standard-reference-sets).
+- **Reviewing a PR or a file for style**: use `swift-ios:style-review`, which checks the change rule by rule against these references.
+- **Auditing a rule family in depth**: read the references for every rule family the change touches — for broad audits, all of them. See [Standard reference sets](#standard-reference-sets).
 - **Quick rule lookup**: use the [Topic index](#topic-index) to jump to the right reference file.
 - **Resolving a code-review disagreement** → see `references/appendix.md` Appendix A. It records every contested rule and why it landed where it did.
 - **New contributor onboarding** → read Foundations below, then skim `references/01-naming.md` and `references/03a-whitespace-and-declarations.md`. Load the rest when applying those rule families.

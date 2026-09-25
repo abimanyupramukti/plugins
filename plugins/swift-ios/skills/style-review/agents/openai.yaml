@@ -1,0 +1,4 @@
+interface:
+  display_name: "Swift Style Review"
+  short_description: "Review Swift changes rule by rule"
+  default_prompt: "Use $style-review to review this Swift change against the style guide."
