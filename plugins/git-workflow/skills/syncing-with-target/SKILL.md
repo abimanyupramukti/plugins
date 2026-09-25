@@ -13,11 +13,21 @@ description: >-
 every commit with a new one. Anyone holding the old commits — a reviewer, a
 teammate mid-edit — is stranded, and git will not warn you.
 
-## Check who else is on the branch. One command, before you decide.
+## Check who else is on the branch, before you decide
+
+`<target>` is the branch this one merges into — the PR's base
+(`gh pr view --json baseRefName -q .baseRefName`), else the repo default
+(`git symbolic-ref --short refs/remotes/origin/HEAD | sed 's@^origin/@@'`). It is
+not always `main`.
 
 ```bash
-git log --format='%an' origin/main..HEAD | sort -u
+git fetch origin
+git log --format='%an' HEAD origin/<branch> --not origin/<target> | sort -u
 ```
+
+Drop `origin/<branch>` only if it does not exist (never pushed). Keep it
+otherwise: `HEAD` alone misses a teammate's commits that are on the remote but
+not yet in your checkout — exactly the ones a force-push deletes.
 
 **More than one name means the branch is shared.** Other signals: an open PR
 with review comments, or anyone who has told you they pulled it.
@@ -26,10 +36,10 @@ with review comments, or anyone who has told you they pulled it.
 
 | Branch state | Catch up with | Why |
 |---|---|---|
-| Never pushed | `git rebase origin/main` | Nobody can be holding it |
-| Pushed, you are the only author, no PR reviews | `git rebase origin/main` then `git push --force-with-lease` | Only your own remote state is at risk |
-| **Another author's commits, or a PR under review** | `git merge origin/main` | A rewrite strands checkouts you cannot see |
-| Base was squash-merged or itself rebased | `git rebase --onto origin/main <old-base> HEAD` | A plain rebase replays commits that already landed |
+| Never pushed | `git rebase origin/<target>` | Nobody can be holding it |
+| Pushed, you are the only author, no PR reviews | `git rebase origin/<target>` then `git push --force-with-lease` | Only your own remote state is at risk |
+| **Another author's commits, or a PR under review** | `git merge origin/<branch>` if it has commits you lack, then `git merge origin/<target>`, then a plain `git push` | A rewrite strands checkouts you cannot see; taking their pushed work first means the push needs no force |
+| Base was squash-merged or itself rebased | `git rebase --onto origin/<target> <old-base> HEAD` | A plain rebase replays commits that already landed |
 
 ## `--force-with-lease` does not make this safe
 
@@ -40,6 +50,12 @@ push succeeds — stranding them anyway.
 Measured: a leased force-push on a branch carrying a second author's commits
 succeeded, and moved the teammate's orphaned-commit count from 1 to 4. The lease
 did nothing. It is protection against a stale remote, not against a colleague.
+
+It does not protect their *pushed* commits either, once you have fetched them.
+Measured: `git fetch`, rebase, `push --force-with-lease` — the lease matched the
+freshly fetched ref, the push succeeded, and the teammate's pushed commit was
+gone from the remote. The author check above, reading `origin/<branch>`, is what
+catches this.
 
 ## Rationalizations
 
@@ -56,7 +72,7 @@ did nothing. It is protection against a stale remote, not against a colleague.
 
 - About to `push --force` (or `--force-with-lease`) on a branch you did not create alone
 - Rebasing a branch that already exists on the remote
-- Thinking "it's my branch" without having run `git log --format='%an'`
+- Thinking "it's my branch" without having run the author check after a fresh `git fetch`
 - A PR on this branch already has review comments
 
 ## If you have already rewritten it
