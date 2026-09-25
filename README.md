@@ -11,7 +11,7 @@ GitHub: https://github.com/abimanyupramukti/plugins
 | Plugin | Skills | Use for |
 |---|---|---|
 | `swift-ios` | `project-context`, `style-guide`, `component-architecture`, `component-builder` | Swift and iOS style, project conventions, and UIKit/SwiftUI component work |
-| `git-workflow` | `conventional-commits`, `repo-conventions`, `syncing-with-target` | Atomic commit boundaries, Conventional Commits v1.0.0 messages, resolving a repo's enforced commit types, and catching a branch up to its target without rewriting shared history |
+| `git-workflow` | `conventional-commits`, `repo-conventions`, `branch-sync` | Atomic commit boundaries, Conventional Commits v1.0.0 messages, resolving a repo's enforced commit types, and catching a branch up to its target without rewriting shared history |
 
 For component work, invoke `swift-ios:component-builder` by name — `/swift-ios:component-builder` in
 Claude Code, `$component-builder` in Codex. Models tend to write simple UI directly rather than load
