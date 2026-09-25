@@ -22,7 +22,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Git Workflow",
-    "shortDescription": "Atomic commits and Conventional Commits v1.0.0 message formatting",
+    "shortDescription": "Atomic commits, Conventional Commits messages, repo commit rules, and safe branch syncing",
     "longDescription": "Use Git Workflow to decide commit boundaries before staging, keep every commit atomic, write Conventional Commits v1.0.0 messages, resolve a repo's enforced commit types from its own config rather than its history, and catch a branch up to its target without rewriting history other people hold. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
