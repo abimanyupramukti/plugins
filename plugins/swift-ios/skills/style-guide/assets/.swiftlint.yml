@@ -48,6 +48,7 @@ opt_in_rules:
   # Closures / memory                                                    §12
   - unowned_variable_capture             # §12.4 prefer weak over unowned
   - unneeded_parentheses_in_closure_argument  # §4.16
+  - trailing_closure                     # §4.17 trailing closure syntax
   - closure_end_indentation              # §4.10 closing paren on own line
   # Idiomatic / performance
   - first_where

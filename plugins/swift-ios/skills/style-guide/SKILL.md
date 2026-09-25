@@ -22,18 +22,7 @@ description: >-
 | `<LINE_LENGTH>` | `100` (§4.2) | `Line length` in `### Style` | Matches Google Swift Style Guide; tighter than RMR's 120 but widely adopted |
 | `<INDENT>` | `4 spaces` (§4.1) | `Indentation` in `### Style` | Apple's convention; matches UIKit/SwiftUI framework source |
 
-**Non-overridable baselines** (apply to every Swift project regardless of project context, sourced from Apple/Google/RMR):
-
-- **Case conventions** (§2.1): `UpperCamelCase` for types, `lowerCamelCase` for everything else
-- **US English** (§2.2)
-- **Clarity at call site** (F.1–F.2)
-- **K&R brace style** (§4.3)
-- **No semicolons** (§4.4)
-- **Force operator rules** (§6.1): `!`, `try!`, `as!` — restricted to `@IBOutlet` only; tests use `XCTUnwrap`
-- **`[weak self]` discipline** (§12.2): required in all escaping closures
-- **Default to `struct`** (§8.1)
-- **`final` on classes** (§8.2)
-- **No emoji in source** (§4.21)
+Everything else applies to every Swift project regardless of project context.
 
 If `swift-ios:project-context` reports no project context found, use the defaults above and prepend your response with:
 
@@ -43,11 +32,47 @@ The canonical wording for this warning is owned by `swift-ios:project-context`; 
 
 ---
 
-This skill uses **progressive disclosure with a hard application contract**. `SKILL.md` is the high-level router: use the Foundations and navigation tables below to identify which rule families apply. The `references/` files are the source of truth for applying those rules.
+## Writing or editing Swift
 
-- **Before generating, editing, or reviewing Swift for a rule family**, read the matching reference file from the [Topic index](#topic-index). Do not apply a rule category from the top-level summary alone.
-- **For new Swift files or broad Swift rewrites**, use the [Standard reference sets](#standard-reference-sets) before writing code.
-- **For narrow edits**, load only the references tied to the changed rule families, then apply those detailed rules.
+The guide has about 130 rules — more than anyone holds in mind while writing. So it splits them by who checks them:
+
+1. **While writing, apply the rules below.** They are the ones generated Swift most often breaks and a linter cannot fully check. Open a reference file only when a case is not covered here or you are unsure how a rule applies.
+2. **After writing, run the linter** on every file you created or changed, and fix what it reports. It enforces the mechanical rules (formatting, line length, force operators, `final`, abbreviations, emoji) so you do not have to track them.
+
+### Rules to apply while writing
+
+1. **`[weak self]` in every escaping closure** — UIAction handlers, `sink`, completion handlers, dispatch blocks, stored `on…` callbacks, and `Task` inside a class. Non-escaping closures (`map`, `forEach`, a lazy subview's initializer) don't need it. §12.2–12.3
+2. **Most restrictive access that works** — subviews, helpers, and internal state are `private`; expose only display inputs and event callbacks. §9.1
+3. **`struct` by default; `final class`** only when you need reference semantics or subclass a framework type. §8.1–8.2
+4. **No `!`, `try!`, or `as!`** — except `@IBOutlet`; tests use `XCTUnwrap`. §6.1
+5. **Numbers go in the type's `private enum Constant`** with semantic names — spacing, sizes, radii, durations, line counts. Only `0` and `1` stay inline. This includes SwiftUI modifier arguments: `VStack(spacing: Constant.rowSpacing)`, not `VStack(spacing: 16)`. §5.7
+6. **MARK sections in this order**, skipping empty ones: Types, Constants, Subviews, Public Callbacks, Public Properties, Private Properties, Initializers, `<Superclass>`, Public Methods, IBAction, Private Methods. §3.4
+7. **Each protocol conformance in its own extension** with a matching `// MARK: - <Protocol>` — not on the type declaration. §3.6
+8. **`@MainActor` on the type** for ViewModels, view controllers, and coordinators; on the method for UI updates from async code. §13.1–13.2
+9. **Exhaustive `switch` over enums** — list every case, no `default:`, so a new case is a compile error. `default:` is fine for non-enumerable input (`Int`, `String`). §11.4
+10. **`guard` for early exits** — keep the happy path unindented. §11.1–11.2
+11. **Names read clearly at the call site** — `<PREFIX>` on types, booleans as assertions (`isEnabled`, `hasUnread`), no abbreviations (`button`, not `btn`). §2.3, §2.5, §2.12–2.13
+12. **`Optional` for absence** — never `-1`, `Int.max`, or `""` to mean "not found" or "no value". §15.2
+13. **`let` unless the value is mutated.** §5.2
+14. **No dead or commented-out code; doc comments only where the name and signature can't say it.** §3.10, F.3
+
+### Run the linter after writing
+
+```bash
+swiftlint lint --config <this-skill-dir>/assets/.swiftlint.yml <files you created or changed>
+```
+
+`<this-skill-dir>` is the directory containing this `SKILL.md` (Claude Code shows it as the skill's base directory). If `swift-ios:project-context` lists a SwiftLint config under `Tooling Paths`, pass that path instead.
+
+**Always pass `--config`.** Without it SwiftLint falls back to its default rules, which skip most of this guide — "Found 0 violations" from a run without `--config` proves nothing.
+
+Fix every violation in the files you touched and run it again until it is clean. End your response with the command you ran and its final result. If `swiftlint` is not installed, say so in your response and skip this step — do not install tools without asking.
+
+## Reviewing Swift or looking up a rule
+
+The `references/` files are the source of truth; the list above summarizes them.
+
+- **Reviewing a PR or a file for style**: read the references for every rule family the change touches — for broad reviews, all of them. See [Standard reference sets](#standard-reference-sets).
 - **Quick rule lookup**: use the [Topic index](#topic-index) to jump to the right reference file.
 - **Resolving a code-review disagreement** → see `references/appendix.md` Appendix A. It records every contested rule and why it landed where it did.
 - **New contributor onboarding** → read Foundations below, then skim `references/01-naming.md` and `references/03a-whitespace-and-declarations.md`. Load the rest when applying those rule families.
@@ -98,7 +123,7 @@ button.addTarget(self, action: Selector("refreshTapped"), for: .touchUpInside)
 
 ## Standard reference sets
 
-Use these as loading bundles before applying style rules:
+Use these as loading bundles when reviewing Swift, or when a case you are writing is not covered by [Rules to apply while writing](#rules-to-apply-while-writing):
 
 | Work type | Read before applying |
 |---|---|
