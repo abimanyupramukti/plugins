@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.0",
-  "name": "plugin-marketplace",
-  "displayName": "Plugin Marketplace",
+  "name": "abimanyupramukti-plugins",
+  "displayName": "Abimanyu Pramukti Plugins",
   "description": "Agent-neutral marketplace for reusable coding-agent plugins and skills.",
-  "repository": "https://github.com/abimanyupramukti/plugin-marketplace",
+  "repository": "https://github.com/abimanyupramukti/plugins",
   "supportedAgents": [
     {
       "id": "codex",

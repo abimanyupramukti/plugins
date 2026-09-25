@@ -1,10 +1,10 @@
-# Plugin Marketplace
+# Abimanyu Pramukti Plugins
 
 Agent-neutral marketplace for reusable coding-agent plugins and skills.
 The shared plugin content is the source of truth; client-specific files are
 thin compatibility adapters for agents that require their own manifest shape.
 
-GitHub: https://github.com/abimanyupramukti/plugin-marketplace
+GitHub: https://github.com/abimanyupramukti/plugins
 
 ## Plugins
 
@@ -47,8 +47,8 @@ From a cloned copy of this repository:
 
 ```bash
 codex plugin marketplace add .
-codex plugin add swift-ios@plugin-marketplace
-codex plugin add git-workflow@plugin-marketplace
+codex plugin add swift-ios@abimanyupramukti-plugins
+codex plugin add git-workflow@abimanyupramukti-plugins
 ```
 
 After updating plugin contents, reinstall the plugin and start a new Codex thread
@@ -59,17 +59,17 @@ so updated skills are loaded.
 From a cloned copy of this repository (use the repo path, not a bare `.`):
 
 ```bash
-claude plugin marketplace add ./path/to/plugin-marketplace
-claude plugin install swift-ios@plugin-marketplace
-claude plugin install git-workflow@plugin-marketplace
+claude plugin marketplace add ./path/to/plugins
+claude plugin install swift-ios@abimanyupramukti-plugins
+claude plugin install git-workflow@abimanyupramukti-plugins
 ```
 
 Or from inside a Claude Code session:
 
 ```
-/plugin marketplace add ./path/to/plugin-marketplace
-/plugin install swift-ios@plugin-marketplace
-/plugin install git-workflow@plugin-marketplace
+/plugin marketplace add ./path/to/plugins
+/plugin install swift-ios@abimanyupramukti-plugins
+/plugin install git-workflow@abimanyupramukti-plugins
 ```
 
 Validate the adapters before publishing with `claude plugin validate .` (marketplace)
@@ -77,7 +77,7 @@ and `claude plugin validate ./plugins/<plugin-name>` (plugin + skill frontmatter
 each plugin. Note that `claude plugin validate` reads only the Claude adapter files, so
 it does **not** catch version drift between a plugin's neutral `plugin.json` and its
 adapters — check those by hand when bumping a version. After
-updating plugin contents, run `claude plugin marketplace update plugin-marketplace`
+updating plugin contents, run `claude plugin marketplace update abimanyupramukti-plugins`
 and start a new session so updated skills are loaded.
 
 ## Adding Plugins

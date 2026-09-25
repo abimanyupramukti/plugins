@@ -1,7 +1,7 @@
 {
-  "name": "plugin-marketplace",
+  "name": "abimanyupramukti-plugins",
   "interface": {
-    "displayName": "Plugin Marketplace"
+    "displayName": "Abimanyu Pramukti Plugins"
   },
   "plugins": [
     {
