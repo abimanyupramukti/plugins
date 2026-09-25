@@ -39,6 +39,7 @@ If your agent cannot invoke namespaced sibling skills directly, read the sibling
 2. Search the codebase before designing anything.
    - **Data**: existing models, network responses, feature flags, and localization keys the spec needs.
    - **Reuse**: for every piece the spec needs — icon, badge, tag, tooltip, row, button, cell — search the whole codebase for something that already does it, not only the design-system package. Grep for the behavior (`Tooltip`, `PopTip`, `Tag`, `Badge`, `Chip`) and read how neighbouring features on the same screen are built. Reuse or extend what exists; create a new type only when nothing fits. Your final response lists each new type and what you searched before creating it.
+   - **Assets**: match the format of recently added image assets — `git log --diff-filter=A --name-only --format= -- '*.imageset/*' | head -40`. If they are PNGs, export `@2x` and `@3x` PNGs from the design; don't add SVG or PDF just because the design tool exports it.
 3. Produce or confirm a written spec. Ask only about blocking ambiguity: API fields, visibility rules, target framework, component location, missing assets, or unsupported states.
 4. After the spec is ready, run these sibling skills in order, before writing any Swift. They carry the project's type prefix, design tokens, layout system, and callback conventions; code written without them compiles but does not match the codebase.
    1. `swift-ios:project-context`
