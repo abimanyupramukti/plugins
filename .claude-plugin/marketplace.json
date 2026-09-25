@@ -1,5 +1,5 @@
 {
-  "name": "plugin-marketplace",
+  "name": "abimanyupramukti-plugins",
   "owner": {
     "name": "Abimanyu Pramukti"
   },
@@ -12,8 +12,8 @@
       "author": {
         "name": "Abimanyu Pramukti"
       },
-      "homepage": "https://github.com/abimanyupramukti/plugin-marketplace",
-      "repository": "https://github.com/abimanyupramukti/plugin-marketplace",
+      "homepage": "https://github.com/abimanyupramukti/plugins",
+      "repository": "https://github.com/abimanyupramukti/plugins",
       "license": "UNLICENSED",
       "category": "Developer Tools",
       "keywords": [
@@ -32,8 +32,8 @@
       "author": {
         "name": "Abimanyu Pramukti"
       },
-      "homepage": "https://github.com/abimanyupramukti/plugin-marketplace",
-      "repository": "https://github.com/abimanyupramukti/plugin-marketplace",
+      "homepage": "https://github.com/abimanyupramukti/plugins",
+      "repository": "https://github.com/abimanyupramukti/plugins",
       "license": "UNLICENSED",
       "category": "Developer Tools",
       "keywords": [

@@ -1,5 +1,5 @@
 ---
-name: repo-conventions
+name: commit-rules
 description: >-
   Use when choosing a commit type, scope, or message style in a repo whose
   conventions you have not verified — including when git log shows one
@@ -8,7 +8,7 @@ description: >-
   uses Conventional Commits at all.
 ---
 
-# Repo Conventions
+# This Repo's Commit Rules
 
 ## Step 1 — run this before you answer, not after
 
