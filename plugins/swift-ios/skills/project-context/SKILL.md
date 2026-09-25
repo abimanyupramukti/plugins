@@ -152,7 +152,19 @@ When no `## Swift Project Context` section is found in any discovered context fi
 
 1. Return the standard report with generic defaults, auto-discovered Swift/deployment values if available, and `not specified` for missing paths.
 2. In `## Discovery Notes`, explain what was searched and what was missing.
-3. Append this notice at the top of the report:
+3. Put a notice at the top of the report. Which one depends on whether a context file exists.
+
+**A context file exists but has no section** — the project documents its conventions some other way, and the defaults may contradict them (a default `delegate` callback style against a written "use closures" rule). This is the case to take seriously:
+
+```
+Warning: <file> has no `## Swift Project Context` section - the values below are generic defaults, not this project's.
+Read that file and follow its conventions wherever they differ from these defaults (callback style, type prefix, formatter, design system).
+Add a `## Swift Project Context` section to make them machine-readable; see `references/section-format.md`.
+```
+
+Then actually read that file before any code is written, and treat its rules as overriding the defaults.
+
+**No context file at all**:
 
 ```
 Warning: No project Swift context found - using generic defaults.

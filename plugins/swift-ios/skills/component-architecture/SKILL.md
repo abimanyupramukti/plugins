@@ -24,7 +24,7 @@ Always invoke `swift-ios:project-context` first. If your agent cannot invoke tha
 | `ViewModel binding` | Data binding pattern | UIKit + SwiftUI |
 | `Subview lifecycle` | `lazy` vs init-time subview setup | UIKit only (SwiftUI has no equivalent concept) |
 
-If no project context is found: apply the generic defaults and prepend the standard `Warning: No project Swift context found` notice.
+If the report opens with a warning, prepend it to your response. When it says a context file has no `## Swift Project Context` section, read that file and follow its conventions over the generic defaults; only when no context file exists do the defaults apply as-is.
 
 ## Foundations
 

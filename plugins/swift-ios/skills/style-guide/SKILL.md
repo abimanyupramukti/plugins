@@ -24,11 +24,7 @@ description: >-
 
 Everything else applies to every Swift project regardless of project context.
 
-If `swift-ios:project-context` reports no project context found, use the defaults above and prepend your response with:
-
-> Warning: No project Swift context found - using generic defaults. Add a `## Swift Project Context` section to your project's AGENTS.md to customize. CLAUDE.md is also supported for compatibility.
-
-The canonical wording for this warning is owned by `swift-ios:project-context`; edit it there.
+If the `swift-ios:project-context` report opens with a warning, prepend it to your response. When it says a context file has no `## Swift Project Context` section, read that file and follow its conventions over the defaults above; only when no context file exists do the defaults apply as-is. The warning wording is owned by `swift-ios:project-context`; edit it there.
 
 ---
 
