@@ -13,24 +13,24 @@ description: >-
 
 This skill discovers and parses project-specific Swift configuration from supported project context files in the current project: `AGENTS.md`, plus `CLAUDE.md` for compatibility with existing Claude projects. It is a pure oracle: it reads and reports; it does not generate code or enforce rules.
 
+## Run the resolver now
+
+Loading this skill does not give you the project's conventions — the report does. Before returning to the skill that sent you here, run:
+
+```bash
+python3 <this-skill-dir>/scripts/resolve_project_context.py <project-root>
+```
+
+`<this-skill-dir>` is the directory containing this `SKILL.md` (Claude Code shows it as the skill's base directory); `<project-root>` is the current working directory unless the user named another path. Use the printed report — its `## Resolved Style`, `## Codebase Pointers`, and `## Project Conventions` are what callers read. The script implements everything below. If it cannot run, follow the manual procedure in the rest of this file and produce the same report.
+
 ## Cross-Agent Contract
 
 `AGENTS.md` is the canonical shared project context file for this marketplace. `CLAUDE.md` remains a compatibility input so existing Claude projects keep working.
 
 When another skill says to invoke `swift-ios:project-context`, do one of these:
 
-- If your agent supports direct skill invocation, invoke this skill normally.
+- If your agent supports direct skill invocation, invoke this skill, then run the resolver as above.
 - If your agent only has file access, read this `SKILL.md` and either run the bundled resolver or follow the manual procedure inline.
-
-## Quick Start
-
-Prefer the bundled resolver when shell access is available:
-
-```bash
-python3 scripts/resolve_project_context.py <start-path>
-```
-
-Run it from this skill directory, or call it by absolute path if the skill has been installed elsewhere. Use the current working directory when the user does not provide a target path. The script implements the discovery, merge, auto-detection, and output format below. If the script cannot run, follow the manual procedure in this file.
 
 ## Discovery Algorithm
 
