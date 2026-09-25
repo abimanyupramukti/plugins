@@ -44,7 +44,7 @@ If your agent cannot invoke namespaced sibling skills directly, read the sibling
 
    Skip them only when the user asks for generic sample code outside a project.
 5. Read `references/codegen-workflow.md` for what to take from each of those skills, the UIKit/SwiftUI decision, and the implementation checklist.
-6. Generate code, then run the narrowest available verification.
+6. Generate code, run `swift-ios:style-guide`'s linter step (`swiftlint lint --config …`, config path as that skill specifies) on every file you created or changed and fix what it reports, then run the narrowest available verification. Your final response states the lint command and its result — a component isn't done until that's reported.
 
 ## Ambiguity Policy
 

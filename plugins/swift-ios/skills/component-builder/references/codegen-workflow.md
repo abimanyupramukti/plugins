@@ -13,8 +13,8 @@ Read this after the component spec is ready and before writing UIKit or SwiftUI 
    - Resolve component anatomy, communication, binding, layout, and SwiftUI deployment-target gates.
    - Surface conflicts before generating code.
 3. `swift-ios:style-guide`
-   - Use `SKILL.md` as the high-level router, then read the reference files for each rule family before applying them.
-   - For component codegen, use the `New Swift file, component, screen, cell, or broad rewrite` standard reference set, then add any conditional references named there for the code being written.
+   - Apply its "Rules to apply while writing" to every file you write; open a reference file only for a case the list does not cover.
+   - After writing, run its linter step on the files you created or changed (this skill's `SKILL.md`, step 6).
 
 For agents without direct skill invocation, treat each sibling skill name as a pointer to its adjacent `SKILL.md`; read and apply the relevant sections inline before writing code.
 
@@ -62,7 +62,7 @@ Run the narrowest available verification:
 
 - Swift package: `swift test` or the relevant package test target.
 - Xcode project/workspace: `xcodebuild test` for the relevant scheme when the scheme is known.
-- Lint/format: project-local SwiftLint or swift-format paths from `project-context`.
+- Lint: SwiftLint on the changed files, with the project's config from `project-context` or `swift-ios:style-guide`'s bundled `assets/.swiftlint.yml`.
 - UI component: snapshot tests, SwiftUI previews, or existing component fixtures if the project has them.
 
 If verification is unavailable or too expensive, report exactly what was skipped and why.
