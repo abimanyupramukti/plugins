@@ -97,7 +97,7 @@ The type, optional scope, optional `!`, and a **required** `: ` (colon + space) 
 | `feat` | **Spec, rule 2** — MUST be used | MINOR | Adds a new feature to the application or library |
 | `fix` | **Spec, rule 3** — MUST be used | PATCH | Fixes a bug in the application |
 
-Rule 14 allows any other type. The set below is the widely used **Angular / `@commitlint/config-conventional` convention — not part of the specification.** Follow the repo's own existing types if they differ; check `git log` or a `commitlint` config before assuming.
+Rule 14 allows any other type. The set below is the widely used **Angular / `@commitlint/config-conventional` convention — not part of the specification.** The repo decides which types it accepts: resolve them with `git-workflow:repo-conventions` (or read `../repo-conventions/SKILL.md`) before picking one. Its commitlint config outranks both this table and `git log`.
 
 | Type | Use for |
 |---|---|
@@ -125,7 +125,7 @@ Optional. A noun naming a section of the codebase, in parentheses, before the co
 
 A short summary of the change, immediately after the colon and space (rule 5).
 
-The spec does **not** mandate imperative mood, lowercase, absence of a trailing period, or a character limit. Those are widespread git/Angular conventions and most repos enforce them via commitlint. Default to: imperative mood ("add", not "added"/"adds"), lowercase start, no trailing period, ≤ 72 characters — unless the repo's history shows otherwise.
+The spec does **not** mandate imperative mood, lowercase, absence of a trailing period, or a character limit. Those are widespread git/Angular conventions and most repos enforce them via commitlint. Default to: imperative mood ("add", not "added"/"adds"), lowercase start, no trailing period, ≤ 72 characters — unless the repo's commitlint config says otherwise, or, when it has none, its history does (see `git-workflow:repo-conventions`).
 
 ### Body
 
@@ -239,6 +239,6 @@ Refs: 676104e, a215868
 1. `git status` — read the whole tree
 2. Apply the split test — one logical change per commit
 3. Stage that change only (`git add <path>` / `git add -p`), confirm with `git diff --staged`
-4. Type from effect, not from files touched
+4. Type from effect, not from files touched — and from the repo's allowed set (`git-workflow:repo-conventions`)
 5. `!` or `BREAKING CHANGE:` footer if a public contract changes
 6. Repeat from 1 for the next logical change

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "git-workflow",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Agent-neutral git workflow skills for atomic commits, Conventional Commits v1.0.0 messages, repo commit conventions, and safely syncing a branch with its target.",
   "author": {
     "name": "Abimanyu Pramukti"
@@ -23,7 +23,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Git Workflow",
-    "shortDescription": "Atomic commits and Conventional Commits v1.0.0 message formatting",
+    "shortDescription": "Atomic commits, Conventional Commits messages, repo commit rules, and safe branch syncing",
     "longDescription": "Use Git Workflow to decide commit boundaries before staging, keep every commit atomic, write Conventional Commits v1.0.0 messages, resolve a repo's enforced commit types from its own config rather than its history, and catch a branch up to its target without rewriting history other people hold. Shared skill files are agent-neutral; install adapters should stay thin.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",

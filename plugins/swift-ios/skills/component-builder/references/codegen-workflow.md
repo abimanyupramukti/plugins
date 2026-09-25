@@ -4,7 +4,7 @@ Read this after the component spec is ready and before writing UIKit or SwiftUI 
 
 ## Mandatory Skill Chain
 
-Run these sibling skills in order:
+`SKILL.md` step 4 sets the order. What to take from each skill:
 
 1. `swift-ios:project-context`
    - Read `Resolved Style` for type prefix, line length, indentation, layout system, callback style, ViewModel binding, subview lifecycle, Swift version, and deployment target.
@@ -15,8 +15,6 @@ Run these sibling skills in order:
 3. `swift-ios:style-guide`
    - Use `SKILL.md` as the high-level router, then read the reference files for each rule family before applying them.
    - For component codegen, use the `New Swift file, component, screen, cell, or broad rewrite` standard reference set, then add any conditional references named there for the code being written.
-
-Do not write Swift code before these three checks unless the user is explicitly asking for generic sample code outside a project.
 
 For agents without direct skill invocation, treat each sibling skill name as a pointer to its adjacent `SKILL.md`; read and apply the relevant sections inline before writing code.
 
