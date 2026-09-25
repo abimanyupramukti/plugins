@@ -49,10 +49,10 @@ The guide has about 130 rules — more than anyone holds in mind while writing. 
 6. **MARK sections in this order**, skipping empty ones: Types, Constants, Subviews, Public Callbacks, Public Properties, Private Properties, Initializers, `<Superclass>`, Public Methods, IBAction, Private Methods. §3.4
 7. **Each protocol conformance in its own extension** with a matching `// MARK: - <Protocol>` — not on the type declaration. §3.6
 8. **`@MainActor` on the type** for ViewModels, view controllers, and coordinators; on the method for UI updates from async code. §13.1–13.2
-9. **Exhaustive `switch` on your own enums** — list every case, no `default:`, so a new case is a compile error. §11.4
+9. **Exhaustive `switch` over enums** — list every case, no `default:`, so a new case is a compile error. `default:` is fine for non-enumerable input (`Int`, `String`). §11.4
 10. **`guard` for early exits** — keep the happy path unindented. §11.1–11.2
 11. **Names read clearly at the call site** — `<PREFIX>` on types, booleans as assertions (`isEnabled`, `hasUnread`), no abbreviations (`button`, not `btn`). §2.3, §2.5, §2.12–2.13
-12. **`Optional` for absence** — never `""`, `-1`, or a placeholder date to mean "no value". §15.2
+12. **`Optional` for absence** — never `-1`, `Int.max`, or `""` to mean "not found" or "no value". §15.2
 13. **`let` unless the value is mutated.** §5.2
 14. **No dead or commented-out code; doc comments only where the name and signature can't say it.** §3.10, F.3
 
