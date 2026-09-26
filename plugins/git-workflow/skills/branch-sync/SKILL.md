@@ -17,8 +17,9 @@ teammate mid-edit — is stranded, and git will not warn you.
 
 `<target>` is the branch this one merges into — the PR's base
 (`gh pr view --json baseRefName -q .baseRefName`), else the repo default
-(`git symbolic-ref --short refs/remotes/origin/HEAD | sed 's@^origin/@@'`). It is
-not always `main`.
+(`git symbolic-ref --short refs/remotes/origin/HEAD | sed 's@^origin/@@'`; if that
+fails — git older than 2.48, or a remote never fetched — ask the remote:
+`git remote show origin | sed -n 's/.*HEAD branch: //p'`). It is not always `main`.
 
 ```bash
 git fetch origin
