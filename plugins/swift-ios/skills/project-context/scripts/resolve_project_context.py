@@ -257,6 +257,81 @@ def pbxproj_swift_version(project_root: Path) -> tuple[str, str, list[str]] | No
     return highest, f"project.pbxproj at {paths[0]}", notes
 
 
+XCODEGEN_PLATFORMS = ("iOS", "macOS", "watchOS", "tvOS", "visionOS")
+
+
+def xcodegen_spec(project_root: Path) -> Path | None:
+    """XcodeGen's project.yml, whose generated .xcodeproj is often not committed."""
+    path = project_root / "project.yml"
+    return path if path.exists() else None
+
+
+def xcodegen_target_blocks(text: str) -> list[str]:
+    """Split the `targets:` mapping into one text block per target."""
+    match = re.search(r"^targets:\s*$", text, re.M)
+    if not match:
+        return []
+    lines = text[match.end():].splitlines()
+    body = [line for line in lines if line.strip()]
+    if not body:
+        return []
+    indent = len(body[0]) - len(body[0].lstrip())
+    blocks: list[list[str]] = []
+    for line in lines:
+        if line.strip() and len(line) - len(line.lstrip()) < indent:
+            break  # next top-level key
+        if line.strip() and len(line) - len(line.lstrip()) == indent:
+            blocks.append([])
+        if blocks:
+            blocks[-1].append(line)
+    return ["\n".join(block) for block in blocks]
+
+
+def xcodegen_swift_version(project_root: Path) -> tuple[str, str, list[str]] | None:
+    spec = xcodegen_spec(project_root)
+    if not spec:
+        return None
+    versions = re.findall(r"SWIFT_VERSION:\s*[\"']?([0-9][0-9.]*)", spec.read_text(errors="ignore"))
+    if not versions:
+        return None
+    highest = max_version(versions)
+    notes: list[str] = []
+    if len(set(versions)) > 1:
+        notes.append(f"Multiple SWIFT_VERSION values in {spec}: {', '.join(sorted_versions(versions))}; using highest {highest}.")
+    return highest, f"project.yml (XcodeGen) at {spec}", notes
+
+
+def xcodegen_deployment_targets(project_root: Path) -> tuple[dict[str, str], str, list[str]] | None:
+    spec = xcodegen_spec(project_root)
+    if not spec:
+        return None
+    text = spec.read_text(errors="ignore")
+    values: dict[str, list[str]] = {}
+    platforms = "|".join(XCODEGEN_PLATFORMS)
+    # options: deploymentTarget: { iOS: "16.0", ... } and per-target mappings
+    for block in re.finditer(r"deploymentTarget:\s*\n((?:[ \t]+(?:%s):[^\n]*\n?)+)" % platforms, text):
+        for platform, version in re.findall(r"(%s):\s*[\"']?([0-9][0-9.]*)" % platforms, block.group(1)):
+            values.setdefault(platform, []).append(version)
+    # per-target scalar: platform: iOS + deploymentTarget: "16.0"
+    for block in xcodegen_target_blocks(text):
+        platform = re.search(r"^\s+platform:\s*\[?\s*(%s)\b" % platforms, block, re.M)
+        scalar = re.search(r"^\s+deploymentTarget:\s*[\"']?([0-9][0-9.]*)", block, re.M)
+        if platform and scalar:
+            values.setdefault(platform.group(1), []).append(scalar.group(1))
+    # build settings: IPHONEOS_DEPLOYMENT_TARGET: 16.0
+    for key, platform in PLATFORM_KEYS.items():
+        values.setdefault(platform, []).extend(re.findall(rf"{key}:\s*[\"']?([0-9][0-9.]*)", text))
+    values = {platform: found for platform, found in values.items() if found}
+    if not values:
+        return None
+    targets = {platform: min_version(found) for platform, found in values.items()}
+    notes = [
+        f"Multiple {platform} deployment targets in {spec}: {', '.join(sorted_versions(found))}; using minimum {targets[platform]}."
+        for platform, found in sorted(values.items()) if len(set(found)) > 1
+    ]
+    return targets, f"project.yml (XcodeGen) at {spec}", notes
+
+
 def dot_swift_version(project_root: Path) -> tuple[str, str, list[str]] | None:
     path = project_root / ".swift-version"
     if not path.exists():
@@ -268,7 +343,7 @@ def dot_swift_version(project_root: Path) -> tuple[str, str, list[str]] | None:
 
 
 def discover_swift_version(project_root: Path) -> tuple[str, str, list[str]]:
-    for discover in (package_swift_version, pbxproj_swift_version, dot_swift_version):
+    for discover in (package_swift_version, xcodegen_swift_version, pbxproj_swift_version, dot_swift_version):
         result = discover(project_root)
         if result:
             return result
@@ -317,7 +392,7 @@ def pbxproj_deployment_targets(project_root: Path) -> tuple[dict[str, str], str,
 
 
 def discover_deployment_targets(project_root: Path) -> tuple[str, str, list[str]]:
-    for discover in (package_deployment_targets, pbxproj_deployment_targets):
+    for discover in (package_deployment_targets, xcodegen_deployment_targets, pbxproj_deployment_targets):
         result = discover(project_root)
         if result:
             targets, source, notes = result

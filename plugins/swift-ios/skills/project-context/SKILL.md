@@ -52,15 +52,17 @@ If no supported context file is found in the entire walk, produce the fallback r
 **Swift version** — first match wins:
 
 1. **`Package.swift`** at the project root, first line: `// swift-tools-version:5.10` (or `// swift-tools-version: 5.10`). This is the swift-tools-version, which is the most accurate signal for SPM-based projects.
-2. **`*.xcodeproj/project.pbxproj`** — extract `SWIFT_VERSION = X.Y;` lines (skip vendored/generated projects under `Pods/`, `Carthage/`, `.build/`, `DerivedData/`). If multiple targets disagree, report the highest version found and note the disagreement in Discovery Notes.
-3. **`.swift-version`** file at the project root — single line containing the version number (used by swiftenv and some CI configs).
-4. If nothing found → "not detected — recommendations will use Swift 5.5+ as the safe baseline".
+2. **`project.yml`** (XcodeGen) — `SWIFT_VERSION: X.Y` under `settings`. XcodeGen generates the `.xcodeproj`, which is often not committed and can be stale, so the spec wins over it. If values disagree, report the highest.
+3. **`*.xcodeproj/project.pbxproj`** — extract `SWIFT_VERSION = X.Y;` lines (skip vendored/generated projects under `Pods/`, `Carthage/`, `.build/`, `DerivedData/`). If multiple targets disagree, report the highest version found and note the disagreement in Discovery Notes.
+4. **`.swift-version`** file at the project root — single line containing the version number (used by swiftenv and some CI configs).
+5. If nothing found → "not detected — recommendations will use Swift 5.5+ as the safe baseline".
 
 **Deployment target** — first match wins per platform:
 
 1. **`Package.swift`** `platforms:` array — e.g., `platforms: [.iOS(.v17), .macOS(.v14)]`. Extract iOS, macOS, watchOS, tvOS, visionOS as available.
-2. **`*.xcodeproj/project.pbxproj`** — extract `IPHONEOS_DEPLOYMENT_TARGET`, `MACOSX_DEPLOYMENT_TARGET`, `WATCHOS_DEPLOYMENT_TARGET`, `TVOS_DEPLOYMENT_TARGET`, `XROS_DEPLOYMENT_TARGET` settings (skip vendored/generated projects under `Pods/`, `Carthage/`, `.build/`, `DerivedData/` — a Pod's low deployment floor must not override the app's). If multiple targets disagree, report the **minimum** (the floor the project must support).
-3. If nothing found → "not detected — recommendations will use iOS 15 as the safe baseline".
+2. **`project.yml`** (XcodeGen) — `options: deploymentTarget:` per platform, each target's `platform` with its `deploymentTarget`, and `IPHONEOS_DEPLOYMENT_TARGET`-style settings. Report the minimum per platform.
+3. **`*.xcodeproj/project.pbxproj`** — extract `IPHONEOS_DEPLOYMENT_TARGET`, `MACOSX_DEPLOYMENT_TARGET`, `WATCHOS_DEPLOYMENT_TARGET`, `TVOS_DEPLOYMENT_TARGET`, `XROS_DEPLOYMENT_TARGET` settings (skip vendored/generated projects under `Pods/`, `Carthage/`, `.build/`, `DerivedData/` — a Pod's low deployment floor must not override the app's). If multiple targets disagree, report the **minimum** (the floor the project must support).
+4. If nothing found → "not detected — recommendations will use iOS 15 as the safe baseline".
 
 ### Override precedence
 
@@ -139,8 +141,8 @@ Always return a report with exactly these five sections, even if some are empty:
 - Files read: <list of absolute paths actually found>
 - AGENTS.md context: <"found and parsed" / "found but no Swift Project Context section" / "not found">
 - CLAUDE.md context: <"found and parsed" / "found but no Swift Project Context section" / "not found">
-- Swift version source: <"Package.swift (line N)" / "project.pbxproj at <path>" / ".swift-version" / "context file (overrides Package.swift X.Y)" / "not detected">
-- Deployment target source: <"Package.swift platforms array" / "project.pbxproj (IPHONEOS_DEPLOYMENT_TARGET)" / "context file" / "not detected">
+- Swift version source: <"Package.swift (line N)" / "project.yml (XcodeGen) at <path>" / "project.pbxproj at <path>" / ".swift-version" / "context file (overrides Package.swift X.Y)" / "not detected">
+- Deployment target source: <"Package.swift platforms array" / "project.yml (XcodeGen) at <path>" / "project.pbxproj (IPHONEOS_DEPLOYMENT_TARGET)" / "context file" / "not detected">
 - [any merge decisions, multi-target deployment-target conflicts, or fallback flags]
 ```
 

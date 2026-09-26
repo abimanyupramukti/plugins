@@ -13,10 +13,13 @@ GitHub: https://github.com/abimanyupramukti/plugins
 | `swift-ios` | `project-context`, `style-guide`, `style-review`, `component-architecture`, `component-builder` | Swift and iOS style, project conventions, and UIKit/SwiftUI component work |
 | `git-workflow` | `conventional-commits`, `commit-rules`, `branch-sync` | Atomic commit boundaries, Conventional Commits v1.0.0 messages, resolving a repo's enforced commit types, and catching a branch up to its target without rewriting shared history |
 
-For component work, invoke `swift-ios:component-builder` by name — `/swift-ios:component-builder` in
-Claude Code, `$component-builder` in Codex. Models tend to write simple UI directly rather than load
-a skill, so it rarely triggers on its own. Once invoked, it directs the model through
-`project-context`, `component-architecture`, and `style-guide` before writing code.
+Whether skills load on their own depends on the model. Larger models load them from ordinary
+requests: on Opus 5.5, `component-builder` loaded for 10 of 10 component requests and the
+git-workflow skills for 14 of 15 commit and branch requests, with no false loads on near-misses.
+Smaller models such as Haiku rarely load skills unprompted — invoke the skill by name there
+(`/swift-ios:component-builder` in Claude Code, `$component-builder` in Codex). Once running,
+`component-builder` directs the model through `project-context`, `component-architecture`, and
+`style-guide` before writing code.
 
 ## Layout
 
