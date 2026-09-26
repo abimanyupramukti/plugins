@@ -36,7 +36,10 @@ If your agent cannot invoke namespaced sibling skills directly, read the sibling
    - Figma URL, image, or screenshot: read `references/intake-and-spec.md`.
    - Rough idea or brainstorming request: read `references/intake-and-spec.md`.
    - Existing spec: read `references/intake-and-spec.md` only long enough to confirm unresolved assumptions.
-2. Search the codebase for existing models, network responses, feature flags, localization, assets, and design-system components needed by the spec.
+2. Search the codebase before designing anything.
+   - **Data**: existing models, network responses, feature flags, and localization keys the spec needs.
+   - **Reuse**: for every piece the spec needs — icon, badge, tag, tooltip, row, button, cell — search the whole codebase for something that already does it, not only the design-system package. Grep for the behavior (`Tooltip`, `PopTip`, `Tag`, `Badge`, `Chip`) and read how neighbouring features on the same screen are built. Reuse or extend what exists; create a new type only when nothing fits. Your final response lists each new type and what you searched before creating it.
+   - **Assets**: match the format of recently added image assets — `git log --diff-filter=A --name-only --format= -- '*.imageset/*' | head -40`. If they are PNGs, export `@2x` and `@3x` PNGs from the design; don't add SVG or PDF just because the design tool exports it.
 3. Produce or confirm a written spec. Ask only about blocking ambiguity: API fields, visibility rules, target framework, component location, missing assets, or unsupported states.
 4. After the spec is ready, run these sibling skills in order, before writing any Swift. They carry the project's type prefix, design tokens, layout system, and callback conventions; code written without them compiles but does not match the codebase.
    1. `swift-ios:project-context`
@@ -45,7 +48,7 @@ If your agent cannot invoke namespaced sibling skills directly, read the sibling
 
    Skip them only when the user asks for generic sample code outside a project.
 5. Read `references/codegen-workflow.md` for what to take from each of those skills, the UIKit/SwiftUI decision, and the implementation checklist.
-6. Generate code, run `swift-ios:style-guide`'s linter step (`swiftlint lint --config …`, config path as that skill specifies) on every file you created or changed and fix what it reports, then run the narrowest available verification. Your final response states the lint command and its result — a component isn't done until that's reported.
+6. Generate code, run `swift-ios:style-guide`'s lint step (the project's own linter or formatter, as that skill specifies) on every file you created or changed and fix what it reports, then run the narrowest available verification. Your final response states the lint command and its result — a component isn't done until that's reported.
 7. Review the files with `swift-ios:style-review` in after-writing mode: fix every `FAIL`, review again, and stop after two passes. Include its summary in your final response.
 
 ## Ambiguity Policy

@@ -24,11 +24,7 @@ description: >-
 
 Everything else applies to every Swift project regardless of project context.
 
-If `swift-ios:project-context` reports no project context found, use the defaults above and prepend your response with:
-
-> Warning: No project Swift context found - using generic defaults. Add a `## Swift Project Context` section to your project's AGENTS.md to customize. CLAUDE.md is also supported for compatibility.
-
-The canonical wording for this warning is owned by `swift-ios:project-context`; edit it there.
+If the `swift-ios:project-context` report opens with a warning, prepend it to your response. When it says a context file has no `## Swift Project Context` section, read that file and follow its conventions over the defaults above; only when no context file exists do the defaults apply as-is. The warning wording is owned by `swift-ios:project-context`; edit it there.
 
 ---
 
@@ -37,7 +33,7 @@ The canonical wording for this warning is owned by `swift-ios:project-context`; 
 The guide has about 130 rules — more than anyone holds in mind while writing. So it splits them by who checks them:
 
 1. **While writing, apply the rules below.** They are the ones generated Swift most often breaks and a linter cannot fully check. Open a reference file only when a case is not covered here or you are unsure how a rule applies.
-2. **After writing, run the linter** on every file you created or changed, and fix what it reports. It enforces the mechanical rules (formatting, line length, force operators, `final`, abbreviations, emoji) so you do not have to track them.
+2. **After writing, run the linter** on every file you created or changed, and fix what it reports. It enforces the mechanical rules so you do not have to track them — formatting and line length with any linter, plus force operators, `final`, abbreviations, and emoji with this skill's bundled SwiftLint config.
 
 ### Rules to apply while writing
 
@@ -58,15 +54,19 @@ The guide has about 130 rules — more than anyone holds in mind while writing. 
 
 ### Run the linter after writing
 
-```bash
-swiftlint lint --config <this-skill-dir>/assets/.swiftlint.yml <files you created or changed>
-```
+Use the project's own tool when it has one. Check `Tooling Paths` in the `swift-ios:project-context` report:
 
-`<this-skill-dir>` is the directory containing this `SKILL.md` (Claude Code shows it as the skill's base directory). If `swift-ios:project-context` lists a SwiftLint config under `Tooling Paths`, pass that path instead.
+| The project has | Run on the files you created or changed |
+|---|---|
+| A SwiftLint config | `swiftlint lint --config <that path> <files>` |
+| A swift-format config, and no SwiftLint config | `swift-format lint --configuration <that path> <files>` |
+| Neither | `swiftlint lint --config <this-skill-dir>/assets/.swiftlint.yml <files>` |
 
-**Always pass `--config`.** Without it SwiftLint falls back to its default rules, which skip most of this guide — "Found 0 violations" from a run without `--config` proves nothing.
+Don't add this skill's bundled SwiftLint config to a project that lints with swift-format: its rules aren't the team's, so it reports problems nobody enforces. `<this-skill-dir>` is the directory containing this `SKILL.md` (Claude Code shows it as the skill's base directory).
 
-Fix every violation in the files you touched and run it again until it is clean. End your response with the command you ran and its final result. If `swiftlint` is not installed, say so in your response and skip this step — do not install tools without asking.
+**Always pass the config.** Without `--config` / `--configuration` both tools fall back to their default rules — a clean result from a run without it proves nothing.
+
+Fix every violation in the files you touched and run it again until it is clean. End your response with the command you ran and its final result. If the tool is not installed, say so in your response and skip this step — do not install tools without asking.
 
 ## Reviewing Swift or looking up a rule
 

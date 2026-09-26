@@ -408,7 +408,19 @@ def render_report(start: Path) -> str:
     )
 
     lines: list[str] = []
-    if not parsed_contexts:
+    if not parsed_contexts and context_paths:
+        # The project documents itself, just not in this section: defaults may contradict it.
+        unparsed = " and ".join(str(path) for path in context_paths)
+        verb, noun = ("have", "those files") if len(context_paths) > 1 else ("has", "that file")
+        lines.extend(
+            [
+                f"Warning: {unparsed} {verb} no `## Swift Project Context` section - the values below are generic defaults, not this project's.",
+                f"Read {noun} and follow {'their' if len(context_paths) > 1 else 'its'} conventions wherever they differ from these defaults (callback style, type prefix, formatter, design system).",
+                "Add a `## Swift Project Context` section to make them machine-readable; see `references/section-format.md`.",
+                "",
+            ]
+        )
+    elif not parsed_contexts:
         lines.extend(
             [
                 "Warning: No project Swift context found - using generic defaults.",
