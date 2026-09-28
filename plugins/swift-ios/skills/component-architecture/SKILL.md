@@ -31,7 +31,7 @@ If the report opens with a warning, prepend it to your response. When it says a 
 These principles override project conventions when violated. Conventions tell you *what the project does*; foundations tell you *when it's wrong for this specific case*.
 
 **F.1 Views hold display state, not business objects.**
-Views store strings, booleans, colors, and loading flags. When a view stores a model object (User, Listing, Order) and uses it to make decisions — which buttons to show, which copy to render, whether the user can edit — that logic belongs in the ViewModel as a computed `DisplayState` struct.
+Views store strings, booleans, colors, and loading flags. When a view stores a model object (User, Listing, Order) and uses it to make decisions — which buttons to show, which copy to render, whether the user can edit — that logic belongs in the ViewModel as a computed `DisplayState` struct. For a SwiftUI `@Observable` ViewModel, expose those display values as separate stored properties instead: views track each property they read, and a single `DisplayState` — computed or stored — makes every view that reads it redraw when any field changes.
 
 **F.2 Patterns are right-sized to their use case.**
 One optional callback → a closure is simpler than a 5-method delegate. Eight required callbacks → a delegate gives compile-time enforcement that closures cannot. The correct pattern matches the scale and contract of the specific use case, not the project default alone.
@@ -75,13 +75,13 @@ enum CardEvent {
 
 ## Data Binding
 
-Read `ViewModel binding` from project-context, then evaluate fit:
+Read `ViewModel binding` from project-context. A value marked `(default)` means the project hasn't chosen one — pick from `references/data-binding.md` § Defaults for new code instead (for SwiftUI on iOS 17+, that's `@Observable`). Otherwise evaluate the project's choice for fit:
 
 | Convention | Apply | Conflict trigger |
 |---|---|---|
 | `closure` | `var on[State]: ((DisplayState) -> Void)?`; call `bindViewModel()` from `init`/`viewDidLoad` | 3+ async sources updating independently → suggest Combine |
 | `@Published` | Single `@Published var state: DisplayState`; one `sink` + cancellable | Multiple fine-grained `@Published` properties in UIKit → ⚠️ UIKit anti-pattern |
-| `@Observable` | `@Observable` class ViewModel; direct SwiftUI binding, or `withObservationTracking` for UIKit (one-shot — re-register on each change) | Check deployment target — iOS 17+ only |
+| `@Observable` | `@MainActor @Observable` class ViewModel; direct SwiftUI binding, or `withObservationTracking` for UIKit (one-shot — re-register on each change) | Check deployment target — iOS 17+ only |
 | `Rx` | RxSwift `Observable` + `DisposeBag` | — |
 
 → Pattern details, code examples, when-each-fits, anti-pattern signals: `references/data-binding.md`
@@ -127,5 +127,7 @@ Recommended: [what fits better for this specific component]
 - **`swift-ios:project-context`** — always invoke first; supplies layout system, callback style, ViewModel binding, subview lifecycle
 - **`swift-ios:style-guide`** — invoke after architecture decisions; enforces naming, formatting, access control, `[weak self]`, `@MainActor`
 - **`swift-ios:component-builder`** — workflow orchestrator; invokes this skill during codegen
+
+Apple's framework skills (for example `swiftui-specialist` or `uikit-app-modernization`) may load alongside this one. They decide which API to use and how it behaves — correctness, availability, deprecations, performance. This skill decides how the component is structured within the project's conventions. When the two disagree on an API, use the framework skill's choice and fit it into this skill's structure.
 
 If your agent cannot invoke namespaced sibling skills directly, read the sibling skill directory's `SKILL.md` and follow the relevant section inline.

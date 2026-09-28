@@ -97,7 +97,7 @@ Within the macro'd group, order by external mutability — most writable first:
 1. `@Published var` — read-write (e.g., SwiftUI two-way bindings via `$viewModel.x`)
 2. `@Published private(set) var` — read-only externally, set internally
 
-> ⚠️ `@Published` cannot be applied to `let`. The wrapper's setter is what fires `objectWillChange.send()`, so it requires mutable storage; the compiler rejects `@Published let` with *"Property wrapper cannot be applied to a let constant"*. Don't generalize this to all reactive wrappers — `@StateObject` and `@State` can be applied to `let` because they manage identity/storage internally. `@Published` always requires `var`.
+> ⚠️ `@Published` cannot be applied to `let`. The wrapper's setter is what fires `objectWillChange.send()`, so it requires mutable storage; the compiler rejects `@Published let` with *"Property wrapper cannot be applied to a let constant"*. The same holds for every property attribute in this list — `@State`, `@StateObject`, `@Binding` all require `var`. (From the iOS 27 SDK, `@State` is a macro rather than a property wrapper; it still rejects `let`.)
 
 ```swift
 @Published var selectedTab: Tab = .home           // bound from view via `$selectedTab`
@@ -152,11 +152,17 @@ Multiple `init`s, subscripts, or same-base-name methods appear consecutively wit
 
 Extract view-setup into dedicated methods rather than writing all configuration inline in `init` or `viewDidLoad`.
 
-**One-time setup** — call from `init` (preferred) or `viewDidLoad` only once:
+**One-time setup** — call once, from `init(frame:)` in a `UIView` or from `viewDidLoad` in a `UIViewController`. Don't touch a view controller's `view` in `init`: that forces the view to load before the controller is presented.
 - `setupViews()` — add and configure subviews.
 - `setupConstraints()` — activate Auto Layout constraints.
 
 ```swift
+// MARK: - Constants
+
+private enum Constant {
+    static let titleTopInset: CGFloat = 16
+}
+
 // MARK: - Subviews
 
 private let titleLabel: UILabel = {
@@ -165,10 +171,10 @@ private let titleLabel: UILabel = {
     return label
 }()
 
-// MARK: - Initializers
+// MARK: - UIViewController
 
-init() {
-    super.init(nibName: nil, bundle: nil)
+override func viewDidLoad() {
+    super.viewDidLoad()
     setupViews()
     setupConstraints()
 }
@@ -181,13 +187,19 @@ private func setupViews() {
 }
 
 private func setupConstraints() {
+    let safeArea = view.safeAreaLayoutGuide
     NSLayoutConstraint.activate([
-        titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 16),
-        titleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-        titleLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+        titleLabel.topAnchor.constraint(
+            equalTo: safeArea.topAnchor,
+            constant: Constant.titleTopInset
+        ),
+        titleLabel.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor),
+        titleLabel.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor),
     ])
 }
 ```
+
+Pin a screen's content to `safeAreaLayoutGuide`, not to `view`'s edges, so it clears the status bar, navigation bar, and home indicator. Pin to the superview's edges only for backgrounds meant to extend under the bars, or for a component inside another view.
 
 Single-view configuration that fits in `init` doesn't need a separate `setupViews()` call — only extract when multiple subviews need setup or when configuration can't run at init time.
 
@@ -210,3 +222,7 @@ Delete:
 - `// TODO:` comments left in production code.
 - Commented-out code.
 - Unused imports.
+
+Two things look like dead code but aren't:
+- **A migration TODO** that can't be resolved in this change — for example a hardware or screen assumption with no safe replacement yet. It stays if it says why the change is needed, what the replacement looks like, and any lifecycle or threading concern, on its own line above the code. A bare `// TODO: fix` is still dead code.
+- **A deprecated forwarding wrapper** — the old method kept with `@available(*, deprecated, message:)` and forwarding to its replacement, so callers not yet migrated get a warning that leads them to the new API. Keep it even if nothing in the diff calls it.

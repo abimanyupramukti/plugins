@@ -4,32 +4,33 @@ Architecture patterns specific to SwiftUI components. Read this when designing o
 
 ## Before applying any version-gated pattern
 
-Several patterns below are conditional on the project's iOS deployment target — `@Observable` (iOS 17+), `NavigationStack` (iOS 16+, `NavigationView` deprecated), `#Preview` macro (iOS 17+ / Xcode 15+), `UIButton.Configuration` / `configurationUpdateHandler` (iOS 15+). **Read `Deployment target` from `swift-ios:project-context`** before recommending any of them. The value is auto-discovered from `Package.swift` / `*.pbxproj`, so it reflects the build floor, not your assumption. When the resolved target is below the requirement, fall back to the older alternative listed in the comparison tables below and do not silently produce code that won't compile.
+Several patterns below are conditional on the project's iOS deployment target — `@Observable` (iOS 17+), `NavigationStack` / `NavigationSplitView` (iOS 16+; `NavigationView` is soft-deprecated, so the compiler doesn't warn), `#Preview` macro (iOS 17+ / Xcode 15+), `UIButton.Configuration` / `configurationUpdateHandler` (iOS 15+), `registerForTraitChanges` (iOS 17+; below that, override `traitCollectionDidChange(_:)`). **Read `Deployment target` from `swift-ios:project-context`** before recommending any of them. The value is auto-discovered from `Package.swift` / `*.pbxproj`, so it reflects the build floor, not your assumption. When the resolved target is below the requirement, fall back to the older alternative listed in the comparison tables below and do not silently produce code that won't compile.
 
 ---
 
 ## View Extraction
 
-Split a view into sub-views when any of these apply:
+A view is SwiftUI's unit of redraw: when data changes, SwiftUI re-runs the `body` of the smallest view that read it. So splitting is a performance decision, not only a readability one.
 
-- The `body` exceeds ~40 lines and has clearly distinct visual sections
-- A visual section is reused in 2+ places
-- A section has independent state that doesn't need to propagate to siblings
-- Extracting improves naming — a sub-view with a clear name is better documentation than a comment
+**When a view has distinct sections** — header, list, footer; sidebar and main; content and counter — make each section its own `struct` conforming to `View`, whatever the body's length. Pass each one only the data it reads, so a change to one section's data redraws only that section.
 
-**Do not extract** just to reduce line count. A `Text` + `Image` that only appear together once don't need a named sub-view.
+**Never factor a section as a `private var header: some View` computed property or a `@ViewBuilder` helper method.** Those run as part of the parent's `body`, so every change the parent sees redraws them too.
+
+**Don't split below the section level.** A `Text` + `Image` that only appear together once don't need a named sub-view.
 
 ```swift
-// Before — one monolith body
+// ❌ — sections as computed properties redraw with the parent
 var body: some View {
     VStack {
-        // 20 lines of header
-        // 30 lines of content
-        // 15 lines of footer
+        header
+        content
+        footer
     }
 }
 
-// After — meaningful decomposition
+private var header: some View { ... }
+
+// ✅ — each section is a View with narrow inputs
 var body: some View {
     VStack {
         HeaderView(title: title, subtitle: subtitle)
@@ -47,12 +48,12 @@ var body: some View {
 |---|---|
 | `@State` | Local UI state owned by this view — not shared, not persisted |
 | `@Binding` | State owned by a parent view, passed down for mutation |
-| `@StateObject` | ViewModel owned by this view — created once, lives with the view |
-| `@ObservedObject` | ViewModel injected from outside — this view observes but does not own |
-| `@Observable` (iOS 17+) | ViewModel using the `@Observable` macro — use `@State` or `@Bindable` |
+| `@Observable` (iOS 17+) | ViewModel using the `@Observable` macro — own it with `@State`; receive it as a plain `let` or `@Bindable` |
+| `@StateObject` (`ObservableObject`, iOS 13–16) | ViewModel owned by this view — created once, lives with the view. Only for `ObservableObject` types |
+| `@ObservedObject` (`ObservableObject`, iOS 13–16) | ViewModel injected from outside — this view observes but does not own. Only for `ObservableObject` types |
 | `@Environment` | Values injected from the SwiftUI environment (dismiss, colorScheme, etc.) |
 
-**Ownership matters**: a `@State` that needs to outlive its view or be shared with siblings should be lifted to the parent as `@Binding`, or moved to a ViewModel.
+**Ownership matters**: a `@State` *value* that needs to outlive its view or be shared with siblings should be lifted to the parent and passed down as `@Binding`, or moved to a ViewModel. A `@State` holding an `@Observable` *object* is already shareable: pass the reference down as a `let` (or `@Bindable`), or put it in the environment with `.environment(model)` for a deep subtree.
 
 ---
 
@@ -106,7 +107,7 @@ The type-vs-per-method rule is owned by `swift-ios:style-guide → references/08
 
 ## Navigation
 
-Prefer `NavigationStack` over `NavigationView` (deprecated in iOS 16+):
+Use `NavigationStack` for a single column of pushed screens, or `NavigationSplitView` for sidebar/detail layouts (both iOS 16+). `NavigationView` is soft-deprecated: it compiles without a warning, so nothing but review catches it. Never write it in new code on iOS 16+; below iOS 16 it is the only option.
 
 ```swift
 // ✅
@@ -115,7 +116,7 @@ NavigationStack {
         .navigationTitle("Title")
 }
 
-// ❌ Deprecated
+// ❌ Soft-deprecated
 NavigationView {
     ContentView()
 }
@@ -177,11 +178,13 @@ struct CardView_Previews: PreviewProvider {
 |---|---|
 | `UIViewRepresentable` for a new component with no UIKit dependency | `⚠️` — write in SwiftUI natively |
 | `@Observable` with deployment target below iOS 17 | `🚫` — use `ObservableObject` instead |
-| `NavigationView` in new code | `ℹ️` — prefer `NavigationStack` |
+| `NavigationView` in new code, deployment target iOS 16+ | `🚫` — use `NavigationStack` or `NavigationSplitView` |
+| Distinct view sections as `private var …: some View` or `@ViewBuilder` helpers | `⚠️` — one `View` struct per section |
 | Chain of `NavigationLink`s for a multi-step or deep-linkable flow | `ℹ️` — bind `NavigationPath` to the stack |
 | `PreviewProvider` in new code targeting iOS 17+ | `ℹ️` — use `#Preview` macro |
 | ViewModel annotated `@MainActor` per-method instead of per-type | `ℹ️` — annotate the type |
-| `@State` holding a reference type that needs sharing | `⚠️` — lift to parent as `@Binding` or move to ViewModel |
+| `@State` value that siblings need | `⚠️` — lift to parent and pass down as `@Binding`, or move to ViewModel |
+| `@State` holding an `@Observable` object, lifted to a `@Binding` to share it | `ℹ️` — pass the reference down, or use `.environment(model)` |
 
 ---
 

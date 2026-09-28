@@ -102,6 +102,8 @@ public struct <PREFIX>[Name]View: View {
 
 `public struct` for shared or design-system components. `internal struct` for feature-local views.
 
+**User-facing text inputs** — type text the view displays by where it comes from. Fixed UI copy the app ships (a button label, a screen title) is `LocalizedStringResource`, so `Text(title)` looks it up in the string catalog. Runtime data (a listing name from the API, a user's name) is `String`, shown with `Text(verbatim:)` or `Text(title)`. A `String` passed to `Text` is never localized, so typing fixed copy as `String` silently ships it untranslated. The shell's `title: String` above is for runtime data.
+
 ---
 
 ## Constants organization (UIKit)
@@ -112,9 +114,11 @@ public struct <PREFIX>[Name]View: View {
 |---|---|
 | Colors, image names | **Always** — design-system values with no other home |
 | Fonts | **Always** — store the **full font object** (weight + size together), never just the size. `static let titleFont: UIFont = DesignSystem.demiBold(16)`, not `static let titleFontSize: CGFloat = 16`. Changing weight is a one-line diff. |
-| Non-localizable static strings | **Always** — reuse identifiers, date format patterns, separator strings |
-| Layout values used in 2+ places | **When reused** — naming prevents hunting when a value changes |
-| Layout value used exactly once | **Inline is fine** — a named constant adds boilerplate with no benefit |
+| Non-localizable static strings | **Always** — reuse identifiers, accessibility identifiers, notification names |
+| Layout values — spacing, sizes, radii, durations, line counts | **Always**, even when used once — only `0` and `1` stay inline (`swift-ios:style-guide` rule 5, §5.7) |
+| Font sizes | **Never as a number** — use a text style or the design-system font (see Fonts above) |
+| Bar and home-indicator offsets (`20`, `44`, `64`, `88`, `34`, …) | **Never** — constrain to the safe area instead |
+| Date format patterns, list separators for display | **Never** — use format styles (`date.formatted(...)`, `items.formatted()`) or `setLocalizedDateFormatFromTemplate(_:)`, which follow the user's locale |
 | Localized strings, model/API values | **Never** |
 
 **Semantic naming**: the name describes *what* the value represents, not *where* it structurally sits.
@@ -123,23 +127,30 @@ public struct <PREFIX>[Name]View: View {
 
 If the same numeric value serves two unrelated layout roles, split into two named constants even if identical — they are independent design decisions that may diverge.
 
-**Single-use layout values belong inline, not in Constant.** The enum is a quick-change surface for design tokens (fonts, colors, strings) and reused values — not a dumping ground for every literal. Extracting a single-use inset or spacing into a named constant adds an indirection layer with no benefit: there's nothing to "quick-change" when only one line uses it.
+**Single-use layout values go in Constant too.** A semantic name says what the number is for, and keeps every design decision in the component in one place to change — even the ones used once.
 
 ```swift
-// ✅ — single-use layout values inlined at point of use
-contentStack.snp.makeConstraints { make in
-    make.top.bottom.equalToSuperview().inset(2)
-    make.leading.trailing.equalToSuperview().inset(3)
-}
-iconImageView.snp.makeConstraints { make in
-    make.size.equalTo(8)
+// ✅ — every layout value named by what it's for
+private enum Constant {
+    static let contentVerticalInset: CGFloat = 2
+    static let contentHorizontalInset: CGFloat = 3
+    static let iconSize: CGFloat = 8
 }
 
-// ❌ — extracting single-use layout values adds boilerplate with no benefit
+contentStack.snp.makeConstraints { make in
+    make.top.bottom.equalToSuperview().inset(Constant.contentVerticalInset)
+    make.leading.trailing.equalToSuperview().inset(Constant.contentHorizontalInset)
+}
+iconImageView.snp.makeConstraints { make in
+    make.size.equalTo(Constant.iconSize)
+}
+
+// ❌ — unnamed literals, and names that say where instead of what
+contentStack.snp.makeConstraints { make in
+    make.top.bottom.equalToSuperview().inset(2)
+}
 private enum Constant {
     static let verticalPadding: CGFloat = 2
-    static let horizontalPadding: CGFloat = 3
-    static let iconSize: CGFloat = 8
 }
 ```
 

@@ -14,7 +14,7 @@ This appendix preserves the conflict-resolution rationale so future maintainers 
 | Constants casing | `UpperCamelCase` (legacy) / `lowerCamelCase` (modern) | `lowerCamelCase` | `lowerCamelCase` | **`lowerCamelCase`** |
 | `Void` return in `func` | "use `Void` not `()`" (silent on omission) | omit `-> Void` | — | **omit** (user choice; matches stdlib) |
 | `Void` in closure types | `-> Void` | `-> Void` | — | **`-> Void`** (consensus) |
-| Force operators (`!`, `try!`, `as!`) | forbidden | exceptions for IBOutlet, ObjC, tests, literal regex | — | **`@IBOutlet` only; tests use `XCTUnwrap`/throwing methods** (user choice; stricter than any source) |
+| Force operators (`!`, `try!`, `as!`) | forbidden | exceptions for IBOutlet, ObjC, tests, literal regex | — | **`@IBOutlet` only; tests use `#require` or `XCTUnwrap` and throwing test functions** (user choice; stricter than any source) |
 | Switch case body | same line | next line | — | **hybrid: same-line for trivial, next-line for non-trivial** (user choice) |
 | Multiple closures | last trails | none trail; all labeled | — | **Swift 5.3+ multiple-trailing** (user choice; modernizes both) |
 | One variable per `let`/`var` | "shared context OK" | strict one-per | — | **strict one-per** (modern norm; matches `swift-format`) |
@@ -26,6 +26,9 @@ This appendix preserves the conflict-resolution rationale so future maintainers 
 | MARK ordering | specific list | "use MARKs" | — | **RMR's specific list** (gives unambiguous guidance) |
 | `[weak self]` discipline | required in every escaping closure | — | — | **required** (RMR's rule adopted) |
 | Default to `struct` vs `class` | default `struct` | — | — | **default `struct`** (RMR's rule adopted) |
+| Swift Testing test names | — | `lowerCamelCase` | sentence-case raw identifier for multi-word names | **Apple's** — raw identifier for multi-word `@Test` names only; everything else stays `lowerCamelCase` (user choice) |
+| Numeric literals | — | — | inline in examples | **`private enum Constant`; only `0` and `1` inline** (user choice), except font sizes (text styles or design-system fonts) and bar/home-indicator offsets (safe area), which Apple says shouldn't be fixed numbers |
+| SwiftUI view extraction | — | — | a `View` struct per distinct section, never computed `some View` properties | **Apple's** (user choice) — see `component-architecture` `swiftui-patterns.md` |
 
 ## Appendix B: Intentionally-out-of-scope
 

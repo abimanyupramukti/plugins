@@ -6,6 +6,7 @@
 
 - `UpperCamelCase` for types and protocols.
 - `lowerCamelCase` for everything else: variables, functions, properties, enum cases, global constants.
+- **Exception — Swift Testing test names.** Drop XCTest's `test` prefix; `@Test` marks the function. A single-word name stays `lowerCamelCase` (`func ignition()`). A multi-word name that reads like a sentence is a sentence-case raw identifier: ``func `Engine does not stall`()``. Raw identifiers are for `@Test` functions only. The bundled SwiftLint config exempts names containing a space from `identifier_name` for this reason.
 - Apply uniform casing to acronyms — they're either *all* uppercase or *all* lowercase, never mixed: `userSMTPServer` or `userSmtpServer`, never `userSMTPserver`. Lowercased in the middle: `utf8Bytes`. Uppercased at the start of a type: `URLSession`.
 
 ```swift

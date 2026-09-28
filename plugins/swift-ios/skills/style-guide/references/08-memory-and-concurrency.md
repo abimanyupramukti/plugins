@@ -137,22 +137,35 @@ final class <PREFIX>SearchViewModel {
 }
 ```
 
+This applies to types you own whose members all touch UI state. When a type conforms to a protocol whose requirements are `nonisolated` — an `AppIntent`'s `perform()`, for example — don't isolate the type; annotate the one method that needs the main actor (`@MainActor func perform() async throws -> some IntentResult`).
+
 Under Swift 6 strict concurrency, type-level `@MainActor` is also what lets the compiler prove that stored properties of reference types are safe to mutate without `Sendable` annotation on the value types they hold.
 
-## 13.3 `Task { @MainActor in ... }` for trailing UI updates inside non-isolated functions
+## 13.3 Hop to the main actor explicitly for UI updates
 
-When you must launch a UI update from a non-isolated context (e.g., a delegate callback that's *not* main-isolated), wrap the work in a `Task { @MainActor in ... }` block rather than dispatching via `DispatchQueue.main.async`.
+How you hop depends on whether the caller is already `async`.
+
+**From an `async` function**, await the hop so it stays in order with the rest of the function: call a `@MainActor` method (§13.1), or wrap the work in `await MainActor.run { ... }`.
+
+```swift
+// ✅ — inside an async, non-isolated function
+let items = await service.fetchItems()
+await applySnapshot(items)        // applySnapshot is @MainActor
+```
+
+**From a synchronous, non-isolated context** (e.g., a delegate callback that's *not* main-isolated), you can't `await`, so launch a `Task { @MainActor in ... }` rather than dispatching via `DispatchQueue.main.async`. The `Task` escapes, so it takes `[weak self]` like any escaping closure (§12.2).
 
 ```swift
 // ✅
-Task { @MainActor in
-    self.label.text = "Done"
+Task { @MainActor [weak self] in
+    guard let self else { return }
+    label.text = "Done"
 }
 
-// ❌ — pre-async/await idiom; loses structured-concurrency cancellation
+// ❌ — pre-async/await idiom; no actor isolation the compiler can check
 DispatchQueue.main.async {
     self.label.text = "Done"
 }
 ```
 
-The `Task` form participates in structured cancellation and inherits priority from the surrounding context.
+`Task { }` is *unstructured*: it isn't cancelled when the caller is, and nothing awaits it. It does inherit priority and task-local values from the context that creates it. Don't use it from an `async` function just to reach the main actor — that loses ordering with the code after it.
