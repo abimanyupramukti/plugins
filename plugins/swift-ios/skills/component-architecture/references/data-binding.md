@@ -106,8 +106,8 @@ final class BadViewModel {
 }
 // → 4 separate sink subscriptions in viewDidLoad, 4 cancellables,
 //   partial-state renders when isLoading fires before items updates.
-//   This is a SwiftUI pattern — SwiftUI's diffing engine handles it;
-//   UIKit does not.
+//   SwiftUI tolerates this shape because it re-renders the whole
+//   observing view on any change; UIKit has no such safety net.
 ```
 
 ---
@@ -115,9 +115,10 @@ final class BadViewModel {
 ### 3. `@Observable` macro (iOS 17+)
 
 ```swift
+@MainActor
 @Observable
 final class <PREFIX>[Name]ViewModel {
-    var title: String = ""
+    var title: String = ""  // runtime data (e.g. from the API); fixed UI copy would be LocalizedStringResource
     var isLoading: Bool = false
     var items: [Item] = []
 }
@@ -132,9 +133,11 @@ struct <PREFIX>[Name]View: View {
 }
 ```
 
+Mark the class `@MainActor` (§13.2 of `swift-ios:style-guide`'s `08-memory-and-concurrency.md`): views read it on the main actor, so without the annotation a background write can race a view's read. The exception is a project whose default actor isolation is already the main actor (`SWIFT_DEFAULT_ACTOR_ISOLATION`).
+
 **Fits when:**
 - SwiftUI project targeting iOS 17+
-- Fine-grained property observation is actually desired (SwiftUI's rendering correctly handles it)
+- Fine-grained property observation is actually desired — each view redraws only when a property it read changes
 - You want to move away from `ObservableObject` / `@Published` boilerplate
 
 **Breaks down when:**
@@ -190,7 +193,7 @@ viewModel.statePublisher
 
 ---
 
-### 5. `ObservableObject` + `@Published` (SwiftUI, iOS 13+)
+### 5. `ObservableObject` + `@Published` (SwiftUI, iOS 13–16)
 
 ```swift
 final class <PREFIX>[Name]ViewModel: ObservableObject {
@@ -211,11 +214,11 @@ struct <PREFIX>[Name]View: View {
 }
 ```
 
-Fine-grained `@Published` is appropriate *in SwiftUI* because SwiftUI's diffing engine tracks which properties each view reads and re-renders only affected views. This is the intended use; avoid in UIKit (see anti-pattern above).
+Multiple `@Published` properties are the normal shape *in SwiftUI*, but they don't give fine-grained updates: any `@Published` change fires the object's `objectWillChange`, and every view observing the object re-renders, whichever property it read. Per-property tracking is what `@Observable` adds. Avoid this shape in UIKit (see anti-pattern above).
 
 **Fits when:**
-- SwiftUI app targeting iOS 13+
-- Different views observe different subsets of ViewModel properties (fine-grained tracking pays off)
+- SwiftUI app targeting iOS 13–16, where `@Observable` isn't available
+- The ViewModel is observed by one view or a small subtree, so whole-object re-renders stay cheap
 
 **Prefer `@Observable` if targeting iOS 17+** — it has better performance and less boilerplate.
 
@@ -231,7 +234,7 @@ Fine-grained `@Published` is appropriate *in SwiftUI* because SwiftUI's diffing 
 | UIKit, avoid Combine dependency | Closure-based VM |
 | UIKit, unidirectional flow wanted | Single `@Published` state |
 | SwiftUI, iOS 17+ | `@Observable` |
-| SwiftUI, iOS 13+ | `ObservableObject` + `@Published` |
+| SwiftUI, iOS 13–16 | `ObservableObject` + `@Published` |
 | Fine-grained `@Published` in UIKit | ⚠️ Anti-pattern — use single-state `@Published` or closure-based instead |
 
 ---
@@ -244,4 +247,4 @@ Fine-grained `@Published` is appropriate *in SwiftUI* because SwiftUI's diffing 
 | 3+ async sources updating at different rates | `closure` | `⚠️` — suggest Combine (`CombineLatest`) |
 | `@Observable` with deployment target below iOS 17 | `@Observable` | `🚫` — incompatible; use `ObservableObject` instead |
 | Multiple objects observing the same ViewModel | `closure` | `⚠️` — closures support one subscriber; suggest `@Published` or Combine |
-| Closure-based in SwiftUI context | `closure` | `ℹ️` — SwiftUI works better with `@Observable` or `@Published` |
+| Closure-based in SwiftUI context | `closure` | `ℹ️` — SwiftUI works better with `@Observable` (iOS 17+), or `ObservableObject` + `@Published` below that |

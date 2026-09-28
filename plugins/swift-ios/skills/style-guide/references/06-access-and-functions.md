@@ -106,13 +106,13 @@ If you're tempted to write a new free function, look hard for a type that should
 
 ```swift
 // ✅
-extension Double {
-    var priceString: String { String(format: "$%.2f", self) }
+extension String {
+    var isBlank: Bool { allSatisfy(\.isWhitespace) }
 }
 
 // ❌
-func formatPrice(_ price: Double) -> String {
-    String(format: "$%.2f", price)
+func isBlank(_ string: String) -> Bool {
+    string.allSatisfy(\.isWhitespace)
 }
 ```
 

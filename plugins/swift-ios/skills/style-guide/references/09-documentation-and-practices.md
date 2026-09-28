@@ -140,11 +140,11 @@ func parse(_ input: String) -> AST? { ... }
 
 ## 15.4 No `try!` anywhere
 
-`try!` is `try` plus `fatalError`. Forbidden in production code (use `do/catch`). In tests, write the test method `throws` and use plain `try`, optionally combined with `XCTUnwrap`. See §6.1 for the full force-operator policy.
+`try!` is `try` plus `fatalError`. Forbidden in production code (use `do/catch`). In tests, write the test function `throws` and use plain `try`, optionally combined with `#require` (Swift Testing) or `XCTUnwrap` (XCTest). See §6.1 for the full force-operator policy.
 
 ## 15.5 No `as!` anywhere
 
-Force-cast is forbidden. Use `as?` with optional binding (`if let x = value as? Type`) or, in tests, `try XCTUnwrap(value as? Type)`. See §6.1.
+Force-cast is forbidden. Use `as?` with optional binding (`if let x = value as? Type`) or, in tests, `try #require(value as? Type)` (Swift Testing) or `try XCTUnwrap(value as? Type)` (XCTest). See §6.1.
 
 ## 15.6 Don't use `init` of `ExpressibleBy*Literal` directly
 

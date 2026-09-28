@@ -111,7 +111,7 @@ A straightforward project — no custom prefix, stock indentation and line lengt
 
 ### Conventions
 - Use dependency injection via initializer — avoid singletons.
-- All async work must be done on background queues; update UI only on `DispatchQueue.main`.
+- All async work must be done off the main actor; update UI only from `@MainActor` code.
 ```
 
 **Key differences from the 99.co example:**

@@ -158,10 +158,12 @@ The force operators `!`, `try!`, and `as!` are **forbidden** everywhere except:
 
 **In production code**, use optional binding (`if let`, `guard let`), optional chaining, `do/catch`, or `as?` — never force operators.
 
-**In test code**, use safer alternatives even though `XCTest` allows force operators:
-- Optional unwrap: use `try XCTUnwrap(value)` instead of `value!`.
-- Throwing call: write the test method `throws` and use plain `try`, instead of `try!`.
-- Type cast: use `try XCTUnwrap(value as? Type)` instead of `value as! Type`.
+**In test code**, use safer alternatives even though the test frameworks allow force operators:
+- Optional unwrap: `try #require(value)` in Swift Testing, `try XCTUnwrap(value)` in XCTest — instead of `value!`.
+- Throwing call: write the test function `throws` and use plain `try`, instead of `try!`.
+- Type cast: `try #require(value as? Type)` in Swift Testing, `try XCTUnwrap(value as? Type)` in XCTest — instead of `value as! Type`.
+
+Use Swift Testing for new tests. In a file that is still XCTest, keep XCTest's API; a file can hold both during migration.
 
 ```swift
 // ✅ IBOutlet — the only allowed force operator in production
@@ -190,7 +192,15 @@ if let nav = parent as? UINavigationController {
     nav.pushViewController(detail, animated: true)
 }
 
-// ✅ Tests — XCTUnwrap and throwing test methods
+// ✅ Tests (Swift Testing) — #require and throwing test functions
+@Test
+func `Loaded admin has administrator role`() throws {
+    let user = try #require(loadUser())
+    let admin = try #require(user as? AdminUser)
+    #expect(admin.role == .administrator)
+}
+
+// ✅ Tests (XCTest) — XCTUnwrap and throwing test methods
 func testLoadUser() throws {
     let user = try XCTUnwrap(loadUser())
     let admin = try XCTUnwrap(user as? AdminUser)
@@ -210,23 +220,35 @@ let nav = parent as! UINavigationController
 
 `T!` properties are inherently unsafe — every access is an implicit force-unwrap that crashes on nil. Permitted **only** for `@IBOutlet` properties (the same structural exception as §6.1).
 
-**For test properties** that are set up in `setUp()` and used across test methods: declare as optional `T?` and use `try XCTUnwrap(property)` at the start of each test, or set up the value as a local and pass it to helper methods. Do not declare test fixtures as `T!`.
+**For test fixtures** used across test functions, never declare them as `T!`:
+- **Swift Testing**: make the suite a `struct` and the fixture a non-optional `let`, initialized in place or in `init()` (which can be `async throws`). Swift Testing creates a fresh suite instance for every test, so this replaces `setUp()`. Use a `final class` or an `actor` only when you need `deinit` for teardown.
+- **XCTest**: declare the fixture as optional `T?`, set it in `setUp()`, and unwrap it with `try XCTUnwrap(property)` at the start of each test — or set up the value as a local and pass it to helper methods.
 
-**For ObjC bridging** where an old API has no nullability annotation and returns a notionally non-null value: still use `T?` and `guard let` or `XCTUnwrap`. The cost is one extra unwrap per call site; the safety win is real.
+**For ObjC bridging** where an old API has no nullability annotation and returns a notionally non-null value: still use `T?` and `guard let` (or `#require` / `XCTUnwrap` in tests). The cost is one extra unwrap per call site; the safety win is real.
 
 ```swift
 // ✅ — only acceptable use
 @IBOutlet weak var titleLabel: UILabel!
 
 // ❌ — test fixture as IUO
-class FooTests: XCTestCase {
+final class FooTests: XCTestCase {
     private var subject: Foo!
     override func setUp() { subject = Foo() }
     func testBar() { subject.bar() }
 }
 
-// ✅ — test fixture as optional, unwrap per test
-class FooTests: XCTestCase {
+// ✅ Swift Testing — non-optional fixture, one suite instance per test
+struct FooTests {
+    private let subject = Foo()
+
+    @Test
+    func bar() {
+        subject.bar()
+    }
+}
+
+// ✅ XCTest — fixture as optional, unwrap per test
+final class FooTests: XCTestCase {
     private var subject: Foo?
     override func setUp() { subject = Foo() }
     func testBar() throws {

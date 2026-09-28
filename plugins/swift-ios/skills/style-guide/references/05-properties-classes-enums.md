@@ -106,6 +106,8 @@ The same applies to methods and properties in non-final classes — mark them `f
 
 For `struct`s, if you don't need a `public` initializer, let the synthesized memberwise initializer stand. Don't write a redundant explicit one.
 
+**Exception — SwiftUI views with `@State` on the iOS 27 SDK.** `@State` became a macro, and the compiler no longer synthesizes the *private* memberwise initializer for a view with `@State` whose memberwise-init members are all `private`. Write that initializer explicitly; it isn't redundant.
+
 ## 8.4 Initializer parameter naming
 
 Initializer parameters whose values flow directly into stored properties should share the property name. Use explicit `self.` to disambiguate the assignment.

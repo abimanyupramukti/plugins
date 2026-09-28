@@ -40,8 +40,8 @@ The guide has about 130 rules — more than anyone holds in mind while writing. 
 1. **`[weak self]` in every escaping closure** — UIAction handlers, `sink`, completion handlers, dispatch blocks, stored `on…` callbacks, and `Task` inside a class. Non-escaping closures (`map`, `forEach`, a lazy subview's initializer) don't need it. §12.2–12.3
 2. **Most restrictive access that works** — subviews, helpers, and internal state are `private`; expose only display inputs and event callbacks. §9.1
 3. **`struct` by default; `final class`** only when you need reference semantics or subclass a framework type. §8.1–8.2
-4. **No `!`, `try!`, or `as!`** — except `@IBOutlet`; tests use `XCTUnwrap`. §6.1
-5. **Numbers go in the type's `private enum Constant`** with semantic names — spacing, sizes, radii, durations, line counts. Only `0` and `1` stay inline. This includes SwiftUI modifier arguments: `VStack(spacing: Constant.rowSpacing)`, not `VStack(spacing: 16)`. §5.7
+4. **No `!`, `try!`, or `as!`** — except `@IBOutlet`; tests use `try #require` (Swift Testing) or `try XCTUnwrap` (XCTest). §6.1
+5. **Numbers go in the type's `private enum Constant`** with semantic names — spacing, sizes, radii, durations, line counts. Only `0` and `1` stay inline. This includes SwiftUI modifier arguments: `VStack(spacing: Constant.rowSpacing)`, not `VStack(spacing: 16)`. Two kinds of number don't get a name, because they shouldn't be fixed numbers at all: a font size becomes a text style (`.body`, `.headline`) or the design-system font, and a status-bar, navigation-bar, tab-bar, or home-indicator offset (`20`, `44`, `64`, `88`, `34`, `49`, `83`) becomes a constraint to the safe area. §5.7
 6. **MARK sections in this order**, skipping empty ones: Types, Constants, Subviews, Public Callbacks, Public Properties, Private Properties, Initializers, `<Superclass>`, Public Methods, IBAction, Private Methods. §3.4
 7. **Each protocol conformance in its own extension** with a matching `// MARK: - <Protocol>` — not on the type declaration. §3.6
 8. **`@MainActor` on the type** for ViewModels, view controllers, and coordinators; on the method for UI updates from async code. §13.1–13.2
@@ -50,7 +50,7 @@ The guide has about 130 rules — more than anyone holds in mind while writing. 
 11. **Names read clearly at the call site** — `<PREFIX>` on types, booleans as assertions (`isEnabled`, `hasUnread`), no abbreviations (`button`, not `btn`). §2.3, §2.5, §2.12–2.13
 12. **`Optional` for absence** — never `-1`, `Int.max`, or `""` to mean "not found" or "no value". §15.2
 13. **`let` unless the value is mutated.** §5.2
-14. **No dead or commented-out code; doc comments only where the name and signature can't say it.** §3.10, F.3
+14. **No dead or commented-out code; doc comments only where the name and signature can't say it.** A migration TODO that says why, what replaces it, and any threading concern isn't dead code, and neither is a deprecated wrapper that forwards to its replacement. §3.10, F.3
 
 ### Run the linter after writing
 
@@ -66,7 +66,7 @@ Don't add this skill's bundled SwiftLint config to a project that lints with swi
 
 **Always pass the config.** Without `--config` / `--configuration` both tools fall back to their default rules — a clean result from a run without it proves nothing.
 
-Fix every violation in the files you touched and run it again until it is clean. End your response with the command you ran and its final result. If the tool is not installed, say so in your response and skip this step — do not install tools without asking.
+Fix every violation on lines you wrote or changed, and run it again until those lines are clean. Leave violations that were already in the file on lines you didn't touch — fixing them turns a focused change into a reformat that reviewers can't read. End your response with the command you ran and its final result. If the tool is not installed, say so in your response and skip this step — do not install tools without asking.
 
 ## Reviewing Swift or looking up a rule
 
@@ -107,6 +107,10 @@ Write code that explains itself through naming, structure, and types. A doc comm
 ### F.4 Code must compile without warnings
 
 Warnings are errors held back by a deadline. Either fix the underlying issue or, if a deprecation is genuinely unavoidable, isolate and comment it.
+
+One kind of warning is intended: when a migration keeps an old method as an `@available(*, deprecated, message:)` wrapper that forwards to its replacement, every caller not yet migrated gets a warning that points it at the new API. Migrate the callers that are in scope; don't delete the wrapper or suppress the warning for the rest.
+
+Soft-deprecated SwiftUI APIs (`NavigationView`, `cornerRadius(_:)`, `navigationBarTitle(_:)`, `alert(isPresented:content:)`, and others Apple marks with a placeholder deprecation version) produce **no** warning, so this foundation can't catch them. Don't write them in new code.
 
 ### F.5 Fail at compile time, not runtime
 
@@ -190,3 +194,7 @@ Only surface these when the user is configuring tooling — do not paste config 
 ## Sibling skill
 
 For creating new UIKit/SwiftUI components (views, screens, cells), use the `swift-ios:component-builder` skill — it handles architecture, design-to-code translation, and component generation. This skill (`swift-ios:style-guide`) handles style enforcement only.
+
+## When a framework skill also applies
+
+Apple's framework skills (for example `swiftui-specialist` or `uikit-app-modernization`) may load alongside this one. They decide *which API* to call and *how it behaves* — correctness, availability, deprecations, performance. This skill decides *how the code is written* — naming, MARK order, `Constant`, access control, `[weak self]`. When the two seem to disagree, apply the framework skill's API choice and write it in this skill's style.

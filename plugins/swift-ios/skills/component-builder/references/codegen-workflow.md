@@ -28,7 +28,7 @@ Use this order:
 4. SwiftUI for SwiftUI-first projects or iOS 17+ greenfield UI.
 5. UIKit for hybrid or UIKit-primary apps.
 
-Gate `@Observable`, `NavigationStack`, `#Preview`, and modern UIKit configuration APIs against the deployment target reported by `project-context`.
+Gate `@Observable`, `NavigationStack`, `#Preview`, `registerForTraitChanges`, and modern UIKit configuration APIs against the deployment target reported by `project-context`. The version floors and fallbacks are listed at the top of `swift-ios:component-architecture`'s `references/swiftui-patterns.md`.
 
 ## Implementation Checklist
 
@@ -39,7 +39,7 @@ Gate `@Observable`, `NavigationStack`, `#Preview`, and modern UIKit configuratio
 - Keep public API small: display properties in, explicit events out.
 - Implement all states in the spec, including empty/error/loading when applicable.
 - Add accessibility labels for icon-only controls and preserve minimum tap targets.
-- Keep raw numeric constants local to layout unless they are reused or represent design tokens.
+- Put layout numbers in the type's `private enum Constant`, even single-use ones — only `0` and `1` stay inline (`swift-ios:style-guide` rule 5). Font sizes become text styles or design-system fonts, and bar or home-indicator offsets become safe-area constraints, not constants.
 - For nesting constants into a sub-enum by scope, follow the rule owned by `swift-ios:style-guide → references/04-types-and-optionals.md §5.7`.
 - Put protocol conformances in their own extensions with `// MARK: -`.
 - Prefer project-local test, snapshot, preview, or fixture patterns when adding verification.
