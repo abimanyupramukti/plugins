@@ -131,6 +131,8 @@ The spec does **not** mandate imperative mood, lowercase, absence of a trailing 
 
 Optional, free-form, any number of paragraphs, beginning one blank line after the description (rules 6, 7). Explain **why** and any non-obvious consequence — the diff already shows what changed.
 
+A commit outlives the session that wrote it, and everyone who clones the repo reads it. Reference only what they can open — the repo, its PRs and issues, team trackers; a personal tracker id or a local path (`.context/`, `/tmp/`) goes in as plain words. The same rule covers PR text: `git-workflow:pull-request`.
+
 ### Footers
 
 One or more, one blank line after the body (rule 8). Each is a token, then either `: ` or ` #`, then a value.

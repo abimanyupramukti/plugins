@@ -28,7 +28,7 @@
     {
       "name": "git-workflow",
       "source": "./plugins/git-workflow",
-      "description": "Agent-neutral git workflow skills for atomic commits, Conventional Commits v1.0.0 messages, repo commit conventions, and safely syncing a branch with its target.",
+      "description": "Agent-neutral git workflow skills for atomic commits, Conventional Commits v1.0.0 messages, repo commit conventions, safely syncing a branch with its target, and opening self-contained pull requests.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -46,7 +46,8 @@
         "rebase",
         "merge",
         "force-push",
-        "branch"
+        "branch",
+        "pull-request"
       ]
     }
   ]
