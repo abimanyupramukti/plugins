@@ -1,7 +1,7 @@
 {
   "name": "git-workflow",
   "version": "0.2.2+codex.20260803054907",
-  "description": "Agent-neutral git workflow skills for atomic commits, Conventional Commits v1.0.0 messages, repo commit conventions, and safely syncing a branch with its target.",
+  "description": "Agent-neutral git workflow skills for atomic commits, Conventional Commits v1.0.0 messages, repo commit conventions, safely syncing a branch with its target, and opening self-contained pull requests.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -17,13 +17,14 @@
     "rebase",
     "merge",
     "force-push",
-    "branch"
+    "branch",
+    "pull-request"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Git Workflow",
-    "shortDescription": "Atomic commits, Conventional Commits messages, repo commit rules, and safe branch syncing",
-    "longDescription": "Use Git Workflow to decide commit boundaries before staging, keep every commit atomic, write Conventional Commits v1.0.0 messages, resolve a repo's enforced commit types from its own config rather than its history, and catch a branch up to its target without rewriting history other people hold. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
+    "shortDescription": "Atomic commits, Conventional Commits messages, repo commit rules, safe branch syncing, and pull requests",
+    "longDescription": "Use Git Workflow to decide commit boundaries before staging, keep every commit atomic, write Conventional Commits v1.0.0 messages, resolve a repo's enforced commit types from its own config rather than its history, catch a branch up to its target without rewriting history other people hold, and open pull requests that are assigned, labelled, and free of references reviewers cannot open. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
@@ -34,7 +35,8 @@
       "Write a Conventional Commits message for my staged changes.",
       "Split my working tree into atomic commits and commit them.",
       "What commit types does this repo actually allow?",
-      "My branch is behind main - get it up to date safely."
+      "My branch is behind main - get it up to date safely.",
+      "Open a pull request for this branch."
     ],
     "brandColor": "#F05033",
     "screenshots": [
