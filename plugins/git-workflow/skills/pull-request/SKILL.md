@@ -118,8 +118,8 @@ Write the body to a file and pass `--body-file`; backticks and `$` in an inline
 `--body "..."` are expanded by the shell.
 
 **Screenshots, before/after shots, or any other image in the body:** read
-`references/images.md` first. `gh` cannot upload images, so the user does the
-upload and you finish the body; that file has the hand-off.
+`references/images.md` first. It covers uploading them with `gh ... --attach`,
+and the hand-off to the user when this `gh` has no `--attach`.
 
 ## 6. Keep everything self-contained
 
@@ -162,7 +162,8 @@ git log --format=%B origin/<base>..HEAD
 - `labels` is non-empty whenever `gh label list` is, and every entry came from
   it.
 - The body has every template heading, in order, each filled or `None`.
-- No `<!-- IMG:` placeholder is left, or the user knows which are waiting.
+- No `<!-- IMG:` placeholder or `](./` local image reference is left, or the
+  user knows which images are still waiting.
 - Grep the title, body and commit messages for `[A-Z]{2,}-[0-9]+`, `http`,
   `/Users/`, `/tmp/` and `.context/`, and review every hit: keep the ones a
   reviewer can open, and rewrite the rest in plain words.
