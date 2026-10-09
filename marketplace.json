@@ -85,6 +85,38 @@
           "manifest": "./plugins/git-workflow/.claude-plugin/plugin.json"
         }
       }
+    },
+    {
+      "name": "app-store-connect",
+      "displayName": "App Store Connect",
+      "description": "Agent-neutral App Store Connect API skills and a read-only MCP server: JWT auth, paging, doc lookup, and Xcode Cloud workflows, build runs, and CI environment variables.",
+      "path": "./plugins/app-store-connect",
+      "manifest": "./plugins/app-store-connect/plugin.json",
+      "category": "Developer Tools",
+      "keywords": [
+        "app-store-connect",
+        "xcode-cloud",
+        "ci",
+        "ios",
+        "jwt",
+        "workflows",
+        "build-runs",
+        "mcp"
+      ],
+      "capabilities": [
+        "Read",
+        "Write"
+      ],
+      "agentTargets": {
+        "codex": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/app-store-connect/.codex-plugin/plugin.json"
+        },
+        "claude": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/app-store-connect/.claude-plugin/plugin.json"
+        }
+      }
     }
   ]
 }

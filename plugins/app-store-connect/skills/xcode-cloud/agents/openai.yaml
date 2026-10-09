@@ -1,0 +1,4 @@
+interface:
+  display_name: "Xcode Cloud"
+  short_description: "Read and change Xcode Cloud workflows, builds, and CI variables"
+  default_prompt: "Use $xcode-cloud to inspect or update Xcode Cloud workflows."

@@ -49,6 +49,28 @@
         "branch",
         "pull-request"
       ]
+    },
+    {
+      "name": "app-store-connect",
+      "source": "./plugins/app-store-connect",
+      "description": "Agent-neutral App Store Connect API skills and a read-only MCP server: JWT auth, paging, doc lookup, and Xcode Cloud workflows, build runs, and CI environment variables.",
+      "author": {
+        "name": "Abimanyu Pramukti"
+      },
+      "homepage": "https://github.com/abimanyupramukti/plugins",
+      "repository": "https://github.com/abimanyupramukti/plugins",
+      "license": "UNLICENSED",
+      "category": "Developer Tools",
+      "keywords": [
+        "app-store-connect",
+        "xcode-cloud",
+        "ci",
+        "ios",
+        "jwt",
+        "workflows",
+        "build-runs",
+        "mcp"
+      ]
     }
   ]
 }

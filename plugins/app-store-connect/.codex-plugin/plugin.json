@@ -1,0 +1,56 @@
+{
+  "name": "app-store-connect",
+  "version": "0.1.0+codex.20261009070000",
+  "description": "Agent-neutral App Store Connect API skills and a read-only MCP server: JWT auth, paging, doc lookup, and Xcode Cloud workflows, build runs, and CI environment variables.",
+  "author": {
+    "name": "Abimanyu Pramukti"
+  },
+  "repository": "https://github.com/abimanyupramukti/plugins",
+  "license": "UNLICENSED",
+  "keywords": [
+    "app-store-connect",
+    "xcode-cloud",
+    "ci",
+    "ios",
+    "jwt",
+    "workflows",
+    "build-runs",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": {
+    "app-store-connect": {
+      "command": "node",
+      "args": [
+        "mcp/server.mts"
+      ],
+      "cwd": ".",
+      "env_vars": [
+        "ASC_ISSUER_ID",
+        "ASC_KEY_ID",
+        "ASC_PRIVATE_KEY_PATH",
+        "API_PRIVATE_KEYS_DIR"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "App Store Connect",
+    "shortDescription": "App Store Connect API auth and paging, Xcode Cloud workflows and builds, and a read-only MCP server",
+    "longDescription": "Use App Store Connect to call the App Store Connect API correctly — ES256 tokens from a .p8 key, JSON:API includes and paging, rate limits, and Apple's machine-readable docs for checking any endpoint or field — and to read and change Xcode Cloud safely: workflows with all start conditions and action settings, toolchain pairing, build runs with their errors and failing tests, and the environment variables and ci_scripts the API cannot reach. A read-only MCP server lists apps, products, workflows, Xcode versions, repositories, branches, and build results. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json; it declares the MCP server inline because Codex does not expand ${CLAUDE_PLUGIN_ROOT}.",
+    "developerName": "Abimanyu Pramukti",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Why did the last Xcode Cloud build of our Release workflow fail?",
+      "List every Xcode Cloud workflow for com.example.app with its triggers.",
+      "Write a script that signs an App Store Connect API token from my .p8 key.",
+      "Can I set Xcode Cloud environment variables through the API?",
+      "Check what fields ciWorkflows actually supports before I PATCH one."
+    ],
+    "brandColor": "#0D96F6",
+    "screenshots": []
+  }
+}
