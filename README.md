@@ -12,6 +12,7 @@ GitHub: https://github.com/abimanyupramukti/plugins
 |---|---|---|
 | `swift-ios` | `project-context`, `style-guide`, `style-review`, `component-architecture`, `component-builder` | Swift and iOS style, project conventions, and UIKit/SwiftUI component work |
 | `git-workflow` | `conventional-commits`, `commit-rules`, `branch-sync`, `pull-request` | Atomic commit boundaries, Conventional Commits v1.0.0 messages, resolving a repo's enforced commit types, catching a branch up to its target without rewriting shared history, and opening assigned, labelled, self-contained pull requests |
+| `app-store-connect` | `asc-api` | Calling the App Store Connect API (ES256 tokens, paging, rate limits, checking fields in Apple's docs) and reading or changing Xcode Cloud workflows, build runs, and CI environment variables without losing settings the API can't see |
 
 Whether skills load on their own depends on the model. Larger models load them from ordinary
 requests: on Opus 5.5, `component-builder` loaded for 10 of 10 component requests and the
@@ -52,6 +53,7 @@ From a cloned copy of this repository:
 codex plugin marketplace add .
 codex plugin add swift-ios@abimanyupramukti-plugins
 codex plugin add git-workflow@abimanyupramukti-plugins
+codex plugin add app-store-connect@abimanyupramukti-plugins
 ```
 
 After updating plugin contents, reinstall the plugin and start a new Codex thread
@@ -65,6 +67,7 @@ From a cloned copy of this repository (use the repo path, not a bare `.`):
 claude plugin marketplace add ./path/to/plugins
 claude plugin install swift-ios@abimanyupramukti-plugins
 claude plugin install git-workflow@abimanyupramukti-plugins
+claude plugin install app-store-connect@abimanyupramukti-plugins
 ```
 
 Or from inside a Claude Code session:
@@ -73,6 +76,7 @@ Or from inside a Claude Code session:
 /plugin marketplace add ./path/to/plugins
 /plugin install swift-ios@abimanyupramukti-plugins
 /plugin install git-workflow@abimanyupramukti-plugins
+/plugin install app-store-connect@abimanyupramukti-plugins
 ```
 
 Validate the adapters before publishing with `claude plugin validate .` (marketplace)
