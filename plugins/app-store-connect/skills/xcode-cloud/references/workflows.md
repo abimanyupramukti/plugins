@@ -43,7 +43,8 @@ There is **no** `GET /v1/ciWorkflows` collection endpoint.
 | `lastModifiedDate` | date-time | read-only | read-only |
 | seven `*StartCondition` attributes | section 3 | optional, nullable | optional, nullable |
 
-Required/optional per `[spec 2026-10-08]`.
+Required/optional per `[spec 2026-10-08]`. A GET returns all seven condition keys,
+with `null` for the ones not configured `[live 2026-10-09]`.
 
 ## 3. Start conditions
 
@@ -86,11 +87,18 @@ as having no trigger, and may delete those conditions on save.
 | `testConfiguration` | `{kind, testPlanName?, testDestinations[]}` — "only set this field for test actions" | test |
 
 `testConfiguration.kind`: `USE_SCHEME_SETTINGS` \| `SPECIFIC_TEST_PLANS` (then
-`testPlanName` names the plan; copy the exact string from a real response, since
-the docs do not say whether it includes `.xctestplan`). Each `testDestinations[]`
+`testPlanName` is the plan's name without `.xctestplan`, e.g. `UnitTests`
+`[live 2026-10-09]`). Each `testDestinations[]`
 entry is flat: `{kind: SIMULATOR|MAC, deviceTypeName, deviceTypeIdentifier, runtimeName, runtimeIdentifier}`.
 Build the list from `ciXcodeVersions.testDestinations` (catalog.md): pick a device, then
-one of its `availableRuntimes`.
+one of its `availableRuntimes`. Destinations chosen in the UI can also be aliases
+that appear in no version's list, e.g. `{"deviceTypeName": "Recommended iPhones",
+"deviceTypeIdentifier": "recommended_iphones", "runtimeName": "Latest from Selected
+Xcode (iOS 16.4)", "runtimeIdentifier": "default", "kind": "SIMULATOR"}`
+`[live 2026-10-09]` — carry them over unchanged.
+
+Real TEST and ARCHIVE actions came back with `destination: null` `[live 2026-10-09]`,
+so do not assume a destination is always set.
 
 The schema marks every action field optional and does not enforce which fields go
 with which action type; the "applies to" column is from the field descriptions.
@@ -104,16 +112,20 @@ with which action type; the "applies to" column is from the field descriptions.
 | `xcodeVersion` | ciXcodeVersions | required | accepted |
 | `macOsVersion` | ciMacOsVersions | required | accepted |
 
-Relationships take IDs, not version strings. Resolve a version like `16.4` by listing
-`GET /v1/ciXcodeVersions?include=macOsVersions` and matching `attributes.version`.
-Only send a macOS version that appears in the chosen Xcode version's
+Relationships take IDs, not version strings. Resolve "Xcode 26.6" by listing
+`GET /v1/ciXcodeVersions?include=macOsVersions` and matching `attributes.name`;
+`attributes.version` is a build number such as `17F113` `[live 2026-10-09]`. The
+Latest Release and Latest Beta or Release aliases are listed entries with their own
+IDs. Only send a macOS version that appears in the chosen Xcode version's
 `relationships.macOsVersions` — the pair must be compatible.
 
 The UI also has **custom aliases**: a named Xcode or macOS version shared by several
 workflows (`xcode/sharing-custom-aliases-across-xcode-cloud-workflows`). The API has
-no alias object `[docs 2026-10-09]`. How an alias-pinned workflow looks through the
-API, and whether a PATCH of `xcodeVersion` detaches it from its alias, is
-unverified — warn the user before changing versions on such a workflow.
+no alias object `[docs 2026-10-09]`. A workflow can come back with
+`"xcodeVersion": {"data": null}` or `"macOsVersion": {"data": null}`
+`[live 2026-10-09]`; a custom alias is the likely cause `[inferred]`. Whether a PATCH
+of that relationship detaches the workflow from its alias is unverified — warn the
+user before changing versions on such a workflow.
 
 ## 6. Creating a workflow
 

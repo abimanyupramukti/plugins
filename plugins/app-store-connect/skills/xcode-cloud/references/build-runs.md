@@ -18,7 +18,9 @@ All facts `[docs 2026-10-09]` unless tagged. Slugs in parentheses.
 
 `actions` cannot be `include`d on a build run; its relationship carries links only.
 Build-run lists cannot be filtered by status, branch, workflow (beyond the path),
-or date — page through with `sort=-number` and stop when you have enough.
+or date — page through with `sort=-number` and stop when you have enough. A workflow
+with no build history returns an empty `data` array, not an error, and list pages
+carry `meta.paging.nextCursor` but no `total` `[live 2026-10-09]`.
 
 ## CiBuildRun attributes (`cibuildrun/attributes-data.dictionary`)
 
@@ -31,7 +33,7 @@ or date — page through with `sort=-number` and stop when you have enough.
 | `startReason` | `GIT_REF_CHANGE` `MANUAL` `MANUAL_REBUILD` `PULL_REQUEST_OPEN` `PULL_REQUEST_UPDATE` `SCHEDULE` |
 | `cancelReason` | `AUTOMATICALLY_BY_NEWER_BUILD` `MANUALLY_BY_USER` |
 | `isPullRequestBuild` | bool |
-| `issueCounts` | `{analyzerWarnings, errors, testFailures, warnings}`; may be null |
+| `issueCounts` | `{analyzerWarnings, errors, testFailures, warnings}`; was `null` on every run and action checked, including one with 20 warnings `[live 2026-10-09]` — count issues yourself |
 | `sourceCommit`, `destinationCommit` | `{commitSha, message, author, committer, webUrl}`; `author`/`committer` have only `displayName` and `avatarUrl` (no email). `destinationCommit` is for PR builds only |
 
 Relationships: `workflow`, `product`, `sourceBranchOrTag` and `destinationBranch`
@@ -44,10 +46,17 @@ builds the run produced — from archive actions `[inferred]`), `actions` (links
 `startedDate`, `finishedDate`, `issueCounts`, `executionProgress`, `completionStatus`,
 `isRequiredToPass`. A build run fails when a required action fails.
 
+Post-actions, absent from the workflow definition, do show up here: a workflow with
+one ARCHIVE action produced a second build action named `TestFlight Internal Testing
+- iOS` with `actionType: TEST` `[live 2026-10-09]`. Don't mistake it for a test run.
+
 ## CiIssue (`ciissue`)
 
 `issueType` (`ERROR` `WARNING` `ANALYZER_WARNING` `TEST_FAILURE`), `message`,
-`fileSource` `{path, lineNumber}` (no column), `category` (e.g. the build phase).
+`fileSource` `{path, lineNumber}` (no column), `category` (e.g. `Xcodebuild`).
+`path` is a file URL inside the build machine's checkout, e.g.
+`file:///Volumes/workspace/repository/App/Feature.swift`; strip that prefix to get a
+repository path. `lineNumber` is `null` for project-level issues `[live 2026-10-09]`.
 
 ## CiTestResult (`citestresult`)
 
@@ -59,10 +68,13 @@ builds the run produced — from archive actions `[inferred]`), `actions` (links
 ## CiArtifact (`ciartifact`)
 
 `fileType` (`LOG_BUNDLE` `RESULT_BUNDLE` `ARCHIVE` `ARCHIVE_EXPORT` `TEST_PRODUCTS`
-`XCODEBUILD_PRODUCTS` `STAPLED_NOTARIZED_ARCHIVE`), `fileName`, `fileSize` (unit
-undocumented, likely bytes `[inferred]`), `downloadUrl`. The URL is "only valid for a
-limited amount of time"; the duration is not stated. Logs are zipped bundles, not
-text — download and unzip to read them.
+`XCODEBUILD_PRODUCTS` `STAPLED_NOTARIZED_ARCHIVE`), `fileName`, `fileSize` (bytes),
+`downloadUrl`. The URL is a pre-signed iCloud content link that downloads without the
+API token `[live 2026-10-09]`; Apple says it is "only valid for a limited amount of
+time" without saying how long. Logs are zipped bundles (~16 MB for one archive
+action), not text — download and unzip to read them. An archive action produced six
+artifacts: `LOG_BUNDLE`, `ARCHIVE`, `RESULT_BUNDLE`, and one `ARCHIVE_EXPORT` per
+signing method (app-store, development, ad-hoc).
 
 ## Recipe: why did the latest build fail?
 
@@ -81,6 +93,10 @@ text — download and unzip to read them.
 6. If issues are empty but the action failed, the cause is in the log bundle (often a
    `ci_scripts` failure, which produces no issue entry `[inferred]`); offer its
    artifact download URL.
+7. A run can be `FAILED` with `startedDate: null` and **no actions at all** — it ended
+   about ten seconds after creation `[live 2026-10-09]`. The API then has no issues,
+   tests, or logs; the reason is only on the build page in App Store Connect or Xcode.
+   Say so rather than reporting "no errors found".
 
 ## Starting a build (`post-v1-cibuildruns`)
 

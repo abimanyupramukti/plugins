@@ -76,10 +76,12 @@ cause most failures `[docs 2026-10-09]`:
   attributes. curl treats `[` `]` as a glob, so pass `-g` or encode them
   (`fields%5Bapps%5D=name`).
 - **Paging.** `limit` maxes out at 200 on most lists `[docs 2026-10-09]`. Follow
-  `links.next` until it is absent; `meta.paging.total` is optional. `links.next` is an
-  absolute `https://api.appstoreconnect.apple.com/...` URL — if you go through a
-  proxy, rewrite it to the proxy's base or the next page bypasses it. Guard against a
-  repeated `next` and cap the page count.
+  `links.next` until it is absent. It is an absolute
+  `https://api.appstoreconnect.apple.com/...?cursor=…` URL `[live 2026-10-09]` — if you
+  go through a proxy, rewrite it to the proxy's base or the next page bypasses it.
+  `meta.paging.total` is present on some lists (`/v1/apps`) and absent on others
+  (build runs) `[live 2026-10-09]`, so don't rely on it. Guard against a repeated
+  `next` and cap the page count.
 - **No CORS.** The API sends no `Access-Control-Allow-Origin`, so a browser page
   cannot call it directly. Route through a dev-server proxy or a small backend.
   Never ship the `.p8` to a browser you do not control.

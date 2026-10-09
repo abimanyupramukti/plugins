@@ -52,7 +52,9 @@ These exist in Xcode and the App Store Connect UI but have **no endpoint or fiel
 | Post-actions (TestFlight distribution, notifications, App Store upload) | Workflow → Post-Actions |
 
 You cannot read, write, or even list the names of these. A tool that "syncs
-workflows" must hand the user a checklist for them. Details, the `ci_scripts`
+workflows" must hand the user a checklist for them. Post-actions do leave a trace:
+each one runs as an extra action in a build run, e.g. `TestFlight Internal Testing -
+iOS` with `actionType: TEST` `[live 2026-10-09]`. Details, the `ci_scripts`
 conventions, and the predefined `CI_*` variables are in
 [references/environment-and-scripts.md](references/environment-and-scripts.md).
 
@@ -90,7 +92,8 @@ expire quickly; fetch a fresh one rather than storing it. Endpoints, enums, and 
 
 `GET /v1/ciXcodeVersions?include=macOsVersions` returns the available Xcode
 versions, the compatible macOS versions, and the test devices and runtimes each Xcode
-offers. Repositories and branches: `GET /v1/ciProducts/{id}/primaryRepositories`,
+offers. `name` holds the readable version (`Xcode 26.6`); `version` is a build number
+(`17F113`) `[live 2026-10-09]`. Repositories and branches: `GET /v1/ciProducts/{id}/primaryRepositories`,
 then `GET /v1/scmRepositories/{id}/gitReferences`. App icons come from
 `include=appStoreIcon` on `/v1/apps`. Recipes:
 [references/catalog.md](references/catalog.md).
