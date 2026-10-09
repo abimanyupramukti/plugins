@@ -18,6 +18,21 @@
     "mcp"
   ],
   "skills": "./skills/",
+  "mcpServers": {
+    "app-store-connect": {
+      "command": "node",
+      "args": [
+        "mcp/server.mts"
+      ],
+      "cwd": ".",
+      "env_vars": [
+        "ASC_ISSUER_ID",
+        "ASC_KEY_ID",
+        "ASC_PRIVATE_KEY_PATH",
+        "API_PRIVATE_KEYS_DIR"
+      ]
+    }
+  },
   "interface": {
     "displayName": "App Store Connect",
     "shortDescription": "App Store Connect API auth and paging, Xcode Cloud workflows and builds, and a read-only MCP server",

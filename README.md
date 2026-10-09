@@ -12,7 +12,7 @@ GitHub: https://github.com/abimanyupramukti/plugins
 |---|---|---|
 | `swift-ios` | `project-context`, `style-guide`, `style-review`, `component-architecture`, `component-builder` | Swift and iOS style, project conventions, and UIKit/SwiftUI component work |
 | `git-workflow` | `conventional-commits`, `commit-rules`, `branch-sync`, `pull-request` | Atomic commit boundaries, Conventional Commits v1.0.0 messages, resolving a repo's enforced commit types, catching a branch up to its target without rewriting shared history, and opening assigned, labelled, self-contained pull requests |
-| `app-store-connect` | `asc-api`, `xcode-cloud` | Calling the App Store Connect API (ES256 tokens, paging, rate limits, checking fields in Apple's docs) and reading or changing Xcode Cloud workflows, build runs, and CI environment variables without losing settings the API can't see |
+| `app-store-connect` | `asc-api`, `xcode-cloud` + read-only MCP server | Calling the App Store Connect API (ES256 tokens, paging, rate limits, checking fields in Apple's docs) and reading or changing Xcode Cloud workflows, build runs, and CI environment variables without losing settings the API can't see |
 
 Whether skills load on their own depends on the model. Larger models load them from ordinary
 requests: on Opus 5.5, `component-builder` loaded for 10 of 10 component requests and the
@@ -21,6 +21,29 @@ Smaller models such as Haiku rarely load skills unprompted — invoke the skill 
 (`/swift-ios:component-builder` in Claude Code, `$component-builder` in Codex). Once running,
 `component-builder` directs the model through `project-context`, `component-architecture`, and
 `style-guide` before writing code.
+
+## MCP Servers
+
+`app-store-connect` ships a read-only MCP server (`plugins/app-store-connect/mcp/`) with tools
+for apps, Xcode Cloud products, workflows, Xcode/macOS versions, repositories, branches, and
+build runs with their errors and failing tests. It is plain TypeScript with no dependencies and
+runs on Node 22.18 or later, so there is nothing to install or build.
+
+It needs an App Store Connect API key. Run the setup helper once in a terminal:
+
+```bash
+node ./path/to/plugins/plugins/app-store-connect/mcp/setup.mts
+```
+
+It asks for the issuer ID and key ID, copies the `.p8` to
+`~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8` (mode 600, where Apple's `altool` also
+looks), writes `~/.appstoreconnect/config.json`, and makes one test request. The environment
+variables `ASC_ISSUER_ID`, `ASC_KEY_ID`, and `ASC_PRIVATE_KEY_PATH` override the config file.
+Restart the agent session afterwards. Without a key the server still starts; its tools answer
+with the setup command.
+
+Claude Code reads the server from the plugin's `.mcp.json`. The Codex adapter declares it
+inline in `.codex-plugin/plugin.json`, because Codex does not expand `${CLAUDE_PLUGIN_ROOT}`.
 
 ## Layout
 

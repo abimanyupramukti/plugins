@@ -6,8 +6,9 @@ description: >-
   issuer ID and key ID, a 401 NOT_AUTHORIZED, a CORS error calling ASC from a
   browser, paging with links.next, include/fields/limit query parameters, 429
   rate limits — or when you need to check what an ASC endpoint, object, or enum
-  really contains before relying on it. For Xcode Cloud workflows, build runs,
-  and CI environment variables, also load app-store-connect:xcode-cloud.
+  really contains before relying on it, or set up the plugin's App Store Connect
+  MCP tools. For Xcode Cloud workflows, build runs, and CI environment variables,
+  also load app-store-connect:xcode-cloud.
 ---
 
 # App Store Connect API
@@ -88,3 +89,25 @@ cause most failures `[docs 2026-10-09]`:
 - **Errors.** Error bodies are `{"errors":[{"status","code","title","detail"}]}`. Show
   `detail`; it usually names the bad parameter.
 
+## MCP tools in this plugin
+
+This plugin ships a read-only MCP server (`app-store-connect`) with tools for apps,
+Xcode Cloud products, workflows, Xcode/macOS versions, repositories, git
+references, and build runs with their issues and test failures. Prefer those tools
+over hand-written requests when they cover the question.
+
+If a tool answers "credentials not configured", walk the user through the setup
+helper. It asks for the issuer ID and key ID, copies the `.p8` to
+`~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8` (the location Apple's
+`altool` also searches), writes `~/.appstoreconnect/config.json`, and makes one test
+request:
+
+```bash
+node <plugin root>/mcp/setup.mts
+```
+
+`<plugin root>` is two directories above this skill's directory. It is interactive,
+so ask the user to run it themselves (in Claude Code: `! node <path>/mcp/setup.mts`).
+Then restart the session so the server picks up the new config. The environment
+variables `ASC_ISSUER_ID`, `ASC_KEY_ID`, and `ASC_PRIVATE_KEY_PATH` override the
+config file. Never ask the user to paste the private key into the chat.

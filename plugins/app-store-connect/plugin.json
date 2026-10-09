@@ -19,6 +19,7 @@
     "mcp"
   ],
   "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "App Store Connect",
     "shortDescription": "App Store Connect API auth and paging, Xcode Cloud workflows and builds, and a read-only MCP server",
