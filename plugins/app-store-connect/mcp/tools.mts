@@ -43,6 +43,21 @@ const compareVersions = (a: string, b: string) => {
   return 0
 }
 
+// Xcode Cloud versions carry a build number in `version` (17F113) and the
+// readable release in `name` (Xcode 26.6). Aliases such as "Latest Release"
+// have no digits in the name and sort first; prereleases follow their release.
+const releaseOf = (name: string) => name.match(/\d+(?:\.\d+)*/)?.[0]
+const prereleaseRank = (name: string) => (/\bbeta\b/i.test(name) ? 2 : /\bRC\b/.test(name) ? 1 : 0)
+const newestToolchainFirst = (a: { name: string }, b: { name: string }) => {
+  const left = releaseOf(a.name)
+  const right = releaseOf(b.name)
+  if (!left || !right) return left ? 1 : right ? -1 : 0
+  return compareVersions(right, left) || prereleaseRank(a.name) - prereleaseRank(b.name) || b.name.localeCompare(a.name)
+}
+
+const toolchainLabel = (resource: Resource | undefined) =>
+  resource ? `${attr(resource, 'name') ?? '?'} (${attr(resource, 'version') ?? '?'})` : undefined
+
 const find = (included: Resource[], ref: { id: string; type: string } | undefined) =>
   ref ? included.find((entry) => entry.id === ref.id && entry.type === ref.type) : undefined
 
@@ -119,9 +134,12 @@ function toolchain(workflow: Resource, included: Resource[]) {
   const xcode = related(workflow, 'xcodeVersion', included)
   const macOs = related(workflow, 'macOsVersion', included)
   const repository = related(workflow, 'repository', included)
+  // A null relationship is what the API returns for a workflow pinned to a
+  // custom alias (or with no version set); the API has no alias object.
+  const unset = (name: string) => (workflow.relationships?.[name]?.data === null ? 'none in API (custom alias or unset)' : undefined)
   return {
-    xcodeVersion: attr(xcode, 'version'),
-    macOsVersion: attr(macOs, 'version'),
+    xcodeVersion: toolchainLabel(xcode) ?? unset('xcodeVersion'),
+    macOsVersion: toolchainLabel(macOs) ?? unset('macOsVersion'),
     repository: repository ? `${attr(repository, 'ownerName')}/${attr(repository, 'repositoryName')}` : undefined,
   }
 }
@@ -276,7 +294,7 @@ export const tools: Tool[] = [
   {
     name: 'list_xcode_versions',
     description:
-      'List Xcode versions available in Xcode Cloud, newest first, each with its compatible macOS versions. Set include_test_destinations for the simulator devices and runtimes each version offers.',
+      'List Xcode versions available in Xcode Cloud: aliases such as "Latest Release" first, then newest release first. Each has its readable name, build number, and compatible macOS versions. Use the id in a workflow relationship. Set include_test_destinations for the simulator devices and runtimes each version offers.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -297,15 +315,15 @@ export const tools: Tool[] = [
       return document.data
         .map((xcode) => ({
           id: xcode.id,
-          version: String(attr(xcode, 'version') ?? ''),
-          name: attr(xcode, 'name'),
+          name: String(attr(xcode, 'name') ?? ''),
+          build: attr(xcode, 'version'),
           macOsVersions: refs(xcode.relationships?.macOsVersions?.data)
             .flatMap((ref) => find(document.included, ref) ?? [])
-            .map((macOs) => ({ id: macOs.id, version: String(attr(macOs, 'version') ?? ''), name: attr(macOs, 'name') }))
-            .sort((a, b) => compareVersions(b.version, a.version)),
+            .map((macOs) => ({ id: macOs.id, name: String(attr(macOs, 'name') ?? ''), build: attr(macOs, 'version') }))
+            .sort(newestToolchainFirst),
           testDestinations: attr(xcode, 'testDestinations'),
         }))
-        .sort((a, b) => compareVersions(b.version, a.version))
+        .sort(newestToolchainFirst)
     },
   },
   {
@@ -450,7 +468,8 @@ export const tools: Tool[] = [
               .slice(0, ISSUE_LIMIT[type])
               .map((issue) => {
                 const file = attr(issue, 'fileSource') as { path?: string; lineNumber?: number } | undefined
-                const location = file?.path ? `${file.path}${file.lineNumber ? `:${file.lineNumber}` : ''} ` : ''
+                const path = file?.path?.replace(/^file:\/\/\/Volumes\/workspace\/repository\//, '')
+                const location = path ? `${path}${file?.lineNumber ? `:${file.lineNumber}` : ''} ` : ''
                 return `${location}${attr(issue, 'message') ?? ''}`.trim()
               })
           const failingTests = tests.data
@@ -487,10 +506,17 @@ export const tools: Tool[] = [
           }
         }),
       )
-      const errored = run.data.attributes?.completionStatus === 'ERRORED'
+      const status = run.data.attributes?.completionStatus
+      const neverStarted = details.length === 0 && run.data.attributes?.executionProgress === 'COMPLETE'
+      const note =
+        status === 'ERRORED'
+          ? 'ERRORED means an Xcode Cloud infrastructure error, not a failure in the code.'
+          : neverStarted
+            ? 'The run ended before any action started, so the API has no issues or logs for it. The reason (for example a workflow configuration or source checkout problem) is only shown on the build page in App Store Connect or Xcode.'
+            : undefined
       return {
         ...buildRunSummary(run.data, run.included),
-        note: errored ? 'ERRORED means an Xcode Cloud infrastructure error, not a failure in the code.' : undefined,
+        note,
         actions: details,
       }
     },
