@@ -1,0 +1,23 @@
+name: EvidenceKit
+options:
+  bundleIdPrefix: local.evidencekit
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  EvidenceKit:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: NO
+        PRODUCT_BUNDLE_IDENTIFIER: local.evidencekit
+schemes:
+  EvidenceKit:
+    build:
+      targets:
+        EvidenceKit: all
+    run:
+      config: Debug

@@ -1,0 +1,79 @@
+---
+name: slice
+description: >-
+  Use when doing one PR's worth of a charted migration — moving a package,
+  feature or API's call sites onto the new design system, component, service or
+  style ("next slice", "migrate the Search package colours", "do the app
+  literals slice"), adding entries to the destination module, building Tier A /
+  Tier B evidence or before/after snapshots, or verifying a migration change.
+---
+
+# One migration slice
+
+A **slice** is one stacked PR: one scope (a package, a feature, or one legacy API inside the app) moved onto the destination. Smallest consumer first. The loop below has two hard stops where the user decides. Everything between them is yours.
+
+Before starting, read the plan file, the item's living plan comment and the profile (`references/profiles/<kind>.md`). Each once, as `migration-workflow:item-workflow` describes.
+
+## Orchestration
+- **You are the manager.** You decide, talk to the user, and write PR text. Detail subagents (a cheaper model) do the inventory, edits, builds, evidence and owner-list file.
+- **Spot-check every subagent claim** with grep, the diff or a file read before relaying it. Unchecked counts and component names have reached PR bodies wrong before.
+- **Run independent subagents in parallel**, for example evidence and the owner-list file. Builds need **one simulator per agent**: parallel builds on one simulator produce spurious failures.
+- **A subagent that stalls twice gets taken over.** Don't relaunch it a third time.
+
+## Time budget
+State an estimate for the slice before step 3, for example "inventory 10 min, edits 15, verify 5".
+- **Budget for every build-fix loop.** When a loop passes its budget, stop and report what's left and why instead of grinding. Grinding has turned 5-minute rounds into multi-hour runs.
+- **Report wall-clock time** at each stop.
+
+## The loop
+1. **Branch.** Use `migration-workflow:shipping` § Branch: fetch, confirm the parent's origin tip, create with `--no-track`, and run `stack-preflight`.
+2. **Inventory** (read-only). Cover every legacy API the profile lists in this scope. For each site, record:
+   - the action and tier from the fixture
+   - real screen or feature names, found by grepping callers
+   - whether it's never shown, with evidence (no callers, every caller overrides it, server-driven)
+   - whether a fixture row exists
+
+   Save the full table to scratch. Show the user a condensed table.
+
+   **STOP: wait for OK.**
+3. **Baseline.** Run the verify command on the untouched branch, so failures that were already there are known.
+4. **Patches.** Keep one cumulative patch per future commit in scratch:
+   1. Tier A
+   2. Tier B (only if any sites exist)
+   3. Mechanical follow-up the profile names, such as replacing a soft-deprecated API
+
+   Commit them later with `git apply --cached`, so a file holding several commits' hunks splits cleanly.
+5. **Evidence** (Tier B only). See `references/evidence-kit.md`: one before/after per changed value, from a scratch mock of the most descriptive real component. Never-visible and server-driven sites get a PR note instead of a mock.
+6. **Fixture rows.** Add rows only for pairs the fixture doesn't already cover, then run the fixture test.
+7. **Verify.** Use `references/verify.md`: the plan's verify command, once, continuing after errors. Grep the scope for leftovers and give each one a reason.
+8. **Review.**
+   - Style review on the diff: fix every FAIL, at most two passes.
+   - Correctness review, pinned to the **previous slice's branch** as base. A review against the wrong range reviews someone else's diff.
+   - Pre-existing bugs on lines you only touched go in the PR's notes, unfixed.
+9. **Owner list.** Add the off-source and deferred values to the item's owner list (`../item-workflow/references/owner-sync.md`). Point to existing rows instead of repeating them.
+10. **Report.**
+    - inventory counts
+    - patches
+    - verify results with time taken
+    - review results
+    - open questions
+    - wall-clock time
+
+    **STOP: wait for "commit".** Then use `migration-workflow:shipping`.
+
+## Unmatched values
+When a value has no exact or near source match, triage it in scratch, never in the shipped module. See `references/triage.md`. Ask before adding anything to the destination. Present all candidates in one batch, each with the proposed folder, name, nearest entry and distance.
+
+## Leave alone, note in the PR
+- dead code and always-true availability checks
+- existing bugs on touched lines
+- imports that may now be unused (the final sweep handles them)
+- anything the plan defers (dynamic or dark variants, IB, server-driven values)
+- the generator's unrelated rewrites: revert them
+
+## Token economy
+Read `references/token-economy.md` once per session. In short:
+- Downscale images before reading them.
+- Read each render once.
+- Read the fixture instead of the tracker copy.
+- Filter build logs down to the errors.
