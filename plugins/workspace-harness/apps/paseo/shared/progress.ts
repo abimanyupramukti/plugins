@@ -11,14 +11,28 @@ export const progressTaskSchema = z.object({
 
 export const subagentStatusSchema = z.enum(["running", "completed", "failed", "canceled"]);
 
-/** A subagent the agent started in its own session, such as Claude's Agent tool. */
+export const subagentStepSchema = z.object({
+  tool: z.string(),
+  summary: z.string().nullable(),
+  at: z.string().nullable(),
+});
+
+/**
+ * A subagent the agent started in its own session, such as Claude's Agent tool. The detail fields
+ * come from Claude Code's subagent transcripts; other providers report status only.
+ */
 export const subagentProgressSchema = z.object({
   id: z.string(),
   type: z.string().nullable(),
   description: z.string().nullable(),
   status: subagentStatusSchema,
-  actionCount: z.number(),
-  lastAction: z.string().nullable(),
+  nested: z.boolean(),
+  steps: z.number().nullable(),
+  startedAt: z.string().nullable(),
+  lastActivityAt: z.string().nullable(),
+  recentSteps: z.array(subagentStepSchema),
+  tasks: z.array(progressTaskSchema),
+  result: z.string().nullable(),
 });
 
 export const agentProgressSchema = z.object({
@@ -49,4 +63,5 @@ export type TaskStatus = z.infer<typeof taskStatusSchema>;
 export type ProgressTask = z.infer<typeof progressTaskSchema>;
 export type AgentProgress = z.infer<typeof agentProgressSchema>;
 export type SubagentProgress = z.infer<typeof subagentProgressSchema>;
+export type SubagentStep = z.infer<typeof subagentStepSchema>;
 export type SavedPlan = z.infer<typeof savedPlanSchema>;

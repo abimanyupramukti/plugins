@@ -159,6 +159,9 @@ user's notes and plans. Mention this, and remove them only if asked.
 - **Progress tab empty.** The Paseo plugin turns on Claude's task tools
   (`CLAUDE_CODE_ENABLE_TODO_TOOLS=1`) when a session opens, so agents started before the
   install need restarting. Other providers only show tasks if they report a task list.
+- **Subagents show status but no steps.** Step detail comes from Claude Code's subagent
+  transcripts in `~/.claude/projects/<project>/<session>/subagents/` (or `$CLAUDE_CONFIG_DIR`).
+  Other providers, and Claude setups that write transcripts elsewhere, show status only.
 - **Skill paths missing from the block.** The block lists only skills installed through Claude
   Code (`~/.claude/plugins/installed_plugins.json`). Install `git-workflow` and `swift-ios` from
   this marketplace.

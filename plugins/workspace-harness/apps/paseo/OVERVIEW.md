@@ -8,7 +8,7 @@ The plugin creates a `.context` directory in each workspace for notes, plans, sc
 
 When you approve an agent's plan, the plugin saves it to `.context/plans/<date>-<title>.md`, so other agents and later sessions can read it. Rejected plans are not saved.
 
-A Progress tab, also opened from the Command Center with "Open workspace progress", shows the task list of every agent in the workspace, with done, in progress, and pending items. It also lists the saved plans and refreshes every few seconds. Claude Code leaves its task tools off in sessions that Paseo starts, so the plugin sets `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` for Claude agents unless that variable is already set.
+A Progress tab, also opened from the Command Center with "Open workspace progress", shows the task list of every agent in the workspace, with done, in progress, and pending items. For each agent it also lists the subagents it started. For Claude agents it shows each subagent's step count, current step, its own task list, its result, and its recent steps, read from the subagent transcripts Claude Code keeps under `~/.claude/projects`. Other providers show subagent status only. It also lists the saved plans and refreshes every few seconds. Claude Code leaves its task tools off in sessions that Paseo starts, so the plugin sets `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` for Claude agents unless that variable is already set.
 
 The plugin runs `git` locally in the workspace directory and sends nothing over the network. Paseo's internal helper agents, such as commit message generation, are skipped. If anything fails, the agent is created without the block.
 
