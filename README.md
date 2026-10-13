@@ -13,6 +13,7 @@ GitHub: https://github.com/abimanyupramukti/plugins
 | `swift-ios` | `project-context`, `style-guide`, `style-review`, `component-architecture`, `component-builder` | Swift and iOS style, project conventions, and UIKit/SwiftUI component work |
 | `git-workflow` | `conventional-commits`, `commit-rules`, `branch-sync`, `pull-request` | Atomic commit boundaries, Conventional Commits v1.0.0 messages, resolving a repo's enforced commit types, catching a branch up to its target without rewriting shared history, and opening assigned, labelled, self-contained pull requests |
 | `app-store-connect` | `asc-api`, `xcode-cloud` + read-only MCP server | Calling the App Store Connect API (ES256 tokens, paging, rate limits, checking fields in Apple's docs) and reading or changing Xcode Cloud workflows, build runs, and CI environment variables without losing settings the API can't see |
+| `workspace-harness` | `install` + session hooks + Paseo app plugin | The same workspace rules in every agent session (branch, base branch, these skills, a git-ignored `.context/` folder), saving approved plans to `.context/plans/`, and app integrations such as a Paseo Progress tab |
 | `migration-workflow` | `charting`, `item-workflow`, `slice`, `shipping` | Large codebase migrations (design tokens, UI components, networking, code style, UIKit to SwiftUI): charting a destination and plan file, running each item through six steps, Tier A / Tier B slices with fixtures and before/after evidence, and stacked PRs that stay accurate across rebases |
 
 Whether skills load on their own depends on the model. Larger models load them from ordinary
@@ -46,24 +47,32 @@ with the setup command.
 Claude Code reads the server from the plugin's `.mcp.json`. The Codex adapter declares it
 inline in `.codex-plugin/plugin.json`, because Codex does not expand `${CLAUDE_PLUGIN_ROOT}`.
 
-## Paseo Plugins
+## Workspace Harness
 
-`paseo/` holds runtime plugins for the [Paseo](https://paseo.sh) app. They are TypeScript
-that runs inside Paseo, not skills, so they stay out of `plugins/` and `marketplace.json`.
+`workspace-harness` is split into targets, so each agent or app gets only the part it can run:
 
-`paseo/workspace-harness` gives every agent Paseo starts the same workspace rules: the
-workspace directory, branch and base branch, the git-workflow and swift-ios skills by name
-and `SKILL.md` path, and a git-ignored `.context/` folder for notes, screenshots and
-handoff files. It saves approved plans to `.context/plans/` and adds a Progress tab that
-shows every agent's task list. See its `OVERVIEW.md` for details.
+| Target | What it adds | Where |
+|---|---|---|
+| Agent hooks (Claude Code, Codex) | A `SessionStart` hook adds the `<workspace_harness>` block and sets up `.context/`; a hook on `ExitPlanMode` saves approved plans (Claude Code only, since Codex has no plan approval tool) | `hooks/`, `agent/` |
+| Paseo app | Puts the block in the system prompt for every provider, saves plans approved in Paseo, turns on Claude's task tools, and adds a Progress tab | `apps/paseo/` |
+
+The shared logic is in `core/`, plain TypeScript that Node 22.18+ runs directly. `core/apps.mts`
+is the app registry: each app has a detector (an environment variable the app sets), a block
+tag, and optionally a base-branch source and extra instructions. Adding an app means adding an
+entry there, plus an `apps/<id>/` folder if the app has its own UI to extend. When an app plugin
+injects the block itself, it sets `WORKSPACE_HARNESS_INJECTED` and the agent hooks stay quiet.
+
+Paseo only bundles code from a plugin's own `client/`, `server/` and `shared/` folders, so
+`apps/paseo/server/core/` is a generated copy. After editing `core/`, run
+`node plugins/workspace-harness/scripts/sync-core.mts`; `--check` fails when a copy is stale.
+
+Install the plugin from this marketplace like the others, then ask the agent to install the
+harness (the `workspace-harness:install` skill). It detects which agents and apps you have and
+installs and checks the right targets. The Paseo target on its own:
 
 ```bash
-paseo plugin install github:abimanyupramukti/plugins:paseo/workspace-harness
+paseo plugin install github:abimanyupramukti/plugins:plugins/workspace-harness/apps/paseo
 ```
-
-For local development, run `npm install` and `npm run typecheck` in the plugin folder,
-install it by path with `paseo plugin install /path/to/plugins/paseo/workspace-harness`,
-and run `paseo plugin reload workspace-harness` after each change.
 
 ## Layout
 
@@ -74,7 +83,7 @@ and run `paseo plugin reload workspace-harness` after each change.
 - `plugins/<plugin-name>/.codex-plugin/plugin.json` is the Codex plugin adapter.
 - `.claude-plugin/marketplace.json` is the Claude Code marketplace adapter.
 - `plugins/<plugin-name>/.claude-plugin/plugin.json` is the Claude Code plugin adapter.
-- `paseo/<plugin-name>/` contains Paseo app plugins, each with its own `paseo-plugin.json`.
+- `plugins/<plugin-name>/apps/<app>/` contains an app integration, such as a Paseo plugin with its own `paseo-plugin.json`.
 
 ## Supported Agent Targets
 
@@ -99,6 +108,7 @@ codex plugin add swift-ios@abimanyupramukti-plugins
 codex plugin add git-workflow@abimanyupramukti-plugins
 codex plugin add app-store-connect@abimanyupramukti-plugins
 codex plugin add migration-workflow@abimanyupramukti-plugins
+codex plugin add workspace-harness@abimanyupramukti-plugins
 ```
 
 After updating plugin contents, reinstall the plugin and start a new Codex thread
@@ -114,6 +124,7 @@ claude plugin install swift-ios@abimanyupramukti-plugins
 claude plugin install git-workflow@abimanyupramukti-plugins
 claude plugin install app-store-connect@abimanyupramukti-plugins
 claude plugin install migration-workflow@abimanyupramukti-plugins
+claude plugin install workspace-harness@abimanyupramukti-plugins
 ```
 
 Or from inside a Claude Code session:
@@ -124,6 +135,7 @@ Or from inside a Claude Code session:
 /plugin install git-workflow@abimanyupramukti-plugins
 /plugin install app-store-connect@abimanyupramukti-plugins
 /plugin install migration-workflow@abimanyupramukti-plugins
+/plugin install workspace-harness@abimanyupramukti-plugins
 ```
 
 Validate the adapters before publishing with `claude plugin validate .` (marketplace)
