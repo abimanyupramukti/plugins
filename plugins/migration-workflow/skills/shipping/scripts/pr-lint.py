@@ -42,7 +42,7 @@ problems = []
 ALWAYS = [r'/Users/', r'/home/\w+', r'\.context/', r'(?<![\w.])/tmp/', r'\bClaude\b', r'Co-Authored-By', r'(?m)^Refs?:',
           r'linear\.app/']
 for pat in ALWAYS + a.deny:
-    for m in re.finditer(pat, text, re.I if pat == r'\bClaude\b' else 0):
+    for m in re.finditer(pat, text):
         line = text[:m.start()].count('\n') + 1
         problems.append(f'line {line}: private or local reference /{pat}/: "{m.group(0)}"')
 
