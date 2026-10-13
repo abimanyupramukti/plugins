@@ -2,10 +2,12 @@
 name: slice
 description: >-
   Use when doing one PR's worth of a charted migration — moving a package,
-  feature or API's call sites onto the new design system, component, service or
-  style ("next slice", "migrate the Search package colours", "do the app
-  literals slice"), adding entries to the destination module, building Tier A /
-  Tier B evidence or before/after snapshots, or verifying a migration change.
+  feature or legacy API's call sites (hex literals, legacy colour/font/spacing
+  APIs, old service calls) onto the new design system, component or service,
+  including inventorying and classifying the sites first ("next slice",
+  "migrate the Settings screens next"), adding entries to the destination
+  module, making Tier B before/after snapshots or Tier A fixture proof for a
+  migration PR, or verifying a migration change.
 ---
 
 # One migration slice
