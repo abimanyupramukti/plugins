@@ -117,6 +117,39 @@
           "manifest": "./plugins/app-store-connect/.claude-plugin/plugin.json"
         }
       }
+    },
+    {
+      "name": "migration-workflow",
+      "displayName": "Migration Workflow",
+      "description": "Agent-neutral workflow for large codebase migrations (design tokens, UI components, networking services, code style, UIKit to SwiftUI): chart the destination, run each item through six steps, ship small tiered slices as stacked PRs, and keep decisions in one living plan.",
+      "path": "./plugins/migration-workflow",
+      "manifest": "./plugins/migration-workflow/plugin.json",
+      "category": "Developer Tools",
+      "keywords": [
+        "migration",
+        "refactor",
+        "design-system",
+        "design-tokens",
+        "swiftui",
+        "stacked-prs",
+        "tier-a-tier-b",
+        "migration-map",
+        "linear"
+      ],
+      "capabilities": [
+        "Read",
+        "Write"
+      ],
+      "agentTargets": {
+        "codex": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/migration-workflow/.codex-plugin/plugin.json"
+        },
+        "claude": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/migration-workflow/.claude-plugin/plugin.json"
+        }
+      }
     }
   ]
 }
