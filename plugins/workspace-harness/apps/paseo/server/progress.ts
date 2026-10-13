@@ -1,6 +1,6 @@
 import type { PluginHandlerContext, PluginLifecycleEvents } from "@getpaseo/plugin/server";
 import type { AgentProgress, ProgressTask } from "../shared/progress";
-import { listSavedPlans } from "./plans";
+import { listSavedPlans } from "./core/plans.mts";
 
 // Derived from the host-provided plugin SDK; a Git install has no node_modules for @getpaseo/protocol.
 type PaseoApi = PluginHandlerContext["paseo"];

@@ -1,11 +1,14 @@
 import type { PluginServerContext } from "@getpaseo/plugin/server";
+import { appById, INJECTED_BY_ENV } from "./server/core/apps.mts";
+import { ensureContextDir } from "./server/core/context-dir.mts";
+import { readGitInfo } from "./server/core/git-info.mts";
+import { applyHarnessBlock, buildHarnessBlock, HARNESS_SKILLS } from "./server/core/harness-prompt.mts";
+import { resolveSkills } from "./server/core/skills.mts";
 import { workspaceProgress } from "./shared/progress";
-import { ensureContextDir } from "./server/context-dir";
-import { readGitInfo } from "./server/git-info";
-import { applyHarnessBlock, buildHarnessBlock, HARNESS_SKILLS } from "./server/harness-prompt";
 import { PlanRecorder } from "./server/plans";
 import { readWorkspaceProgress } from "./server/progress";
-import { resolveSkills } from "./server/skills";
+
+const app = appById("paseo");
 
 export default function contribute(server: PluginServerContext) {
   const plans = new PlanRecorder();
@@ -28,8 +31,11 @@ export default function contribute(server: PluginServerContext) {
       await ensureContextDir(config.cwd).catch((error: unknown) => {
         console.error(`[workspace-harness] .context setup failed for ${config.cwd}`, error);
       });
-      const [git, skills] = await Promise.all([readGitInfo(config.cwd), resolveSkills(HARNESS_SKILLS)]);
-      const block = buildHarnessBlock({ cwd: config.cwd, git, skills });
+      const [git, skills] = await Promise.all([
+        readGitInfo(config.cwd, (gitDir) => app.readWorktreeHints?.(gitDir, {}) ?? Promise.resolve({ base: null, isPlaceholderBranch: false })),
+        resolveSkills(HARNESS_SKILLS),
+      ]);
+      const block = buildHarnessBlock({ app, cwd: config.cwd, git, skills });
       return {
         ...request,
         config: { ...config, systemPrompt: applyHarnessBlock(config.systemPrompt, block) },
@@ -40,12 +46,13 @@ export default function contribute(server: PluginServerContext) {
     }
   });
 
-  // Claude Code leaves its task tools off in SDK sessions; the progress panel reads their output.
   server.before("agent.session_open", ({ request }) => {
-    if (!isClaudeProvider(request.provider) || request.env[CLAUDE_TODO_TOOLS_ENV] !== undefined) {
-      return undefined;
+    const env: Record<string, string> = { ...request.env, [INJECTED_BY_ENV]: app.id };
+    // Claude Code leaves its task tools off in SDK sessions; the progress panel reads their output.
+    if (isClaudeProvider(request.provider) && env[CLAUDE_TODO_TOOLS_ENV] === undefined) {
+      env[CLAUDE_TODO_TOOLS_ENV] = "1";
     }
-    return { ...request, env: { ...request.env, [CLAUDE_TODO_TOOLS_ENV]: "1" } };
+    return { ...request, env };
   });
 
   server.on("agent.permission_requested", (event) => {

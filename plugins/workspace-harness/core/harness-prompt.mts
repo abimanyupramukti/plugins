@@ -1,8 +1,6 @@
-import type { GitInfo } from "./git-info";
-import type { ResolvedSkill } from "./skills";
-
-const BLOCK_START = "<paseo_workspace_harness>";
-const BLOCK_END = "</paseo_workspace_harness>";
+import { BLOCK_TAGS, type HarnessApp } from "./apps.mts";
+import type { GitInfo } from "./git-info.mts";
+import type { ResolvedSkill } from "./skills.mts";
 
 /** Each skill instruction names the use, then the skill. */
 const SKILL_USES: ReadonlyArray<{ skill: string; use: string }> = [
@@ -16,25 +14,26 @@ const SKILL_USES: ReadonlyArray<{ skill: string; use: string }> = [
 export const HARNESS_SKILLS: readonly string[] = SKILL_USES.map(({ skill }) => skill);
 
 export interface HarnessPromptInput {
+  app: HarnessApp;
   cwd: string;
   git: GitInfo | null;
   skills: ReadonlyMap<string, ResolvedSkill>;
 }
 
-export function buildHarnessBlock({ cwd, git, skills }: HarnessPromptInput): string {
+export function buildHarnessBlock({ app, cwd, git, skills }: HarnessPromptInput): string {
   const instructions = [
-    `You are working in a Paseo workspace at ${cwd}.`,
-    ...(git ? gitInstructions(git) : []),
+    app.workspaceLabel ? `You are working in ${app.workspaceLabel} at ${cwd}.` : `You are working in ${cwd}.`,
+    ...(git ? gitInstructions(git, app) : []),
     ...skillInstructions(skills),
     "The .context directory in the workspace root is ignored by git.",
     "Use .context for notes, plans, and handoff files that other agents in this workspace can read.",
     "Approved plans are saved under .context/plans; read the newest one before continuing planned work.",
     `Save screenshots under .context and embed them in your reply with Markdown image syntax, for example ![Screenshot](<${cwd}/.context/screenshot.png>).`,
     "Files the user attaches may be placed in .context, for example .context/pull-requests/<number>.md.",
-    "Use the Paseo terminal tools to read output from dev servers and other running processes.",
+    ...app.extraInstructions,
     "If a message does not fit the current task, ask the user before acting on it.",
   ];
-  return [BLOCK_START, ...instructions, BLOCK_END].join("\n");
+  return [`<${app.blockTag}>`, ...instructions, `</${app.blockTag}>`].join("\n");
 }
 
 /** Replaces any earlier harness block, then appends the new one. */
@@ -43,10 +42,10 @@ export function applyHarnessBlock(existing: string | undefined, block: string): 
   return [stripped, block].filter((part) => part.length > 0).join("\n\n");
 }
 
-function gitInstructions({ branch, isWorktree, isPlaceholderBranch, remote, base }: GitInfo): string[] {
+function gitInstructions({ branch, isWorktree, isPlaceholderBranch, remote, base }: GitInfo, app: HarnessApp): string[] {
   const baseRef = `${remote}/${base}`;
   return [
-    branchInstruction({ branch, isWorktree, isPlaceholderBranch, baseRef }),
+    branchInstruction({ branch, isWorktree, isPlaceholderBranch, baseRef, appName: app.workspaceLabel ? appName(app) : null }),
     `Compare your changes against the base branch with \`git diff ${baseRef}...HEAD\`.`,
     `Open pull requests against the base branch with \`gh pr create --base ${base}\`.`,
     "Do not rename the current branch unless the user asks.",
@@ -58,14 +57,17 @@ function branchInstruction({
   isWorktree,
   isPlaceholderBranch,
   baseRef,
+  appName,
 }: {
   branch: string | null;
   isWorktree: boolean;
   isPlaceholderBranch: boolean;
   baseRef: string;
+  appName: string | null;
 }): string {
   if (isWorktree && (isPlaceholderBranch || !branch)) {
-    return `This workspace is a git worktree created from ${baseRef}. Its branch has a placeholder name that Paseo renames automatically.`;
+    const renamer = appName ?? "the app";
+    return `This workspace is a git worktree created from ${baseRef}. Its branch has a placeholder name that ${renamer} renames automatically.`;
   }
   if (isWorktree) {
     return `This workspace is a git worktree on branch ${branch}, created from ${baseRef}.`;
@@ -89,8 +91,15 @@ function skillInstructions(skills: ReadonlyMap<string, ResolvedSkill>): string[]
   ];
 }
 
+/** "a Paseo workspace" -> "Paseo". */
+function appName(app: HarnessApp): string {
+  return (app.workspaceLabel ?? app.id).replace(/^an? /, "").replace(/ workspace$/, "");
+}
+
+/** Matches a block under any app's tag, so switching apps never leaves two blocks. */
 function makeBlockRegex(): RegExp {
-  return new RegExp(`${escapeRegExp(BLOCK_START)}[\\s\\S]*?${escapeRegExp(BLOCK_END)}`, "g");
+  const tags = BLOCK_TAGS.map(escapeRegExp).join("|");
+  return new RegExp(`<(${tags})>[\\s\\S]*?</\\1>`, "g");
 }
 
 function escapeRegExp(value: string): string {

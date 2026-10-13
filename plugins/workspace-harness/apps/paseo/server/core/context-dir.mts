@@ -1,6 +1,7 @@
+// Generated from plugins/workspace-harness/core by scripts/sync-core.mts. Edit the original.
 import { appendFile, lstat, mkdir, readFile, realpath } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
-import { runGit } from "./git";
+import { runGit } from "./git.mts";
 
 const CONTEXT_DIR_NAME = ".context";
 const EXCLUDE_ENTRY = ".context/";
