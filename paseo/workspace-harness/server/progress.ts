@@ -1,9 +1,11 @@
-import type { PluginHandlerContext } from "@getpaseo/plugin/server";
-import type { AgentTaskItem, AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { PluginHandlerContext, PluginLifecycleEvents } from "@getpaseo/plugin/server";
 import type { AgentProgress, ProgressTask } from "../shared/progress";
 import { listSavedPlans } from "./plans";
 
+// Derived from the host-provided plugin SDK; a Git install has no node_modules for @getpaseo/protocol.
 type PaseoApi = PluginHandlerContext["paseo"];
+type AgentTimelineItem = PluginLifecycleEvents["agent.turn_ended"]["timeline"][number];
+type AgentTaskItem = Extract<AgentTimelineItem, { type: "todo" }>["items"][number];
 
 const AGENT_PAGE_SIZE = 200;
 const MAX_AGENT_PAGES = 10;
