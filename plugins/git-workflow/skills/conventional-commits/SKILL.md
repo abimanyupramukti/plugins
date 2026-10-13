@@ -236,6 +236,32 @@ Refs: 676104e, a215868
 
 ---
 
+## 6. After the last commit: offer the PR
+
+Once the series is finished — every logical change of the work committed,
+typically as the session wraps up — ask in one line whether to open a pull
+request too. A yes goes to `git-workflow:pull-request` (or
+`../pull-request/SKILL.md`); a no ends it. Ask once per series, and push
+nothing before the answer.
+
+Ask only when a PR is the natural next step:
+
+```bash
+git branch --show-current
+gh repo view --json defaultBranchRef -q .defaultBranchRef.name
+git rev-list --count origin/<default>..HEAD
+gh pr view --json number,state -q '"\(.number) \(.state)"' 2>/dev/null
+```
+
+| State | Then |
+|---|---|
+| Branch is not the default branch, is ahead of it, and has no `OPEN` PR | Ask: "Open a PR for `<branch>`?" |
+| Branch already has an `OPEN` PR | Ask instead: "Push to update PR #`<n>`?" |
+| On the default branch, no `origin` remote, or `gh` unavailable | Stay quiet: the commit was the whole job |
+| You are committing for `git-workflow:pull-request` | Stay quiet: that skill is already opening the PR |
+
+---
+
 ## Quick reference
 
 1. `git status` — read the whole tree
@@ -244,3 +270,4 @@ Refs: 676104e, a215868
 4. Type from effect, not from files touched — and from the repo's allowed set (`git-workflow:commit-rules`)
 5. `!` or `BREAKING CHANGE:` footer if a public contract changes
 6. Repeat from 1 for the next logical change
+7. Series finished → ask once whether to open (or update) the PR (§6)

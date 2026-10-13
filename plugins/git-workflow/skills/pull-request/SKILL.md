@@ -2,20 +2,46 @@
 name: pull-request
 description: >-
   Use when opening a pull request or changing one — "create a PR", "push and
-  open a PR", shipping a branch, running `gh pr create` or `gh pr edit`,
-  writing or rewriting a PR title or description (even when another skill
-  supplies the body template), adding screenshots or before/after images to
-  a PR, or fixing a PR that went up without an assignee or labels.
+  open a PR", shipping a branch or uncommitted work, running `gh pr create` or
+  `gh pr edit`, writing or rewriting a PR title or description (even when
+  another skill supplies the body template), adding screenshots or
+  before/after images to a PR, or fixing a PR that went up without an
+  assignee or labels.
 ---
 
 # Opening a Pull Request
 
 A PR is a shared, permanent record: reviewers, release tooling and future
 readers see only what it says and what it links to. Every PR leaves your hands
-**pushed against the right base**, **titled**, **assigned**, **labelled**,
-**templated**, and **self-contained**.
+**committed atomically**, **pushed against the right base**, **titled**,
+**assigned**, **labelled**, **templated**, and **self-contained**.
 
-## 1. Push against the right base
+## 1. Commit the work first
+
+A PR ships commits, not a working tree. Read the tree before anything else:
+
+```bash
+git status --porcelain
+git branch --show-current
+```
+
+When it lists changes that belong to this PR, commit them with
+`git-workflow:conventional-commits` (or read `../conventional-commits/SKILL.md`)
+and follow it in full: one atomic commit per logical change, every commit
+message built the same way. A PR's history is only as consistent as the
+commits it is made of, so the hand-off holds even when the user said "just
+open the PR".
+
+- On the branch this PR would merge into (`main`, `develop`), create a new
+  branch first, named by the repo's branch convention, so the commits land on
+  it and the base stays untouched.
+- Changes that do not belong to this PR stay uncommitted: list them for the
+  user and let them decide. Scratch files and unrelated edits ride along only
+  on their say-so.
+- Skip that skill's closing "open a PR?" question; you are already opening
+  one.
+
+## 2. Push against the right base
 
 `<base>` is the branch this one merges into — resolve it the way
 `git-workflow:branch-sync` resolves `<target>` (the PR's `baseRefName`, else
@@ -43,7 +69,7 @@ git push -u origin HEAD
 gh pr create --base <base> ...
 ```
 
-## 2. Title it as a Conventional Commit
+## 3. Title it as a Conventional Commit
 
 When the PR is squash-merged, its title becomes the commit subject on `<base>`,
 and changelog and SemVer tooling read it there. Write the title as a header
@@ -52,7 +78,7 @@ accepts from `git-workflow:commit-rules`. A one-commit branch usually takes
 that commit's header; a longer one takes the type that describes the branch as
 a whole.
 
-## 3. Assign the author
+## 4. Assign the author
 
 The assignee is how a PR shows up in its author's "my PRs" views and review
 dashboards; an unassigned PR drifts out of sight.
@@ -63,7 +89,7 @@ dashboards; an unassigned PR drifts out of sight.
   `gh pr edit <n> --add-assignee <login>`. A bot author (`dependabot[bot]`)
   cannot be assigned; assign `@me`, the account doing the work.
 
-## 4. Label from the repo's own label set
+## 5. Label from the repo's own label set
 
 Labels drive release-note categories, filters and triage, and every repo names
 them differently, so learn this repo's vocabulary before picking:
@@ -87,7 +113,7 @@ gh pr create ... --label <a> --label <b>
 gh pr edit <n> --add-label <a>
 ```
 
-## 5. Follow the repo's PR template
+## 6. Follow the repo's PR template
 
 The template is the team's contract for what a PR states; reviewers and bots
 read its sections. GitHub matches its name in any case, so search the same way:
@@ -121,7 +147,7 @@ Write the body to a file and pass `--body-file`; backticks and `$` in an inline
 `references/images.md` first. It covers uploading them with `gh ... --attach`,
 and the hand-off to the user when this `gh` has no `--attach`.
 
-## 6. Keep everything self-contained
+## 7. Keep everything self-contained
 
 A link the reader cannot open is a dead end, and private context in a PR is
 published to everyone with repo access. The title, body and every commit
@@ -154,8 +180,11 @@ force-pushing.
 gh pr view <n> --json baseRefName,assignees,labels,title,body \
   -q '{base: .baseRefName, assignees: [.assignees[].login], labels: [.labels[].name], title, body}'
 git log --format=%B origin/<base>..HEAD
+git status --porcelain
 ```
 
+- `git status --porcelain` is empty, or lists only what the user chose to
+  leave out of this PR.
 - `base` is the branch this work merges into.
 - `title` is a Conventional Commits header with a type the repo accepts.
 - `assignees` holds the PR's author, or `@me` when the author is a bot.
