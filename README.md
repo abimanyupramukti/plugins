@@ -46,6 +46,25 @@ with the setup command.
 Claude Code reads the server from the plugin's `.mcp.json`. The Codex adapter declares it
 inline in `.codex-plugin/plugin.json`, because Codex does not expand `${CLAUDE_PLUGIN_ROOT}`.
 
+## Paseo Plugins
+
+`paseo/` holds runtime plugins for the [Paseo](https://paseo.sh) app. They are TypeScript
+that runs inside Paseo, not skills, so they stay out of `plugins/` and `marketplace.json`.
+
+`paseo/workspace-harness` gives every agent Paseo starts the same workspace rules: the
+workspace directory, branch and base branch, the git-workflow and swift-ios skills by name
+and `SKILL.md` path, and a git-ignored `.context/` folder for notes, screenshots and
+handoff files. It saves approved plans to `.context/plans/` and adds a Progress tab that
+shows every agent's task list. See its `OVERVIEW.md` for details.
+
+```bash
+paseo plugin install github:abimanyupramukti/plugins:paseo/workspace-harness
+```
+
+For local development, run `npm install` and `npm run typecheck` in the plugin folder,
+install it by path with `paseo plugin install /path/to/plugins/paseo/workspace-harness`,
+and run `paseo plugin reload workspace-harness` after each change.
+
 ## Layout
 
 - `marketplace.json` defines the neutral marketplace catalog.
@@ -55,6 +74,7 @@ inline in `.codex-plugin/plugin.json`, because Codex does not expand `${CLAUDE_P
 - `plugins/<plugin-name>/.codex-plugin/plugin.json` is the Codex plugin adapter.
 - `.claude-plugin/marketplace.json` is the Claude Code marketplace adapter.
 - `plugins/<plugin-name>/.claude-plugin/plugin.json` is the Claude Code plugin adapter.
+- `paseo/<plugin-name>/` contains Paseo app plugins, each with its own `paseo-plugin.json`.
 
 ## Supported Agent Targets
 
