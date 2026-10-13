@@ -9,12 +9,25 @@ export const progressTaskSchema = z.object({
   status: taskStatusSchema,
 });
 
+export const subagentStatusSchema = z.enum(["running", "completed", "failed", "canceled"]);
+
+/** A subagent the agent started in its own session, such as Claude's Agent tool. */
+export const subagentProgressSchema = z.object({
+  id: z.string(),
+  type: z.string().nullable(),
+  description: z.string().nullable(),
+  status: subagentStatusSchema,
+  actionCount: z.number(),
+  lastAction: z.string().nullable(),
+});
+
 export const agentProgressSchema = z.object({
   id: z.string(),
   title: z.string().nullable(),
   provider: z.string(),
   status: z.string(),
   tasks: z.array(progressTaskSchema),
+  subagents: z.array(subagentProgressSchema),
 });
 
 export const savedPlanSchema = z.object({
@@ -35,4 +48,5 @@ export const workspaceProgress = defineRpc({
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 export type ProgressTask = z.infer<typeof progressTaskSchema>;
 export type AgentProgress = z.infer<typeof agentProgressSchema>;
+export type SubagentProgress = z.infer<typeof subagentProgressSchema>;
 export type SavedPlan = z.infer<typeof savedPlanSchema>;

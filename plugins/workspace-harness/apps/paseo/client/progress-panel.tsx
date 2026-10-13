@@ -2,7 +2,13 @@ import { type PluginWorkspacePanelProps, useRpc, useWorkspace } from "@getpaseo/
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { type AgentProgress, type ProgressTask, type SavedPlan, workspaceProgress } from "../shared/progress";
+import {
+  type AgentProgress,
+  type ProgressTask,
+  type SavedPlan,
+  type SubagentProgress,
+  workspaceProgress,
+} from "../shared/progress";
 
 const REFRESH_INTERVAL_MS = 3_000;
 
@@ -35,21 +41,22 @@ export function ProgressPanel({ theme, layout, workspaceId }: PluginWorkspacePan
   }
 
   const { agents, plans } = query.data;
-  const agentsWithTasks = agents.filter((agent) => agent.tasks.length > 0);
-  const allTasks = agentsWithTasks.flatMap((agent) => agent.tasks);
+  const activeAgents = agents.filter((agent) => agent.tasks.length > 0 || agent.subagents.length > 0);
+  const allTasks = activeAgents.flatMap((agent) => agent.tasks);
   const doneCount = allTasks.filter((task) => task.status === "completed").length;
+  const runningSubagents = activeAgents.flatMap((agent) => agent.subagents).filter((sub) => sub.status === "running").length;
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.screen}>
       <Text style={styles.summary} accessibilityRole="header">
-        {allTasks.length > 0
-          ? `${doneCount}/${allTasks.length} tasks done across ${countLabel(agentsWithTasks.length, "agent")}`
-          : "No task lists yet"}
+        {summaryLine(allTasks.length, doneCount, activeAgents.length, runningSubagents)}
       </Text>
-      {agentsWithTasks.length === 0 ? (
-        <Text style={styles.muted}>Task lists appear here when agents in this workspace plan their work.</Text>
+      {activeAgents.length === 0 ? (
+        <Text style={styles.muted}>
+          Task lists and subagents appear here when agents in this workspace plan or delegate their work.
+        </Text>
       ) : (
-        agentsWithTasks.map((agent) => <AgentSection key={agent.id} agent={agent} styles={styles} theme={theme} />)
+        activeAgents.map((agent) => <AgentSection key={agent.id} agent={agent} styles={styles} theme={theme} />)
       )}
       <PlansSection plans={plans} styles={styles} />
     </ScrollView>
@@ -65,13 +72,47 @@ function AgentSection({ agent, styles, theme }: { agent: AgentProgress; styles: 
         <Text style={styles.sectionTitle} numberOfLines={1}>
           {agent.title ?? `${agent.provider} agent`}
         </Text>
-        <Text style={styles.muted}>
-          {done}/{agent.tasks.length}
-        </Text>
+        {agent.tasks.length > 0 ? (
+          <Text style={styles.muted}>
+            {done}/{agent.tasks.length}
+          </Text>
+        ) : null}
       </View>
       {agent.tasks.map((task, index) => (
         <TaskRow key={`${index}-${task.text}`} task={task} styles={styles} />
       ))}
+      {agent.subagents.length > 0 ? (
+        <View style={styles.subagents}>
+          <Text style={styles.subheading}>Subagents</Text>
+          {agent.subagents.map((subagent) => (
+            <SubagentRow key={subagent.id} subagent={subagent} styles={styles} theme={theme} />
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function SubagentRow({ subagent, styles, theme }: { subagent: SubagentProgress; styles: Styles; theme: Theme }) {
+  const title = [subagent.type, subagent.description].filter(Boolean).join(" · ") || "Subagent";
+  const detail = [
+    subagent.status === "running" ? "running" : subagent.status,
+    subagent.actionCount > 0 ? countLabel(subagent.actionCount, "action") : null,
+    subagent.status === "running" ? subagent.lastAction : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <View style={styles.taskRow} accessibilityLabel={`${title}, ${detail}`}>
+      <View style={[styles.dot, styles.subagentDot, { backgroundColor: subagentColor(subagent.status, theme) }]} />
+      <View style={styles.subagentText}>
+        <Text style={subagent.status === "running" ? styles.task : styles.taskMuted} numberOfLines={2}>
+          {title}
+        </Text>
+        <Text style={styles.muted} numberOfLines={1}>
+          {detail}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -121,6 +162,30 @@ function statusColor(status: string, theme: Theme): string {
   }
 }
 
+function subagentColor(status: SubagentProgress["status"], theme: Theme): string {
+  switch (status) {
+    case "running":
+      return theme.colors.accent;
+    case "completed":
+      return theme.colors.statusSuccess;
+    case "failed":
+      return theme.colors.statusDanger;
+    default:
+      return theme.colors.foregroundMuted;
+  }
+}
+
+function summaryLine(taskCount: number, doneCount: number, agentCount: number, runningSubagents: number): string {
+  const parts: string[] = [];
+  if (taskCount > 0) {
+    parts.push(`${doneCount}/${taskCount} tasks done across ${countLabel(agentCount, "agent")}`);
+  }
+  if (runningSubagents > 0) {
+    parts.push(`${countLabel(runningSubagents, "subagent")} running`);
+  }
+  return parts.length > 0 ? parts.join(" · ") : "No task lists yet";
+}
+
 function countLabel(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
@@ -146,6 +211,11 @@ function makeStyles(theme: Theme, compact: boolean) {
     dot: { width: 8, height: 8, borderRadius: 4 },
     taskRow: { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 8 },
     task: { flex: 1, color: colors.foreground, fontSize: 14 },
+    taskMuted: { flex: 1, color: colors.foregroundMuted, fontSize: 14 },
+    subagents: { gap: 6, marginTop: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.border },
+    subheading: { color: colors.foregroundMuted, fontSize: 12, fontWeight: "600" as const },
+    subagentDot: { marginTop: 5 },
+    subagentText: { flex: 1, gap: 2 },
     taskDone: { flex: 1, color: colors.foregroundMuted, fontSize: 14, textDecorationLine: "line-through" as const },
     markDone: { color: colors.statusSuccess, fontSize: 14 },
     markActive: { color: colors.accent, fontSize: 14 },
