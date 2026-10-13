@@ -1,12 +1,12 @@
 ---
 name: item-workflow
 description: >-
-  Use when continuing a charted migration — picking up a migration item or
-  ticket, asking "what's next" on a design-system, component, networking, style
-  or SwiftUI migration, working an audit, decision, owner-sync, add-to-module or
-  delete-old-API step, sending a rename or decision list to designers or another
-  owning team, or updating the migration's map, plan comment or tracker
-  statuses.
+  Use when continuing a charted migration's bookkeeping or planning — after a
+  migration PR merges (update the living plan, slice status and tracker
+  statuses), when the owner or design team answers a rename or owner list
+  (record the answers), when asking "what's next" for a migration item
+  (design system, typography, components, networking, style, SwiftUI), or when
+  working an audit, decision, owner-sync, add-to-module or delete-old-API step.
 ---
 
 # Item workflow
