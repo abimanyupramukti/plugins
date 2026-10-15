@@ -1,7 +1,7 @@
 {
   "name": "git-workflow",
   "version": "0.5.0+codex.20261013045543",
-  "description": "Agent-neutral git workflow skills for atomic commits, Conventional Commits v1.0.0 messages, repo commit conventions, safely syncing a branch with its target, and opening self-contained pull requests.",
+  "description": "Agent-neutral git workflow skills for atomic commits, Conventional Commits v1.0.0 messages, repo commit conventions, safely syncing a branch with its target, opening self-contained pull requests, and merging them when nothing blocks.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -18,13 +18,14 @@
     "merge",
     "force-push",
     "branch",
-    "pull-request"
+    "pull-request",
+    "auto-merge"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Git Workflow",
-    "shortDescription": "Atomic commits, Conventional Commits messages, repo commit rules, safe branch syncing, and pull requests",
-    "longDescription": "Use Git Workflow to decide commit boundaries before staging, keep every commit atomic, write Conventional Commits v1.0.0 messages, resolve a repo's enforced commit types from its own config rather than its history, catch a branch up to its target without rewriting history other people hold, and open pull requests that are assigned, labelled, and free of references reviewers cannot open. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
+    "shortDescription": "Atomic commits, Conventional Commits messages, repo commit rules, safe branch syncing, pull requests, and merging them",
+    "longDescription": "Use Git Workflow to decide commit boundaries before staging, keep every commit atomic, write Conventional Commits v1.0.0 messages, resolve a repo's enforced commit types from its own config rather than its history, catch a branch up to its target without rewriting history other people hold, open pull requests that are assigned, labelled, and free of references reviewers cannot open, and take work all the way to merged when no review, check or protection rule blocks it, then delete the branch. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
@@ -36,7 +37,8 @@
       "Split my working tree into atomic commits and commit them.",
       "What commit types does this repo actually allow?",
       "My branch is behind main - get it up to date safely.",
-      "Open a pull request for this branch."
+      "Open a pull request for this branch.",
+      "Commit my changes, open a PR and merge it."
     ],
     "brandColor": "#F05033",
     "screenshots": [
