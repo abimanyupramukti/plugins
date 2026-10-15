@@ -8,6 +8,7 @@ const SKILL_USES: ReadonlyArray<{ skill: string; use: string }> = [
   { skill: "git-workflow:conventional-commits", use: "For commit messages and splitting work into commits" },
   { skill: "git-workflow:commit-rules", use: "For checking this repository's commit conventions" },
   { skill: "git-workflow:pull-request", use: "For opening or editing pull requests" },
+  { skill: "git-workflow:automerge", use: "When the user asks for work to be merged, not just proposed" },
   { skill: "git-workflow:branch-sync", use: "When the branch is behind its base" },
   { skill: "swift-ios:style-review", use: "When a change touches Swift code, before committing" },
 ];
