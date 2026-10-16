@@ -1,7 +1,7 @@
 {
   "name": "migration-workflow",
   "description": "Agent-neutral workflow for large codebase migrations (design tokens, UI components, networking services, code style, UIKit to SwiftUI): chart the destination, run each item through six steps, ship small tiered slices as stacked PRs, and keep decisions in one living plan.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Abimanyu Pramukti"
   },
