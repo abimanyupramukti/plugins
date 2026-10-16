@@ -17,10 +17,11 @@ A **slice** is one stacked PR: one scope (a package, a feature, or one legacy AP
 Before starting, read the plan file, the item's living plan comment and the profile (`references/profiles/<kind>.md`). Each once, as `migration-workflow:item-workflow` describes.
 
 ## Orchestration
-- **You are the manager.** You decide, talk to the user, and write PR text. Detail subagents (a cheaper model) do the inventory, edits, builds, evidence and owner-list file.
+- **You are the manager.** You decide, talk to the user, and write PR text. You are the `lead` role, on a mid-size model. Detail subagents on cheaper models do the inventory, edits, builds, evidence and owner-list file.
+- **Route by step and tier** through the roles in `../item-workflow/references/roles.md`. The inventory goes to `slice-inventory` (mid-size, read-only), since its tiers route everything after it. After the inventory OK, Tier A sites go to `tier-a-worker` (smallest) and Tier B sites, edits plus evidence, to `tier-b-worker` (mid-size). Run Tier B after Tier A, since its patch sits on top.
 - **Spot-check every subagent claim** with grep, the diff or a file read before relaying it. Unchecked counts and component names have reached PR bodies wrong before.
 - **Run independent subagents in parallel**, for example evidence and the owner-list file. Builds need **one simulator per agent**: parallel builds on one simulator produce spurious failures.
-- **A subagent that stalls twice gets taken over.** Don't relaunch it a third time.
+- **A subagent that stalls twice moves up one model size**, once, with the same brief (`../item-workflow/references/roles.md` § Stalls). If that stalls too, or it was already mid-size, take it over. Don't relaunch a third time.
 
 ## Time budget
 State an estimate for the slice before step 3, for example "inventory 10 min, edits 15, verify 5".
