@@ -13,6 +13,8 @@ description: >-
 
 Charting turns "we should migrate X" into a **map** a fresh session can execute: a destination, one source of truth, ordered items, the decisions still open, and a compact **plan file**. Implementation never starts in the charting session. It ends with a handoff.
 
+Charting is the `planner` role: a main session on the largest model (`../item-workflow/references/roles.md`).
+
 If a plan file already exists for this migration, you're past charting: use `migration-workflow:item-workflow`.
 
 ## The red line
@@ -34,7 +36,7 @@ Every migration charted here keeps these. They are not up for renegotiation per 
 ## Steps
 
 ### 1. Grill the destination
-Ask through the question tool, not in prose: a decision written as a paragraph gets skimmed or answered half-way. Use `mattpocock-skills:grilling` with `mattpocock-skills:domain-modeling` when available.
+Ask through the question tool, not in prose: a decision written as a paragraph gets skimmed or answered half-way. Use `mattpocock-skills:grilling` with `mattpocock-skills:domain-modeling` when available. If an advisor tool is available, consult it before you settle each field and again before you write the plan file.
 
 Settle each of these:
 - **Destination**: what "done" looks like, in one paragraph.
@@ -48,7 +50,7 @@ Settle each of these:
 Done when every field of `references/plan-file-template.md` has an answer or is explicitly listed as **fog**: known unknowns, each owned by a decision ticket.
 
 ### 2. Audit fan-out
-Spawn one read-only counting agent per item.
+Spawn one `auditor` per item (`../item-workflow/references/roles.md`): read-only, smallest model. It returns the document; you attach it.
 
 Each audit counts every use of the item by API and package, and lists:
 - source values

@@ -26,11 +26,13 @@ Then read the profile the plan names: `../slice/references/profiles/<kind>.md`.
 Each step has a completion criterion. Stop at it.
 
 1. **Audit.** Count every use of the item by API and package, compare source values with code values, and list drift and off-source values. *Done when* the audit document is attached to its ticket and every API the legacy surface exposes appears in it with a count.
-2. **Decide.** Grill each open question with the user through the question tool (`mattpocock-skills:grilling` + `mattpocock-skills:domain-modeling`). *Done when* each decision ticket has a `Decided YYYY-MM-DD.` comment, new terms are in the Glossary, and cross-item decisions are ADRs.
+2. **Decide.** Grill each open question with the user through the question tool (`mattpocock-skills:grilling` + `mattpocock-skills:domain-modeling`). If an advisor tool is available, consult it before you record each decision. *Done when* each decision ticket has a `Decided YYYY-MM-DD.` comment, new terms are in the Glossary, and cross-item decisions are ADRs.
 3. **Owner sync.** Send the owner the rename list (source names → code word order) and the **owner list** (off-source values, each awaiting map / add / drop). See `references/owner-sync.md`. *Done when* the owner has answered and the answers are recorded on the ticket. Until then, off-source values stay exactly where they are.
 4. **Add.** One additive PR puts the new API in the destination module, with value tests against the source. *Done when* the PR merges. No call site changes in this step.
 5. **Migrate.** Sliced into stacked PRs, smallest consumer first, one scope per branch. Each slice runs `migration-workflow:slice`. *Done when* the fixture covers every legacy row and nothing outside the module calls the legacy API except the deferred rows.
 6. **Delete old API.** Remove what the item replaced once nothing calls it. *Done when* the legacy API is gone and the final sweep (compiler flag or automated check) passes.
+
+**Who does what** (`references/roles.md`). Steps 1, 4 and 6 are mechanical: hand step 1 to `auditor` and steps 4 and 6 to `tier-a-worker`, both on the smallest model, and spot-check what comes back. Steps 2 and 3 stay in the main session, since they need the question tool and the owner. Step 2 runs as `planner` on the largest model; the other steps and record-keeping run as `lead` on a mid-size model.
 
 ### Blocking pattern
 - Step 3 is blocked by the item's grilling tickets.

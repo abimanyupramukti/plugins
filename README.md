@@ -74,6 +74,32 @@ installs and checks the right targets. The Paseo target on its own:
 paseo plugin install github:abimanyupramukti/plugins:plugins/workspace-harness/apps/paseo
 ```
 
+## Migration Workflow Roles
+
+`migration-workflow` names six roles and the model size each runs on
+(`skills/item-workflow/references/roles.md`). The skills only use role names and sizes; each
+adapter maps them to concrete models.
+
+| Role | Runs as | Size | Claude Code adapter |
+|---|---|---|---|
+| `planner`: charting, item step 2 (Decide) | main session | largest | Opus, `claude --agent migration-workflow:planner` |
+| `lead`: slices, shipping, record-keeping | main session | mid-size | Sonnet, `claude --agent migration-workflow:lead` |
+| `auditor`: audits | subagent, read-only | smallest | Haiku |
+| `slice-inventory`: assigns each site's tier | subagent, read-only | mid-size | Sonnet |
+| `tier-a-worker`: Tier A edits, item steps 4 and 6 | subagent | smallest | Haiku |
+| `tier-b-worker`: Tier B edits and evidence | subagent | mid-size | Sonnet |
+
+The shared briefs for the four subagent roles are in `skills/item-workflow/references/roles/`.
+The Claude Code adapter's agents in `.claude-plugin/agents/` add the model and tools and point at
+those briefs. `planner` and `lead` have no prompt of their own, so they keep Claude Code's default
+instructions and only set the model. The aliases always resolve to the latest version of each
+model. Without `--agent`, or in Paseo, pick the main session's model yourself.
+
+Codex has no adapter for these yet. It spawns the briefs on whatever model it chooses.
+
+The plugin doesn't choose an advisor. Whatever `advisorModel` you set (`/advisor`) applies to the
+main session and to these agents, wherever the advisor ranks at or above the agent's model.
+
 ## Layout
 
 - `marketplace.json` defines the neutral marketplace catalog.
@@ -83,6 +109,7 @@ paseo plugin install github:abimanyupramukti/plugins:plugins/workspace-harness/a
 - `plugins/<plugin-name>/.codex-plugin/plugin.json` is the Codex plugin adapter.
 - `.claude-plugin/marketplace.json` is the Claude Code marketplace adapter.
 - `plugins/<plugin-name>/.claude-plugin/plugin.json` is the Claude Code plugin adapter.
+- `plugins/<plugin-name>/.claude-plugin/agents/` holds Claude Code agent definitions that map a plugin's neutral roles to models, listed in that adapter's `agents` key.
 - `plugins/<plugin-name>/apps/<app>/` contains an app integration, such as a Paseo plugin with its own `paseo-plugin.json`.
 
 ## Supported Agent Targets
@@ -94,7 +121,7 @@ paseo plugin install github:abimanyupramukti/plugins:plugins/workspace-harness/a
 ## Cross-Agent Conventions
 
 - Keep `plugins/<plugin-name>/plugin.json` and skill `SKILL.md` files agent-neutral.
-- Put only adapter-specific metadata in `.agents/`, `.codex-plugin/`, or future agent manifest folders.
+- Put only adapter-specific metadata and definitions in `.agents/`, `.codex-plugin/`, `.claude-plugin/`, or future agent manifest folders.
 - Use `AGENTS.md` as the canonical shared project context file. `CLAUDE.md` remains supported for backward compatibility.
 - Treat namespaced skill IDs such as `swift-ios:project-context` as canonical references. If an agent cannot invoke namespaced skills directly, read the referenced sibling skill's `SKILL.md` and follow it inline.
 

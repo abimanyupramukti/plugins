@@ -12,7 +12,7 @@ The costliest habits from past migrations, with the cheaper alternative.
 | Streaming build output to the console | unbounded | Log to a file and grep `error:` |
 | Two builds per round (a generic build, then a test build) | double the time | One `build-for-testing`, then `test-without-building` |
 | Mocking every value before triage | one agent per value | Triage first (`triage.md`), mock only the Tier-B-able values |
-| Relaunching a stalled subagent | 10-minute watchdog per stall | Take it over after two stalls |
+| Relaunching a stalled subagent | 10-minute watchdog per stall | After two stalls, move it up one model once, then take it over |
 
 ## Shell traps that waste calls
 - **zsh glob arguments:** `--include=*.swift` needs quotes.
