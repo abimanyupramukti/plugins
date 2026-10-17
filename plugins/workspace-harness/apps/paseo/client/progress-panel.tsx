@@ -1,9 +1,12 @@
 import { type PluginWorkspacePanelProps, useRpc, useWorkspace } from "@getpaseo/plugin/client";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { DEFAULT_MONO_FONT_STACK } from "../shared/appearance";
 import {
   type AgentProgress,
+  type BackgroundTask,
+  type BuildProgress,
   type ProgressTask,
   type SavedPlan,
   type SubagentProgress,
@@ -12,6 +15,9 @@ import {
 } from "../shared/progress";
 
 const REFRESH_INTERVAL_MS = 3_000;
+/** Marks output text as code, so Paseo keeps a custom interface font off it; see the Changes panel. */
+const CODE_SURFACE = { dataSet: { pmono: "" } } as object;
+const MONO_FONT = Platform.select({ ios: "Menlo", android: "monospace", default: DEFAULT_MONO_FONT_STACK });
 
 type Theme = PluginWorkspacePanelProps["theme"];
 
@@ -42,21 +48,26 @@ export function ProgressPanel({ theme, layout, workspaceId }: PluginWorkspacePan
   }
 
   const { agents, plans } = query.data;
-  const activeAgents = agents.filter((agent) => agent.tasks.length > 0 || agent.subagents.length > 0);
+  const activeAgents = agents.filter(
+    (agent) => agent.tasks.length > 0 || agent.subagents.length > 0 || agent.backgroundTasks.length > 0,
+  );
   const allTasks = activeAgents.flatMap((agent) => agent.tasks);
   const doneCount = allTasks.filter((task) => task.status === "completed").length;
   const allSubagents = activeAgents.flatMap((agent) => agent.subagents);
   const runningSubagents = allSubagents.filter((sub) => sub.status === "running").length;
   const subagentSteps = allSubagents.reduce((sum, sub) => sum + (sub.steps ?? 0), 0);
+  const runningBackground = activeAgents
+    .flatMap((agent) => agent.backgroundTasks)
+    .filter((task) => task.status === "running").length;
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.screen}>
       <Text style={styles.summary} accessibilityRole="header">
-        {summaryLine(allTasks.length, doneCount, activeAgents.length, runningSubagents, subagentSteps)}
+        {summaryLine(allTasks.length, doneCount, activeAgents.length, runningSubagents, subagentSteps, runningBackground)}
       </Text>
       {activeAgents.length === 0 ? (
         <Text style={styles.muted}>
-          Task lists and subagents appear here when agents in this workspace plan or delegate their work.
+          Task lists, subagents and background commands appear here when agents in this workspace plan, delegate or run work in the background.
         </Text>
       ) : (
         activeAgents.map((agent) => <AgentSection key={agent.id} agent={agent} styles={styles} theme={theme} />)
@@ -89,6 +100,14 @@ function AgentSection({ agent, styles, theme }: { agent: AgentProgress; styles: 
           <Text style={styles.subheading}>Subagents</Text>
           {agent.subagents.map((subagent) => (
             <SubagentRow key={subagent.id} subagent={subagent} styles={styles} theme={theme} />
+          ))}
+        </View>
+      ) : null}
+      {agent.backgroundTasks.length > 0 ? (
+        <View style={styles.subagents}>
+          <Text style={styles.subheading}>Background</Text>
+          {agent.backgroundTasks.map((task) => (
+            <BackgroundTaskRow key={task.id} task={task} styles={styles} theme={theme} />
           ))}
         </View>
       ) : null}
@@ -162,6 +181,135 @@ function SubagentRow({ subagent, styles, theme }: { subagent: SubagentProgress; 
       ) : null}
     </View>
   );
+}
+
+function BackgroundTaskRow({ task, styles, theme }: { task: BackgroundTask; styles: Styles; theme: Theme }) {
+  const [expanded, setExpanded] = useState(false);
+  const isRunning = task.status === "running";
+  const title = task.description ?? task.command ?? (task.kind === "monitor" ? "Monitor" : "Background command");
+  const current = isRunning
+    ? (task.kind === "monitor" ? task.latestEvent : (task.build?.currentStep ?? task.outputTail.at(-1)))
+    : null;
+  const meta = [
+    task.kind === "monitor" ? "monitor" : "shell",
+    backgroundStatus(task),
+    backgroundDuration(task, isRunning),
+    task.startedBy ? `by ${task.startedBy}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const canExpand = task.command !== null || task.outputTail.length > 0 || task.latestEvent !== null;
+  return (
+    <View style={styles.subagent}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${title}, ${meta}${canExpand ? `, ${expanded ? "hide" : "show"} output` : ""}`}
+        accessibilityState={{ expanded }}
+        disabled={!canExpand}
+        onPress={() => setExpanded((value) => !value)}
+        style={styles.taskRow}
+      >
+        <View style={[styles.dot, styles.subagentDot, { backgroundColor: subagentColor(task.status, theme) }]} />
+        <View style={styles.subagentText}>
+          <Text style={isRunning ? styles.task : styles.taskMuted} numberOfLines={2}>
+            {title}
+          </Text>
+          <Text style={styles.muted} numberOfLines={1}>
+            {meta}
+          </Text>
+          {task.build ? <BuildLine build={task.build} styles={styles} theme={theme} /> : null}
+          {current ? (
+            <Text {...CODE_SURFACE} style={[styles.current, styles.code]} numberOfLines={1}>
+              {current}
+            </Text>
+          ) : null}
+        </View>
+        {canExpand ? <Text style={styles.muted}>{expanded ? "▾" : "▸"}</Text> : null}
+      </Pressable>
+      {task.build && task.build.firstErrors.length > 0 ? (
+        <View style={styles.indented}>
+          {task.build.firstErrors.map((error) => (
+            <Text key={error} {...CODE_SURFACE} style={[styles.error, styles.code]} numberOfLines={expanded ? undefined : 2}>
+              {error}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+      {expanded ? (
+        <View style={styles.indented}>
+          {task.logFile ? (
+            <Text {...CODE_SURFACE} style={[styles.muted, styles.code]}>
+              log: {task.logFile}
+            </Text>
+          ) : null}
+          {task.command && task.command !== title ? (
+            <Text {...CODE_SURFACE} style={[styles.muted, styles.code]}>
+              $ {task.command}
+            </Text>
+          ) : null}
+          {task.kind === "monitor" && task.latestEvent ? (
+            <Text {...CODE_SURFACE} style={[styles.stepText, styles.code]}>
+              {task.latestEvent}
+            </Text>
+          ) : null}
+          {task.outputTail.length > 0 ? (
+            <View {...CODE_SURFACE} style={styles.output}>
+              {task.outputTail.map((line, index) => (
+                <Text key={`${index}-${line}`} {...CODE_SURFACE} style={[styles.stepText, styles.code]} numberOfLines={2}>
+                  {line}
+                </Text>
+              ))}
+            </View>
+          ) : null}
+          {!isRunning && task.summary ? <Text style={styles.muted}>{task.summary}</Text> : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** The build's result, or how far it has got: compile steps, errors, warnings and tests. */
+function BuildLine({ build, styles, theme }: { build: BuildProgress; styles: Styles; theme: Theme }) {
+  const failed = build.errors > 0 || build.result?.includes("FAILED") === true;
+  const color = failed
+    ? theme.colors.statusDanger
+    : build.result?.includes("SUCCEEDED")
+      ? theme.colors.statusSuccess
+      : theme.colors.foregroundMuted;
+  const parts = [
+    build.result,
+    build.compileSteps > 0 ? countLabel(build.compileSteps, "compile step") : null,
+    countLabel(build.errors, "error"),
+    build.warnings > 0 ? countLabel(build.warnings, "warning") : null,
+    build.tests,
+  ];
+  return (
+    <Text style={[styles.muted, { color }]} numberOfLines={2}>
+      {parts.filter(Boolean).join(" · ")}
+    </Text>
+  );
+}
+
+/** A command that ended without finishing was stopped: killed, ended with its session, or gone quiet. */
+function backgroundStatus(task: BackgroundTask): string {
+  const status = task.status === "canceled" ? "stopped" : task.status;
+  return task.exitCode !== null && task.exitCode !== 0 ? `${status}, exit ${task.exitCode}` : status;
+}
+
+/** How long a command ran; for a running one, also how long its output has been quiet. */
+function backgroundDuration(task: BackgroundTask, isRunning: boolean): string | null {
+  const start = task.startedAt ? Date.parse(task.startedAt) : NaN;
+  if (Number.isNaN(start)) {
+    return null;
+  }
+  if (!isRunning) {
+    const end = Date.parse(task.endedAt ?? task.lastOutputAt ?? "");
+    return Number.isNaN(end) ? null : formatDuration(end - start);
+  }
+  const lastOutput = task.lastOutputAt ? Date.parse(task.lastOutputAt) : NaN;
+  const quiet = Number.isNaN(lastOutput) ? 0 : Date.now() - Math.max(lastOutput, start);
+  const elapsed = formatDuration(Date.now() - start);
+  return quiet > 30_000 && task.kind === "shell" ? `${elapsed}, no output for ${formatDuration(quiet)}` : elapsed;
 }
 
 function stepLabel(step: SubagentStep): string {
@@ -264,6 +412,7 @@ function summaryLine(
   agentCount: number,
   runningSubagents: number,
   subagentSteps: number,
+  runningBackground: number,
 ): string {
   const parts: string[] = [];
   if (taskCount > 0) {
@@ -275,11 +424,14 @@ function summaryLine(
   if (subagentSteps > 0) {
     parts.push(`${countLabel(subagentSteps, "subagent step")}`);
   }
+  if (runningBackground > 0) {
+    parts.push(`${countLabel(runningBackground, "background command")} running`);
+  }
   return parts.length > 0 ? parts.join(" · ") : "No task lists yet";
 }
 
 function countLabel(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+  return `${count.toLocaleString()} ${noun}${count === 1 ? "" : "s"}`;
 }
 
 type Styles = ReturnType<typeof makeStyles>;
@@ -314,6 +466,13 @@ function makeStyles(theme: Theme, compact: boolean) {
     stepRow: { flexDirection: "row" as const, gap: 8 },
     stepTime: { color: colors.foregroundMuted, fontSize: 12, minWidth: compact ? 56 : 64 },
     stepText: { flex: 1, color: colors.foreground, fontSize: 13 },
+    code: { fontFamily: MONO_FONT, fontSize: 12 },
+    output: {
+      gap: 2,
+      padding: 8,
+      borderRadius: 6,
+      backgroundColor: colors.surface0,
+    },
     taskDone: { flex: 1, color: colors.foregroundMuted, fontSize: 14, textDecorationLine: "line-through" as const },
     markDone: { color: colors.statusSuccess, fontSize: 14 },
     markActive: { color: colors.accent, fontSize: 14 },
