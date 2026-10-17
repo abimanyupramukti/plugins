@@ -1,6 +1,7 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { AppearanceSettings } from "./client/appearance-settings";
 import { ChangesPanel } from "./client/changes-panel";
+import { addLongMessageCollapsing } from "./client/long-message";
 import { ProgressPanel } from "./client/progress-panel";
 import { WorktreesPanel } from "./client/worktrees-panel";
 
@@ -61,5 +62,5 @@ export default function contribute(client: PluginClientContext) {
     icon: "Type",
     Component: AppearanceSettings,
   });
-  return () => {};
+  return addLongMessageCollapsing(client);
 }

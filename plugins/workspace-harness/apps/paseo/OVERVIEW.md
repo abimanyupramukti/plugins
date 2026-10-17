@@ -16,6 +16,8 @@ A Turn changes tab, also opened from the Command Center with "Open turn changes"
 
 Hovering a diff line highlights it and shows a + button; click or tap a line to leave a comment on it. Each view keeps its own comments until you send them. A send bar lists the workspace's agents, with the most recently active one picked, and takes an optional message. The comments go to that agent as Paseo review attachments, the same kind the Diff tab sends: comments on committed changes are reviewed against the base branch, and the rest as uncommitted changes. If the agent is in the middle of a turn, the daemon holds the review and sends it when the turn ends, for up to six hours, so closing the tab doesn't drop it.
 
+Your own messages longer than 15 lines or 1,200 characters, such as a pasted plan, show in the timeline as a six-line preview, with "Copy" and the expand toggle at the top right. The collapsed message is shown as plain text, without markdown formatting. Agent replies are unchanged.
+
 The plugin runs `git` locally in the workspace directory and sends nothing over the network. Paseo's internal helper agents, such as commit message generation, are skipped. If anything fails, the agent is created without the block.
 
 Requires Paseo 0.11.2 or later.
