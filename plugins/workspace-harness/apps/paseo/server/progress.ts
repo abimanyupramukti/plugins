@@ -1,5 +1,6 @@
 import type { PluginHandlerContext, PluginLifecycleEvents } from "@getpaseo/plugin/server";
-import type { AgentProgress, ProgressTask, SubagentProgress } from "../shared/progress";
+import type { AgentProgress, BackgroundTask, ProgressTask, SubagentProgress } from "../shared/progress";
+import { readBackgroundTasks } from "./background-tasks";
 import { listSavedPlans } from "./core/plans.mts";
 import { readSessionSubagents, type SubagentTranscript } from "./subagent-transcripts";
 
@@ -34,7 +35,7 @@ export async function readWorkspaceProgress(paseo: PaseoApi, { workspaceId, cwd 
           title: agent.title ?? null,
           provider: agent.provider,
           status: agent.status,
-          ...(await readAgentActivity(paseo, agent.id, claudeSessionId(agent))),
+          ...(await readAgentActivity(paseo, agent.id, claudeSessionId(agent), isStopped(agent.status))),
         }),
       ),
     ),
@@ -60,32 +61,57 @@ async function listActiveAgents(paseo: PaseoApi) {
   return agents;
 }
 
-/** Claude agents expose the session whose subagent transcripts hold the per-subagent detail. */
-function claudeSessionId(agent: { provider: string; runtimeInfo?: { sessionId?: string | null } | null }): string | null {
+/**
+ * Claude agents expose the session whose subagent transcripts hold the per-subagent detail.
+ * `runtimeInfo.sessionId` stays null until the agent's first turn ends, so the persistence handle,
+ * which is set as soon as the session starts, is read first.
+ */
+function claudeSessionId(agent: {
+  provider: string;
+  persistence?: { sessionId?: string | null } | null;
+  runtimeInfo?: { sessionId?: string | null } | null;
+}): string | null {
   const isClaude = agent.provider === "claude" || agent.provider.startsWith("claude/");
-  return isClaude ? (agent.runtimeInfo?.sessionId ?? null) : null;
+  return isClaude ? (agent.persistence?.sessionId ?? agent.runtimeInfo?.sessionId ?? null) : null;
+}
+
+/**
+ * A closed agent's session has ended, and its background commands with it. An agent in `error` may
+ * still have commands running, so those are left to the stale-output check.
+ */
+function isStopped(status: string): boolean {
+  return status === "closed";
 }
 
 /**
  * The newest `todo` timeline item is the agent's current task list. Subagent status comes from
- * the most recent page; their steps, tasks and results come from Claude's transcripts.
+ * the most recent page; their steps, tasks and results, and every background command, come from
+ * Claude's transcripts.
  */
 async function readAgentActivity(
   paseo: PaseoApi,
   agentId: string,
   sessionId: string | null,
-): Promise<{ tasks: ProgressTask[]; subagents: SubagentProgress[] }> {
+  stopped: boolean,
+): Promise<{ tasks: ProgressTask[]; subagents: SubagentProgress[]; backgroundTasks: BackgroundTask[] }> {
   const timeline = paseo.agents.ref(agentId).timeline;
   let page = await timeline.refetch({ direction: "tail", limit: TIMELINE_PAGE_SIZE });
   const transcripts = sessionId ? await readSessionSubagents(sessionId).catch(() => []) : [];
   const subagents = mergeSubagents(page.entries.map((entry) => entry.item as AgentTimelineItem), transcripts);
+  const subagentSources = transcripts.map((transcript) => ({
+    agentId: transcript.agentId,
+    label: [transcript.type, transcript.description].filter(Boolean).join(" · ") || "Subagent",
+  }));
+  const backgroundTasks = sessionId
+    ? await readBackgroundTasks(sessionId, subagentSources, stopped).catch(() => [])
+    : [];
   for (let pageCount = 1; ; pageCount += 1) {
     const todo = findLastTodo(page.entries.map((entry) => entry.item as AgentTimelineItem));
     if (todo) {
-      return { tasks: todo.map(toProgressTask), subagents };
+      return { tasks: todo.map(toProgressTask), subagents, backgroundTasks };
     }
     if (!page.hasOlder || !page.startCursor || pageCount >= MAX_TIMELINE_PAGES) {
-      return { tasks: [], subagents };
+      return { tasks: [], subagents, backgroundTasks };
     }
     page = await timeline.refetch({ direction: "before", cursor: page.startCursor, limit: TIMELINE_PAGE_SIZE });
   }

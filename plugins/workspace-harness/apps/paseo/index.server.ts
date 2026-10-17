@@ -1,17 +1,27 @@
 import type { PluginServerContext } from "@getpaseo/plugin/server";
 import { appById, INJECTED_BY_ENV } from "./server/core/apps.mts";
 import { ensureContextDir } from "./server/core/context-dir.mts";
-import { readGitInfo } from "./server/core/git-info.mts";
+import { readGitInfo, type ReadWorktreeHints } from "./server/core/git-info.mts";
 import { applyHarnessBlock, buildHarnessBlock, HARNESS_SKILLS } from "./server/core/harness-prompt.mts";
 import { resolveSkills } from "./server/core/skills.mts";
+import { appearance } from "./shared/appearance";
+import { workspaceChanges } from "./shared/changes";
 import { workspaceProgress } from "./shared/progress";
+import { sendReview } from "./shared/review";
+import { readChanges, recordTurnEnd, recordTurnStart } from "./server/changes";
 import { PlanRecorder } from "./server/plans";
 import { readWorkspaceProgress } from "./server/progress";
+import { deliverReview } from "./server/review";
+import { forceDeleteArchivedBranch, listWorktrees, removeArchivedLeftovers } from "./server/worktrees";
+import { cleanArchivedWorktrees, deleteArchivedBranch, repositoryWorktrees } from "./shared/worktrees";
 
 const app = appById("paseo");
+const readHints: ReadWorktreeHints = (gitDir) =>
+  app.readWorktreeHints?.(gitDir, {}) ?? Promise.resolve({ base: null, isPlaceholderBranch: false });
 
 export default function contribute(server: PluginServerContext) {
   const plans = new PlanRecorder();
+  server.registerSettings(appearance);
 
   server.on("workspace.created", async ({ workspace }) => {
     try {
@@ -32,7 +42,7 @@ export default function contribute(server: PluginServerContext) {
         console.error(`[workspace-harness] .context setup failed for ${config.cwd}`, error);
       });
       const [git, skills] = await Promise.all([
-        readGitInfo(config.cwd, (gitDir) => app.readWorktreeHints?.(gitDir, {}) ?? Promise.resolve({ base: null, isPlaceholderBranch: false })),
+        readGitInfo(config.cwd, readHints),
         resolveSkills(HARNESS_SKILLS),
       ]);
       const block = buildHarnessBlock({ app, cwd: config.cwd, git, skills });
@@ -55,6 +65,19 @@ export default function contribute(server: PluginServerContext) {
     return { ...request, env };
   });
 
+  // Paseo's internal helper agents have no workspace and must not move the turn snapshots.
+  server.on("agent.turn_started", async ({ agent }) => {
+    if (agent.workspaceId !== null) {
+      await recordTurnStart(agent.cwd);
+    }
+  });
+
+  server.on("agent.turn_ended", async ({ agent }) => {
+    if (agent.workspaceId !== null) {
+      await recordTurnEnd(agent.cwd);
+    }
+  });
+
   server.on("agent.permission_requested", (event) => {
     plans.onRequested(event);
   });
@@ -68,6 +91,11 @@ export default function contribute(server: PluginServerContext) {
   });
 
   server.handle(workspaceProgress, (input, { paseo }) => readWorkspaceProgress(paseo, input));
+  server.handle(repositoryWorktrees, (input, { paseo }) => listWorktrees(paseo, input));
+  server.handle(cleanArchivedWorktrees, (input, { paseo }) => removeArchivedLeftovers(paseo, input));
+  server.handle(deleteArchivedBranch, (input, { paseo }) => forceDeleteArchivedBranch(paseo, input));
+  server.handle(workspaceChanges, (input) => readChanges(input, readHints));
+  server.handle(sendReview, (input, { paseo }) => deliverReview(paseo, input));
 
   return () => {};
 }

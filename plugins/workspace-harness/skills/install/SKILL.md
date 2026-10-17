@@ -162,6 +162,9 @@ user's notes and plans. Mention this, and remove them only if asked.
 - **Subagents show status but no steps.** Step detail comes from Claude Code's subagent
   transcripts in `~/.claude/projects/<project>/<session>/subagents/` (or `$CLAUDE_CONFIG_DIR`).
   Other providers, and Claude setups that write transcripts elsewhere, show status only.
+- **No Background section.** Background commands come from the Claude session's transcript,
+  `~/.claude/projects/<project>/<session>.jsonl`, and the output file each command streams to.
+  Other providers have no Background section.
 - **Skill paths missing from the block.** The block lists only skills installed through Claude
   Code (`~/.claude/plugins/installed_plugins.json`). Install `git-workflow` and `swift-ios` from
   this marketplace.
