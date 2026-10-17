@@ -7,6 +7,8 @@ import { resolveSkills } from "./server/core/skills.mts";
 import { workspaceProgress } from "./shared/progress";
 import { PlanRecorder } from "./server/plans";
 import { readWorkspaceProgress } from "./server/progress";
+import { forceDeleteArchivedBranch, listWorktrees, removeArchivedLeftovers } from "./server/worktrees";
+import { cleanArchivedWorktrees, deleteArchivedBranch, repositoryWorktrees } from "./shared/worktrees";
 
 const app = appById("paseo");
 
@@ -68,6 +70,9 @@ export default function contribute(server: PluginServerContext) {
   });
 
   server.handle(workspaceProgress, (input, { paseo }) => readWorkspaceProgress(paseo, input));
+  server.handle(repositoryWorktrees, (input, { paseo }) => listWorktrees(paseo, input));
+  server.handle(cleanArchivedWorktrees, (input, { paseo }) => removeArchivedLeftovers(paseo, input));
+  server.handle(deleteArchivedBranch, (input, { paseo }) => forceDeleteArchivedBranch(paseo, input));
 
   return () => {};
 }

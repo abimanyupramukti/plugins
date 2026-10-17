@@ -1,5 +1,6 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { ProgressPanel } from "./client/progress-panel";
+import { WorktreesPanel } from "./client/worktrees-panel";
 
 export default function contribute(client: PluginClientContext) {
   client.addWorkspacePanel({
@@ -16,6 +17,23 @@ export default function contribute(client: PluginClientContext) {
     context: "workspace",
     onSelect({ openPanel }) {
       openPanel("progress");
+    },
+  });
+  client.addWorkspacePanel({
+    id: "worktrees",
+    title: "Repo worktrees",
+    icon: "GitFork",
+    context: "workspace",
+    Component: WorktreesPanel,
+  });
+  client.addCommandCenterItem({
+    id: "open-worktrees",
+    title: "Open repo worktrees",
+    icon: "GitFork",
+    keywords: ["worktree", "conductor", "supacode", "checkout"],
+    context: "workspace",
+    onSelect({ openPanel }) {
+      openPanel("worktrees");
     },
   });
   return () => {};
