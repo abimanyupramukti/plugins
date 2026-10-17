@@ -60,10 +60,18 @@ async function listActiveAgents(paseo: PaseoApi) {
   return agents;
 }
 
-/** Claude agents expose the session whose subagent transcripts hold the per-subagent detail. */
-function claudeSessionId(agent: { provider: string; runtimeInfo?: { sessionId?: string | null } | null }): string | null {
+/**
+ * Claude agents expose the session whose subagent transcripts hold the per-subagent detail.
+ * `runtimeInfo.sessionId` stays null until the agent's first turn ends, so the persistence handle,
+ * which is set as soon as the session starts, is read first.
+ */
+function claudeSessionId(agent: {
+  provider: string;
+  persistence?: { sessionId?: string | null } | null;
+  runtimeInfo?: { sessionId?: string | null } | null;
+}): string | null {
   const isClaude = agent.provider === "claude" || agent.provider.startsWith("claude/");
-  return isClaude ? (agent.runtimeInfo?.sessionId ?? null) : null;
+  return isClaude ? (agent.persistence?.sessionId ?? agent.runtimeInfo?.sessionId ?? null) : null;
 }
 
 /**
