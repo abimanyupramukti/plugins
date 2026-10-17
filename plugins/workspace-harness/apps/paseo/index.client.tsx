@@ -1,4 +1,6 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
+import { AppearanceSettings } from "./client/appearance-settings";
+import { ChangesPanel } from "./client/changes-panel";
 import { ProgressPanel } from "./client/progress-panel";
 import { WorktreesPanel } from "./client/worktrees-panel";
 
@@ -35,6 +37,29 @@ export default function contribute(client: PluginClientContext) {
     onSelect({ openPanel }) {
       openPanel("worktrees");
     },
+  });
+  client.addWorkspacePanel({
+    id: "changes",
+    title: "Turn changes",
+    icon: "GitCompare",
+    context: "workspace",
+    Component: ChangesPanel,
+  });
+  client.addCommandCenterItem({
+    id: "open-changes",
+    title: "Open turn changes",
+    icon: "GitCompare",
+    keywords: ["diff", "changes", "turn", "review"],
+    context: "workspace",
+    onSelect({ openPanel }) {
+      openPanel("changes");
+    },
+  });
+  client.addSettingsScreen({
+    id: "appearance",
+    title: "Appearance",
+    icon: "Type",
+    Component: AppearanceSettings,
   });
   return () => {};
 }
