@@ -1,7 +1,7 @@
 {
   "name": "migration-workflow",
-  "description": "Agent-neutral workflow for large codebase migrations (design tokens, UI components, networking services, code style, UIKit to SwiftUI): chart the destination, run each item through six steps, ship small tiered slices as stacked PRs, and keep decisions in one living plan.",
-  "version": "0.2.0",
+  "description": "Agent-neutral workflow for large codebase migrations (design tokens, UI components, networking services, code style, UIKit to SwiftUI): chart the destination, run each item through six steps, ship small tiered slices as stacked PRs, and keep decisions in one living plan, with a start router and an autopilot mode that logs every automatic decision.",
+  "version": "0.3.0",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -17,7 +17,9 @@
     "stacked-prs",
     "tier-a-tier-b",
     "migration-map",
-    "linear"
+    "linear",
+    "autopilot",
+    "start"
   ],
   "agents": [
     "./.claude-plugin/agents/planner.md",

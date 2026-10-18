@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0",
   "name": "migration-workflow",
-  "version": "0.2.0",
-  "description": "Agent-neutral workflow for large codebase migrations (design tokens, UI components, networking services, code style, UIKit to SwiftUI): chart the destination, run each item through six steps, ship small tiered slices as stacked PRs, and keep decisions in one living plan.",
+  "version": "0.3.0",
+  "description": "Agent-neutral workflow for large codebase migrations (design tokens, UI components, networking services, code style, UIKit to SwiftUI): chart the destination, run each item through six steps, ship small tiered slices as stacked PRs, and keep decisions in one living plan, with a start router and an autopilot mode that logs every automatic decision.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -17,13 +17,15 @@
     "stacked-prs",
     "tier-a-tier-b",
     "migration-map",
-    "linear"
+    "linear",
+    "autopilot",
+    "start"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Migration Workflow",
     "shortDescription": "Chart a migration, run items through six steps, ship tiered slices as stacked PRs",
-    "longDescription": "Use Migration Workflow to move a codebase from an old API to a new one without big-bang PRs: chart the destination and its source of truth, audit and decide each item, sync with the owner, add the new API additively, migrate in small slices whose Tier A (no visible change, proven by a fixture) and Tier B (intended change, shown with before/after evidence) commits stay separate, ship them as a stacked PR series, and delete the old API once nothing calls it. Kind profiles cover design tokens, UI components, networking, code style and UIKit to SwiftUI. Shared skill files are agent-neutral; install adapters should stay thin.",
+    "longDescription": "Use Migration Workflow to move a codebase from an old API to a new one without big-bang PRs: chart the destination and its source of truth, audit and decide each item, sync with the owner, add the new API additively, migrate in small slices whose Tier A (no visible change, proven by a fixture) and Tier B (intended change, shown with before/after evidence) commits stay separate, ship them as a stacked PR series, and delete the old API once nothing calls it. A start skill turns a one-sentence request into the right next step, and autopilot keeps a charted migration running without stopping for OKs, logging every automatic choice for review. Kind profiles cover design tokens, UI components, networking, code style and UIKit to SwiftUI. Shared skill files are agent-neutral; install adapters should stay thin.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
@@ -34,7 +36,9 @@
       "Chart a migration of our networking layer to async/await.",
       "Start the next slice of the palette migration.",
       "Open the PR for this migration slice.",
-      "What's the next step for the typography item?"
+      "What's the next step for the typography item?",
+      "Start a migration: move our colours to the design system.",
+      "Autopilot on for the typography item."
     ],
     "brandColor": "#5B6CFF",
     "screenshots": [

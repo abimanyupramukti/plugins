@@ -122,7 +122,7 @@
     {
       "name": "migration-workflow",
       "displayName": "Migration Workflow",
-      "description": "Agent-neutral workflow for large codebase migrations (design tokens, UI components, networking services, code style, UIKit to SwiftUI): chart the destination, run each item through six steps, ship small tiered slices as stacked PRs, and keep decisions in one living plan.",
+      "description": "Agent-neutral workflow for large codebase migrations (design tokens, UI components, networking services, code style, UIKit to SwiftUI): chart the destination, run each item through six steps, ship small tiered slices as stacked PRs, and keep decisions in one living plan, with a start router and an autopilot mode that logs every automatic decision.",
       "path": "./plugins/migration-workflow",
       "manifest": "./plugins/migration-workflow/plugin.json",
       "category": "Developer Tools",
@@ -135,7 +135,9 @@
         "stacked-prs",
         "tier-a-tier-b",
         "migration-map",
-        "linear"
+        "linear",
+        "autopilot",
+        "start"
       ],
       "capabilities": [
         "Read",
