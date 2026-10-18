@@ -14,7 +14,7 @@ A slice ships as one PR in a **stack**. Each slice's branch is cut from the prev
 
 Project specifics come from the **plan file**: branch prefix, PR template sections, mandatory labels, and private-ref patterns. You read it at session start, so derive the script flags from it instead of re-fetching.
 
-Commit only after the user says "commit" for this slice. A plan or an earlier "go ahead" is not a commit instruction.
+Commit only after the user says "commit" for this slice. A plan or an earlier "go ahead" is not a commit instruction. The one exception is `migration-workflow:autopilot`, which commits, pushes and opens the PR itself and logs that it did.
 
 ## Branch
 1. `git fetch`, then confirm the parent slice's branch on origin is the tip you expect. Concurrent sessions rebase stacks: building on a stale parent once turned a 2-commit PR into a 15-commit one.

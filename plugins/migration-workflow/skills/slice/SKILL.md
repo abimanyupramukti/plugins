@@ -38,7 +38,7 @@ State an estimate for the slice before step 3, for example "inventory 10 min, ed
 
    Save the full table to scratch. Show the user a condensed table.
 
-   **STOP: wait for OK.**
+   **STOP: wait for OK.** On autopilot, see `migration-workflow:autopilot`.
 3. **Baseline.** Run the verify command on the untouched branch, so failures that were already there are known.
 4. **Patches.** Keep one cumulative patch per future commit in scratch:
    1. Tier A
@@ -62,10 +62,10 @@ State an estimate for the slice before step 3, for example "inventory 10 min, ed
     - open questions
     - wall-clock time
 
-    **STOP: wait for "commit".** Then use `migration-workflow:shipping`.
+    **STOP: wait for "commit".** Then use `migration-workflow:shipping`. On autopilot, see `migration-workflow:autopilot`.
 
 ## Unmatched values
-When a value has no exact or near source match, triage it in scratch, never in the shipped module. See `references/triage.md`. Ask before adding anything to the destination. Present all candidates in one batch, each with the proposed folder, name, nearest entry and distance.
+When a value has no exact or near source match, triage it in scratch, never in the shipped module. See `references/triage.md`. Ask before adding anything to the destination. Present all candidates in one batch, each with the proposed folder, name, nearest entry and distance. On autopilot, see `migration-workflow:autopilot`.
 
 ## Leave alone, note in the PR
 - dead code and always-true availability checks

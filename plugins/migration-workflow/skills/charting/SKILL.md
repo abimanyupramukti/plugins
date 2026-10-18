@@ -28,7 +28,7 @@ Every migration charted here keeps these. They are not up for renegotiation per 
    - **Tier B**: an intended change, with before/after evidence the owner reviews.
    - They never share a commit.
 4. **Migration map**: old → new → tier, kept as a test fixture in the repo.
-5. **Slice loop with a stop for OK** after the inventory (`migration-workflow:slice`).
+5. **Slice loop with a stop for OK** after the inventory (`migration-workflow:slice`). Under `migration-workflow:autopilot`, the stop becomes a logged Autopilot log row; it is never skipped silently.
 6. **One scope per branch**, smallest consumer first, stacked PRs (`migration-workflow:shipping`).
 7. **Final sweep by a compiler flag or automated check**, never a hand sweep.
 8. **Decision records + one living plan**, edited in place.

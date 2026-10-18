@@ -27,6 +27,7 @@ Project deviations from the profile: <bullets, or "none">
 
 ## Owner
 <who answers owner sync> via <channel>. Owner-list document: <link>.
+Autopilot log: <link, or "none" until autopilot first runs>
 
 ## Items
 | Order | Item | Milestone | Living plan comment |

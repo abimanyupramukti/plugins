@@ -14,7 +14,7 @@ GitHub: https://github.com/abimanyupramukti/plugins
 | `git-workflow` | `conventional-commits`, `commit-rules`, `branch-sync`, `pull-request`, `automerge` | Atomic commit boundaries, Conventional Commits v1.0.0 messages, resolving a repo's enforced commit types, catching a branch up to its target without rewriting shared history, opening assigned, labelled, self-contained pull requests, and merging them (then deleting the branch) when no review, check or protection rule blocks it |
 | `app-store-connect` | `asc-api`, `xcode-cloud` + read-only MCP server | Calling the App Store Connect API (ES256 tokens, paging, rate limits, checking fields in Apple's docs) and reading or changing Xcode Cloud workflows, build runs, and CI environment variables without losing settings the API can't see |
 | `workspace-harness` | `install` + session hooks + Paseo app plugin | The same workspace rules in every agent session (branch, base branch, these skills, a git-ignored `.context/` folder), saving approved plans to `.context/plans/`, and app integrations such as a Paseo Progress tab |
-| `migration-workflow` | `charting`, `item-workflow`, `slice`, `shipping` | Large codebase migrations (design tokens, UI components, networking, code style, UIKit to SwiftUI): charting a destination and plan file, running each item through six steps, Tier A / Tier B slices with fixtures and before/after evidence, and stacked PRs that stay accurate across rebases |
+| `migration-workflow` | `start`, `charting`, `item-workflow`, `slice`, `shipping`, `autopilot` + Stop hook | Large codebase migrations (design tokens, UI components, networking, code style, UIKit to SwiftUI): turning a one-sentence request into the right next step, charting a destination and plan file, running each item through six steps, Tier A / Tier B slices with fixtures and before/after evidence, stacked PRs that stay accurate across rebases, and an autopilot mode that keeps going without stopping for OKs and logs every automatic choice for review |
 
 Whether skills load on their own depends on the model. Larger models load them from ordinary
 requests: on Opus 5.5, `component-builder` loaded for 10 of 10 component requests and the
@@ -76,7 +76,7 @@ paseo plugin install github:abimanyupramukti/plugins:plugins/workspace-harness/a
 
 ## Migration Workflow Roles
 
-`migration-workflow` names six roles and the model size each runs on
+`migration-workflow` names seven roles and the model size each runs on
 (`skills/item-workflow/references/roles.md`). The skills only use role names and sizes; each
 adapter maps them to concrete models.
 
@@ -88,14 +88,19 @@ adapter maps them to concrete models.
 | `slice-inventory`: assigns each site's tier | subagent, read-only | mid-size | Sonnet |
 | `tier-a-worker`: Tier A edits, item steps 4 and 6 | subagent | smallest | Haiku |
 | `tier-b-worker`: Tier B edits and evidence | subagent | mid-size | Sonnet |
+| `decider`: autopilot's Decide and owner-sync choices, when no advisor tool is available | subagent, read-only | largest | Opus |
 
-The shared briefs for the four subagent roles are in `skills/item-workflow/references/roles/`.
+The shared briefs for the five subagent roles are in `skills/item-workflow/references/roles/`.
 The Claude Code adapter's agents in `.claude-plugin/agents/` add the model and tools and point at
 those briefs. `planner` and `lead` have no prompt of their own, so they keep Claude Code's default
 instructions and only set the model. The aliases always resolve to the latest version of each
 model. Without `--agent`, or in Paseo, pick the main session's model yourself.
 
 Codex has no adapter for these yet. It spawns the briefs on whatever model it chooses.
+
+Autopilot's Stop hook (`hooks/autopilot-stop.mts`) is Claude Code only. It keeps the session going while
+`.context/migration-autopilot.json` says autopilot is on, and lets it stop after a hard stop or three
+continuations with no progress. In other agents, autopilot runs only as long as the session does.
 
 The plugin doesn't choose an advisor. Whatever `advisorModel` you set (`/advisor`) applies to the
 main session and to these agents, wherever the advisor ranks at or above the agent's model.
