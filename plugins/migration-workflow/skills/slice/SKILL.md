@@ -49,10 +49,14 @@ State an estimate for the slice before step 3, for example "inventory 10 min, ed
 5. **Evidence** (Tier B only). See `references/evidence-kit.md`: one before/after per changed value, from a scratch mock of the most descriptive real component. Never-visible and server-driven sites get a PR note instead of a mock.
 6. **Fixture rows.** Add rows only for pairs the fixture doesn't already cover, then run the fixture test.
 7. **Verify.** Use `references/verify.md`: the plan's verify command, once, continuing after errors. Grep the scope for leftovers and give each one a reason.
-8. **Review.**
+8. **Review.** This is the one review gate for every migration PR. Item steps 4 and 6 run it too (`migration-workflow:item-workflow`). Use the skills on the plan file's **Review skills** line.
    - Style review on the diff: fix every FAIL, at most two passes.
-   - Correctness review, pinned to the **previous slice's branch** as base. A review against the wrong range reviews someone else's diff.
+   - Correctness review, pinned to the right base. A review against the wrong range reviews someone else's diff.
+     - stacked slice: the **previous slice's branch**, or `origin/<base branch>` for the first slice of a stack
+     - unstacked PR (item steps 4 and 6): `origin/<base branch>`
+   - **Review the final diff, not a draft.** Style fixes within the two passes are part of the style review. Any change after that, including correctness fixes, means running both reviews again.
    - Pre-existing bugs on lines you only touched go in the PR's notes, unfixed.
+   - Write the results as one line for the report and the PR's Evidence section: `Review: style <n> pass(es), <k> FAILs fixed; correctness vs <base>: <each finding, fixed or noted>`.
 9. **Owner list.** Add the off-source and deferred values to the item's owner list (`../item-workflow/references/owner-sync.md`). Point to existing rows instead of repeating them.
 10. **Report.**
     - inventory counts

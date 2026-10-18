@@ -16,6 +16,8 @@ Project specifics come from the **plan file**: branch prefix, PR template sectio
 
 Commit only after the user says "commit" for this slice. A plan or an earlier "go ahead" is not a commit instruction. The one exception is `migration-workflow:autopilot`, which commits, pushes and opens the PR itself and logs that it did.
 
+**No review, no commit.** Before the first commit or the PR, for a slice and for item steps 4 and 6 alike, the Review step (`migration-workflow:slice` step 8) must have run on the final diff, and its results go in the PR body's Evidence section. If it hasn't run, or the diff changed since, run it first. Autopilot is bound by this too.
+
 ## Branch
 1. `git fetch`, then confirm the parent slice's branch on origin is the tip you expect. Concurrent sessions rebase stacks: building on a stale parent once turned a 2-commit PR into a 15-commit one.
 2. Name the branch `<plan prefix>/<slug>` **before the first push**. Renaming a pushed branch closes its open PR, and every rename so far has needed a replacement PR.
@@ -34,12 +36,12 @@ Commit only after the user says "commit" for this slice. A plan or an earlier "g
 
 ## PR
 - **Title:** `<commit subject> (#<n>)`, where `n` is the PR's position in this item's stack, restarting at 1 for each item.
-- **Base:** the previous slice's branch. **Assignee:** `@me`.
+- **Base:** the previous slice's branch, or the base branch for an item step-4 or step-6 PR, which isn't stacked. **Assignee:** `@me`.
 - **Labels:** choose from the repo's existing set by looking at recent merged PRs of the same kind, then add the plan's mandatory labels. Never add review-gate labels such as approval or QA labels; those belong to reviewers.
 - **Body:** the repo's PR template, every section filled.
   - **Tier line:** "Tier A", "Tier B" or "Tier A + Tier B (separate commits)".
   - **Change table:** for Tier B, with evidence images (see `migration-workflow:slice` › evidence kit).
-  - **Evidence:** test counts and the verify result, with times.
+  - **Evidence:** test counts and the verify result, with times, and the `Review:` line from `migration-workflow:slice` step 8. `pr-lint` fails without it.
   - **Notes:** what was left alone and why (pre-existing bugs, deferred rows, failures that were already on the base branch).
   - **Counts:** every number comes from a script run against the diff (`git diff <base> --stat`, `grep -c`), never written from memory. Hand-written counts have been wrong in review.
   - **QA scenarios:** name components found by grepping callers.
@@ -65,6 +67,7 @@ scripts/stack-preflight.sh --parent <parent-branch> [--expect <sha>] [--paths-fi
   - the plan's deny patterns, local paths, scratch-folder paths, "Claude", and `Refs:` trailers
   - any `#n` higher than the stack position, and stack-state phrases
   - a title without `(#n)`
+  - a PR body with no Evidence section, or an Evidence section without a `Review:` line (skipped without `--title`, so commit messages still lint)
 
   With `--pr`, it also checks the live PR's assignee, labels and base.
 - **`stack-preflight`** checks:

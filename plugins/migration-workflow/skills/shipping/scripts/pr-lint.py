@@ -11,6 +11,8 @@ Fails (exit 1) on:
   - stack-state phrases (replaces, merge order, stacked on, base of this PR, …)
   - any #n inside "Related PR" that is a later stack PR (PR number > this PR's, with --pr)
   - a title without "(#N)" (and N != --stack-pos when given)
+  - with --title: no "Evidence" section, or one without a "Review:" line
+    (the review results from the slice skill's Review step)
 With --pr it also reads the live PR via gh: assignee present, mandatory labels
 present, forbidden labels absent, base == --base, head starts with --prefix.
 Commit messages: pipe `git log --format=%B <base>..` into --body-file - .
@@ -57,6 +59,13 @@ if a.title and not t:
     problems.append('title must end with "(#N)" — the PR\'s stack position')
 elif t and a.stack_pos is not None and int(t.group(1)) != a.stack_pos:
     problems.append(f'title says (#{t.group(1)}) but stack position is {a.stack_pos}')
+
+if a.title:
+    ev = re.search(r'(?ims)^#+\s*evidence[^\n]*\n(.*?)(?=^#+\s|\Z)', body)
+    if not ev:
+        problems.append('body has no Evidence section; it must hold the verify result and a "Review:" line')
+    elif not re.search(r'(?im)^\s*(?:[-*]\s*)?(?:\*\*)?review(?:\*\*)?:', ev.group(1)):
+        problems.append('Evidence has no "Review:" line — run the Review step and record its results')
 
 rel = re.search(r'(?ims)^#+\s*related pr[^\n]*\n(.*?)(?=^#+\s|\Z)', body)
 if rel and a.pr:
