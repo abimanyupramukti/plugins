@@ -10,7 +10,8 @@ import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import type { BackgroundTask, CommandOutput } from "../shared/progress";
 import { BuildLogReader } from "./build-log";
-import { type OpenCall, summarizeInput } from "./subagent-transcripts";
+import { longTaskKey, recordRun, typicalDuration } from "./durations";
+import { type OpenCall, summarizeInput, timeoutField } from "./subagent-transcripts";
 
 /** A subagent transcript to scan, the label its commands are shown with, and its open call. */
 export interface SubagentSource {
@@ -27,13 +28,15 @@ export interface SessionActivity {
   lastActivityAt: string | null;
   /** Live output of foreground commands, by the agent's call id or a subagent's id. */
   foreground: Map<string, CommandOutput>;
+  /** How long running foreground builds and tests usually take, keyed like `foreground`. */
+  typical: Map<string, number>;
 }
 
 const MAX_FINISHED = 5;
 const TAIL_LINES = 8;
 const LINE_LENGTH = 200;
 const EVENT_LENGTH = 300;
-const READ_CHUNK_BYTES = 8 * 1024 * 1024;
+const READ_CHUNK_BYTES = 1024 * 1024;
 /** How long after a command ends its log may still be written to, such as by a final `echo`. */
 const LOG_REUSE_GRACE_MS = 60_000;
 /** A foreground command's output file can be created a moment before its call is logged. */
@@ -72,6 +75,8 @@ interface ScanState {
   tasks: Map<string, TaskRecord>;
   open: Map<string, OpenCall>;
   lastActivityAt: string | null;
+  /** Foreground builds and test runs that finished, for how long the next one will take. */
+  finishedRuns: { id: string; command: string | null; startedAt: string | null; endedAt: string | null }[];
 }
 
 const transcriptPathCache = new Map<string, string>();
@@ -98,7 +103,7 @@ export async function readSessionActivity(
   subagents: SubagentSource[],
   agentStopped: boolean,
 ): Promise<SessionActivity> {
-  const empty: SessionActivity = { backgroundTasks: [], open: null, lastActivityAt: null, foreground: new Map() };
+  const empty: SessionActivity = { backgroundTasks: [], open: null, lastActivityAt: null, foreground: new Map(), typical: new Map() };
   const transcript = await findSessionTranscript(sessionId);
   if (!transcript) {
     return empty;
@@ -112,15 +117,27 @@ export async function readSessionActivity(
     })),
   ];
   const states = await Promise.all(sources.map((source) => scanTranscript(source.path).catch(() => null)));
+  // Runs are compared within the project, which is the folder Claude Code keeps its transcripts in.
+  const scope = dirname(transcript);
+  for (const state of states) {
+    for (const record of state?.tasks.values() ?? []) {
+      if (record.ended?.status === "completed") {
+        recordRun(scope, record.command, record.id, record.startedAt, record.ended.at);
+      }
+    }
+    for (const run of state?.finishedRuns ?? []) {
+      recordRun(scope, run.command, run.id, run.startedAt, run.endedAt);
+    }
+  }
   const records = states.flatMap((state, index) =>
     state ? [...state.tasks.values()].map((record) => ({ record, startedBy: sources[index]?.startedBy ?? null })) : [],
   );
   const tasks = await Promise.all(
-    records.map(({ record, startedBy }) => toBackgroundTask(record, startedBy, agentStopped)),
+    records.map(({ record, startedBy }) => toBackgroundTask(record, startedBy, agentStopped, scope)),
   );
-  const running = tasks
-    .filter((task) => task.status === "running")
-    .sort((a, b) => (a.startedAt ?? "").localeCompare(b.startedAt ?? ""));
+  const running = mergeIdentical(tasks.filter((task) => task.status === "running")).sort((a, b) =>
+    (a.startedAt ?? "").localeCompare(b.startedAt ?? ""),
+  );
   const finished = tasks
     .filter((task) => task.status !== "running")
     .sort((a, b) => (b.endedAt ?? b.startedAt ?? "").localeCompare(a.endedAt ?? a.startedAt ?? ""))
@@ -136,7 +153,29 @@ export async function readSessionActivity(
   const foreground = await readForeground(tasksDir(transcript, sessionId, recordList), foregroundCalls, recordList).catch(
     () => new Map<string, CommandOutput>(),
   );
-  return { backgroundTasks: [...running, ...finished], open, lastActivityAt: main?.lastActivityAt ?? null, foreground };
+  const typical = new Map<string, number>();
+  for (const { key, call } of foregroundCalls) {
+    const ms = typicalDuration(scope, call.command);
+    if (ms !== null) {
+      typical.set(key, ms);
+    }
+  }
+  return { backgroundTasks: [...running, ...finished], open, lastActivityAt: main?.lastActivityAt ?? null, foreground, typical };
+}
+
+/**
+ * Agents re-arm a Monitor or re-run a wait with the same description again and again, so running
+ * commands with the same kind, description and starter are shown once, as the newest, with a count.
+ */
+function mergeIdentical(tasks: BackgroundTask[]): BackgroundTask[] {
+  const groups = new Map<string, BackgroundTask>();
+  for (const task of tasks) {
+    const key = [task.kind, task.startedBy ?? "", task.description ?? task.command ?? task.id].join("\u0000");
+    const seen = groups.get(key);
+    const newer = !seen || (task.startedAt ?? "") >= (seen.startedAt ?? "");
+    groups.set(key, { ...(newer ? task : seen), count: (seen?.count ?? 0) + 1 });
+  }
+  return [...groups.values()];
 }
 
 /**
@@ -243,7 +282,15 @@ async function scanTranscript(path: string): Promise<ScanState> {
   const info = await stat(path);
   let state = scanCache.get(path);
   if (!state || info.size < state.offset) {
-    state = { offset: 0, carry: Buffer.alloc(0), pending: new Map(), tasks: new Map(), open: new Map(), lastActivityAt: null };
+    state = {
+      offset: 0,
+      carry: Buffer.alloc(0),
+      pending: new Map(),
+      tasks: new Map(),
+      open: new Map(),
+      lastActivityAt: null,
+      finishedRuns: [],
+    };
     scanCache.set(path, state);
   }
   if (info.size === state.offset) {
@@ -262,7 +309,8 @@ async function scanTranscript(path: string): Promise<ScanState> {
       // The last line may still be being written, so it waits for the next read.
       const buffer = Buffer.concat([state.carry, chunk.subarray(0, bytesRead)]);
       const end = buffer.lastIndexOf(0x0a);
-      state.carry = end === -1 ? buffer : buffer.subarray(end + 1);
+      // Copied, since a slice would keep the whole chunk in memory until the next read.
+      state.carry = end === -1 ? buffer : Buffer.from(buffer.subarray(end + 1));
       if (end !== -1) {
         for (const line of buffer.subarray(0, end).toString("utf8").split("\n")) {
           const entry = parseLine(line);
@@ -292,7 +340,14 @@ function readEntry(state: ScanState, entry: Record<string, unknown>): void {
       if (block.type === "tool_use" && typeof block.name === "string" && typeof block.id === "string") {
         const input = isRecord(block.input) ? block.input : {};
         const command = typeof input.command === "string" ? input.command : null;
-        state.open.set(block.id, { id: block.id, tool: block.name, summary: summarizeInput(input), at, command });
+        state.open.set(block.id, {
+          id: block.id,
+          tool: block.name,
+          summary: summarizeInput(input),
+          at,
+          command,
+          timeoutMs: timeoutField(input.timeout),
+        });
       }
       const kind = typeof block.name === "string" ? BACKGROUND_TOOLS[block.name] : undefined;
       if (block.type === "tool_use" && kind && typeof block.id === "string") {
@@ -314,6 +369,7 @@ function readEntry(state: ScanState, entry: Record<string, unknown>): void {
       if (block.type !== "tool_result" || typeof block.tool_use_id !== "string") {
         continue;
       }
+      const openCall = state.open.get(block.tool_use_id);
       state.open.delete(block.tool_use_id);
       const call = state.pending.get(block.tool_use_id);
       state.pending.delete(block.tool_use_id);
@@ -338,6 +394,8 @@ function readEntry(state: ScanState, entry: Record<string, unknown>): void {
           ended: null,
           latestEvent: null,
         });
+      } else if (call.kind === "shell" && block.is_error !== true && longTaskKey(call.command) !== null) {
+        state.finishedRuns.push({ id: block.tool_use_id, command: call.command, startedAt: openCall?.at ?? null, endedAt: at });
       }
     }
     if (typeof message?.content === "string") {
@@ -390,7 +448,12 @@ function endStatus(status: string, exitCode: number): BackgroundTask["status"] {
   return status === "completed" ? "completed" : "canceled";
 }
 
-async function toBackgroundTask(record: TaskRecord, startedBy: string | null, agentStopped: boolean): Promise<BackgroundTask> {
+async function toBackgroundTask(
+  record: TaskRecord,
+  startedBy: string | null,
+  agentStopped: boolean,
+  scope: string,
+): Promise<BackgroundTask> {
   const logFile = await currentLog(record);
   const followed = logFile ?? record.outputPath;
   const output = followed ? await follow(followed).catch(() => null) : null;
@@ -418,6 +481,8 @@ async function toBackgroundTask(record: TaskRecord, startedBy: string | null, ag
     logFile,
     outputTail: output?.lines ?? [],
     build: output?.build ?? null,
+    typicalMs: typicalDuration(scope, record.command),
+    count: 1,
   };
 }
 
@@ -464,7 +529,7 @@ async function readFollowed(path: string): Promise<FollowResult | null> {
         state.size += bytesRead;
         const buffer = Buffer.concat([state.carry, chunk.subarray(0, bytesRead)]);
         const end = buffer.lastIndexOf(0x0a);
-        state.carry = end === -1 ? buffer : buffer.subarray(end + 1);
+        state.carry = end === -1 ? buffer : Buffer.from(buffer.subarray(end + 1));
         if (end !== -1) {
           for (const line of buffer.subarray(0, end).toString("utf8").split("\n")) {
             readOutputLine(state, line);

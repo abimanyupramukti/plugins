@@ -13,6 +13,8 @@ export interface OpenCall {
   summary: string | null;
   at: string | null;
   command: string | null;
+  /** How long a foreground command may run before Claude Code moves it to the background. */
+  timeoutMs: number | null;
 }
 
 export interface SubagentTranscript {
@@ -21,11 +23,16 @@ export interface SubagentTranscript {
   type: string | null;
   description: string | null;
   nested: boolean;
-  /** The last assistant message is a final answer with no tool call after it. */
+  /** The subagent handed its report back, or its last assistant message is a final answer. */
   finished: boolean;
+  model: string | null;
+  narration: string | null;
   steps: number;
   startedAt: string | null;
+  /** The newest reply or tool result; notices queued for it and request records don't count. */
   lastActivityAt: string | null;
+  /** When it handed back or gave its final answer, while it stays finished. */
+  endedAt: string | null;
   /** The newest call still waiting for its result, or null while the model writes its next step. */
   open: OpenCall | null;
   recentSteps: SubagentStep[];
@@ -36,6 +43,9 @@ export interface SubagentTranscript {
 const RECENT_STEPS = 8;
 const SUMMARY_LENGTH = 120;
 const RESULT_LENGTH = 300;
+const NARRATION_LENGTH = 200;
+/** The tool a background subagent calls to deliver its final report to its caller. */
+const HANDBACK_TOOL = "SubagentHandback";
 const SUMMARY_KEYS = ["description", "command", "file_path", "path", "pattern", "url", "query", "prompt", "subject"];
 
 const dirCache = new Map<string, string | null>();
@@ -120,6 +130,10 @@ function parseTranscript(agentId: string, content: string, meta: Record<string, 
   let lastActivityAt: string | null = null;
   let result: string | null = null;
   let finished = false;
+  let handbackId: string | null = null;
+  let model: string | null = null;
+  let narration: string | null = null;
+  let endedAt: string | null = null;
 
   for (const line of content.split("\n")) {
     const entry = parseLine(line);
@@ -129,13 +143,24 @@ function parseTranscript(agentId: string, content: string, meta: Record<string, 
     const at = typeof entry.timestamp === "string" ? entry.timestamp : null;
     if (at) {
       startedAt ??= at;
-      lastActivityAt = at;
+      if (entry.type === "assistant" || entry.type === "user") {
+        lastActivityAt = at;
+      }
     }
     const message = isRecord(entry.message) ? entry.message : null;
     const blocks = Array.isArray(message?.content) ? message.content.filter(isRecord) : [];
+    if (entry.type === "assistant" && typeof message?.model === "string" && !message.model.startsWith("<")) {
+      model = message.model;
+    }
+    // A handback ends the subagent even though it is a tool call; its own result does not undo that.
+    const wasFinished = finished;
     if (entry.type === "assistant" && blocks.length > 0) {
+      handbackId = null;
       finished = !blocks.some((block) => block.type === "tool_use") && blocks.some((block) => block.type === "text");
-    } else if (entry.type === "user" && blocks.some((block) => block.type === "tool_result")) {
+    } else if (
+      entry.type === "user" &&
+      blocks.some((block) => block.type === "tool_result" && block.tool_use_id !== handbackId)
+    ) {
       finished = false;
     }
     for (const block of blocks) {
@@ -144,14 +169,27 @@ function parseTranscript(agentId: string, content: string, meta: Record<string, 
         const summary = summarizeInput(input);
         const id = String(block.id ?? "");
         steps.push({ tool: block.name, summary, at });
-        open.set(id, { id, tool: block.name, summary, at, command: typeof input.command === "string" ? input.command : null });
+        open.set(id, { id, tool: block.name, summary, at, command: stringField(input.command), timeoutMs: timeoutField(input.timeout) });
         tasks.onToolUse(id, block.name, input);
+        if (block.name === HANDBACK_TOOL) {
+          handbackId = id;
+          finished = true;
+          endedAt = at;
+          result = stringField(input.message)?.trim() || result;
+        }
       } else if (block.type === "tool_result") {
         open.delete(String(block.tool_use_id ?? ""));
         tasks.onToolResult(String(block.tool_use_id ?? ""), resultText(block.content));
       } else if (block.type === "text" && entry.type === "assistant" && typeof block.text === "string") {
         result = block.text.trim() || result;
+        narration = narrationOf(block.text) ?? narration;
       }
+    }
+    // The first entry that finishes it is when it ended; resuming it clears that.
+    if (!finished) {
+      endedAt = null;
+    } else if (!wasFinished) {
+      endedAt ??= at;
     }
   }
 
@@ -162,9 +200,12 @@ function parseTranscript(agentId: string, content: string, meta: Record<string, 
     description: typeof meta.description === "string" ? meta.description : null,
     nested: typeof meta.spawnDepth === "number" && meta.spawnDepth > 1,
     finished,
+    model,
+    narration,
     steps: steps.length,
     startedAt,
     lastActivityAt,
+    endedAt: finished ? endedAt : null,
     open: finished ? null : ([...open.values()].at(-1) ?? null),
     recentSteps: steps.slice(-RECENT_STEPS),
     tasks: tasks.list(),
@@ -228,6 +269,54 @@ export function summarizeInput(input: Record<string, unknown>): string | null {
     }
   }
   return null;
+}
+
+/**
+ * The first sentence or two of a message, as plain text: what an agent says it is doing is nearly
+ * always how its message opens, and the rest is detail.
+ */
+export function narrationOf(text: string): string | null {
+  const paragraph = text
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .find((part) => part.length > 0 && !part.startsWith("```"));
+  if (!paragraph) {
+    return null;
+  }
+  // A list under the opening line is detail, so the opening stops where the list starts.
+  const lines = paragraph.split("\n");
+  const listStart = lines.findIndex((line, index) => index > 0 && /^\s*(?:[-*•]|\d+[.)])\s/.test(line));
+  const plain = (listStart === -1 ? lines : lines.slice(0, listStart))
+    .map((line) => line.replace(/^\s*(?:#+|>)\s*/, ""))
+    .join(" ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/\*\*|__|`/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  // A short first sentence, such as "Done.", says little on its own, so the next one joins it.
+  let end = sentenceEnd(plain, 0);
+  if (end !== -1 && end < 60) {
+    end = sentenceEnd(plain, end + 1);
+  }
+  const opening = (end === -1 ? plain : plain.slice(0, end + 1)).trim();
+  return opening ? truncate(opening, NARRATION_LENGTH) : null;
+}
+
+/**
+ * The index of the stop that ends the sentence starting at `from`, or -1 when it runs to the end. A
+ * stop must be followed by a space, so `iOS 27.0` or `File.swift` doesn't end a sentence.
+ */
+function sentenceEnd(text: string, from: number): number {
+  const match = /[.!?:](?=\s|$)/.exec(text.slice(from));
+  return match ? from + match.index : -1;
+}
+
+function stringField(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+export function timeoutField(value: unknown): number | null {
+  return typeof value === "number" && value > 0 ? value : null;
 }
 
 function resultText(content: unknown): string {
