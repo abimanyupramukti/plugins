@@ -165,6 +165,16 @@ user's notes and plans. Mention this, and remove them only if asked.
 - **No Background section.** Background commands come from the Claude session's transcript,
   `~/.claude/projects/<project>/<session>.jsonl`, and the output file each command streams to.
   Other providers have no Background section.
+- **No Now block, or a Now block without output.** The step and output come from the Claude
+  session transcript and the file Claude Code streams a foreground command to under
+  `/tmp/claude-<uid>/<project>/<session>/tasks/`, which it deletes when the command ends. Output
+  is left out when several commands run at once and their files can't be told apart. Other
+  providers have no Now block.
+- **Agent marked stalled while it works.** The flag means five minutes with no new step, no
+  command output, and no activity Paseo reports. A long silent command, such as a test run that
+  prints nothing, trips it; Nudge only adds a message and leaves the command running.
+- **Nudge did nothing.** A running agent reads the nudge only after its current step returns.
+  Use Interrupt for a step that is hung. A closed agent can't be nudged.
 - **Skill paths missing from the block.** The block lists only skills installed through Claude
   Code (`~/.claude/plugins/installed_plugins.json`). Install `git-workflow` and `swift-ios` from
   this marketplace.

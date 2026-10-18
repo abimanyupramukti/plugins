@@ -6,11 +6,11 @@ import { applyHarnessBlock, buildHarnessBlock, HARNESS_SKILLS } from "./server/c
 import { resolveSkills } from "./server/core/skills.mts";
 import { appearance } from "./shared/appearance";
 import { workspaceChanges } from "./shared/changes";
-import { workspaceProgress } from "./shared/progress";
+import { nudgeAgent, workspaceProgress } from "./shared/progress";
 import { sendReview } from "./shared/review";
 import { readChanges, recordTurnEnd, recordTurnStart } from "./server/changes";
 import { PlanRecorder } from "./server/plans";
-import { readWorkspaceProgress } from "./server/progress";
+import { nudgeAgent as sendNudge, readWorkspaceProgress } from "./server/progress";
 import { deliverReview } from "./server/review";
 import { forceDeleteArchivedBranch, listWorktrees, removeArchivedLeftovers } from "./server/worktrees";
 import { cleanArchivedWorktrees, deleteArchivedBranch, repositoryWorktrees } from "./shared/worktrees";
@@ -91,6 +91,7 @@ export default function contribute(server: PluginServerContext) {
   });
 
   server.handle(workspaceProgress, (input, { paseo }) => readWorkspaceProgress(paseo, input));
+  server.handle(nudgeAgent, (input, { paseo }) => sendNudge(paseo, input));
   server.handle(repositoryWorktrees, (input, { paseo }) => listWorktrees(paseo, input));
   server.handle(cleanArchivedWorktrees, (input, { paseo }) => removeArchivedLeftovers(paseo, input));
   server.handle(deleteArchivedBranch, (input, { paseo }) => forceDeleteArchivedBranch(paseo, input));
