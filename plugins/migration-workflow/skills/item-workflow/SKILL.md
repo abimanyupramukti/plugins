@@ -26,8 +26,8 @@ Then read the profile the plan names: `../slice/references/profiles/<kind>.md`.
 Each step has a completion criterion. Stop at it.
 
 1. **Audit.** Count every use of the item by API and package, compare source values with code values, and list drift and off-source values. *Done when* the audit document is attached to its ticket and every API the legacy surface exposes appears in it with a count.
-2. **Decide.** Grill each open question with the user through the question tool (`mattpocock-skills:grilling` + `mattpocock-skills:domain-modeling`). If an advisor tool is available, consult it before you record each decision. *Done when* each decision ticket has a `Decided YYYY-MM-DD.` comment, new terms are in the Glossary, and cross-item decisions are ADRs.
-3. **Owner sync.** Send the owner the rename list (source names → code word order) and the **owner list** (off-source values, each awaiting map / add / drop). See `references/owner-sync.md`. *Done when* the owner has answered and the answers are recorded on the ticket. Until then, off-source values stay exactly where they are.
+2. **Decide.** Grill each open question with the user through the question tool (`mattpocock-skills:grilling` + `mattpocock-skills:domain-modeling`). If an advisor tool is available, consult it before you record each decision. *Done when* each decision ticket has a `Decided YYYY-MM-DD.` comment, new terms are in the Glossary, and cross-item decisions are ADRs. On autopilot, see `migration-workflow:autopilot`.
+3. **Owner sync.** Send the owner the rename list (source names → code word order) and the **owner list** (off-source values, each awaiting map / add / drop). See `references/owner-sync.md`. *Done when* the owner has answered and the answers are recorded on the ticket. Until then, off-source values stay exactly where they are. On autopilot, see `migration-workflow:autopilot`.
 4. **Add.** One additive PR puts the new API in the destination module, with value tests against the source. *Done when* the PR merges. No call site changes in this step.
 5. **Migrate.** Sliced into stacked PRs, smallest consumer first, one scope per branch. Each slice runs `migration-workflow:slice`. *Done when* the fixture covers every legacy row and nothing outside the module calls the legacy API except the deferred rows.
 6. **Delete old API.** Remove what the item replaced once nothing calls it. *Done when* the legacy API is gone and the final sweep (compiler flag or automated check) passes.
@@ -54,11 +54,11 @@ They share a PR but never a commit, and Tier B always comes second so it can be 
 
 ## Records
 See `references/records.md` for the formats.
-- **Living plan comment**, one per item: decisions, order, verification, and a **slice status table** (one row per slice: PR, tier, state). Edit it in place and mark it "updated <date>". Propose the edit to the user before saving it.
+- **Living plan comment**, one per item: decisions, order, verification, and a **slice status table** (one row per slice: PR, tier, state). Edit it in place and mark it "updated <date>". Propose the edit to the user before saving it. On autopilot, see `migration-workflow:autopilot`.
 - **Tracker sync** at the end of every slice or decision:
   - Close or advance the ticket.
   - Refresh the slice status row.
   - Add the decision to the map's "Decisions so far".
 
   Statuses that lag the work make the tracker lie to the next session.
-- **Ask before adding to the destination.** Any new token, colour, API or catalog entry needs the user's OK and a decision record. Collect the candidates and present them in one batch.
+- **Ask before adding to the destination.** Any new token, colour, API or catalog entry needs the user's OK and a decision record. Collect the candidates and present them in one batch. On autopilot, see `migration-workflow:autopilot`.
