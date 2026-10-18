@@ -1,18 +1,32 @@
-// Reads the commands a Claude session left running in the background, so the Progress tab can show
-// what an agent is doing between turns. A command's start is in the transcript as the tool result
-// that names its task id, its end is a <task-notification>, and its output streams to a file. A
-// command that sends its output to a log of its own with `>` or `tee` is followed through that log.
+// Reads a Claude session's transcript for what the agent is doing: the tool call it is waiting on,
+// when it last did anything, and the commands it left running in the background. A background
+// command's start is in the transcript as the tool result that names its task id, its end is a
+// <task-notification>, and its output streams to a file. A command that sends its output to a log of
+// its own with `>` or `tee` is followed through that log. A foreground command streams to a file in
+// the same folder until it ends, which gives the live output of a command the agent is stuck on.
 // Everything here fails soft: a missing or unreadable file just means no detail.
 import { open, readdir, stat } from "node:fs/promises";
 import { homedir } from "node:os";
-import { isAbsolute, join, resolve } from "node:path";
-import type { BackgroundTask } from "../shared/progress";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import type { BackgroundTask, CommandOutput } from "../shared/progress";
 import { BuildLogReader } from "./build-log";
+import { type OpenCall, summarizeInput } from "./subagent-transcripts";
 
-/** A subagent transcript to scan, and the label its commands are shown with. */
+/** A subagent transcript to scan, the label its commands are shown with, and its open call. */
 export interface SubagentSource {
   agentId: string;
   label: string;
+  open: OpenCall | null;
+}
+
+export interface SessionActivity {
+  backgroundTasks: BackgroundTask[];
+  /** The agent's newest call still waiting for its result. */
+  open: OpenCall | null;
+  /** The newest assistant message or tool result, which is when the agent last did anything. */
+  lastActivityAt: string | null;
+  /** Live output of foreground commands, by the agent's call id or a subagent's id. */
+  foreground: Map<string, CommandOutput>;
 }
 
 const MAX_FINISHED = 5;
@@ -22,6 +36,8 @@ const EVENT_LENGTH = 300;
 const READ_CHUNK_BYTES = 8 * 1024 * 1024;
 /** How long after a command ends its log may still be written to, such as by a final `echo`. */
 const LOG_REUSE_GRACE_MS = 60_000;
+/** A foreground command's output file can be created a moment before its call is logged. */
+const FOREGROUND_CLOCK_SLACK_MS = 2_000;
 /** Claude Code stops background commands after two hours at most. */
 const STALE_TASK_MS = 2 * 60 * 60_000;
 const BACKGROUND_TOOLS: Record<string, BackgroundTask["kind"]> = { Bash: "shell", Monitor: "monitor" };
@@ -54,6 +70,8 @@ interface ScanState {
   carry: Buffer;
   pending: Map<string, PendingCall>;
   tasks: Map<string, TaskRecord>;
+  open: Map<string, OpenCall>;
+  lastActivityAt: string | null;
 }
 
 const transcriptPathCache = new Map<string, string>();
@@ -71,18 +89,19 @@ interface FollowState {
 }
 
 /**
- * Every background command of a Claude session and of its subagents: all running ones, then the most
- * recently finished. `agentStopped` marks commands with no end notice as stopped, since they die with
- * the session.
+ * What a Claude session is doing. Background commands of the session and of its subagents are listed
+ * running first, then the most recently finished. `agentStopped` marks commands with no end notice as
+ * stopped, since they die with the session.
  */
-export async function readBackgroundTasks(
+export async function readSessionActivity(
   sessionId: string,
   subagents: SubagentSource[],
   agentStopped: boolean,
-): Promise<BackgroundTask[]> {
+): Promise<SessionActivity> {
+  const empty: SessionActivity = { backgroundTasks: [], open: null, lastActivityAt: null, foreground: new Map() };
   const transcript = await findSessionTranscript(sessionId);
   if (!transcript) {
-    return [];
+    return empty;
   }
   const subagentDir = join(transcript.slice(0, -".jsonl".length), "subagents");
   const sources = [
@@ -92,14 +111,12 @@ export async function readBackgroundTasks(
       startedBy: subagent.label,
     })),
   ];
-  const scanned = await Promise.all(
-    sources.map(async (source) => {
-      const state = await scanTranscript(source.path).catch(() => null);
-      return state ? [...state.tasks.values()].map((record) => ({ record, startedBy: source.startedBy })) : [];
-    }),
+  const states = await Promise.all(sources.map((source) => scanTranscript(source.path).catch(() => null)));
+  const records = states.flatMap((state, index) =>
+    state ? [...state.tasks.values()].map((record) => ({ record, startedBy: sources[index]?.startedBy ?? null })) : [],
   );
   const tasks = await Promise.all(
-    scanned.flat().map(({ record, startedBy }) => toBackgroundTask(record, startedBy, agentStopped)),
+    records.map(({ record, startedBy }) => toBackgroundTask(record, startedBy, agentStopped)),
   );
   const running = tasks
     .filter((task) => task.status === "running")
@@ -108,7 +125,91 @@ export async function readBackgroundTasks(
     .filter((task) => task.status !== "running")
     .sort((a, b) => (b.endedAt ?? b.startedAt ?? "").localeCompare(a.endedAt ?? a.startedAt ?? ""))
     .slice(0, MAX_FINISHED);
-  return [...running, ...finished];
+
+  const main = states[0];
+  const open = main ? ([...main.open.values()].at(-1) ?? null) : null;
+  const foregroundCalls = [
+    ...(open && !agentStopped ? [{ key: open.id, call: open }] : []),
+    ...subagents.flatMap((subagent) => (subagent.open ? [{ key: subagent.agentId, call: subagent.open }] : [])),
+  ].filter(({ call }) => call.tool === "Bash");
+  const recordList = records.map(({ record }) => record);
+  const foreground = await readForeground(tasksDir(transcript, sessionId, recordList), foregroundCalls, recordList).catch(
+    () => new Map<string, CommandOutput>(),
+  );
+  return { backgroundTasks: [...running, ...finished], open, lastActivityAt: main?.lastActivityAt ?? null, foreground };
+}
+
+/**
+ * Where Claude Code streams command output for this session: the folder of a known background
+ * command's output, or `/tmp/claude-<uid>/<project folder>/<session>/tasks`.
+ */
+function tasksDir(transcript: string, sessionId: string, records: TaskRecord[]): string {
+  const known = records.find((record) => record.outputPath)?.outputPath;
+  if (known) {
+    return dirname(known);
+  }
+  const uid = typeof process.getuid === "function" ? process.getuid() : "";
+  return join("/tmp", `claude-${uid}`, basename(dirname(transcript)), sessionId, "tasks");
+}
+
+/**
+ * Matches running foreground commands to the output files Claude Code streams them to. The files
+ * carry no call id, so a file is matched by when it appeared, and only when that is unambiguous:
+ * one new file per running command. Otherwise no output is shown rather than the wrong command's.
+ */
+async function readForeground(
+  dir: string,
+  calls: { key: string; call: OpenCall }[],
+  records: TaskRecord[],
+): Promise<Map<string, CommandOutput>> {
+  const outputs = new Map<string, CommandOutput>();
+  const names = await readdir(dir).catch(() => [] as string[]);
+  forgetDeleted(dir, names);
+  if (calls.length === 0) {
+    return outputs;
+  }
+  const background = new Set(records.map((record) => `${record.id}.output`));
+  const earliest = Math.min(...calls.map(({ call }) => Date.parse(call.at ?? "") || 0)) - FOREGROUND_CLOCK_SLACK_MS;
+  const files = (
+    await Promise.all(
+      names
+        .filter((name) => name.endsWith(".output") && !background.has(name))
+        .map(async (name) => {
+          const info = await stat(join(dir, name)).catch(() => null);
+          return info?.isFile() ? { path: join(dir, name), createdMs: info.birthtimeMs || info.ctimeMs } : null;
+        }),
+    )
+  )
+    .filter((file): file is { path: string; createdMs: number } => file !== null && file.createdMs >= earliest)
+    .sort((a, b) => a.createdMs - b.createdMs);
+  if (files.length !== calls.length) {
+    return outputs;
+  }
+  const ordered = [...calls].sort((a, b) => (a.call.at ?? "").localeCompare(b.call.at ?? ""));
+  await Promise.all(
+    ordered.map(async ({ key }, index) => {
+      const file = files[index];
+      const output = file ? await follow(file.path).catch(() => null) : null;
+      if (output) {
+        outputs.set(key, {
+          lastOutputAt: output.lines.length > 0 ? new Date(output.mtimeMs).toISOString() : null,
+          outputTail: output.lines,
+          build: output.build,
+        });
+      }
+    }),
+  );
+  return outputs;
+}
+
+/** Foreground output files are deleted when their command ends, so their read state is dropped too. */
+function forgetDeleted(dir: string, names: string[]): void {
+  const present = new Set(names.map((name) => join(dir, name)));
+  for (const path of followCache.keys()) {
+    if (dirname(path) === dir && !present.has(path)) {
+      followCache.delete(path);
+    }
+  }
 }
 
 /** `<config>/projects/<encoded cwd>/<sessionId>.jsonl`; the encoded folder is found by search. */
@@ -142,7 +243,7 @@ async function scanTranscript(path: string): Promise<ScanState> {
   const info = await stat(path);
   let state = scanCache.get(path);
   if (!state || info.size < state.offset) {
-    state = { offset: 0, carry: Buffer.alloc(0), pending: new Map(), tasks: new Map() };
+    state = { offset: 0, carry: Buffer.alloc(0), pending: new Map(), tasks: new Map(), open: new Map(), lastActivityAt: null };
     scanCache.set(path, state);
   }
   if (info.size === state.offset) {
@@ -182,8 +283,17 @@ function readEntry(state: ScanState, entry: Record<string, unknown>): void {
   const message = isRecord(entry.message) ? entry.message : null;
   const blocks = Array.isArray(message?.content) ? message.content.filter(isRecord) : [];
 
+  if ((entry.type === "assistant" || entry.type === "user") && at) {
+    state.lastActivityAt = at;
+  }
+
   if (entry.type === "assistant") {
     for (const block of blocks) {
+      if (block.type === "tool_use" && typeof block.name === "string" && typeof block.id === "string") {
+        const input = isRecord(block.input) ? block.input : {};
+        const command = typeof input.command === "string" ? input.command : null;
+        state.open.set(block.id, { id: block.id, tool: block.name, summary: summarizeInput(input), at, command });
+      }
       const kind = typeof block.name === "string" ? BACKGROUND_TOOLS[block.name] : undefined;
       if (block.type === "tool_use" && kind && typeof block.id === "string") {
         const input = isRecord(block.input) ? block.input : {};
@@ -195,11 +305,16 @@ function readEntry(state: ScanState, entry: Record<string, unknown>): void {
       }
     }
   } else if (entry.type === "user") {
+    // A new prompt starts a turn, so calls an interrupt left without a result are over.
+    if (!blocks.some((block) => block.type === "tool_result") && entry.isMeta !== true) {
+      state.open.clear();
+    }
     const result = isRecord(entry.toolUseResult) ? entry.toolUseResult : {};
     for (const block of blocks) {
       if (block.type !== "tool_result" || typeof block.tool_use_id !== "string") {
         continue;
       }
+      state.open.delete(block.tool_use_id);
       const call = state.pending.get(block.tool_use_id);
       state.pending.delete(block.tool_use_id);
       if (!call) {

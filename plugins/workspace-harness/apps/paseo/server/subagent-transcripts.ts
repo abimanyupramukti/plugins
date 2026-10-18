@@ -6,6 +6,15 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { ProgressTask, SubagentStep } from "../shared/progress";
 
+/** A tool call that has not had its result yet, so it is what the subagent is doing now. */
+export interface OpenCall {
+  id: string;
+  tool: string;
+  summary: string | null;
+  at: string | null;
+  command: string | null;
+}
+
 export interface SubagentTranscript {
   agentId: string;
   toolUseId: string | null;
@@ -17,6 +26,8 @@ export interface SubagentTranscript {
   steps: number;
   startedAt: string | null;
   lastActivityAt: string | null;
+  /** The newest call still waiting for its result, or null while the model writes its next step. */
+  open: OpenCall | null;
   recentSteps: SubagentStep[];
   tasks: ProgressTask[];
   result: string | null;
@@ -103,6 +114,7 @@ async function readMeta(path: string): Promise<Record<string, unknown>> {
 
 function parseTranscript(agentId: string, content: string, meta: Record<string, unknown>): SubagentTranscript {
   const steps: SubagentStep[] = [];
+  const open = new Map<string, OpenCall>();
   const tasks = new TaskListBuilder();
   let startedAt: string | null = null;
   let lastActivityAt: string | null = null;
@@ -129,9 +141,13 @@ function parseTranscript(agentId: string, content: string, meta: Record<string, 
     for (const block of blocks) {
       if (block.type === "tool_use" && typeof block.name === "string") {
         const input = isRecord(block.input) ? block.input : {};
-        steps.push({ tool: block.name, summary: summarize(input), at });
-        tasks.onToolUse(String(block.id ?? ""), block.name, input);
+        const summary = summarizeInput(input);
+        const id = String(block.id ?? "");
+        steps.push({ tool: block.name, summary, at });
+        open.set(id, { id, tool: block.name, summary, at, command: typeof input.command === "string" ? input.command : null });
+        tasks.onToolUse(id, block.name, input);
       } else if (block.type === "tool_result") {
+        open.delete(String(block.tool_use_id ?? ""));
         tasks.onToolResult(String(block.tool_use_id ?? ""), resultText(block.content));
       } else if (block.type === "text" && entry.type === "assistant" && typeof block.text === "string") {
         result = block.text.trim() || result;
@@ -149,6 +165,7 @@ function parseTranscript(agentId: string, content: string, meta: Record<string, 
     steps: steps.length,
     startedAt,
     lastActivityAt,
+    open: finished ? null : ([...open.values()].at(-1) ?? null),
     recentSteps: steps.slice(-RECENT_STEPS),
     tasks: tasks.list(),
     result: finished && result ? truncate(result, RESULT_LENGTH) : null,
@@ -202,7 +219,8 @@ function taskStatus(value: unknown): ProgressTask["status"] {
   return value === "completed" || value === "in_progress" ? value : "pending";
 }
 
-function summarize(input: Record<string, unknown>): string | null {
+/** The input field that best says what a tool call does, such as its command or file. */
+export function summarizeInput(input: Record<string, unknown>): string | null {
   for (const key of SUMMARY_KEYS) {
     const value = input[key];
     if (typeof value === "string" && value.trim()) {

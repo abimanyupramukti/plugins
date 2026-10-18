@@ -1,5 +1,5 @@
 import { type PluginWorkspacePanelProps, useRpc, useWorkspace } from "@getpaseo/plugin/client";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { DEFAULT_MONO_FONT_STACK } from "../shared/appearance";
@@ -7,19 +7,28 @@ import {
   type AgentProgress,
   type BackgroundTask,
   type BuildProgress,
+  type CommandOutput,
+  type CurrentActivity,
+  nudgeAgent,
   type ProgressTask,
   type SavedPlan,
+  STALL_AFTER_MS,
   type SubagentProgress,
   type SubagentStep,
   workspaceProgress,
 } from "../shared/progress";
 
 const REFRESH_INTERVAL_MS = 3_000;
+/** Quiet time worth showing next to a running step, before it counts as stalled. */
+const QUIET_SHOWN_AFTER_MS = 30_000;
+const NOW_OUTPUT_LINES = 3;
+const NUDGE_DETAIL_LINES = 4;
 /** Marks output text as code, so Paseo keeps a custom interface font off it; see the Changes panel. */
 const CODE_SURFACE = { dataSet: { pmono: "" } } as object;
 const MONO_FONT = Platform.select({ ios: "Menlo", android: "monospace", default: DEFAULT_MONO_FONT_STACK });
 
 type Theme = PluginWorkspacePanelProps["theme"];
+type Tone = "accent" | "warning" | "danger" | "success" | "muted";
 
 export function ProgressPanel({ theme, layout, workspaceId }: PluginWorkspacePanelProps) {
   const cwd = useWorkspace(workspaceId, (workspace) => workspace.directory);
@@ -48,64 +57,115 @@ export function ProgressPanel({ theme, layout, workspaceId }: PluginWorkspacePan
   }
 
   const { agents, plans } = query.data;
-  const activeAgents = agents.filter(
-    (agent) => agent.tasks.length > 0 || agent.subagents.length > 0 || agent.backgroundTasks.length > 0,
-  );
-  const allTasks = activeAgents.flatMap((agent) => agent.tasks);
-  const doneCount = allTasks.filter((task) => task.status === "completed").length;
-  const allSubagents = activeAgents.flatMap((agent) => agent.subagents);
-  const runningSubagents = allSubagents.filter((sub) => sub.status === "running").length;
-  const subagentSteps = allSubagents.reduce((sum, sub) => sum + (sub.steps ?? 0), 0);
-  const runningBackground = activeAgents
-    .flatMap((agent) => agent.backgroundTasks)
-    .filter((task) => task.status === "running").length;
+  // A closed agent with nothing to show is history; every other agent is listed, so none goes missing.
+  const visible = agents
+    .filter((agent) => agent.status !== "closed" || hasDetail(agent))
+    .sort((a, b) => urgency(a) - urgency(b) || (b.lastActivityAt ?? "").localeCompare(a.lastActivityAt ?? ""));
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.screen}>
-      <Text style={styles.summary} accessibilityRole="header">
-        {summaryLine(allTasks.length, doneCount, activeAgents.length, runningSubagents, subagentSteps, runningBackground)}
-      </Text>
-      {activeAgents.length === 0 ? (
+      <Overview agents={visible} styles={styles} theme={theme} />
+      {visible.length === 0 ? (
         <Text style={styles.muted}>
-          Task lists, subagents and background commands appear here when agents in this workspace plan, delegate or run work in the background.
+          Agents in this workspace appear here with what they are doing now, their task lists, subagents and background commands.
         </Text>
       ) : (
-        activeAgents.map((agent) => <AgentSection key={agent.id} agent={agent} styles={styles} theme={theme} />)
+        visible.map((agent) => <AgentCard key={agent.id} agent={agent} styles={styles} theme={theme} />)
       )}
       <PlansSection plans={plans} styles={styles} />
     </ScrollView>
   );
 }
 
-function AgentSection({ agent, styles, theme }: { agent: AgentProgress; styles: Styles; theme: Theme }) {
-  const done = agent.tasks.filter((task) => task.status === "completed").length;
+/** A headline that leads with what needs you, then counts as chips. */
+function Overview({ agents, styles, theme }: { agents: AgentProgress[]; styles: Styles; theme: Theme }) {
+  const stalled = agents.filter((agent) => agent.stalled).length;
+  const permission = agents.filter((agent) => agent.attention === "permission").length;
+  const missed = agents.filter((agent) => agent.nudge?.reason === "missed-results").length;
+  const working = agents.filter((agent) => agent.status === "running").length;
+  const subagents = agents.flatMap((agent) => agent.subagents).filter((subagent) => subagent.status === "running").length;
+  const background = agents.flatMap((agent) => agent.backgroundTasks).filter((task) => task.status === "running").length;
+  const tasks = agents.flatMap((agent) => agent.tasks);
+  const done = tasks.filter((task) => task.status === "completed").length;
+
+  const headline =
+    stalled > 0
+      ? `${countLabel(stalled, "agent")} may be stuck`
+      : permission > 0
+        ? `${countLabel(permission, "agent")} waiting for you`
+        : working > 0
+          ? `${countLabel(working, "agent")} working`
+          : missed > 0
+            ? `${countLabel(missed, "agent")} missed results`
+            : agents.length > 0
+              ? "All agents idle"
+              : "No agents yet";
+  const chips: { label: string; tone: Tone }[] = [
+    { label: `${stalled} stalled`, tone: "warning" as const },
+    { label: `${permission} need${permission === 1 ? "s" : ""} permission`, tone: "warning" as const },
+    { label: `${missed} missed results`, tone: "warning" as const },
+    { label: `${working} working`, tone: "accent" as const },
+    { label: countLabel(subagents, "subagent") + " running", tone: "muted" as const },
+    { label: countLabel(background, "background command") + " running", tone: "muted" as const },
+  ].filter((chip) => !chip.label.startsWith("0 "));
+  if (tasks.length > 0) {
+    chips.push({ label: `${done}/${tasks.length} tasks done`, tone: "muted" });
+  }
+
   return (
-    <View style={styles.section}>
-      <View style={styles.sectionHeader}>
-        <View style={[styles.dot, { backgroundColor: statusColor(agent.status, theme) }]} />
-        <Text style={styles.sectionTitle} numberOfLines={1}>
+    <View style={styles.overview}>
+      <Text style={styles.headline} accessibilityRole="header">
+        {headline}
+      </Text>
+      {chips.length > 0 ? (
+        <View style={styles.chips}>
+          {chips.map((chip) => (
+            <View key={chip.label} style={[styles.chip, { borderColor: toneColor(chip.tone, theme) }]}>
+              <View style={[styles.chipDot, { backgroundColor: toneColor(chip.tone, theme) }]} />
+              <Text style={styles.chipText}>{chip.label}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function AgentCard({ agent, styles, theme }: { agent: AgentProgress; styles: Styles; theme: Theme }) {
+  const badge = agentBadge(agent);
+  const color = toneColor(badge.tone, theme);
+  const flagged = badge.tone === "warning" || badge.tone === "danger";
+  return (
+    <View style={[styles.card, flagged ? { borderColor: color } : null]}>
+      <View style={styles.cardHeader}>
+        <View style={[styles.dot, { backgroundColor: color }]} />
+        <Text style={styles.cardTitle} numberOfLines={1}>
           {agent.title ?? `${agent.provider} agent`}
         </Text>
-        {agent.tasks.length > 0 ? (
-          <Text style={styles.muted}>
-            {done}/{agent.tasks.length}
-          </Text>
-        ) : null}
+        <Text style={[styles.badge, { color }]} numberOfLines={1}>
+          {badge.label}
+        </Text>
       </View>
-      {agent.tasks.map((task, index) => (
-        <TaskRow key={`${index}-${task.text}`} task={task} styles={styles} />
-      ))}
+      {agent.attention === "permission" ? (
+        <NowBlock tone="warning" label="Waiting for you" styles={styles} theme={theme}>
+          <Text style={styles.nowText}>A permission prompt is open in the agent's chat.</Text>
+        </NowBlock>
+      ) : agent.current ? (
+        <CurrentBlock current={agent.current} stalled={agent.stalled} styles={styles} theme={theme} />
+      ) : null}
+      {agent.nudge ? <NudgeBar agent={agent} styles={styles} theme={theme} /> : null}
+      {agent.tasks.length > 0 ? <TasksSection tasks={agent.tasks} styles={styles} theme={theme} /> : null}
       {agent.subagents.length > 0 ? (
-        <View style={styles.subagents}>
-          <Text style={styles.subheading}>Subagents</Text>
+        <View style={styles.section}>
+          <SectionHeading title="Subagents" running={agent.subagents.filter((s) => s.status === "running").length} styles={styles} />
           {agent.subagents.map((subagent) => (
             <SubagentRow key={subagent.id} subagent={subagent} styles={styles} theme={theme} />
           ))}
         </View>
       ) : null}
       {agent.backgroundTasks.length > 0 ? (
-        <View style={styles.subagents}>
-          <Text style={styles.subheading}>Background</Text>
+        <View style={styles.section}>
+          <SectionHeading title="Background" running={agent.backgroundTasks.filter((t) => t.status === "running").length} styles={styles} />
           {agent.backgroundTasks.map((task) => (
             <BackgroundTaskRow key={task.id} task={task} styles={styles} theme={theme} />
           ))}
@@ -115,21 +175,195 @@ function AgentSection({ agent, styles, theme }: { agent: AgentProgress; styles: 
   );
 }
 
+/** What a running agent is doing: its open step and that command's output, or the model thinking. */
+function CurrentBlock({
+  current,
+  stalled,
+  styles,
+  theme,
+}: {
+  current: CurrentActivity;
+  stalled: boolean;
+  styles: Styles;
+  theme: Theme;
+}) {
+  const elapsed = current.since ? formatDuration(Date.now() - Date.parse(current.since)) : null;
+  return (
+    <NowBlock tone={stalled ? "warning" : "accent"} label={elapsed ? `Now · ${elapsed}` : "Now"} styles={styles} theme={theme}>
+      <Text style={styles.nowText} numberOfLines={2}>
+        {current.step ? stepLabel(current.step) : "Thinking about the next step…"}
+      </Text>
+      {current.output ? <OutputPreview output={current.output} lines={NOW_OUTPUT_LINES} styles={styles} theme={theme} /> : null}
+      {stalled ? (
+        <Text style={[styles.muted, { color: theme.colors.statusWarning }]}>
+          Nothing has happened for {formatDuration(quietMs(current))}. It may be stuck: nudge it to check, or interrupt the step.
+        </Text>
+      ) : null}
+    </NowBlock>
+  );
+}
+
+function NowBlock({
+  tone,
+  label,
+  children,
+  styles,
+  theme,
+}: {
+  tone: Tone;
+  label: string;
+  children: React.ReactNode;
+  styles: Styles;
+  theme: Theme;
+}) {
+  return (
+    <View style={[styles.now, { borderLeftColor: toneColor(tone, theme) }]}>
+      <Text style={[styles.nowLabel, { color: toneColor(tone, theme) }]}>{label.toUpperCase()}</Text>
+      {children}
+    </View>
+  );
+}
+
+/**
+ * Wakes the agent up to check its progress. Interrupt, only offered for a stalled running agent,
+ * stops the stuck step first, so it asks to be confirmed.
+ */
+function NudgeBar({ agent, styles, theme }: { agent: AgentProgress; styles: Styles; theme: Theme }) {
+  const send = useRpc(nudgeAgent);
+  const [confirming, setConfirming] = useState(false);
+  const [sentAt, setSentAt] = useState<number | null>(null);
+  const mutation = useMutation({
+    mutationFn: (interrupt: boolean) => send({ agentId: agent.id, interrupt }),
+    onSuccess: (result) => {
+      setConfirming(false);
+      if (result.sent) {
+        setSentAt(Date.now());
+      }
+    },
+  });
+  const nudge = agent.nudge;
+  if (!nudge) {
+    return null;
+  }
+  const canInterrupt = agent.status === "running";
+  const failure = mutation.isError ? String(mutation.error) : mutation.data && !mutation.data.sent ? mutation.data.reason : null;
+  return (
+    <View style={styles.nudge}>
+      {nudge.reason === "missed-results" ? <Text style={styles.nudgeTitle}>Idle, with results it hasn't read</Text> : null}
+      {nudge.reason === "open-tasks" ? <Text style={styles.nudgeTitle}>Idle with tasks still open</Text> : null}
+      {nudge.details.slice(0, NUDGE_DETAIL_LINES).map((line) => (
+        <Text key={line} style={styles.muted} numberOfLines={2}>
+          • {line}
+        </Text>
+      ))}
+      <View style={styles.buttonRow}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Nudge the agent to check its progress"
+          disabled={mutation.isPending}
+          onPress={() => mutation.mutate(false)}
+          style={[styles.button, mutation.isPending ? styles.buttonDisabled : null]}
+        >
+          <Text style={styles.buttonText}>Nudge</Text>
+        </Pressable>
+        {canInterrupt && !confirming ? (
+          <Pressable accessibilityRole="button" onPress={() => setConfirming(true)} style={styles.linkButton}>
+            <Text style={styles.linkText}>Interrupt…</Text>
+          </Pressable>
+        ) : null}
+        {canInterrupt && confirming ? (
+          <>
+            <Text style={styles.muted}>Stop the current step and nudge?</Text>
+            <Pressable
+              accessibilityRole="button"
+              disabled={mutation.isPending}
+              onPress={() => mutation.mutate(true)}
+              style={[styles.button, { backgroundColor: theme.colors.statusDanger }]}
+            >
+              <Text style={styles.buttonText}>Interrupt</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setConfirming(false)} style={styles.linkButton}>
+              <Text style={styles.linkText}>Cancel</Text>
+            </Pressable>
+          </>
+        ) : null}
+        <View style={styles.spacer} />
+        {sentAt !== null && !mutation.isPending ? (
+          <Text style={styles.muted}>Nudged {formatDuration(Date.now() - sentAt)} ago</Text>
+        ) : null}
+      </View>
+      {failure ? <Text style={styles.error}>Could not nudge: {failure}</Text> : null}
+    </View>
+  );
+}
+
+/** Open tasks first; finished ones fold away so what is left stays in view. */
+function TasksSection({ tasks, styles, theme }: { tasks: ProgressTask[]; styles: Styles; theme: Theme }) {
+  const [showDone, setShowDone] = useState(false);
+  const done = tasks.filter((task) => task.status === "completed");
+  const open = tasks.filter((task) => task.status !== "completed");
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>Tasks</Text>
+        <Text style={styles.muted}>
+          {done.length}/{tasks.length}
+        </Text>
+        <View style={styles.progressTrack}>
+          <View
+            style={[
+              styles.progressFill,
+              { width: `${Math.round((done.length / tasks.length) * 100)}%`, backgroundColor: theme.colors.statusSuccess },
+            ]}
+          />
+        </View>
+      </View>
+      {open.map((task, index) => (
+        <TaskRow key={`${index}-${task.text}`} task={task} styles={styles} />
+      ))}
+      {done.length > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showDone }}
+          onPress={() => setShowDone((value) => !value)}
+          style={styles.taskRow}
+        >
+          <Text style={styles.markDone}>✓</Text>
+          <Text style={styles.taskMuted}>
+            {open.length === 0 ? `All ${done.length} done` : `${done.length} done`} {showDone ? "▾" : "▸"}
+          </Text>
+        </Pressable>
+      ) : null}
+      {showDone ? done.map((task, index) => <TaskRow key={`done-${index}-${task.text}`} task={task} styles={styles} />) : null}
+    </View>
+  );
+}
+
+function SectionHeading({ title, running, styles }: { title: string; running: number; styles: Styles }) {
+  return (
+    <View style={styles.sectionHeader}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      <Text style={styles.muted}>{running > 0 ? `${running} running` : ""}</Text>
+    </View>
+  );
+}
+
 function SubagentRow({ subagent, styles, theme }: { subagent: SubagentProgress; styles: Styles; theme: Theme }) {
   const [expanded, setExpanded] = useState(false);
   const isRunning = subagent.status === "running";
   const title = [subagent.type, subagent.description].filter(Boolean).join(" · ") || "Subagent";
-  const current = isRunning ? subagent.recentSteps.at(-1) : undefined;
+  const quiet = isRunning ? quietLabel(subagent.lastActivityAt, subagent.current?.output ?? null) : null;
   const meta = [
-    subagent.status,
+    subagent.stalled ? "stalled" : subagent.status,
     subagent.steps !== null ? countLabel(subagent.steps, "step") : null,
-    durationLabel(subagent, isRunning),
+    durationLabel(subagent.startedAt, isRunning ? null : subagent.lastActivityAt),
   ]
     .filter(Boolean)
     .join(" · ");
   const canExpand = subagent.recentSteps.length > 0;
+  const color = subagent.stalled ? theme.colors.statusWarning : toneColor(statusTone(subagent.status), theme);
   return (
-    <View style={styles.subagent}>
+    <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${title}, ${meta}${canExpand ? `, ${expanded ? "hide" : "show"} steps` : ""}`}
@@ -138,19 +372,26 @@ function SubagentRow({ subagent, styles, theme }: { subagent: SubagentProgress; 
         onPress={() => setExpanded((value) => !value)}
         style={styles.taskRow}
       >
-        <View style={[styles.dot, styles.subagentDot, { backgroundColor: subagentColor(subagent.status, theme) }]} />
-        <View style={styles.subagentText}>
+        <View style={[styles.dot, styles.rowDot, { backgroundColor: color }]} />
+        <View style={styles.rowText}>
           <Text style={isRunning ? styles.task : styles.taskMuted} numberOfLines={2}>
             {subagent.nested ? "↳ " : ""}
             {title}
           </Text>
           <Text style={styles.muted} numberOfLines={1}>
             {meta}
+            {quiet ? <Text style={subagent.stalled ? { color: theme.colors.statusWarning } : null}> · {quiet}</Text> : null}
           </Text>
-          {current ? (
+          {subagent.current ? (
             <Text style={styles.current} numberOfLines={1}>
-              {stepLabel(current)}
+              {subagent.current.step ? stepLabel(subagent.current.step) : "Thinking about the next step…"}
             </Text>
+          ) : null}
+          {subagent.current?.output ? (
+            <OutputPreview output={subagent.current.output} lines={1} styles={styles} theme={theme} />
+          ) : null}
+          {subagent.stalled ? (
+            <Text style={[styles.muted, { color: theme.colors.statusWarning }]}>Nudge the agent to check on it.</Text>
           ) : null}
         </View>
         {canExpand ? <Text style={styles.muted}>{expanded ? "▾" : "▸"}</Text> : null}
@@ -190,17 +431,20 @@ function BackgroundTaskRow({ task, styles, theme }: { task: BackgroundTask; styl
   const current = isRunning
     ? (task.kind === "monitor" ? task.latestEvent : (task.build?.currentStep ?? task.outputTail.at(-1)))
     : null;
+  const quietMsValue = isRunning && task.kind === "shell" ? sinceMs(task.lastOutputAt ?? task.startedAt) : 0;
+  const quiet = quietMsValue > QUIET_SHOWN_AFTER_MS ? `no output for ${formatDuration(quietMsValue)}` : null;
   const meta = [
     task.kind === "monitor" ? "monitor" : "shell",
     backgroundStatus(task),
-    backgroundDuration(task, isRunning),
+    durationLabel(task.startedAt, isRunning ? null : (task.endedAt ?? task.lastOutputAt)),
     task.startedBy ? `by ${task.startedBy}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
   const canExpand = task.command !== null || task.outputTail.length > 0 || task.latestEvent !== null;
+  const quietColor = quietMsValue >= STALL_AFTER_MS ? theme.colors.statusWarning : undefined;
   return (
-    <View style={styles.subagent}>
+    <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${title}, ${meta}${canExpand ? `, ${expanded ? "hide" : "show"} output` : ""}`}
@@ -209,13 +453,14 @@ function BackgroundTaskRow({ task, styles, theme }: { task: BackgroundTask; styl
         onPress={() => setExpanded((value) => !value)}
         style={styles.taskRow}
       >
-        <View style={[styles.dot, styles.subagentDot, { backgroundColor: subagentColor(task.status, theme) }]} />
-        <View style={styles.subagentText}>
+        <View style={[styles.dot, styles.rowDot, { backgroundColor: toneColor(statusTone(task.status), theme) }]} />
+        <View style={styles.rowText}>
           <Text style={isRunning ? styles.task : styles.taskMuted} numberOfLines={2}>
             {title}
           </Text>
           <Text style={styles.muted} numberOfLines={1}>
             {meta}
+            {quiet ? <Text style={quietColor ? { color: quietColor } : null}> · {quiet}</Text> : null}
           </Text>
           {task.build ? <BuildLine build={task.build} styles={styles} theme={theme} /> : null}
           {current ? (
@@ -268,6 +513,28 @@ function BackgroundTaskRow({ task, styles, theme }: { task: BackgroundTask; styl
   );
 }
 
+/** The last lines of a running foreground command, with its build summary when it is xcodebuild. */
+function OutputPreview({ output, lines, styles, theme }: { output: CommandOutput; lines: number; styles: Styles; theme: Theme }) {
+  const tail = output.outputTail.slice(-lines);
+  if (!output.build && tail.length === 0) {
+    return null;
+  }
+  return (
+    <View style={styles.previewGap}>
+      {output.build ? <BuildLine build={output.build} styles={styles} theme={theme} /> : null}
+      {tail.length > 0 ? (
+        <View {...CODE_SURFACE} style={styles.output}>
+          {tail.map((line, index) => (
+            <Text key={`${index}-${line}`} {...CODE_SURFACE} style={[styles.stepText, styles.code]} numberOfLines={1}>
+              {line}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 /** The build's result, or how far it has got: compile steps, errors, warnings and tests. */
 function BuildLine({ build, styles, theme }: { build: BuildProgress; styles: Styles; theme: Theme }) {
   const failed = build.errors > 0 || build.result?.includes("FAILED") === true;
@@ -277,7 +544,7 @@ function BuildLine({ build, styles, theme }: { build: BuildProgress; styles: Sty
       ? theme.colors.statusSuccess
       : theme.colors.foregroundMuted;
   const parts = [
-    build.result,
+    build.result ?? build.currentStep,
     build.compileSteps > 0 ? countLabel(build.compileSteps, "compile step") : null,
     countLabel(build.errors, "error"),
     build.warnings > 0 ? countLabel(build.warnings, "warning") : null,
@@ -288,64 +555,6 @@ function BuildLine({ build, styles, theme }: { build: BuildProgress; styles: Sty
       {parts.filter(Boolean).join(" · ")}
     </Text>
   );
-}
-
-/** A command that ended without finishing was stopped: killed, ended with its session, or gone quiet. */
-function backgroundStatus(task: BackgroundTask): string {
-  const status = task.status === "canceled" ? "stopped" : task.status;
-  return task.exitCode !== null && task.exitCode !== 0 ? `${status}, exit ${task.exitCode}` : status;
-}
-
-/** How long a command ran; for a running one, also how long its output has been quiet. */
-function backgroundDuration(task: BackgroundTask, isRunning: boolean): string | null {
-  const start = task.startedAt ? Date.parse(task.startedAt) : NaN;
-  if (Number.isNaN(start)) {
-    return null;
-  }
-  if (!isRunning) {
-    const end = Date.parse(task.endedAt ?? task.lastOutputAt ?? "");
-    return Number.isNaN(end) ? null : formatDuration(end - start);
-  }
-  const lastOutput = task.lastOutputAt ? Date.parse(task.lastOutputAt) : NaN;
-  const quiet = Number.isNaN(lastOutput) ? 0 : Date.now() - Math.max(lastOutput, start);
-  const elapsed = formatDuration(Date.now() - start);
-  return quiet > 30_000 && task.kind === "shell" ? `${elapsed}, no output for ${formatDuration(quiet)}` : elapsed;
-}
-
-function stepLabel(step: SubagentStep): string {
-  return step.summary ? `${step.tool} · ${step.summary}` : step.tool;
-}
-
-function timeLabel(at: string | null): string {
-  if (!at) {
-    return "";
-  }
-  const date = new Date(at);
-  return Number.isNaN(date.getTime()) ? "" : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-}
-
-/** Elapsed time for a finished subagent; for a running one, also how long it has been quiet. */
-function durationLabel(subagent: SubagentProgress, isRunning: boolean): string | null {
-  const start = subagent.startedAt ? Date.parse(subagent.startedAt) : NaN;
-  const last = subagent.lastActivityAt ? Date.parse(subagent.lastActivityAt) : NaN;
-  if (Number.isNaN(start)) {
-    return null;
-  }
-  if (!isRunning) {
-    return Number.isNaN(last) ? null : formatDuration(last - start);
-  }
-  const quiet = Number.isNaN(last) ? 0 : Date.now() - last;
-  const elapsed = formatDuration(Date.now() - start);
-  return quiet > 30_000 ? `${elapsed}, idle ${formatDuration(quiet)}` : elapsed;
-}
-
-function formatDuration(ms: number): string {
-  const seconds = Math.max(0, Math.round(ms / 1000));
-  if (seconds < 60) {
-    return `${seconds}s`;
-  }
-  const minutes = Math.floor(seconds / 60);
-  return minutes < 60 ? `${minutes}m ${seconds % 60}s` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
 
 function TaskRow({ task, styles }: { task: ProgressTask; styles: Styles }) {
@@ -363,8 +572,8 @@ function TaskRow({ task, styles }: { task: ProgressTask; styles: Styles }) {
 
 function PlansSection({ plans, styles }: { plans: SavedPlan[]; styles: Styles }) {
   return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Plans</Text>
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>Plans</Text>
       {plans.length === 0 ? (
         <Text style={styles.muted}>Approved plans are saved to .context/plans.</Text>
       ) : (
@@ -379,55 +588,130 @@ function PlansSection({ plans, styles }: { plans: SavedPlan[]; styles: Styles })
   );
 }
 
-function statusColor(status: string, theme: Theme): string {
-  switch (status) {
+function hasDetail(agent: AgentProgress): boolean {
+  return agent.tasks.length > 0 || agent.subagents.length > 0 || agent.backgroundTasks.length > 0;
+}
+
+/** Cards are ordered by what needs you first. */
+function urgency(agent: AgentProgress): number {
+  if (agent.stalled) return 0;
+  if (agent.attention === "permission") return 1;
+  if (agent.status === "error") return 2;
+  if (agent.nudge?.reason === "missed-results") return 3;
+  if (agent.status === "running" || agent.status === "initializing") return 4;
+  if (agent.status === "idle") return 5;
+  return 6;
+}
+
+function agentBadge(agent: AgentProgress): { label: string; tone: Tone } {
+  if (agent.stalled) {
+    return { label: `Stalled · quiet ${formatDuration(sinceMs(agent.lastActivityAt))}`, tone: "warning" };
+  }
+  if (agent.attention === "permission") {
+    return { label: "Needs permission", tone: "warning" };
+  }
+  switch (agent.status) {
     case "running":
+      return { label: "Working", tone: "accent" };
     case "initializing":
-      return theme.colors.accent;
+      return { label: "Starting", tone: "accent" };
     case "error":
-      return theme.colors.statusDanger;
-    case "idle":
-      return theme.colors.statusSuccess;
-    default:
-      return theme.colors.foregroundMuted;
+      return { label: "Error", tone: "danger" };
+    case "closed":
+      return { label: "Closed", tone: "muted" };
+    default: {
+      const active = agent.lastActivityAt ? ` · active ${formatDuration(sinceMs(agent.lastActivityAt))} ago` : "";
+      if (agent.nudge?.reason === "missed-results") {
+        return { label: `Results waiting${active}`, tone: "warning" };
+      }
+      const open = agent.tasks.filter((task) => task.status !== "completed").length;
+      return open > 0 && agent.nudge?.reason === "open-tasks"
+        ? { label: `Idle · ${countLabel(open, "task")} open${active}`, tone: "muted" }
+        : { label: `Idle${active}`, tone: "success" };
+    }
   }
 }
 
-function subagentColor(status: SubagentProgress["status"], theme: Theme): string {
+function statusTone(status: SubagentProgress["status"]): Tone {
   switch (status) {
     case "running":
-      return theme.colors.accent;
+      return "accent";
     case "completed":
-      return theme.colors.statusSuccess;
+      return "success";
     case "failed":
-      return theme.colors.statusDanger;
+      return "danger";
     default:
-      return theme.colors.foregroundMuted;
+      return "muted";
   }
 }
 
-function summaryLine(
-  taskCount: number,
-  doneCount: number,
-  agentCount: number,
-  runningSubagents: number,
-  subagentSteps: number,
-  runningBackground: number,
-): string {
-  const parts: string[] = [];
-  if (taskCount > 0) {
-    parts.push(`${doneCount}/${taskCount} tasks done across ${countLabel(agentCount, "agent")}`);
+function toneColor(tone: Tone, theme: Theme): string {
+  const { colors } = theme;
+  switch (tone) {
+    case "accent":
+      return colors.accent;
+    case "warning":
+      return colors.statusWarning;
+    case "danger":
+      return colors.statusDanger;
+    case "success":
+      return colors.statusSuccess;
+    default:
+      return colors.foregroundMuted;
   }
-  if (runningSubagents > 0) {
-    parts.push(`${countLabel(runningSubagents, "subagent")} running`);
+}
+
+/** A command that ended without finishing was stopped: killed, ended with its session, or gone quiet. */
+function backgroundStatus(task: BackgroundTask): string {
+  const status = task.status === "canceled" ? "stopped" : task.status;
+  return task.exitCode !== null && task.exitCode !== 0 ? `${status}, exit ${task.exitCode}` : status;
+}
+
+/** How long since the step or its output last moved, for the stalled warning. */
+function quietMs(current: CurrentActivity): number {
+  return Math.min(sinceMs(current.since), current.output?.lastOutputAt ? sinceMs(current.output.lastOutputAt) : Infinity);
+}
+
+/** How long a running subagent has gone without a step or command output, once that is worth noting. */
+function quietLabel(lastActivityAt: string | null, output: CommandOutput | null): string | null {
+  const quiet = Math.min(sinceMs(lastActivityAt), output?.lastOutputAt ? sinceMs(output.lastOutputAt) : Infinity);
+  return quiet > QUIET_SHOWN_AFTER_MS ? `quiet ${formatDuration(quiet)}` : null;
+}
+
+/** Elapsed time from `start` to `end`, or to now while still running. */
+function durationLabel(start: string | null, end: string | null): string | null {
+  const startMs = start ? Date.parse(start) : NaN;
+  if (Number.isNaN(startMs)) {
+    return null;
   }
-  if (subagentSteps > 0) {
-    parts.push(`${countLabel(subagentSteps, "subagent step")}`);
+  const endMs = end ? Date.parse(end) : Date.now();
+  return Number.isNaN(endMs) ? null : formatDuration(endMs - startMs);
+}
+
+function sinceMs(at: string | null): number {
+  const ms = at ? Date.parse(at) : NaN;
+  return Number.isNaN(ms) ? 0 : Date.now() - ms;
+}
+
+function stepLabel(step: SubagentStep): string {
+  return step.summary ? `${step.tool} · ${step.summary}` : step.tool;
+}
+
+function timeLabel(at: string | null): string {
+  if (!at) {
+    return "";
   }
-  if (runningBackground > 0) {
-    parts.push(`${countLabel(runningBackground, "background command")} running`);
+  const date = new Date(at);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function formatDuration(ms: number): string {
+  const seconds = Math.max(0, Math.round(ms / 1000));
+  if (seconds < 60) {
+    return `${seconds}s`;
   }
-  return parts.length > 0 ? parts.join(" · ") : "No task lists yet";
+  const minutes = Math.floor(seconds / 60);
+  return minutes < 60 ? `${minutes}m ${seconds % 60}s` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
 
 function countLabel(count: number, noun: string): string {
@@ -440,39 +724,78 @@ function makeStyles(theme: Theme, compact: boolean) {
   const { colors } = theme;
   return {
     scroll: { flex: 1, backgroundColor: colors.surface0 },
-    screen: { padding: compact ? 16 : 24, gap: compact ? 16 : 20, backgroundColor: colors.surface0 },
-    summary: { color: colors.foreground, fontSize: compact ? 17 : 19, fontWeight: "600" as const },
-    section: {
-      gap: 8,
+    screen: { padding: compact ? 16 : 24, gap: compact ? 12 : 16, backgroundColor: colors.surface0 },
+    overview: { gap: 8 },
+    headline: { color: colors.foreground, fontSize: compact ? 17 : 19, fontWeight: "600" as const },
+    chips: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: 6 },
+    chip: {
+      flexDirection: "row" as const,
+      alignItems: "center" as const,
+      gap: 6,
+      paddingVertical: 3,
+      paddingHorizontal: 10,
+      borderRadius: 12,
+      borderWidth: 1,
+    },
+    chipDot: { width: 6, height: 6, borderRadius: 3 },
+    chipText: { color: colors.foreground, fontSize: 12 },
+    card: {
+      gap: 10,
       padding: compact ? 12 : 16,
       borderRadius: 10,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface1,
     },
-    sectionHeader: { flexDirection: "row" as const, alignItems: "center" as const, gap: 8 },
-    sectionTitle: { flex: 1, color: colors.foreground, fontSize: 15, fontWeight: "600" as const },
+    cardHeader: { flexDirection: "row" as const, alignItems: "center" as const, gap: 8 },
+    cardTitle: { flex: 1, color: colors.foreground, fontSize: 15, fontWeight: "600" as const },
+    badge: { fontSize: 12, fontWeight: "600" as const, maxWidth: compact ? 160 : 260 },
     dot: { width: 8, height: 8, borderRadius: 4 },
+    now: {
+      gap: 4,
+      paddingVertical: 8,
+      paddingHorizontal: 10,
+      borderLeftWidth: 3,
+      borderRadius: 6,
+      backgroundColor: colors.surface2,
+    },
+    nowLabel: { fontSize: 11, fontWeight: "700" as const, letterSpacing: 0.5 },
+    nowText: { color: colors.foreground, fontSize: 14 },
+    nudge: { gap: 6 },
+    nudgeTitle: { color: colors.foreground, fontSize: 13, fontWeight: "600" as const },
+    buttonRow: { flexDirection: "row" as const, flexWrap: "wrap" as const, alignItems: "center" as const, gap: 8 },
+    button: {
+      justifyContent: "center" as const,
+      alignItems: "center" as const,
+      paddingVertical: 6,
+      paddingHorizontal: 14,
+      borderRadius: 6,
+      backgroundColor: colors.accent,
+    },
+    buttonDisabled: { opacity: 0.5 },
+    buttonText: { color: colors.accentForeground, fontSize: 13, fontWeight: "600" as const },
+    linkButton: { paddingVertical: 6, paddingHorizontal: 4 },
+    linkText: { color: colors.foregroundMuted, fontSize: 13, textDecorationLine: "underline" as const },
+    spacer: { flex: 1 },
+    section: { gap: 6, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border },
+    sectionHeader: { flexDirection: "row" as const, alignItems: "center" as const, gap: 8 },
+    sectionTitle: { color: colors.foregroundMuted, fontSize: 12, fontWeight: "600" as const },
+    progressTrack: { flex: 1, height: 4, borderRadius: 2, overflow: "hidden" as const, backgroundColor: colors.surface2 },
+    progressFill: { height: 4, borderRadius: 2 },
+    row: { gap: 4 },
+    rowDot: { marginTop: 5 },
+    rowText: { flex: 1, gap: 2 },
     taskRow: { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 8 },
     task: { flex: 1, color: colors.foreground, fontSize: 14 },
     taskMuted: { flex: 1, color: colors.foregroundMuted, fontSize: 14 },
-    subagents: { gap: 6, marginTop: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.border },
-    subheading: { color: colors.foregroundMuted, fontSize: 12, fontWeight: "600" as const },
-    subagentDot: { marginTop: 5 },
-    subagentText: { flex: 1, gap: 2 },
-    subagent: { gap: 4 },
     current: { color: colors.accent, fontSize: 13 },
     indented: { marginLeft: 16, gap: 4 },
+    previewGap: { gap: 4 },
     stepRow: { flexDirection: "row" as const, gap: 8 },
     stepTime: { color: colors.foregroundMuted, fontSize: 12, minWidth: compact ? 56 : 64 },
     stepText: { flex: 1, color: colors.foreground, fontSize: 13 },
     code: { fontFamily: MONO_FONT, fontSize: 12 },
-    output: {
-      gap: 2,
-      padding: 8,
-      borderRadius: 6,
-      backgroundColor: colors.surface0,
-    },
+    output: { gap: 2, padding: 8, borderRadius: 6, backgroundColor: colors.surface0 },
     taskDone: { flex: 1, color: colors.foregroundMuted, fontSize: 14, textDecorationLine: "line-through" as const },
     markDone: { color: colors.statusSuccess, fontSize: 14 },
     markActive: { color: colors.accent, fontSize: 14 },

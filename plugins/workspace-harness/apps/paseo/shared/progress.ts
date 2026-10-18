@@ -1,6 +1,9 @@
 import { defineRpc } from "@getpaseo/plugin";
 import { z } from "zod";
 
+/** How long a running agent, subagent or command can go without any activity before it is flagged. */
+export const STALL_AFTER_MS = 5 * 60_000;
+
 export const taskStatusSchema = z.enum(["pending", "in_progress", "completed"]);
 
 export const progressTaskSchema = z.object({
@@ -17,24 +20,6 @@ export const subagentStepSchema = z.object({
   at: z.string().nullable(),
 });
 
-/**
- * A subagent the agent started in its own session, such as Claude's Agent tool. The detail fields
- * come from Claude Code's subagent transcripts; other providers report status only.
- */
-export const subagentProgressSchema = z.object({
-  id: z.string(),
-  type: z.string().nullable(),
-  description: z.string().nullable(),
-  status: subagentStatusSchema,
-  nested: z.boolean(),
-  steps: z.number().nullable(),
-  startedAt: z.string().nullable(),
-  lastActivityAt: z.string().nullable(),
-  recentSteps: z.array(subagentStepSchema),
-  tasks: z.array(progressTaskSchema),
-  result: z.string().nullable(),
-});
-
 /** What a background command's xcodebuild output says about the build so far. */
 export const buildProgressSchema = z.object({
   currentStep: z.string().nullable(),
@@ -46,6 +31,48 @@ export const buildProgressSchema = z.object({
   result: z.string().nullable(),
   /** xcodebuild's test summary, such as `Executed 313 tests, with 0 failures`. */
   tests: z.string().nullable(),
+});
+
+/**
+ * The live output of a command still running in the foreground, read from the file Claude Code
+ * streams it to and deletes when the command ends.
+ */
+export const commandOutputSchema = z.object({
+  lastOutputAt: z.string().nullable(),
+  outputTail: z.array(z.string()),
+  build: buildProgressSchema.nullable(),
+});
+
+/**
+ * What an agent or subagent is doing right now: a tool call still waiting for its result, with
+ * the output of a foreground command, or nothing while the model is writing its next step.
+ */
+export const currentActivitySchema = z.object({
+  step: subagentStepSchema.nullable(),
+  /** When the current step started, or when the model started on its next step. */
+  since: z.string().nullable(),
+  output: commandOutputSchema.nullable(),
+});
+
+/**
+ * A subagent the agent started in its own session, such as Claude's Agent tool. The detail fields
+ * come from Claude Code's subagent transcripts; other providers report status only.
+ */
+export const subagentProgressSchema = z.object({
+  id: z.string(),
+  type: z.string().nullable(),
+  description: z.string().nullable(),
+  status: subagentStatusSchema,
+  /** Running, but nothing has happened for a while: no new step and no command output. */
+  stalled: z.boolean(),
+  nested: z.boolean(),
+  steps: z.number().nullable(),
+  startedAt: z.string().nullable(),
+  lastActivityAt: z.string().nullable(),
+  current: currentActivitySchema.nullable(),
+  recentSteps: z.array(subagentStepSchema),
+  tasks: z.array(progressTaskSchema),
+  result: z.string().nullable(),
 });
 
 /**
@@ -74,11 +101,31 @@ export const backgroundTaskSchema = z.object({
   build: buildProgressSchema.nullable(),
 });
 
+/**
+ * Why the agent could use a nudge: it is running but stalled; it is idle and missed results that
+ * came in after its turn, or a subagent of its stalled; or it is idle with tasks still open, which
+ * often just means it is waiting for you. The details are what it should look at, and go into the
+ * nudge message.
+ */
+export const agentNudgeSchema = z.object({
+  reason: z.enum(["stalled", "missed-results", "open-tasks"]),
+  details: z.array(z.string()),
+});
+
 export const agentProgressSchema = z.object({
   id: z.string(),
   title: z.string().nullable(),
   provider: z.string(),
   status: z.string(),
+  /** Paseo's reason the agent needs you; `permission` means it is blocked on a permission prompt. */
+  attention: z.enum(["finished", "error", "permission"]).nullable(),
+  /** The latest sign of life from Paseo or the Claude transcript, whichever is newer. */
+  lastActivityAt: z.string().nullable(),
+  /** Only while the agent is running; detail comes from the Claude transcript. */
+  current: currentActivitySchema.nullable(),
+  /** Running, but nothing has happened for a while and it is not waiting on you or a subagent. */
+  stalled: z.boolean(),
+  nudge: agentNudgeSchema.nullable(),
   tasks: z.array(progressTaskSchema),
   subagents: z.array(subagentProgressSchema),
   backgroundTasks: z.array(backgroundTaskSchema),
@@ -99,11 +146,24 @@ export const workspaceProgress = defineRpc({
   }),
 });
 
+/**
+ * Wakes an agent up to check its progress. A running agent gets the message added to its current
+ * turn, or with `interrupt`, has that turn stopped first; an idle one starts a new turn.
+ */
+export const nudgeAgent = defineRpc({
+  name: "agents.nudge",
+  input: z.object({ agentId: z.string(), interrupt: z.boolean() }),
+  output: z.object({ sent: z.boolean(), reason: z.string().nullable() }),
+});
+
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 export type ProgressTask = z.infer<typeof progressTaskSchema>;
 export type AgentProgress = z.infer<typeof agentProgressSchema>;
+export type AgentNudge = z.infer<typeof agentNudgeSchema>;
 export type SubagentProgress = z.infer<typeof subagentProgressSchema>;
 export type SubagentStep = z.infer<typeof subagentStepSchema>;
 export type BackgroundTask = z.infer<typeof backgroundTaskSchema>;
 export type BuildProgress = z.infer<typeof buildProgressSchema>;
+export type CommandOutput = z.infer<typeof commandOutputSchema>;
+export type CurrentActivity = z.infer<typeof currentActivitySchema>;
 export type SavedPlan = z.infer<typeof savedPlanSchema>;

@@ -54,7 +54,7 @@ inline in `.codex-plugin/plugin.json`, because Codex does not expand `${CLAUDE_P
 | Target | What it adds | Where |
 |---|---|---|
 | Agent hooks (Claude Code, Codex) | A `SessionStart` hook adds the `<workspace_harness>` block and sets up `.context/`; a hook on `ExitPlanMode` saves approved plans (Claude Code only, since Codex has no plan approval tool) | `hooks/`, `agent/` |
-| Paseo app | Puts the block in the system prompt for every provider, saves plans approved in Paseo, turns on Claude's task tools, and adds a Progress tab | `apps/paseo/` |
+| Paseo app | Puts the block in the system prompt for every provider, saves plans approved in Paseo, turns on Claude's task tools, and adds a Progress tab that flags stalled agents and can nudge them | `apps/paseo/` |
 
 The shared logic is in `core/`, plain TypeScript that Node 22.18+ runs directly. `core/apps.mts`
 is the app registry: each app has a detector (an environment variable the app sets), a block
