@@ -20,6 +20,7 @@ The manager gives you:
 The same rules apply, with a different input from the manager:
 - **Step 4 (Add):** the decided entries to add to the destination module, with value tests against the source. No call site changes.
 - **Step 6 (Delete old API):** the legacy API to remove once nothing calls it. Turn on the final-sweep compiler flag or check the plan names and drive the fixes from its error log, not by hand.
+- **Don't review your own patch.** The manager runs the Review step on the combined diff after you report.
 
 ## Report
 - sites edited, counted by action
@@ -28,5 +29,6 @@ The same rules apply, with a different input from the manager:
 - verify result and time taken
 - leftovers in the scope, each with a reason
 - the patch path
+- review results (filled by the manager)
 
 Every count and name you report gets checked against the diff, so report what the diff shows.

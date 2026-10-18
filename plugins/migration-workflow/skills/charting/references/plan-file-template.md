@@ -45,7 +45,7 @@ Autopilot log: <link, or "none" until autopilot first runs>
 - Labels: mandatory <list>; choose others from the repo's set; never add <review-gate labels>
 - Private-ref patterns (rejected in shared places): <regexes, e.g. tracker issue ids, tracker URLs>
 - Never-map targets: <values that are never offered as a replacement, e.g. brand or transit colours>
-- Review skills: <style review, code review, with their base>
+- Review skills: <style review, correctness review> (the base comes from `migration-workflow:slice` step 8)
 
 ## Standing rules
 <Project-specific decisions every slice must follow, one line each with a link to its record.>
