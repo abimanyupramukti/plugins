@@ -2,7 +2,7 @@ import type { PluginHandlerContext, PluginLifecycleEvents } from "@getpaseo/plug
 import {
   type AgentNudge,
   type AgentProgress,
-  type CommandOutput,
+  type BackgroundTask,
   type CurrentActivity,
   type ProgressTask,
   STALL_AFTER_MS,
@@ -10,7 +10,7 @@ import {
 } from "../shared/progress";
 import { readSessionActivity, type SessionActivity } from "./background-tasks";
 import { listSavedPlans } from "./core/plans.mts";
-import { type OpenCall, readSessionSubagents, type SubagentTranscript } from "./subagent-transcripts";
+import { narrationOf, type OpenCall, readSessionSubagents, type SubagentTranscript } from "./subagent-transcripts";
 
 // Derived from the host-provided plugin SDK; a Git install has no node_modules for @getpaseo/protocol.
 type PaseoApi = PluginHandlerContext["paseo"];
@@ -29,13 +29,36 @@ const MAX_TIMELINE_PAGES = 5;
 const ABANDONED_SUBAGENT_MS = 2 * 60 * 60_000;
 /** Tools that wait on a subagent, so their call stays open while the subagent works. */
 const SUBAGENT_TOOLS = new Set(["Agent", "Task"]);
+/** Claude Code moves a foreground command to the background at its timeout, two minutes unless set. */
+const BASH_DEFAULT_TIMEOUT_MS = 2 * 60_000;
+/** How many names a nudge line lists before it says how many more there are. */
+const NUDGE_NAMES = 3;
+
+/** The live output and usual duration of running foreground commands; see `SessionActivity`. */
+type LiveCommands = Pick<SessionActivity, "foreground" | "typical">;
+const NO_LIVE_COMMANDS: LiveCommands = { foreground: new Map(), typical: new Map() };
 
 interface WorkspaceProgressInput {
   workspaceId: string;
   cwd: string;
 }
 
-export async function readWorkspaceProgress(paseo: PaseoApi, { workspaceId, cwd }: WorkspaceProgressInput) {
+type WorkspaceProgress = Awaited<ReturnType<typeof readProgress>>;
+const readsInFlight = new Map<string, Promise<WorkspaceProgress>>();
+
+/** Every open tab polls, so a read already under way for the workspace is shared, not repeated. */
+export function readWorkspaceProgress(paseo: PaseoApi, input: WorkspaceProgressInput): Promise<WorkspaceProgress> {
+  const key = `${input.workspaceId}\u0000${input.cwd}`;
+  const running = readsInFlight.get(key);
+  if (running) {
+    return running;
+  }
+  const read = readProgress(paseo, input).finally(() => readsInFlight.delete(key));
+  readsInFlight.set(key, read);
+  return read;
+}
+
+async function readProgress(paseo: PaseoApi, { workspaceId, cwd }: WorkspaceProgressInput) {
   const agents = (await listActiveAgents(paseo)).filter((agent) => agent.workspaceId === workspaceId);
   const [progress, plans] = await Promise.all([
     Promise.all(agents.map((agent) => readAgentProgress(paseo, agent))),
@@ -46,11 +69,12 @@ export async function readWorkspaceProgress(paseo: PaseoApi, { workspaceId, cwd 
 
 /**
  * Wakes an agent up to check its progress. An idle agent gets a new turn; a running one gets the
- * message added to its current turn, or, with `interrupt`, has that turn stopped first.
+ * message added to its current turn, or, with `interrupt`, has that turn stopped first. The message
+ * is built from the nudge the panel showed, so sending doesn't wait on a progress read.
  */
 export async function nudgeAgent(
   paseo: PaseoApi,
-  { agentId, interrupt }: { agentId: string; interrupt: boolean },
+  { agentId, interrupt, nudge }: { agentId: string; interrupt: boolean; nudge: AgentNudge | null },
 ): Promise<{ sent: boolean; reason: string | null }> {
   const handle = paseo.agents.ref(agentId);
   await handle.refresh();
@@ -58,9 +82,8 @@ export async function nudgeAgent(
   if (!agent || agent.status === "closed" || agent.archivedAt) {
     return { sent: false, reason: "The agent is closed." };
   }
-  const progress = await readAgentProgress(paseo, agent);
   const running = agent.status === "running";
-  await handle.send(nudgeMessage(progress, interrupt && running), running ? { activeTurnBehavior: interrupt ? "interrupt" : "steer" } : {});
+  await handle.send(nudgeMessage(nudge, interrupt && running), running ? { activeTurnBehavior: interrupt ? "interrupt" : "steer" } : {});
   return { sent: true, reason: null };
 }
 
@@ -85,18 +108,21 @@ async function readAgentProgress(paseo: PaseoApi, agent: PaseoAgent): Promise<Ag
   const stopped = agent.status === "closed";
   const running = agent.status === "running";
   const waitingOnPermission = (agent.pendingPermissions?.length ?? 0) > 0;
-  const { tasks, subagents, session } = await readAgentActivity(paseo, agent.id, claudeSessionId(agent), stopped);
+  const { tasks, subagents, session, narration } = await readAgentActivity(paseo, agent.id, claudeSessionId(agent), stopped);
   const lastActivityAt = latest(agent.updatedAt, session?.lastActivityAt ?? null);
-  const current = running ? currentActivity(session?.open ?? null, session?.lastActivityAt ?? null, session?.foreground) : null;
+  const open = session?.open ?? null;
+  const current = running ? currentActivity(open, session?.lastActivityAt ?? null, session ?? NO_LIVE_COMMANDS) : null;
   const busySubagent = subagents.some((subagent) => subagent.status === "running" && !subagent.stalled);
   const waitingOnSubagent = current?.step !== null && current?.step !== undefined && SUBAGENT_TOOLS.has(current.step.tool) && busySubagent;
-  const quietSince = latest(lastActivityAt, current?.output?.lastOutputAt ?? null, current?.since ?? null);
+  const quietSince = latest(lastActivityAt, current?.output?.lastOutputAt ?? null, current?.since ?? null, allowedUntil(open));
   const stalled = running && !waitingOnPermission && !waitingOnSubagent && quietFor(quietSince) >= STALL_AFTER_MS;
   const backgroundTasks = session?.backgroundTasks ?? [];
   const progress: AgentProgress = {
     id: agent.id,
     title: agent.title ?? null,
     provider: agent.provider,
+    model: agent.model ?? agent.runtimeInfo?.model ?? null,
+    narration,
     status: agent.status,
     attention: waitingOnPermission ? "permission" : (agent.attentionReason ?? null),
     lastActivityAt,
@@ -131,7 +157,7 @@ async function readAgentActivity(
   agentId: string,
   sessionId: string | null,
   stopped: boolean,
-): Promise<{ tasks: ProgressTask[]; subagents: SubagentProgress[]; session: SessionActivity | null }> {
+): Promise<{ tasks: ProgressTask[]; subagents: SubagentProgress[]; session: SessionActivity | null; narration: string | null }> {
   const timeline = paseo.agents.ref(agentId).timeline;
   let page = await timeline.refetch({ direction: "tail", limit: TIMELINE_PAGE_SIZE });
   const transcripts = sessionId ? await readSessionSubagents(sessionId).catch(() => []) : [];
@@ -146,19 +172,21 @@ async function readAgentActivity(
         stopped,
       ).catch(() => null)
     : null;
+  const tail = page.entries.map((entry) => entry.item as AgentTimelineItem);
+  const narration = latestNarration(tail);
   const subagents = mergeSubagents(
-    page.entries.map((entry) => entry.item as AgentTimelineItem),
+    tail,
     transcripts,
     stopped,
-    session?.foreground ?? new Map(),
+    session ?? NO_LIVE_COMMANDS,
   );
   for (let pageCount = 1; ; pageCount += 1) {
     const todo = findLastTodo(page.entries.map((entry) => entry.item as AgentTimelineItem));
     if (todo) {
-      return { tasks: todo.map(toProgressTask), subagents, session };
+      return { tasks: todo.map(toProgressTask), subagents, session, narration };
     }
     if (!page.hasOlder || !page.startCursor || pageCount >= MAX_TIMELINE_PAGES) {
-      return { tasks: [], subagents, session };
+      return { tasks: [], subagents, session, narration };
     }
     page = await timeline.refetch({ direction: "before", cursor: page.startCursor, limit: TIMELINE_PAGE_SIZE });
   }
@@ -172,7 +200,7 @@ function mergeSubagents(
   items: AgentTimelineItem[],
   transcripts: SubagentTranscript[],
   stopped: boolean,
-  foreground: Map<string, CommandOutput>,
+  live: LiveCommands,
 ): SubagentProgress[] {
   const byToolUse = new Map(transcripts.filter((t) => t.toolUseId).map((t) => [t.toolUseId as string, t]));
   const merged = new Map<string, SubagentProgress>();
@@ -182,12 +210,12 @@ function mergeSubagents(
     }
     const transcript = byToolUse.get(item.callId) ?? null;
     merged.delete(item.callId);
-    merged.set(item.callId, toSubagent(item.callId, item.status, item.detail, transcript, stopped, foreground));
+    merged.set(item.callId, toSubagent(item.callId, item.status, item.detail, transcript, stopped, live));
   }
   for (const transcript of transcripts) {
     const key = transcript.toolUseId ?? transcript.agentId;
     if (!merged.has(key)) {
-      merged.set(key, fromTranscript(transcript, stopped, foreground));
+      merged.set(key, fromTranscript(transcript, stopped, live));
     }
   }
   const all = markWaitingOnNested([...merged.values()]);
@@ -207,14 +235,14 @@ function toSubagent(
   detail: SubagentDetail,
   transcript: SubagentTranscript | null,
   stopped: boolean,
-  foreground: Map<string, CommandOutput>,
+  live: LiveCommands,
 ): SubagentProgress {
   if (!transcript) {
     const status = callStatus === "running" && stopped ? "canceled" : callStatus;
     return { ...emptyDetail(), id, type: detail.subAgentType?.trim() || null, description: detail.description?.trim() || null, status };
   }
   return {
-    ...transcriptFields(transcript, transcriptStatus(transcript, callStatus, stopped), foreground),
+    ...transcriptFields(transcript, transcriptStatus(transcript, callStatus, stopped), live),
     id,
     type: detail.subAgentType?.trim() || transcript.type,
     description: detail.description?.trim() || transcript.description,
@@ -222,9 +250,9 @@ function toSubagent(
 }
 
 /** A subagent whose call is on an older timeline page. */
-function fromTranscript(transcript: SubagentTranscript, stopped: boolean, foreground: Map<string, CommandOutput>): SubagentProgress {
+function fromTranscript(transcript: SubagentTranscript, stopped: boolean, live: LiveCommands): SubagentProgress {
   return {
-    ...transcriptFields(transcript, transcriptStatus(transcript, "completed", stopped), foreground),
+    ...transcriptFields(transcript, transcriptStatus(transcript, "completed", stopped), live),
     id: transcript.toolUseId ?? transcript.agentId,
     type: transcript.type,
     description: transcript.description,
@@ -253,18 +281,21 @@ function transcriptStatus(
 function transcriptFields(
   transcript: SubagentTranscript,
   status: SubagentProgress["status"],
-  foreground: Map<string, CommandOutput>,
+  live: LiveCommands,
 ) {
   const isRunning = status === "running";
-  const current = isRunning ? currentActivity(transcript.open, transcript.lastActivityAt, foreground, transcript.agentId) : null;
-  const quietSince = latest(transcript.lastActivityAt, current?.output?.lastOutputAt ?? null);
+  const current = isRunning ? currentActivity(transcript.open, transcript.lastActivityAt, live, transcript.agentId) : null;
+  const quietSince = latest(transcript.lastActivityAt, current?.output?.lastOutputAt ?? null, allowedUntil(transcript.open));
   return {
     status,
     stalled: isRunning && quietFor(quietSince) >= STALL_AFTER_MS,
     nested: transcript.nested,
+    model: transcript.model,
+    narration: transcript.narration,
     steps: transcript.steps,
     startedAt: transcript.startedAt,
     lastActivityAt: transcript.lastActivityAt,
+    endedAt: status === "running" ? null : (transcript.endedAt ?? transcript.lastActivityAt),
     current,
     recentSteps: transcript.recentSteps,
     tasks: transcript.tasks,
@@ -286,9 +317,12 @@ function emptyDetail() {
   return {
     stalled: false,
     nested: false,
+    model: null,
+    narration: null,
     steps: null,
     startedAt: null,
     lastActivityAt: null,
+    endedAt: null,
     current: null,
     recentSteps: [],
     tasks: [],
@@ -297,22 +331,18 @@ function emptyDetail() {
 }
 
 /**
- * What a running agent or subagent is doing: its open call, keyed in `foreground` by call id for an
- * agent or by subagent id for a subagent, or the model writing its next step since its last activity.
+ * What a running agent or subagent is doing: its open call, keyed in `live` by call id for an agent
+ * or by subagent id for a subagent, or the model writing its next step since its last activity.
  */
-function currentActivity(
-  open: OpenCall | null,
-  lastActivityAt: string | null,
-  foreground: Map<string, CommandOutput> | undefined,
-  key?: string,
-): CurrentActivity {
+function currentActivity(open: OpenCall | null, lastActivityAt: string | null, live: LiveCommands, key?: string): CurrentActivity {
   if (!open) {
-    return { step: null, since: lastActivityAt, output: null };
+    return { step: null, since: lastActivityAt, output: null, typicalMs: null };
   }
   return {
     step: { tool: open.tool, summary: open.summary, at: open.at },
     since: open.at,
-    output: foreground?.get(key ?? open.id) ?? null,
+    output: live.foreground.get(key ?? open.id) ?? null,
+    typicalMs: live.typical.get(key ?? open.id) ?? null,
   };
 }
 
@@ -329,32 +359,39 @@ function nudgeFor(agent: AgentProgress, turnEndedAt: string | null): AgentNudge 
     (subagent) => subagent.status !== "running" && endedAfterTurn(subagent.lastActivityAt),
   );
   const unseenCommands = agent.backgroundTasks.filter((task) => task.status !== "running" && endedAfterTurn(task.endedAt));
-  const runningCommands = agent.backgroundTasks.filter((task) => task.status === "running");
+  const runningCommands = agent.backgroundTasks
+    .filter((task) => task.status === "running")
+    .reduce((sum, task) => sum + task.count, 0);
 
+  // The current step goes first: the panel drops it from the list since its Now line shows it.
   const details: string[] = [];
   if (agent.current?.step) {
     const output = agent.current.output;
     details.push(
-      `Waiting on ${stepText(agent.current.step.tool, agent.current.step.summary)} for ${ago(agent.current.since)}` +
+      `Waiting ${ago(agent.current.since)} on ${stepText(agent.current.step.tool, agent.current.step.summary)}` +
         (output ? `, last output ${output.lastOutputAt ? `${ago(output.lastOutputAt)} ago` : "none yet"}` : ""),
     );
   } else if (agent.current) {
     details.push(`No new step for ${ago(agent.current.since)}`);
   }
-  for (const subagent of stalledSubagents) {
-    details.push(`Subagent "${subagentName(subagent)}" has been quiet for ${ago(subagent.lastActivityAt)}`);
+  if (stalledSubagents.length > 0) {
+    details.push(`${countLabel(stalledSubagents.length, "subagent")} quiet for a while: ${nameList(stalledSubagents.map(subagentName))}`);
   }
-  for (const subagent of unseenSubagents) {
-    details.push(`Subagent "${subagentName(subagent)}" ${subagent.status} after your turn ended`);
+  if (unseenSubagents.length > 0) {
+    details.push(`${countLabel(unseenSubagents.length, "subagent")} finished after your turn ended: ${nameList(unseenSubagents.map(subagentName))}`);
   }
-  for (const task of unseenCommands) {
-    details.push(`Background command "${task.description ?? task.command ?? task.id}" ${task.status}${task.exitCode ? ` with exit code ${task.exitCode}` : ""} after your turn ended`);
+  if (unseenCommands.length > 0) {
+    const failed = unseenCommands.filter((task) => task.status === "failed").length;
+    details.push(
+      `${countLabel(unseenCommands.length, "background command")} ended after your turn ended${failed > 0 ? `, ${failed} failed` : ""}: ` +
+        nameList(unseenCommands.map(commandName)),
+    );
   }
-  for (const task of runningCommands) {
-    details.push(`Background command "${task.description ?? task.command ?? task.id}" still running for ${ago(task.startedAt)}`);
+  if (agent.status === "idle" && runningCommands > 0) {
+    details.push(`${countLabel(runningCommands, "background command")} still running`);
   }
   if (openTasks.length > 0) {
-    details.push(`${openTasks.length} task${openTasks.length === 1 ? "" : "s"} still open: ${openTasks.map((task) => task.text).join("; ")}`);
+    details.push(`${countLabel(openTasks.length, "task")} still open: ${nameList(openTasks.map((task) => task.text))}`);
   }
 
   if (agent.stalled) {
@@ -369,19 +406,52 @@ function nudgeFor(agent: AgentProgress, turnEndedAt: string | null): AgentNudge 
   return openTasks.length > 0 ? { reason: "open-tasks", details } : null;
 }
 
-function nudgeMessage(agent: AgentProgress, interrupted: boolean): string {
+function nudgeMessage(nudge: AgentNudge | null, interrupted: boolean): string {
   const opening = interrupted
     ? "Your last step looked stuck, so it was interrupted from the workspace progress panel."
-    : agent.nudge?.reason === "stalled"
+    : nudge?.reason === "stalled"
       ? "Check-in from the workspace progress panel: nothing has happened for a while."
-      : agent.nudge?.reason === "missed-results"
+      : nudge?.reason === "missed-results"
         ? "Check-in from the workspace progress panel: work you started has results you haven't looked at."
-        : "Check-in from the workspace progress panel: you still have open tasks.";
-  const details = agent.nudge?.details ?? [];
+        : nudge?.reason === "open-tasks"
+          ? "Check-in from the workspace progress panel: you still have open tasks."
+          : "Check-in from the workspace progress panel.";
   const closing = interrupted
     ? "Work out why it hung. Re-run a long command in the background or try another approach, then carry on with the task."
     : "Check how these are going and carry on with the task. If something is stuck, say what it is and try another way.";
-  return [opening, ...details.map((line) => `- ${line}`), closing].join("\n");
+  return [opening, ...(nudge?.details ?? []).map((line) => `- ${line}`), closing].join("\n");
+}
+
+/**
+ * A foreground command can't outlast its timeout, since Claude Code then moves it to the background,
+ * so until then a quiet one is a long run, not a hang.
+ */
+function allowedUntil(open: OpenCall | null): string | null {
+  const startMs = open?.tool === "Bash" && open.at ? Date.parse(open.at) : NaN;
+  return Number.isNaN(startMs) ? null : new Date(startMs + (open?.timeoutMs ?? BASH_DEFAULT_TIMEOUT_MS)).toISOString();
+}
+
+/** Up to a few quoted names, repeats shown once with a count, then how many more there are. */
+function nameList(names: string[]): string {
+  const counts = new Map<string, number>();
+  for (const name of names) {
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  const shown = [...counts].slice(0, NUDGE_NAMES).map(([name, count]) => `"${truncate(name, 60)}"${count > 1 ? ` ×${count}` : ""}`);
+  const more = counts.size - shown.length;
+  return shown.join(", ") + (more > 0 ? ` and ${more} more` : "");
+}
+
+function commandName(task: BackgroundTask): string {
+  return task.description ?? task.command ?? task.id;
+}
+
+function countLabel(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
+
+function truncate(value: string, length: number): string {
+  return value.length > length ? `${value.slice(0, length - 1)}…` : value;
 }
 
 function subagentName(subagent: SubagentProgress): string {
@@ -412,6 +482,23 @@ function quietFor(since: string | null): number {
 function ago(since: string | null): string {
   const minutes = Math.round(quietFor(since) / 60_000);
   return minutes < 1 ? "under a minute" : minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+}
+
+/** What the agent last said it is doing: the opening of its newest message on the timeline. */
+function latestNarration(items: AgentTimelineItem[]): string | null {
+  for (let index = items.length - 1; index >= 0; index -= 1) {
+    const item = items[index];
+    if (item?.type === "assistant_message") {
+      const narration = narrationOf(item.text);
+      if (narration) {
+        return narration;
+      }
+    } else if (item?.type === "user_message") {
+      // A newer prompt means the agent hasn't said anything about the work it is on now.
+      return null;
+    }
+  }
+  return null;
 }
 
 function findLastTodo(items: AgentTimelineItem[]): AgentTaskItem[] | null {

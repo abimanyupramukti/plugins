@@ -52,6 +52,8 @@ export const currentActivitySchema = z.object({
   /** When the current step started, or when the model started on its next step. */
   since: z.string().nullable(),
   output: commandOutputSchema.nullable(),
+  /** How long the step's command usually takes, when it is a build or test run seen before. */
+  typicalMs: z.number().nullable(),
 });
 
 /**
@@ -66,9 +68,15 @@ export const subagentProgressSchema = z.object({
   /** Running, but nothing has happened for a while: no new step and no command output. */
   stalled: z.boolean(),
   nested: z.boolean(),
+  /** The model of the subagent's latest reply, such as `claude-opus-5-5`. */
+  model: z.string().nullable(),
+  /** The opening of the subagent's latest message, which is usually what it says it is doing. */
+  narration: z.string().nullable(),
   steps: z.number().nullable(),
   startedAt: z.string().nullable(),
   lastActivityAt: z.string().nullable(),
+  /** When it gave its final answer or handed back; null while running or when that isn't known. */
+  endedAt: z.string().nullable(),
   current: currentActivitySchema.nullable(),
   recentSteps: z.array(subagentStepSchema),
   tasks: z.array(progressTaskSchema),
@@ -99,6 +107,13 @@ export const backgroundTaskSchema = z.object({
   logFile: z.string().nullable(),
   outputTail: z.array(z.string()),
   build: buildProgressSchema.nullable(),
+  /**
+   * How long this command usually takes, when it is a build or test run: the median of its last
+   * successful runs in the same project.
+   */
+  typicalMs: z.number().nullable(),
+  /** Running commands with the same description and starter, such as a re-armed Monitor, merged into this newest one. */
+  count: z.number(),
 });
 
 /**
@@ -116,6 +131,9 @@ export const agentProgressSchema = z.object({
   id: z.string(),
   title: z.string().nullable(),
   provider: z.string(),
+  model: z.string().nullable(),
+  /** The opening of the agent's latest message, such as "Drafting the PR body while the build runs." */
+  narration: z.string().nullable(),
   status: z.string(),
   /** Paseo's reason the agent needs you; `permission` means it is blocked on a permission prompt. */
   attention: z.enum(["finished", "error", "permission"]).nullable(),
@@ -134,6 +152,8 @@ export const agentProgressSchema = z.object({
 export const savedPlanSchema = z.object({
   fileName: z.string(),
   title: z.string(),
+  /** What the plan is about: the opening paragraph of its Context or Problem section, as plain text. */
+  summary: z.string().nullable(),
   savedAt: z.string(),
 });
 
@@ -148,11 +168,12 @@ export const workspaceProgress = defineRpc({
 
 /**
  * Wakes an agent up to check its progress. A running agent gets the message added to its current
- * turn, or with `interrupt`, has that turn stopped first; an idle one starts a new turn.
+ * turn, or with `interrupt`, has that turn stopped first; an idle one starts a new turn. The panel
+ * passes the nudge it is showing, so sending never waits on a fresh progress read.
  */
 export const nudgeAgent = defineRpc({
   name: "agents.nudge",
-  input: z.object({ agentId: z.string(), interrupt: z.boolean() }),
+  input: z.object({ agentId: z.string(), interrupt: z.boolean(), nudge: agentNudgeSchema.nullable() }),
   output: z.object({ sent: z.boolean(), reason: z.string().nullable() }),
 });
 
