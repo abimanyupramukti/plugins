@@ -1,7 +1,7 @@
 import { type PluginWorkspacePanelProps, usePaseo, useRpc, useSettings, useWorkspace } from "@getpaseo/plugin/client";
 import { useToast } from "@getpaseo/plugin/client/react-native";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import {
   appearance,
@@ -40,6 +40,9 @@ const ADDITION_TINT = 0.15;
 const DELETION_TINT = 0.1;
 const FILE_HEADER_HEIGHT = 30;
 const HOVER_TINT = 0.12;
+const SEARCH_TINT = 0.4;
+/** How far above the current match the panel scrolls to, so the lines just before it stay visible. */
+const REVEAL_OFFSET = 80;
 /**
  * Marks code text the way Paseo marks its own code views. With a custom interface font, Paseo forces that font on
  * every element without `data-pmono`, which would override the Code font. React Native Web renders `dataSet` as
@@ -63,12 +66,24 @@ type PatchRow =
   | { kind: "hunk"; text: string }
   | { kind: "line"; line: DiffLine; hunkHeader: string; hunkLines: DiffLine[]; indexInHunk: number };
 type LineRow = Extract<PatchRow, { kind: "line" }>;
+/** One search hit: an occurrence on a diff row, or a file whose path matches when `row` is null. */
+interface SearchMatch {
+  section: SectionId;
+  file: string;
+  row: number | null;
+  occurrence: number;
+}
 
 export function ChangesPanel({ theme, layout, workspaceId }: PluginWorkspacePanelProps) {
   const cwd = useWorkspace(workspaceId, (workspace) => workspace.directory);
   const [scope, setScope] = useState<ChangeScope>("all");
   const [filter, setFilter] = useState<SectionFilter>("all");
   const [drafts, setDrafts] = useState<Drafts>({ all: [], latest: [] });
+  const [search, setSearch] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const needle = search.trim().toLowerCase();
+  const scrollRef = useRef<ScrollView>(null);
+  const contentRef = useRef<View>(null);
   const fetchChanges = useRpc(workspaceChanges);
   const settings = useSettings(appearance);
   const codeFont = settings.status === "ready" ? settings.values : null;
@@ -87,97 +102,192 @@ export function ChangesPanel({ theme, layout, workspaceId }: PluginWorkspacePane
   const scopeDrafts = drafts[scope];
   const updateScopeDrafts = (update: (current: Draft[]) => Draft[]) =>
     setDrafts((current) => ({ ...current, [scope]: update(current[scope]) }));
-  const sections =
-    query.data?.sections.filter((section) => scope !== "all" || filter === "all" || section.id === filter) ?? [];
+  const sections = useMemo(
+    () => query.data?.sections.filter((section) => scope !== "all" || filter === "all" || section.id === filter) ?? [],
+    [query.data, scope, filter],
+  );
   const allFiles = sections.flatMap((section) => section.files);
+  const matchingSections = useMemo(
+    () => sections.map((section) => ({ ...section, files: section.files.filter((file) => fileMatches(file, needle)) })),
+    [sections, needle],
+  );
+  const matchingFiles = matchingSections.flatMap((section) => section.files);
+  const matches = useMemo(() => findMatches(matchingSections, needle), [matchingSections, needle]);
+  const current = matches.length > 0 ? Math.min(activeIndex, matches.length - 1) : -1;
+  const activeMatch = current === -1 ? null : matches[current];
+  const changeSearch = (text: string) => {
+    setSearch(text);
+    setActiveIndex(0);
+  };
+  const step = (delta: number) =>
+    setActiveIndex(matches.length === 0 ? 0 : (current + delta + matches.length) % matches.length);
+  const reveal = useCallback((node: View) => {
+    const content = contentRef.current;
+    if (content) {
+      node.measureLayout(content, (_x, y) =>
+        scrollRef.current?.scrollTo({ y: Math.max(0, y - REVEAL_OFFSET), animated: true }),
+      );
+    }
+  }, []);
 
   return (
     <View style={styles.root}>
-      <ScrollView style={styles.scroll}>
-        <View style={styles.toolbar}>
-          <View style={styles.selectors}>
+      <View style={styles.toolbar}>
+        <View style={styles.selectors}>
+          <View style={styles.segments} accessibilityRole="tablist">
+            {SCOPES.map((option) => {
+              const selected = option.scope === scope;
+              const count = drafts[option.scope].length;
+              return (
+                <Pressable
+                  key={option.scope}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected }}
+                  onPress={() => {
+                    setScope(option.scope);
+                    setActiveIndex(0);
+                  }}
+                  style={[styles.segment, selected ? styles.segmentSelected : null]}
+                >
+                  <Text style={selected ? styles.segmentTextSelected : styles.segmentText}>
+                    {option.label}
+                    {count > 0 ? ` · ${count}` : ""}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {scope === "all" ? (
             <View style={styles.segments} accessibilityRole="tablist">
-              {SCOPES.map((option) => {
-                const selected = option.scope === scope;
-                const count = drafts[option.scope].length;
+              {FILTERS.map((option) => {
+                const selected = option.filter === filter;
                 return (
                   <Pressable
-                    key={option.scope}
+                    key={option.filter}
                     accessibilityRole="tab"
                     accessibilityState={{ selected }}
-                    onPress={() => setScope(option.scope)}
-                    style={[styles.segment, selected ? styles.segmentSelected : null]}
+                    onPress={() => {
+                      setFilter(option.filter);
+                      setActiveIndex(0);
+                    }}
+                    style={[styles.segment, selected ? styles.filterSelected : null]}
                   >
-                    <Text style={selected ? styles.segmentTextSelected : styles.segmentText}>
-                      {option.label}
-                      {count > 0 ? ` · ${count}` : ""}
-                    </Text>
+                    <Text style={selected ? styles.filterTextSelected : styles.segmentText}>{option.label}</Text>
                   </Pressable>
                 );
               })}
             </View>
-            {scope === "all" ? (
-              <View style={styles.segments} accessibilityRole="tablist">
-                {FILTERS.map((option) => {
-                  const selected = option.filter === filter;
-                  return (
-                    <Pressable
-                      key={option.filter}
-                      accessibilityRole="tab"
-                      accessibilityState={{ selected }}
-                      onPress={() => setFilter(option.filter)}
-                      style={[styles.segment, selected ? styles.filterSelected : null]}
-                    >
-                      <Text style={selected ? styles.filterTextSelected : styles.segmentText}>{option.label}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            ) : null}
-          </View>
-          {query.data ? (
-            <Text style={styles.muted} numberOfLines={1}>
-              {query.data.description} · {summaryLine(allFiles)}
-            </Text>
           ) : null}
         </View>
-        {query.isPending ? (
-          <Text style={[styles.muted, styles.notice]}>Loading changes…</Text>
-        ) : query.isError ? (
-          <Text style={[styles.error, styles.notice]}>Could not load changes: {String(query.error)}</Text>
-        ) : allFiles.length === 0 ? (
-          <Text style={[styles.muted, styles.notice]}>No changes</Text>
-        ) : (
-          sections.map((section) =>
-            section.files.length === 0 ? null : (
-              <View key={section.id}>
-                <Text style={styles.sectionTitle} accessibilityRole="header">
-                  {section.title} · {summaryLine(section.files)}
-                </Text>
-                {section.files.map((file) => (
-                  <FileSection
-                    key={`${file.oldPath ?? ""}→${file.path}`}
-                    file={file}
-                    comments={scopeDrafts
-                      .filter((draft) => draft.section === section.id && draft.comment.filePath === file.path)
-                      .map((draft) => draft.comment)}
-                    onSave={(comment) =>
-                      updateScopeDrafts((current) => [
-                        ...current.filter((other) => !sameDraft(other, section.id, comment)),
-                        { section: section.id, comment },
-                      ])
-                    }
-                    onRemove={(comment) =>
-                      updateScopeDrafts((current) => current.filter((other) => !sameDraft(other, section.id, comment)))
-                    }
-                    styles={styles}
-                    theme={theme}
-                  />
-                ))}
-              </View>
-            ),
-          )
-        )}
+        <View style={styles.searchRow}>
+          <TextInput
+            value={search}
+            onChangeText={changeSearch}
+            // Enter moves to the next match. On web the key handler takes Enter, so Shift+Enter can go back, and
+            // Escape clears; native keyboards only submit.
+            onSubmitEditing={Platform.OS === "web" ? undefined : () => step(1)}
+            onKeyPress={(event) => {
+              const { key, shiftKey } = event.nativeEvent as { key: string; shiftKey?: boolean };
+              if (Platform.OS === "web" && key === "Enter") {
+                event.preventDefault();
+                step(shiftKey ? -1 : 1);
+              } else if (key === "Escape") {
+                changeSearch("");
+              }
+            }}
+            blurOnSubmit={false}
+            returnKeyType="search"
+            placeholder="Search files and changes"
+            placeholderTextColor={theme.colors.foregroundMuted}
+            accessibilityLabel="Search files and changes"
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={[styles.input, styles.searchInput]}
+          />
+          {needle ? (
+            <>
+              <Text {...CODE_SURFACE} style={styles.matchCount} accessibilityLiveRegion="polite">
+                {matches.length === 0 ? "No results" : `${current + 1} of ${matches.length}`}
+              </Text>
+              {[
+                { delta: -1, glyph: "↑", label: "Previous match" },
+                { delta: 1, glyph: "↓", label: "Next match" },
+              ].map((option) => (
+                <Pressable
+                  key={option.delta}
+                  accessibilityRole="button"
+                  accessibilityLabel={option.label}
+                  disabled={matches.length === 0}
+                  onPress={() => step(option.delta)}
+                  style={[styles.stepButton, matches.length === 0 ? styles.sendButtonDisabled : null]}
+                >
+                  <Text style={styles.stepGlyph}>{option.glyph}</Text>
+                </Pressable>
+              ))}
+            </>
+          ) : null}
+          {search ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => changeSearch("")}>
+              <Text style={styles.secondaryAction}>Clear</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        {query.data ? (
+          <Text style={styles.muted} numberOfLines={1}>
+            {query.data.description} · {summaryLine(allFiles)}
+            {needle ? ` · ${matchingFiles.length} matching` : ""}
+          </Text>
+        ) : null}
+      </View>
+      <ScrollView ref={scrollRef} style={styles.scroll}>
+        <View ref={contentRef}>
+          {query.isPending ? (
+            <Text style={[styles.muted, styles.notice]}>Loading changes…</Text>
+          ) : query.isError ? (
+            <Text style={[styles.error, styles.notice]}>Could not load changes: {String(query.error)}</Text>
+          ) : allFiles.length === 0 ? (
+            <Text style={[styles.muted, styles.notice]}>No changes</Text>
+          ) : matchingFiles.length === 0 ? (
+            <Text style={[styles.muted, styles.notice]}>No files match “{search.trim()}”</Text>
+          ) : (
+            matchingSections.map((section) =>
+              section.files.length === 0 ? null : (
+                <View key={section.id}>
+                  <Text style={styles.sectionTitle} accessibilityRole="header">
+                    {section.title} · {summaryLine(section.files)}
+                  </Text>
+                  {section.files.map((file) => (
+                    <FileSection
+                      key={fileKey(file)}
+                      file={file}
+                      needle={needle}
+                      activeMatch={
+                        activeMatch?.section === section.id && activeMatch.file === fileKey(file) ? activeMatch : null
+                      }
+                      onReveal={reveal}
+                      comments={scopeDrafts
+                        .filter((draft) => draft.section === section.id && draft.comment.filePath === file.path)
+                        .map((draft) => draft.comment)}
+                      onSave={(comment) =>
+                        updateScopeDrafts((current) => [
+                          ...current.filter((other) => !sameDraft(other, section.id, comment)),
+                          { section: section.id, comment },
+                        ])
+                      }
+                      onRemove={(comment) =>
+                        updateScopeDrafts((current) =>
+                          current.filter((other) => !sameDraft(other, section.id, comment)),
+                        )
+                      }
+                      styles={styles}
+                      theme={theme}
+                    />
+                  ))}
+                </View>
+              ),
+            )
+          )}
+        </View>
       </ScrollView>
       {scopeDrafts.length > 0 && cwd !== null && query.data ? (
         <SendBar
@@ -196,6 +306,9 @@ export function ChangesPanel({ theme, layout, workspaceId }: PluginWorkspacePane
 
 function FileSection({
   file,
+  needle,
+  activeMatch,
+  onReveal,
   comments,
   onSave,
   onRemove,
@@ -203,6 +316,11 @@ function FileSection({
   theme,
 }: {
   file: ChangedFile;
+  /** The lowercased search text; its matches are marked in the code. */
+  needle: string;
+  /** The current search match when it is in this file; the file opens and scrolls it into view. */
+  activeMatch: SearchMatch | null;
+  onReveal: (node: View) => void;
   comments: ReviewComment[];
   onSave: (comment: ReviewComment) => void;
   onRemove: (comment: ReviewComment) => void;
@@ -216,6 +334,20 @@ function FileSection({
   const rows = useMemo(() => parsePatch(file.patch), [file.patch]);
   const status = STATUS_LABELS[file.status] ?? file.status;
   const { name, directory } = splitPath(file.path);
+  const activeRef = useRef<View>(null);
+  const activeKey = activeMatch ? `${activeMatch.row}:${activeMatch.occurrence}` : null;
+
+  useEffect(() => {
+    if (activeKey !== null) {
+      setExpanded(true);
+    }
+  }, [activeKey]);
+  // Runs again once the file has opened, when the active row has rendered.
+  useEffect(() => {
+    if (activeKey !== null && activeRef.current) {
+      onReveal(activeRef.current);
+    }
+  }, [activeKey, expanded, onReveal]);
 
   const commentFor = (row: LineRow) => comments.find((comment) => sameLine(comment, toComment(file.path, row, "")));
   const startEditing = (index: number, row: LineRow) => setEditing({ row: index, draft: commentFor(row)?.body ?? "" });
@@ -233,15 +365,16 @@ function FileSection({
         accessibilityState={{ expanded }}
         accessibilityLabel={`${file.path}, ${status}, ${countsLabel(file)}${comments.length > 0 ? `, ${comments.length} comments` : ""}`}
         onPress={() => setExpanded((value) => !value)}
-        style={styles.fileHeader}
+        ref={activeMatch?.row === null ? activeRef : undefined}
+        style={[styles.fileHeader, activeMatch?.row === null ? styles.activeFileHeader : null]}
       >
         <Text style={styles.chevron}>{expanded ? "▾" : "▸"}</Text>
         <Text style={styles.fileName} numberOfLines={1}>
-          {name}
-          {file.oldPath ? <Text style={styles.directory}> ← {file.oldPath}</Text> : null}
+          {renderMarked(name, needle, styles)}
+          {file.oldPath ? <Text style={styles.directory}> ← {renderMarked(file.oldPath, needle, styles)}</Text> : null}
         </Text>
         <Text style={styles.directory} numberOfLines={1} ellipsizeMode="head">
-          {directory}
+          {renderMarked(directory, needle, styles)}
         </Text>
         <View style={styles.headerSpacer} />
         {comments.length > 0 ? <Text style={styles.commentCount}>💬 {comments.length}</Text> : null}
@@ -267,8 +400,9 @@ function FileSection({
               }
               const comment = commentFor(row);
               const isEditing = editing?.row === index;
+              const isActiveRow = activeMatch?.row === index;
               return (
-                <View key={index}>
+                <View key={index} ref={isActiveRow ? activeRef : undefined}>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Comment on line ${lineNumber(row.line)}`}
@@ -293,12 +427,24 @@ function FileSection({
                       )}
                     </View>
                     <Text {...CODE_SURFACE} style={styles.code}>
-                      {file.highlights?.[index]?.map(([text, style], tokenIndex) => (
-                        <Text key={tokenIndex} style={tokenColor(style, syntax)}>
-                          {text}
-                        </Text>
-                      )) ??
-                        (row.line.content || " ")}
+                      {markMatches(file.highlights?.[index] ?? [[row.line.content, null]], needle).map(
+                        ([text, style, match], tokenIndex) => (
+                          <Text
+                            key={tokenIndex}
+                            style={[
+                              tokenColor(style, syntax),
+                              match === null
+                                ? null
+                                : isActiveRow && match === activeMatch.occurrence
+                                  ? styles.activeSearchMatch
+                                  : styles.searchMatch,
+                            ]}
+                          >
+                            {text}
+                          </Text>
+                        ),
+                      )}
+                      {row.line.content ? null : " "}
                     </Text>
                   </Pressable>
                   {isEditing ? (
@@ -447,6 +593,81 @@ function toReviews(drafts: Draft[], baseRef: string | null) {
 
 const HUNK_HEADER = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/;
 
+/** A file matches when its path, old path or any diff line contains the lowercased search text. */
+function fileMatches(file: ChangedFile, needle: string): boolean {
+  return (
+    !needle ||
+    pathMatches(file, needle) ||
+    parsePatch(file.patch).some((row) => row.kind === "line" && row.line.content.toLowerCase().includes(needle))
+  );
+}
+
+function pathMatches(file: ChangedFile, needle: string): boolean {
+  return file.path.toLowerCase().includes(needle) || (file.oldPath?.toLowerCase().includes(needle) ?? false);
+}
+
+/** Where the search text occurs in a line, without overlaps, as `[start, end]` offsets. */
+function matchRanges(text: string, needle: string): [number, number][] {
+  const line = text.toLowerCase();
+  const ranges: [number, number][] = [];
+  for (let at = needle ? line.indexOf(needle) : -1; at !== -1; at = line.indexOf(needle, at + needle.length)) {
+    ranges.push([at, at + needle.length]);
+  }
+  return ranges;
+}
+
+/** Every search hit in reading order: each matching file's path first, then each occurrence in its diff. */
+function findMatches(sections: ChangeSection[], needle: string): SearchMatch[] {
+  if (!needle) {
+    return [];
+  }
+  return sections.flatMap((section) =>
+    section.files.flatMap((file) => {
+      const key = fileKey(file);
+      const header = pathMatches(file, needle) ? [{ section: section.id, file: key, row: null, occurrence: 0 }] : [];
+      const lineMatches = parsePatch(file.patch).flatMap((row, index) =>
+        row.kind === "line"
+          ? matchRanges(row.line.content, needle).map((_range, occurrence) => ({
+              section: section.id,
+              file: key,
+              row: index,
+              occurrence,
+            }))
+          : [],
+      );
+      return [...header, ...lineMatches];
+    }),
+  );
+}
+
+/**
+ * Splits syntax tokens at the search text's matches, which may span tokens. Each piece carries the index of the
+ * match it is part of, or null outside a match.
+ */
+function markMatches(
+  tokens: [string, string | null][],
+  needle: string,
+): [text: string, style: string | null, match: number | null][] {
+  const ranges = matchRanges(tokens.map(([text]) => text).join(""), needle);
+  if (ranges.length === 0) {
+    return tokens.map(([text, style]) => [text, style, null]);
+  }
+  const pieces: [string, string | null, number | null][] = [];
+  let offset = 0;
+  for (const [text, style] of tokens) {
+    const end = offset + text.length;
+    // Cut the token at every match boundary that falls inside it.
+    const cuts = [...new Set([offset, ...ranges.flat().filter((cut) => cut > offset && cut < end), end])];
+    for (let index = 0; index < cuts.length - 1; index++) {
+      const [from, to] = [cuts[index], cuts[index + 1]];
+      const match = ranges.findIndex(([start, stop]) => from >= start && to <= stop);
+      pieces.push([text.slice(from - offset, to - offset), style, match === -1 ? null : match]);
+    }
+    offset = end;
+  }
+  return pieces;
+}
+
 /** Numbers each line from its hunk header; lines before the first hunk are file metadata. */
 function parsePatch(patch: string[]): PatchRow[] {
   const rows: PatchRow[] = [];
@@ -479,6 +700,19 @@ function parsePatch(patch: string[]): PatchRow[] {
     rows.push({ kind: "line", line, hunkHeader, hunkLines, indexInHunk: hunkLines.length - 1 });
   }
   return rows;
+}
+
+/** Plain text with the search text's matches marked, for file names and directories. */
+function renderMarked(text: string, needle: string, styles: Styles) {
+  return markMatches([[text, null]], needle).map(([piece, , match], index) => (
+    <Text key={index} style={match === null ? null : styles.searchMatch}>
+      {piece}
+    </Text>
+  ));
+}
+
+function fileKey(file: ChangedFile): string {
+  return `${file.oldPath ?? ""}→${file.path}`;
 }
 
 function toComment(filePath: string, row: LineRow, body: string): ReviewComment {
@@ -593,6 +827,27 @@ function makeStyles(theme: Theme, compact: boolean, codeFont: { fontFamily: stri
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
+    searchRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 10 },
+    searchInput: { flex: 1, minHeight: 32, paddingVertical: 6 },
+    searchMatch: { backgroundColor: withAlpha(colors.statusWarning, SEARCH_TINT), borderRadius: 2 },
+    activeSearchMatch: {
+      backgroundColor: colors.statusWarning,
+      color: colors.surface0,
+      borderRadius: 2,
+    },
+    activeFileHeader: { backgroundColor: withAlpha(colors.statusWarning, SEARCH_TINT) },
+    matchCount: { minWidth: 64, textAlign: "right" as const, color: colors.foregroundMuted, fontSize: 12 },
+    stepButton: {
+      width: 26,
+      height: 26,
+      alignItems: "center" as const,
+      justifyContent: "center" as const,
+      borderRadius: 6,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface1,
+    },
+    stepGlyph: { color: colors.foreground, fontSize: 13 },
     notice: { paddingHorizontal: horizontalPadding, paddingVertical: 10 },
     selectors: { flexDirection: "row" as const, flexWrap: "wrap" as const, alignItems: "center" as const, gap: 8 },
     segments: {
