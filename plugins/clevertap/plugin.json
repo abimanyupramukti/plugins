@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0",
+  "name": "clevertap",
+  "version": "0.1.0",
+  "description": "CleverTap test pushes for the 99.co iOS app's TEST project: find the newest install, preview then send, check delivery, and run a deep-link test matrix. The passcode lives in the macOS Keychain and never reaches the agent.",
+  "author": {
+    "name": "Abimanyu Pramukti"
+  },
+  "repository": "https://github.com/abimanyupramukti/plugins",
+  "license": "UNLICENSED",
+  "keywords": [
+    "clevertap",
+    "push-notifications",
+    "apns",
+    "deep-links",
+    "ios",
+    "keychain",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "CleverTap",
+    "shortDescription": "Send test pushes to the CleverTap TEST project and walk a deep-link matrix",
+    "longDescription": "Use CleverTap to send test pushes to your own device on the 99.co TEST project without handling the passcode: the MCP server reads it from the macOS Keychain on each request. find_devices picks the newest install (each reinstall retires the old token), preview_push shows exactly what will be sent and returns a single-use previewId, send_push sends only a previewed push, and check_delivery reads Notification Viewed / Clicked. The skill confirms target, build, content and deep link before every send, explains failures it can't see over the API, and runs a deep-link matrix one case at a time. Production is not reachable.",
+    "developerName": "Abimanyu Pramukti",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Send a test push to my phone on the debug build.",
+      "Why didn't my test push arrive?",
+      "Run the deep-link matrix on my Dev build.",
+      "Which of my installs is the newest?"
+    ],
+    "brandColor": "#E8481E",
+    "screenshots": []
+  },
+  "agentTargets": {
+    "codex": {
+      "support": "installable-adapter",
+      "manifest": "./.codex-plugin/plugin.json"
+    },
+    "claude": {
+      "support": "installable-adapter",
+      "manifest": "./.claude-plugin/plugin.json"
+    }
+  }
+}

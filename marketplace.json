@@ -185,6 +185,37 @@
           "manifest": "./plugins/workspace-harness/.claude-plugin/plugin.json"
         }
       }
+    },
+    {
+      "name": "clevertap",
+      "displayName": "CleverTap",
+      "description": "CleverTap test pushes for the 99.co iOS app's TEST project: find the newest install, preview then send, check delivery, and run a deep-link test matrix. The passcode lives in the macOS Keychain and never reaches the agent.",
+      "path": "./plugins/clevertap",
+      "manifest": "./plugins/clevertap/plugin.json",
+      "category": "Developer Tools",
+      "keywords": [
+        "clevertap",
+        "push-notifications",
+        "apns",
+        "deep-links",
+        "ios",
+        "keychain",
+        "mcp"
+      ],
+      "capabilities": [
+        "Read",
+        "Write"
+      ],
+      "agentTargets": {
+        "codex": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/clevertap/.codex-plugin/plugin.json"
+        },
+        "claude": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/clevertap/.claude-plugin/plugin.json"
+        }
+      }
     }
   ]
 }
