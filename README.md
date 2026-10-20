@@ -13,6 +13,7 @@ GitHub: https://github.com/abimanyupramukti/plugins
 | `swift-ios` | `project-context`, `style-guide`, `style-review`, `component-architecture`, `component-builder` | Swift and iOS style, project conventions, and UIKit/SwiftUI component work |
 | `git-workflow` | `conventional-commits`, `commit-rules`, `branch-sync`, `pull-request`, `automerge` | Atomic commit boundaries, Conventional Commits v1.0.0 messages, resolving a repo's enforced commit types, catching a branch up to its target without rewriting shared history, opening assigned, labelled, self-contained pull requests, and merging them (then deleting the branch) when no review, check or protection rule blocks it |
 | `app-store-connect` | `asc-api`, `xcode-cloud` + read-only MCP server | Calling the App Store Connect API (ES256 tokens, paging, rate limits, checking fields in Apple's docs) and reading or changing Xcode Cloud workflows, build runs, and CI environment variables without losing settings the API can't see |
+| `clevertap` | `test-push` + TEST-project push MCP server | Sending CleverTap test pushes to your own 99.co iOS install: finding the newest objectId, preview-then-send with a single-use preview, checking Notification Viewed, explaining failures the API can't show, and walking a push deep-link matrix one case at a time |
 | `workspace-harness` | `install` + session hooks + Paseo app plugin | The same workspace rules in every agent session (branch, base branch, these skills, a git-ignored `.context/` folder), saving approved plans to `.context/plans/`, and app integrations such as a Paseo Progress tab |
 | `migration-workflow` | `start`, `charting`, `item-workflow`, `slice`, `shipping`, `autopilot` + Stop hook | Large codebase migrations (design tokens, UI components, networking, code style, UIKit to SwiftUI): turning a one-sentence request into the right next step, charting a destination and plan file, running each item through six steps, Tier A / Tier B slices with fixtures and before/after evidence, stacked PRs that stay accurate across rebases, and an autopilot mode that keeps going without stopping for OKs and logs every automatic choice for review |
 
@@ -46,6 +47,21 @@ with the setup command.
 
 Claude Code reads the server from the plugin's `.mcp.json`. The Codex adapter declares it
 inline in `.codex-plugin/plugin.json`, because Codex does not expand `${CLAUDE_PLUGIN_ROOT}`.
+
+`clevertap` ships an MCP server (`plugins/clevertap/mcp/`) that reaches only the CleverTap
+TEST project (`TEST-7Z6-5Z4-R56Z`, sg1). Its passcode is kept in the login Keychain, and agents
+never see it. Create a dedicated passcode in the dashboard (Settings → Passcode, name it
+`claude-mcp`, 90-day expiry), then run the setup helper yourself in a terminal:
+
+```bash
+node ./path/to/plugins/plugins/clevertap/mcp/setup.mts
+```
+
+`security` prompts for the passcode with hidden input and saves it under service
+`clevertap-mcp`, so it never reaches argv or shell history. Setup then makes one test request.
+The server reads the passcode on each request, so re-running setup after the passcode expires
+takes effect without a restart. Sending takes two steps: `preview_push` returns a summary and a
+single-use `previewId`, and `send_push` accepts only that ID.
 
 ## Workspace Harness
 
