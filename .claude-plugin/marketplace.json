@@ -162,6 +162,27 @@
         "context",
         "plans"
       ]
+    },
+    {
+      "name": "plugin-maintenance",
+      "source": "./plugins/plugin-maintenance",
+      "description": "Agent-neutral skills for keeping your own plugin marketplace current: audit every plugin and skill with a cheap static pass plus an optional with/without-skill comparison (keep / update / slim / retire), and turn lessons from a project session into general skill changes shipped as a PR.",
+      "author": {
+        "name": "Abimanyu Pramukti"
+      },
+      "homepage": "https://github.com/abimanyupramukti/plugins",
+      "repository": "https://github.com/abimanyupramukti/plugins",
+      "license": "UNLICENSED",
+      "category": "Developer Tools",
+      "keywords": [
+        "plugins",
+        "skills",
+        "audit",
+        "maintenance",
+        "marketplace",
+        "self-improvement",
+        "versioning"
+      ]
     }
   ]
 }
