@@ -1,15 +1,3 @@
----
-name: agent-brief
-description: >-
-  Use when handing a coding, research or probe task to another agent — a
-  subagent, a Paseo/Pi/Codex agent, or any model from another provider — or when
-  the user says "brief an agent", "send this to Sonnet", "run this in a
-  worktree", "delegate the build", "have an agent implement decision N", and
-  when an agent reports back and its work needs reviewing before it is merged
-  or shown to the user. Covers choosing the model, isolation, project-derived
-  hard rules, the brief file, and the review.
----
-
 # Agent brief
 
 The main session plans and reviews; agents build. A good brief is the only
@@ -47,7 +35,7 @@ Pick a tier for the task, then map it to a model:
   `.context/research/<topic>/` or `.context/mockups/<screen>/`.
 - A worktree has no `.context/` (it's git-ignored). The brief gives the
   **absolute path to the main checkout's `.context/`** for reading decisions
-  and writing screenshots (project-workflow:context-folder).
+  and writing screenshots (context-layout.md).
 
 ## 3. Hard rules (dynamic)
 
@@ -68,7 +56,7 @@ project's `CLAUDE.md`.
 ## 4. Write the brief
 
 Save it as `.context/plans/YYYY-MM-DD-<topic>-brief.md` and fill the template
-in `references/brief-template.md`. Write for an agent that has never seen the
+in `brief-template.md`. Write for an agent that has never seen the
 project: what to read first, what to change, how to check it, how to finish.
 For style, follow `mattpocock-skills:writing-for-agents` when available.
 
@@ -96,10 +84,10 @@ Do this yourself, in the main session:
 2. Re-run the project's checks yourself (tests, typecheck, lint). Don't trust
    the agent's counts.
 3. Look at the side-by-side state screenshots
-   (project-workflow:design-system-first).
+   (design-system.md).
 4. Fix small things yourself; send larger ones back to the same agent with
    a list.
 5. Only then merge or hand over, using the project's git workflow skills
    (git-workflow:pull-request, git-workflow:automerge).
 6. If the user corrects something the brief should have prevented, run
-   project-workflow:enforce-feedback so the next brief carries it.
+   project-workflow:enforce-rule so the next brief carries it.

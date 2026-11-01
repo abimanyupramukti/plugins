@@ -1,5 +1,5 @@
 ---
-name: enforce-feedback
+name: enforce-rule
 description: >-
   Use when the user corrects the same kind of mistake twice, or says "make this
   mandatory", "I don't want to nitpick this again", "ban X in this project",
@@ -10,7 +10,7 @@ description: >-
   static test or lint rule), with a single source of truth.
 ---
 
-# Enforce feedback
+# Enforce a rule
 
 A correction the user has to repeat is a missing rule. Fix the instance, then
 make the whole class of mistake fail the build, so neither you nor any agent
@@ -57,7 +57,7 @@ Use the cheapest check that reads the source. Examples for each stack are in
 ## 4. Close the loop
 
 - Tell the user: the rule (where), the check (file), and the allowlist, if any.
-- Briefs written by project-workflow:agent-brief pick the rule up as a hard rule
+- Briefs written by project-workflow:build-feature pick the rule up as a hard rule
   from `CLAUDE.md`.
 - For design-system rules (tokens, components, one look per state), see
-  project-workflow:design-system-first.
+  `build-feature`'s `references/design-system.md`.

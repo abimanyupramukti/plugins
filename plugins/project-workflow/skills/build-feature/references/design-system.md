@@ -1,15 +1,3 @@
----
-name: design-system-first
-description: >-
-  Use when starting the UI of a new app or screen, adding or changing a
-  component, fixing a tap/press/focus/loading interaction, restyling, or before
-  showing any UI change to the user — web or iOS. Builds tokens and typed
-  components before screens, keeps one look per state, keeps a component
-  gallery, and requires a side-by-side check at the target sizes before the
-  user sees anything. Also use when the user asks "are components really
-  reused?" or catches the same state drawn differently.
----
-
 # Design system first
 
 The user doesn't review components one by one. Screens are assembled from a
@@ -58,7 +46,7 @@ Before any UI change reaches the user:
    next to each other, at the project's target sizes (web: 390 and 320 px,
    plus desktop if supported; iOS: default and an accessibility text size,
    light and dark).
-2. Save at review size to `.context/shots/<screen>/` (project-workflow:context-folder).
+2. Save at review size to `.context/shots/<screen>/` (context-layout.md).
 3. Compare: same row heights, gaps, button sizes, same look for the same state.
    Fix mismatches in the shared piece, then re-shoot.
 4. Show the user the side-by-side sheet, not a single screen.
@@ -68,7 +56,7 @@ tests to the project.
 
 ## Make it stick
 
-When the user catches a design-system slip, use project-workflow:enforce-feedback
+When the user catches a design-system slip, use project-workflow:enforce-rule
 to add a static rule test or lint rule (raw colours outside tokens, classes
 written outside component files, inline styles, state colours overridden
 locally). For Swift style details, defer to `swift-ios:style-guide`.

@@ -1,22 +1,9 @@
----
-name: decision-log
-description: >-
-  Use when designing a new project or feature with the user and its choices
-  need to be settled and recorded — "let's design X", "grill me on this",
-  "what should we decide before building", "write down that we decided…",
-  "change decision N", "we're no longer doing X" — or when the user changes
-  their mind about something already agreed, asks what was decided, or a later
-  task needs the agreed rules. Runs the interview, then keeps
-  .context/DECISIONS.md (current decisions only) and .context/decision-log.md
-  (append-only history).
----
-
 # Decision log
 
 Projects here are built decision-first: settle choices with the user, write
 them down once, and let every later session, brief and agent read the same
 answers. Two files, both in the project's git-ignored `.context/` (see
-project-workflow:context-folder):
+context-layout.md):
 
 - `DECISIONS.md` holds only what is true **now**. It stays short, because every
   session and every agent brief reads it.
@@ -101,6 +88,6 @@ in the same round; if still none, write `Why: not given.`
 ## 4. After recording
 
 - Tell the user which IDs were added, changed or removed (one line each).
-- If a decision is a rule that code must keep, offer project-workflow:enforce-feedback
+- If a decision is a rule that code must keep, offer project-workflow:enforce-rule
   to turn it into a CLAUDE.md rule plus a check.
-- Briefs for coding agents cite decisions by ID (project-workflow:agent-brief).
+- Briefs for coding agents cite decisions by ID (agent-brief.md).

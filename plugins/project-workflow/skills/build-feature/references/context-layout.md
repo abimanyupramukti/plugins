@@ -1,15 +1,3 @@
----
-name: context-folder
-description: >-
-  Use when deciding where a working file goes in a project's git-ignored
-  .context/ folder — decisions, plans, agent briefs, screenshots, mockups,
-  diagrams or visualizations, research probes, agent notes, scratch files —
-  when saving or replacing screenshots or mockups of a screen, when the user
-  asks to tidy, clean up, reorganize or shrink .context, or when another
-  project-workflow skill needs a path. Also covers image size limits and keeping
-  only the latest version of each screen.
----
-
 # Context folder
 
 `.context/` holds everything about a project that must not be merged into its
@@ -21,7 +9,7 @@ small.
 
 ```
 .context/
-  DECISIONS.md            current decisions only (see project-workflow:decision-log)
+  DECISIONS.md            current decisions only (see decisions.md)
   decision-log.md         append-only history of decision changes
   plans/                  YYYY-MM-DD-<topic>.md and YYYY-MM-DD-<topic>-brief.md
   shots/<screen>/         latest screenshots of one screen or component
@@ -85,14 +73,3 @@ Put them in `diagrams/<topic>/`, with the source (`.mmd`, `.svg`, `.html`) next
 to the rendered PNG. Same latest-only rule and size limits as mockups. Keep them
 local. Publish (for example as an Artifact) only when the user asks and the
 project's rules allow it; some projects forbid publishing anything.
-
-## Tidy on request
-
-Only when the user asks to tidy or reorganize `.context/`:
-
-1. Inventory it: `du -sh .context/*`, plus loose files at the top level.
-2. Propose a move plan into the layout above, and a delete plan (old screen
-   versions, caches, `node_modules`, `tmp/`), each with sizes.
-3. Ask before moving or deleting anything.
-4. After moving, fix paths that `DECISIONS.md`, `decision-log.md` and `plans/`
-   refer to (`grep -rn` for the old paths).
