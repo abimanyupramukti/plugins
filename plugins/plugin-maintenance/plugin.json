@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0",
+  "name": "plugin-maintenance",
+  "version": "0.1.0",
+  "description": "Agent-neutral skills for keeping your own plugin marketplace current: audit every plugin and skill with a cheap static pass plus an optional with/without-skill comparison (keep / update / slim / retire), and turn lessons from a project session into general skill changes shipped as a PR.",
+  "author": {
+    "name": "Abimanyu Pramukti"
+  },
+  "repository": "https://github.com/abimanyupramukti/plugins",
+  "license": "UNLICENSED",
+  "keywords": [
+    "plugins",
+    "skills",
+    "audit",
+    "maintenance",
+    "marketplace",
+    "self-improvement",
+    "versioning"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Plugin Maintenance",
+    "shortDescription": "Audit your plugins and feed session lessons back into their skills",
+    "longDescription": "Agent-neutral skills for keeping your own plugin marketplace current: audit every plugin and skill with a cheap static pass plus an optional with/without-skill comparison (keep / update / slim / retire), and turn lessons from a project session into general skill changes shipped as a PR.",
+    "developerName": "Abimanyu Pramukti",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Audit my plugins after the model update.",
+      "Which of my skills can I retire?",
+      "Update my plugins with what we learned in this session."
+    ],
+    "brandColor": "#4B5563",
+    "screenshots": []
+  },
+  "agentTargets": {
+    "codex": {
+      "support": "installable-adapter",
+      "manifest": "./.codex-plugin/plugin.json"
+    },
+    "claude": {
+      "support": "installable-adapter",
+      "manifest": "./.claude-plugin/plugin.json"
+    }
+  }
+}

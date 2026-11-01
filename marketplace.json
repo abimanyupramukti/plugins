@@ -250,6 +250,37 @@
           "manifest": "./plugins/project-workflow/.claude-plugin/plugin.json"
         }
       }
+    },
+    {
+      "name": "plugin-maintenance",
+      "displayName": "Plugin Maintenance",
+      "description": "Agent-neutral skills for keeping your own plugin marketplace current: audit every plugin and skill with a cheap static pass plus an optional with/without-skill comparison (keep / update / slim / retire), and turn lessons from a project session into general skill changes shipped as a PR.",
+      "path": "./plugins/plugin-maintenance",
+      "manifest": "./plugins/plugin-maintenance/plugin.json",
+      "category": "Developer Tools",
+      "keywords": [
+        "plugins",
+        "skills",
+        "audit",
+        "maintenance",
+        "marketplace",
+        "self-improvement",
+        "versioning"
+      ],
+      "capabilities": [
+        "Read",
+        "Write"
+      ],
+      "agentTargets": {
+        "codex": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/plugin-maintenance/.codex-plugin/plugin.json"
+        },
+        "claude": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/plugin-maintenance/.claude-plugin/plugin.json"
+        }
+      }
     }
   ]
 }
