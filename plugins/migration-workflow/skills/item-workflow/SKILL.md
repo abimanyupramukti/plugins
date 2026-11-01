@@ -4,9 +4,10 @@ description: >-
   Use when continuing a charted migration's bookkeeping or planning — after a
   migration PR merges (update the living plan, slice status and tracker
   statuses), when the owner or design team answers a rename or owner list
-  (record the answers), when asking "what's next" for a migration item
-  (design system, typography, components, networking, style, SwiftUI), or when
-  working an audit, decision, owner-sync, add-to-module or delete-old-API step.
+  (record the answers), or when working an audit, decision, owner-sync,
+  add-to-module or delete-old-API step of an item (design system, typography,
+  components, networking, style, SwiftUI). "What's next?" for a migration goes
+  to migration-workflow:start, which routes here.
 ---
 
 # Item workflow
