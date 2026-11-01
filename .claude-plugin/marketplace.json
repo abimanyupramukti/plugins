@@ -119,27 +119,6 @@
       ]
     },
     {
-      "name": "clevertap",
-      "source": "./plugins/clevertap",
-      "description": "CleverTap test pushes for the 99.co iOS app's TEST project: find the newest install, preview then send, check delivery, and run a deep-link test matrix. The passcode lives in the macOS Keychain and never reaches the agent.",
-      "author": {
-        "name": "Abimanyu Pramukti"
-      },
-      "homepage": "https://github.com/abimanyupramukti/plugins",
-      "repository": "https://github.com/abimanyupramukti/plugins",
-      "license": "UNLICENSED",
-      "category": "Developer Tools",
-      "keywords": [
-        "clevertap",
-        "push-notifications",
-        "apns",
-        "deep-links",
-        "ios",
-        "keychain",
-        "mcp"
-      ]
-    },
-    {
       "name": "project-workflow",
       "source": "./plugins/project-workflow",
       "description": "Agent-neutral skills for how personal projects are built: settle choices in a grilling session and keep current decisions plus an append-only log, brief coding agents of any provider with project-derived hard rules and review their work, build UI from a design system first with side-by-side checks, turn repeated corrections into enforced rules, and keep a tidy git-ignored .context/ folder.",

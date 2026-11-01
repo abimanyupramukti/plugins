@@ -13,7 +13,6 @@ GitHub: https://github.com/abimanyupramukti/plugins
 | `swift-ios` | `project-context`, `style-guide`, `style-review`, `component-architecture`, `component-builder` | Swift and iOS style, project conventions, and UIKit/SwiftUI component work |
 | `git-workflow` | `conventional-commits`, `commit-rules`, `branch-sync`, `pull-request`, `automerge` | Atomic commit boundaries, Conventional Commits v1.0.0 messages, resolving a repo's enforced commit types, catching a branch up to its target without rewriting shared history, opening assigned, labelled, self-contained pull requests, and merging them (then deleting the branch) when no review, check or protection rule blocks it |
 | `app-store-connect` | `asc-api`, `xcode-cloud` + read-only MCP server | Calling the App Store Connect API (ES256 tokens, paging, rate limits, checking fields in Apple's docs) and reading or changing Xcode Cloud workflows, build runs, and CI environment variables without losing settings the API can't see |
-| `clevertap` | `test-push` + TEST-project push MCP server | Sending CleverTap test pushes to your own 99.co iOS install: finding the newest objectId, preview-then-send with a single-use preview, checking Notification Viewed, explaining failures the API can't show, and walking a push deep-link matrix one case at a time |
 | `workspace-harness` | `install` + session hooks + Paseo app plugin | The same workspace rules in every agent session (branch, base branch, these skills, a git-ignored `.context/` folder), saving approved plans to `.context/plans/`, and app integrations such as a Paseo Progress tab |
 | `project-workflow` | `build-feature`, `enforce-rule`, `tidy-context` | How personal projects are built. `build-feature` is one flow that starts at whichever phase a request is in: decide (grilling, `.context/DECISIONS.md` with current decisions only plus an append-only `decision-log.md`), brief a coding agent of any provider (model tier announced, a worktree only for code that runs, hard rules taken from the project), build UI from tokens and components with one look per state, and review before merging. `enforce-rule` turns a repeated correction into one `CLAUDE.md` rule plus a static test or lint rule (never UI tests). `tidy-context` reorganizes and shrinks `.context/` on request |
 | `plugin-maintenance` | `plugin-audit`, `plugin-update` | Keeping these plugins current as models and agent tools change: a static check script plus a review against current docs for every skill, an optional with/without-skill comparison on the skills you pick, a keep / update / slim / retire verdict per skill, and turning lessons from any project session into general skill changes (no project facts) with version bumps, shipped as a PR that is never merged automatically |
@@ -49,21 +48,6 @@ with the setup command.
 
 Claude Code reads the server from the plugin's `.mcp.json`. The Codex adapter declares it
 inline in `.codex-plugin/plugin.json`, because Codex does not expand `${CLAUDE_PLUGIN_ROOT}`.
-
-`clevertap` ships an MCP server (`plugins/clevertap/mcp/`) that reaches only the CleverTap
-TEST project (`TEST-7Z6-5Z4-R56Z`, sg1). Its passcode is kept in the login Keychain, and agents
-never see it. Create a dedicated passcode in the dashboard (Settings → Passcode, name it
-`claude-mcp`, 90-day expiry), then run the setup helper yourself in a terminal:
-
-```bash
-node ./path/to/plugins/plugins/clevertap/mcp/setup.mts
-```
-
-`security` prompts for the passcode with hidden input and saves it under service
-`clevertap-mcp`, so it never reaches argv or shell history. Setup then makes one test request.
-The server reads the passcode on each request, so re-running setup after the passcode expires
-takes effect without a restart. Sending takes two steps: `preview_push` returns a summary and a
-single-use `previewId`, and `send_push` accepts only that ID.
 
 ## Workspace Harness
 
