@@ -1,4 +1,0 @@
-interface:
-  display_name: "CleverTap Test Push"
-  short_description: "Send TEST-project pushes and run the deep-link matrix"
-  default_prompt: "Use $test-push to send a CleverTap test push to my device."

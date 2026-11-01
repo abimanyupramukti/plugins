@@ -65,18 +65,6 @@
       "category": "Developer Tools"
     },
     {
-      "name": "clevertap",
-      "source": {
-        "source": "local",
-        "path": "./plugins/clevertap"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Developer Tools"
-    },
-    {
       "name": "project-workflow",
       "source": {
         "source": "local",
