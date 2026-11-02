@@ -17,12 +17,16 @@ small.
   mockups/<screen>/       latest mockup of one screen or component
   diagrams/<topic>/       diagrams, charts, explainers (source next to the PNG)
   research/<topic>/       probes, benchmarks, model comparisons, reports
+  scripts/<topic>/        helper scripts kept for reuse (screenshot capture,
+                          data builds); their package.json, never node_modules
   agents/<role>.md        an agent's own working notes
   notes/                  the user's own loose notes and handoff files
   tmp/                    scratch; safe to delete at any time
 ```
 
 - Nothing goes loose at the top level except the two decision files.
+- Scripts worth running again go in `scripts/<topic>/`, not `tmp/`: `tmp/` may
+  be wiped at any time.
 - Name screens and topics in lowercase-with-hyphens, after the screen or
   component (`entry-form`, `library`, `sync-hub`), not after the task. A
   redesign of a screen then lands in the same folder as its old version.
@@ -62,8 +66,17 @@ merges), the older files of **that screen** are replaced:
 
 Until the user confirms a new set, the old one stays untouched.
 
-Never delete `shots/<screen>/before/` while the PR that shows it is open. After
-it merges, `before/` is pruned with the rest. Never prune `plans/`,
+**A mockup ends when its screen is built.** Once the screen is implemented and
+its screenshots are in `shots/<screen>/`, the shots are the reference, and a
+mockup kept next to them is only a second, older version of the same screen
+that agents may build from by mistake. In the review step that takes those
+shots, run the steps above for `mockups/<screen>/`: list it with its size, ask,
+and delete it. Mockups for screens not built yet stay.
+
+**After a merge.** When the PR for a screen merges, its `before/` shots are no
+longer evidence for anything. Run the steps above for that screen's
+`shots/<screen>/before/` and any mockup still left. Never delete `before/`
+while the PR that shows it is open. Never prune `plans/`,
 `DECISIONS.md` or `decision-log.md`: they are small and other files link to
 them. `research/` outputs are pruned only when the user asks.
 

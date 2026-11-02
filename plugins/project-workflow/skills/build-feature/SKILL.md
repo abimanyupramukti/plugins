@@ -81,7 +81,9 @@ Before merging or showing anything (the steps are in `references/agent-brief.md`
 2. Re-run the project's checks yourself.
 3. Look at the side-by-side state screenshots.
 4. Fix small things yourself, or send a list back to the agent.
-5. Merge or hand over with the git-workflow skills.
+5. Once the built screen's shots are accepted, offer to delete its mockup.
+6. Merge or hand over with the git-workflow skills.
+7. After the merge, offer to prune that screen's `before/` shots.
 
 If the user corrects something during review that should never happen again,
 run `project-workflow:enforce-rule`.
