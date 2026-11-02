@@ -64,7 +64,8 @@ Evidence rules to include:
 
 - Run the test baseline first and report it (`N tests, N pass`).
 - Screenshots: save every one to `<main>/.context/shots/<screen>/` at review
-  size; **view at most 6 yourself** (fewer when images are large).
+  size; **view at most 6 yourself** (fewer when images are large). A capture
+  script worth rerunning goes in `<main>/.context/scripts/<topic>/`.
 - No UI automation tests, end-to-end tests or snapshot tests in the project's
   test suite. Screenshots are for review only and are not committed.
 - Small Conventional Commits on its branch; never push, merge, rebase or
@@ -87,7 +88,12 @@ Do this yourself, in the main session:
    (design-system.md).
 4. Fix small things yourself; send larger ones back to the same agent with
    a list.
-5. Only then merge or hand over, using the project's git workflow skills
+5. Once the screenshots of the built screen are accepted, the screen's mockup
+   is superseded: offer to delete `mockups/<screen>/` (context-layout.md,
+   "Keeping only the latest").
+6. Only then merge or hand over, using the project's git workflow skills
    (git-workflow:pull-request, git-workflow:automerge).
-6. If the user corrects something the brief should have prevented, run
+7. After the PR merges, offer to prune that screen's `shots/<screen>/before/`
+   and any leftover mockup the same way.
+8. If the user corrects something the brief should have prevented, run
    project-workflow:enforce-rule so the next brief carries it.
