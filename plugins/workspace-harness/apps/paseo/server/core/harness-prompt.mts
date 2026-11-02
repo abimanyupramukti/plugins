@@ -32,6 +32,7 @@ export function buildHarnessBlock({ app, cwd, git, skills }: HarnessPromptInput)
     "Approved plans are saved under .context/plans; read the newest one before continuing planned work.",
     `Save screenshots under .context and embed them in your reply with Markdown image syntax, for example ![Screenshot](<${cwd}/.context/screenshot.png>).`,
     "Files the user attaches may be placed in .context, for example .context/pull-requests/<number>.md.",
+    "Do not write comments that describe code, including doc comments. Make the code describe itself: names that state intent, small well-named functions and constants, and types instead of explanations. Only tool directives are allowed: MARK:, TODO: or FIXME: with a reason, linter and compiler directives, license headers, and shebangs.",
     ...app.extraInstructions,
     "If a message does not fit the current task, ask the user before acting on it.",
   ];
