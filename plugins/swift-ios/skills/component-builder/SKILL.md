@@ -55,4 +55,4 @@ If your agent cannot invoke namespaced sibling skills directly, read the sibling
 
 Do not invent endpoint URLs, JSON keys, feature-flag names, analytics event names, localization keys, or visibility conditions. Ask when those values are required and cannot be found.
 
-For cosmetic uncertainty, make conservative choices that match the project and document only meaningful assumptions. If the user explicitly says to make assumptions, add `// ASSUMPTION:` comments at the exact points where production code depends on them.
+For cosmetic uncertainty, make conservative choices that match the project and document only meaningful assumptions. If the user explicitly says to make assumptions, list each one in your reply with the file and symbol that depends on it, not as code comments.
