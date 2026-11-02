@@ -55,7 +55,7 @@ inline in `.codex-plugin/plugin.json`, because Codex does not expand `${CLAUDE_P
 
 | Target | What it adds | Where |
 |---|---|---|
-| Agent hooks (Claude Code, Codex) | A `SessionStart` hook adds the `<workspace_harness>` block and sets up `.context/`; a hook on `ExitPlanMode` saves approved plans (Claude Code only, since Codex has no plan approval tool); a `PreToolUse` hook on `Write`, `Edit`, `MultiEdit` and `NotebookEdit` rejects edits that add comments describing code, allowing only tool directives such as `MARK:`, `TODO:` with a reason, linter directives, license headers and shebangs (Claude Code only; other agents get the rule from the block) | `hooks/`, `agent/` |
+| Agent hooks (Claude Code, Codex) | A `SessionStart` hook adds the `<workspace_harness>` block and sets up `.context/`; a hook on `ExitPlanMode` saves approved plans (Claude Code only, since Codex has no plan approval tool); a `PreToolUse` hook on `Write`, `Edit`, `MultiEdit` and `NotebookEdit` rejects edits that add comments describing code, full-line, trailing or inline, allowing only tool directives such as `MARK:`, `TODO:` with a reason, linter directives, license headers and shebangs (Claude Code only; other agents get the rule from the block) | `hooks/`, `agent/` |
 | Paseo app | Puts the block in the system prompt for every provider, saves plans approved in Paseo, turns on Claude's task tools, and adds a Progress tab that flags stalled agents and can nudge them | `apps/paseo/` |
 
 The shared logic is in `core/`, plain TypeScript that Node 22.18+ runs directly. `core/apps.mts`
@@ -66,7 +66,7 @@ injects the block itself, it sets `WORKSPACE_HARNESS_INJECTED` and the agent hoo
 
 Paseo only bundles code from a plugin's own `client/`, `server/` and `shared/` folders, so
 `apps/paseo/server/core/` is a generated copy. After editing `core/`, run
-`node plugins/workspace-harness/scripts/sync-core.mts`; `--check` fails when a copy is stale.
+`node plugins/workspace-harness/scripts/sync-core.mts`; `--check` fails when a copy is stale. The comment detector's tests run with `node --test plugins/workspace-harness/tests/`.
 
 Install the plugin from this marketplace like the others, then ask the agent to install the
 harness (the `workspace-harness:install` skill). It detects which agents and apps you have and
