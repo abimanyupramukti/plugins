@@ -36,7 +36,7 @@ Every migration charted here keeps these. They are not up for renegotiation per 
 ## Steps
 
 ### 1. Grill the destination
-Ask through the question tool, not in prose: a decision written as a paragraph gets skimmed or answered half-way. Use `mattpocock-skills:grilling` with `mattpocock-skills:domain-modeling` when available. If an advisor tool is available, consult it before you settle each field and again before you write the plan file.
+Ask through the question tool, not in prose: a decision written as a paragraph gets skimmed or answered half-way. Use `mattpocock-skills:grilling` with `mattpocock-skills:domain-modeling` when available.
 
 Settle each of these:
 - **Destination**: what "done" looks like, in one paragraph.

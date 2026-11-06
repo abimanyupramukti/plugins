@@ -58,6 +58,6 @@ Started YYYY-MM-DD, scope <slice|item|migration> <target>. Updated YYYY-MM-DD.
 | 2 | YYYY-MM-DD | Palette / step 3 | `#F5F5F7` off-source | map / drop / defer | map → `surfaceSecondary` (ΔE00 1.2) | within the near rule; decider, high | revert the Tier B commit in `#124` | owner list, row 7 | owner-pending |
 ```
 
-- **Why** names who decided (session, advisor or decider) and, from the decider, its confidence. Rows with low confidence go first in the end-of-run summary.
+- **Why** names who decided (session or decider) and, from the decider, its confidence. Rows with low confidence go first in the end-of-run summary.
 - **Review** is one of `pending`, `owner-pending`, `accepted` or `reverted`. The user (or the owner, for `owner-pending`) edits it; autopilot only writes `pending` and `owner-pending`.
 - One row per stop. A slice usually adds two: the inventory OK and the commit/PR.

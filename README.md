@@ -90,7 +90,7 @@ adapter maps them to concrete models.
 | `slice-inventory`: assigns each site's tier | subagent, read-only | mid-size | Sonnet |
 | `tier-a-worker`: Tier A edits, item steps 4 and 6 | subagent | smallest | Haiku |
 | `tier-b-worker`: Tier B edits and evidence | subagent | mid-size | Sonnet |
-| `decider`: autopilot's Decide and owner-sync choices, when no advisor tool is available | subagent, read-only | largest | Opus |
+| `decider`: autopilot's Decide and owner-sync choices | subagent, read-only | largest | Opus |
 
 The shared briefs for the five subagent roles are in `skills/item-workflow/references/roles/`.
 The Claude Code adapter's agents in `.claude-plugin/agents/` add the model and tools and point at
@@ -103,9 +103,6 @@ Codex has no adapter for these yet. It spawns the briefs on whatever model it ch
 Autopilot's Stop hook (`hooks/autopilot-stop.mts`) is Claude Code only. It keeps the session going while
 `.context/migration-autopilot.json` says autopilot is on, and lets it stop after a hard stop or three
 continuations with no progress. In other agents, autopilot runs only as long as the session does.
-
-The plugin doesn't choose an advisor. Whatever `advisorModel` you set (`/advisor`) applies to the
-main session and to these agents, wherever the advisor ranks at or above the agent's model.
 
 ## Layout
 
