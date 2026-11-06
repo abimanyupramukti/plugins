@@ -10,7 +10,7 @@ Who runs each part of a migration, and on what size of model. Each agent's adapt
 | `slice-inventory` | subagent, read-only | mid-size | slice step 2 (Inventory) | `roles/slice-inventory.md` |
 | `tier-a-worker` | subagent | smallest | slice Tier A edits, item steps 4 (Add) and 6 (Delete old API) | `roles/tier-a-worker.md` |
 | `tier-b-worker` | subagent | mid-size | slice Tier B edits and evidence | `roles/tier-b-worker.md` |
-| `decider` | subagent, read-only | largest | autopilot's Decide-step and owner-sync choices when no advisor tool is available | `roles/decider.md` |
+| `decider` | subagent, read-only | largest | autopilot's Decide-step and owner-sync choices | `roles/decider.md` |
 
 ## Spawning a role
 If the installed adapter provides an agent named `migration-workflow:<role>`, use it. Otherwise spawn a subagent on that size of model and give it the role's brief, plus the inputs the brief lists.

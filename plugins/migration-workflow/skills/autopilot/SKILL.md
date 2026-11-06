@@ -55,15 +55,15 @@ The `--next` line is what the next session continues from after a compaction or 
 | `slice` step 10 / `shipping`: wait for "commit" | Commit the patches in shipping order, run `stack-preflight` and `pr-lint`, push, open the stacked PR. Log the PR number. | session |
 | Propose a living-plan, map or tracker edit | Save it, and log that it was saved. | session |
 | Show the ticket list or draft before creating | Create it, and log what was created. | session |
-| `item-workflow` step 2: Decide (grilling) | Write the question and its options, choose the one most faithful to the source of truth and the profile's rules, then write the normal `Decided YYYY-MM-DD.` record, Glossary entry or ADR. | advisor, else `decider` |
-| `item-workflow` step 3: Owner sync | Prepare the rename list and owner list as `references/owner-sync.md` says. Answer each off-source value as the owner would, with **map** or **drop** only: map within the profile's near rule; drop when the value is never shown or a near entry covers its use; otherwise **defer** (leave it exactly where it is). Mark every answer `owner-pending`. | advisor, else `decider` |
+| `item-workflow` step 2: Decide (grilling) | Write the question and its options, choose the one most faithful to the source of truth and the profile's rules, then write the normal `Decided YYYY-MM-DD.` record, Glossary entry or ADR. | `decider` |
+| `item-workflow` step 3: Owner sync | Prepare the rename list and owner list as `references/owner-sync.md` says. Answer each off-source value as the owner would, with **map** or **drop** only: map within the profile's near rule; drop when the value is never shown or a near entry covers its use; otherwise **defer** (leave it exactly where it is). Mark every answer `owner-pending`. | `decider` |
 | Ask before adding to the destination | **Defer** the value and log it. Autopilot never adds a token, colour, API or catalog entry. | session |
 | Budget blown twice, or a subagent still stalled after moving up one size | **Hard stop.** | — |
 | Merge | Never. PRs stay open for the team's review. | — |
 
 **Why never "add".** An add creates a value the source of truth doesn't have, so the code starts defining its own truth (red line rule 1). Map and drop follow the source, and the owner still sees each one as a Tier B change in its PR. A deferred value blocks only its own deletion in step 6, so the rest of the item keeps moving.
 
-**Escalation.** "advisor, else `decider`": if an advisor tool is available, consult it with the question and options. Otherwise spawn the `decider` role (`../item-workflow/references/roles.md`) with the plan file link, the question, the options and the evidence. Record which one decided in the row's Why. The session's own model makes the routine choices.
+**Escalation.** Where a row escalates to `decider`, spawn the `decider` role (`../item-workflow/references/roles.md`) with the plan file link, the question, the options and the evidence. The session's own model makes the routine choices.
 
 **Owner-pending is not done.** When the owner later answers differently, the row's Revert column says what to undo, and `item-workflow` § Records takes it from there. Step 6 of an item stays blocked while any of its deferred values are unanswered, as it does without autopilot.
 

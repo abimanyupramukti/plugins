@@ -3,9 +3,9 @@ name: decider
 description: >-
   Read-only decision agent for migration-workflow autopilot. Use when
   migration-workflow:autopilot reaches a Decide-step (grilling) question or an
-  owner-sync value and no advisor tool is available: it weighs the options
-  against the plan file and source of truth and returns one choice with its
-  reasoning. Never edits, never talks to the user.
+  owner-sync value: it weighs the options against the plan file and source of
+  truth and returns one choice with its reasoning. Never edits, never talks to
+  the user.
 model: opus
 tools: Read, Grep, Glob, Bash
 ---
