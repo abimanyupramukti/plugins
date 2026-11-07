@@ -29,12 +29,16 @@ Read that file before writing any file there.
 | a new idea, feature or screen; choices not settled | 1. Decide |
 | "change decision N", "we're no longer doing X" | 1. Decide (a change only) |
 | decisions settled, work to hand off | 2. Brief |
+| feedback on something built or shown | 2. Brief (one round) |
 | building it yourself in this session | 3. Build |
 | an agent reported back, or a UI change is about to be shown | 4. Review |
 
 Phases run in order from there. Skip a phase only when its output already
-exists, for example decisions already recorded or a small fix that needs no
-agent.
+exists, for example decisions already recorded. A single edit the user has
+fully specified, such as one value or one string, goes straight to Build.
+
+Re-check this table on every user message, not only the first. This skill
+loads once, and the flow still applies to the fortieth message.
 
 ## 1. Decide
 
@@ -61,6 +65,11 @@ Hand the build to an agent. Read `references/agent-brief.md` and
 - Hard rules come from the project (CLAUDE.md, memories, decisions) and the
   task. If push, deploy or real data is not covered, ask the user.
 - Save the brief to `.context/plans/YYYY-MM-DD-<topic>-brief.md`.
+- Settle any item with more than one reading before launching: an agent
+  cannot ask mid-run.
+- Each round of user feedback is one brief. Feedback looks small one item at a
+  time, and that is how a main session ends up building everything in its own
+  ever-slower context.
 
 ## 3. Build
 
@@ -77,10 +86,12 @@ review only.
 
 Before merging or showing anything (the steps are in `references/agent-brief.md`, section 5):
 
-1. Read the agent's report, then the diff against the base.
+1. Read the agent's report, then the diff against the base. Every changed line
+   traces to a brief item, and every `Done when` has evidence.
 2. Re-run the project's checks yourself.
 3. Look at the side-by-side state screenshots.
-4. Fix small things yourself, or send a list back to the agent.
+4. Fix a single fully specified edit yourself; send anything larger back to the
+   agent as a list.
 5. Once the built screen's shots are accepted, offer to delete its mockup.
 6. Merge or hand over with the git-workflow skills.
 7. After the merge, offer to prune that screen's `before/` shots.
