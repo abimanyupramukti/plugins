@@ -24,9 +24,14 @@ Model: <model>, <tier> tier, because <reason>.
 - <task layer: branch/worktree only, throwaway port and data folder, files not to touch>
 - <data: fake/public only? which sample files may be used, which may never be opened>
 - <push / merge / deploy: not allowed unless stated>
+- Every changed line traces to an item below; a style or behaviour change applies only to what its item names.
+- Build the least code that meets this brief, with no unrequested features, options or single-use abstractions.
+- Report anything else worth changing instead of changing it. Remove only what your own change left unused.
+- If an item turns out unclear, stop that item, report the readings, and carry on with the others.
 
 ## 1. <First change>
 <What and why. Name the components, functions or screens. State the expected behaviour, not the code.>
+Done when: <a check that can pass or fail>
 
 ## 2. <Next change>
 …
@@ -45,5 +50,5 @@ Model: <model>, <tier> tier, because <reason>.
 - Small Conventional Commits on `<branch>`, each ending with `<trailer>`.
 - Do not push, merge, rebase or deploy.
 - Report: commits, test counts before → after, the screenshot folder, what you
-  could not check, and every departure from this brief.
+  could not check, the assumptions you made, and every departure from this brief.
 ```

@@ -60,6 +60,23 @@ in `brief-template.md`. Write for an agent that has never seen the
 project: what to read first, what to change, how to check it, how to finish.
 For style, follow `mattpocock-skills:writing-for-agents` when available.
 
+Before writing, settle every item with more than one reading, using the question
+tool. An agent cannot ask mid-run, so a silent guess only surfaces in review.
+Rewrite vague items ("make it work", "looks better") as a result that can be
+observed, and give each change a `Done when` line that can pass or fail.
+
+Scope rules to include:
+
+- Every changed line traces to an item in the brief. A style or behaviour change
+  applies only to what its item names, because a request about one component
+  otherwise spreads to all of them.
+- Build the least code that meets the brief, with no unrequested features,
+  options or single-use abstractions.
+- Report anything else worth changing instead of changing it. Remove only what
+  your own change left unused.
+- If an item turns out unclear, stop that item and report the readings, then
+  carry on with the others.
+
 Evidence rules to include:
 
 - Run the test baseline first and report it (`N tests, N pass`).
@@ -71,23 +88,39 @@ Evidence rules to include:
 - Small Conventional Commits on its branch; never push, merge, rebase or
   deploy unless the brief explicitly says so.
 - Report: commits, test counts before and after, the screenshot folder, what it
-  could not check, and **every departure from the brief**.
+  could not check, the assumptions it made, and **every departure from the
+  brief**.
 
 Launch the agent with a short prompt that points at the brief file:
 `Read <absolute path to brief> and follow it.`
+
+### Feedback rounds
+
+The main session keeps decisions and review; the agent carries the file reads,
+builds and retries, so the main context stays small for the whole project.
+
+1. Collect the round's items into one brief, and record any that change a
+   decision in `DECISIONS.md` first.
+2. Items touching separate files can go to parallel agents. Work that needs one
+   shared device, port or install step runs one agent at a time.
+3. Review the result (section 5) before showing it, then wait for the next round.
+
+The main session makes only a single edit the user has fully specified, such as
+one value or one string.
 
 ## 5. Review before merging or showing
 
 Do this yourself, in the main session:
 
 1. Read the report, then the diff (`git diff <base>...<branch>`). Check it
-   against the brief and the decisions it cites.
+   against the brief and the decisions it cites: every changed line traces to an
+   item, and every `Done when` has evidence.
 2. Re-run the project's checks yourself (tests, typecheck, lint). Don't trust
    the agent's counts.
 3. Look at the side-by-side state screenshots
    (design-system.md).
-4. Fix small things yourself; send larger ones back to the same agent with
-   a list.
+4. Fix a single fully specified edit yourself; send anything larger back to the
+   same agent as a list.
 5. Once the screenshots of the built screen are accepted, the screen's mockup
    is superseded: offer to delete `mockups/<screen>/` (context-layout.md,
    "Keeping only the latest").
