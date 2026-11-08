@@ -18,6 +18,10 @@ GitHub: https://github.com/abimanyupramukti/plugins
 | `plugin-maintenance` | `plugin-audit`, `plugin-update` | Keeping these plugins current as models and agent tools change: a static check script plus a review against current docs for every skill, an optional with/without-skill comparison on the skills you pick, a keep / update / slim / retire verdict per skill, and turning lessons from any project session into general skill changes (no project facts) with version bumps, shipped as a PR that is never merged automatically |
 | `migration-workflow` | `start`, `charting`, `item-workflow`, `slice`, `shipping`, `autopilot` + Stop hook | Large codebase migrations (design tokens, UI components, networking, code style, UIKit to SwiftUI): turning a one-sentence request into the right next step, charting a destination and plan file, running each item through six steps, Tier A / Tier B slices with fixtures and before/after evidence, stacked PRs that stay accurate across rebases, and an autopilot mode that keeps going without stopping for OKs and logs every automatic choice for review |
 
+Every plugin has one eval case per skill in `evals/<skill>/`. `claude plugin eval plugins/<plugin>`
+runs each case with and without the plugin and reports the difference;
+`plugin-maintenance:plugin-audit` uses them to spot skills the model no longer needs.
+
 Whether skills load on their own depends on the model. Larger models load them from ordinary
 requests: on Opus 5.5, `component-builder` loaded for 10 of 10 component requests and the
 git-workflow skills for 14 of 15 commit and branch requests, with no false loads on near-misses.
