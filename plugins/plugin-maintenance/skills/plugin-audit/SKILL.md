@@ -41,7 +41,8 @@ another. Work on an up-to-date `main` (`git pull --ff-only`).
      rates measured on an older model);
    - **overlap**: two skills that cover the same trigger, or a skill that
      repeats what the user's global `CLAUDE.md` or another installed plugin
-     already says;
+     already says (list third-party skills with
+     `grep -r '^description:' --include=SKILL.md ~/.claude/plugins/cache`);
    - **heavy**: a `SKILL.md` over ~500 lines, or rules the model now follows
      without being told (candidates for slimming).
 
@@ -57,11 +58,33 @@ limit.
 
 ## 3. Usefulness pass (only the chosen skills)
 
-For each chosen skill, run 1–2 realistic prompts **with and without** the
-skill on the current model, using fake data in a scratch folder. If the skill
-has an `evals/` folder, use those cases (`claude plugin eval` reads the same
-layout). Otherwise follow `skill-creator`'s run-and-compare steps, kept small:
-no viewer, no benchmark unless asked.
+Each plugin keeps one case per skill in `plugins/<plugin>/evals/<skill>/`
+(`prompt.md` plus `graders/*.md`). Run them with `claude plugin eval`, which
+runs every case with the plugin and again without it and reports the delta:
+
+```bash
+claude plugin eval plugins/<plugin> --model sonnet --runs 1 --judge-model sonnet \
+  -j 4 --trust-plugin --no-publish --threshold 0 --json .context/evals/<plugin>.json
+```
+
+A cheaper model than the one the user works with is enough to see whether a
+skill still adds something, and one run per case keeps the cost down. Keep
+the judge on Sonnet rather than the default Haiku: Haiku failed answers that
+met every criterion, which turns the delta into noise. When a
+chosen skill has no case yet, add one: a self-contained prompt that names no
+skill and pastes its fake data inline, so the case needs no scaffold.
+
+Graders decide what the delta means:
+
+- Write **one `llm` grader per criterion**. A single grader that lists five
+  criteria fails the whole case for one miss, so a good answer and an empty one
+  both score 0.
+- Grade **outcomes** (the right type, the right refusal, the right fix), not
+  the skill's own ritual (a heading it prints, a step it names). Ritual
+  graders make every baseline score 0 and hide a model that has caught up.
+- Before a verdict, read the without-skill answers for the cases with a high
+  delta. When the baseline got the outcome right and missed only the ritual,
+  the skill can be slimmed.
 
 Judge: is the output with the skill clearly better, the same, or worse? Same
 means the model has caught up: slim or retire.
