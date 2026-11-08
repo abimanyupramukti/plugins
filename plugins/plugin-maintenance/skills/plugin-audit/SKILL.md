@@ -42,7 +42,10 @@ another. Work on an up-to-date `main` (`git pull --ff-only`).
    - **overlap**: two skills that cover the same trigger, or a skill that
      repeats what the user's global `CLAUDE.md` or another installed plugin
      already says (list third-party skills with
-     `grep -r '^description:' --include=SKILL.md ~/.claude/plugins/cache`);
+     `grep -r '^description:' --include=SKILL.md ~/.claude/plugins/cache`).
+     Also look in the standalone skill folders (`~/.claude/skills/`,
+     `~/.agents/skills/`): a skill installed there and as a plugin loads
+     twice, and a link left behind by a removed skill is broken;
    - **heavy**: a `SKILL.md` over ~500 lines, or rules the model now follows
      without being told (candidates for slimming).
 
@@ -82,6 +85,8 @@ Graders decide what the delta means:
 - Grade **outcomes** (the right type, the right refusal, the right fix), not
   the skill's own ritual (a heading it prints, a step it names). Ritual
   graders make every baseline score 0 and hide a model that has caught up.
+- An answer that says it could not read a skill's file was cut short by the
+  eval sandbox, not by the skill: rerun that case before scoring it.
 - Before a verdict, read the without-skill answers for the cases with a high
   delta. When the baseline got the outcome right and missed only the ritual,
   the skill can be slimmed.
