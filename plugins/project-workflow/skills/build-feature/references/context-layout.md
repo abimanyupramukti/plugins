@@ -22,6 +22,7 @@ small.
   agents/<role>.md        an agent's own working notes
   notes/                  the user's own loose notes and handoff files
   tmp/                    scratch; safe to delete at any time
+  .worktrees/<branch>/    git worktrees for agents' branches (see Worktrees)
 ```
 
 - Nothing goes loose at the top level except the two decision files.
@@ -36,11 +37,22 @@ small.
 
 ## Worktrees
 
-A git worktree of the same repo is a separate folder, and the git-ignored
-`.context/` is not in it. Anything working in a worktree reads and writes the
-**main checkout's** `.context/` by absolute path. Resolve it with
-`git worktree list --porcelain` (the first `worktree` line is the main
-checkout).
+Create worktrees inside the project, in `<main checkout>/.context/.worktrees/<branch-slug>`
+(`git worktree add .context/.worktrees/feat-search -b feat/search <base>`).
+They stay git-ignored, next to the project they belong to, and easy to find
+and remove. Worktrees created anywhere else get forgotten and outlive their
+branches. When a runner picks its own worktree path (an orchestrator, an
+isolation option), give it this path if it accepts one; otherwise note in the
+brief where the worktree went.
+
+A worktree is a separate checkout, and the git-ignored `.context/` is not in
+it. Anything working in a worktree reads and writes the **main checkout's**
+`.context/` by absolute path. Resolve it with `git worktree list --porcelain`
+(the first `worktree` line is the main checkout).
+
+After the branch merges, remove its worktree (`git worktree remove <path>`)
+and delete the branch, local and remote, once `git status` in the worktree
+shows nothing unsaved.
 
 ## Images
 

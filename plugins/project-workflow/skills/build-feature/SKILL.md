@@ -60,8 +60,10 @@ Hand the build to an agent. Read `references/agent-brief.md` and
 - Pick a tier (fast / standard / strong), map it to a model from the
   project's rules (any provider), and tell the user the runner, model and
   reason before launching.
-- Use a worktree only for code that runs. Point the agent at the **main
-  checkout's** `.context/` by absolute path.
+- Use a worktree only for code that runs, in `.context/.worktrees/<branch>`.
+  Point the agent at the **main checkout's** `.context/` by absolute path.
+- Launch the agent in the background and end the turn, so the user's messages
+  are not queued while it works.
 - Hard rules come from the project (CLAUDE.md, memories, decisions) and the
   task. If push, deploy or real data is not covered, ask the user.
 - Save the brief to `.context/plans/YYYY-MM-DD-<topic>-brief.md`.
@@ -92,9 +94,11 @@ Before merging or showing anything (the steps are in `references/agent-brief.md`
 3. Look at the side-by-side state screenshots.
 4. Fix a single fully specified edit yourself; send anything larger back to the
    agent as a list.
-5. Once the built screen's shots are accepted, offer to delete its mockup.
+5. Once the round's shots are accepted, offer `project-workflow:tidy-context`
+   for that screen: older rounds' shots and its mockup.
 6. Merge or hand over with the git-workflow skills.
-7. After the merge, offer to prune that screen's `before/` shots.
+7. After the merge, switch to the updated base, remove merged worktrees and
+   branches, and offer `project-workflow:tidy-context` for `before/` shots.
 
 If the user corrects something during review that should never happen again,
 run `project-workflow:enforce-rule`.
