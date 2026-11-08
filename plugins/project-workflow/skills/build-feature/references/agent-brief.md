@@ -27,7 +27,8 @@ Pick a tier for the task, then map it to a model:
 ## 2. Isolation
 
 - **Code that runs changes** → its own git worktree and branch, from the
-  commit that is live or the base branch. Record the base commit in the brief.
+  commit that is live or the base branch, created in
+  `.context/.worktrees/<branch-slug>` (context-layout.md, "Worktrees"). Record the base commit in the brief.
   A worktree only contains committed work: if the task depends on uncommitted
   changes (a new rule, a check), get them committed first (ask the user) so
   the agent starts from them.
@@ -94,6 +95,12 @@ Evidence rules to include:
 Launch the agent with a short prompt that points at the brief file:
 `Read <absolute path to brief> and follow it.`
 
+Launch it **in the background** and end the turn with a one-line status. A
+foreground agent holds the turn open, so every message the user sends while it
+runs waits in a queue until it finishes, often for an hour or more. Review when
+its completion notice arrives; a new user message in the meantime can add items
+to the running agent instead of starting a second one on the same files.
+
 ### Feedback rounds
 
 The main session keeps decisions and review; the agent carries the file reads,
@@ -121,12 +128,18 @@ Do this yourself, in the main session:
    (design-system.md).
 4. Fix a single fully specified edit yourself; send anything larger back to the
    same agent as a list.
-5. Once the screenshots of the built screen are accepted, the screen's mockup
-   is superseded: offer to delete `mockups/<screen>/` (context-layout.md,
-   "Keeping only the latest").
+5. Once the user accepts the round's screenshots, the screen's earlier rounds
+   and its mockup are superseded: offer `project-workflow:tidy-context` for
+   that screen (older shots in `shots/<screen>/`, `mockups/<screen>/`, with
+   sizes). Every round adds a set of screenshots; left alone, a few dozen
+   rounds grow `.context/` to tens of megabytes that agents then read as
+   references.
 6. Only then merge or hand over, using the project's git workflow skills
    (git-workflow:pull-request, git-workflow:automerge).
-7. After the PR merges, offer to prune that screen's `shots/<screen>/before/`
-   and any leftover mockup the same way.
+7. After the PR merges, clean up in one step: switch the main checkout to the
+   updated base, remove the merged worktrees and delete their branches (local
+   and remote; context-layout.md, "Worktrees"), and offer
+   `project-workflow:tidy-context` for the `before/` shots and anything left
+   over.
 8. If the user corrects something the brief should have prevented, run
    project-workflow:enforce-rule so the next brief carries it.

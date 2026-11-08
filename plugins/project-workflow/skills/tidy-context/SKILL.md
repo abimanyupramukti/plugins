@@ -1,9 +1,11 @@
 ---
 name: tidy-context
 description: >-
-  Use only when the user asks to tidy, clean up, reorganize or shrink a
-  project's .context/ folder — "tidy .context", "the context folder is a mess",
-  "free up space in .context", "move these screenshots where they belong".
+  Use when the user asks to tidy, clean up, reorganize or shrink a project's
+  .context/ folder — "tidy .context", "the context folder is a mess", "free up
+  space in .context", "move these screenshots where they belong" — or when
+  project-workflow:build-feature offers it at the end of a review round or
+  after a merge.
   Inventories it, proposes a move plan and a delete plan with sizes, and
   changes nothing until the user approves.
 ---
@@ -25,8 +27,13 @@ The target layout is in `project-workflow:build-feature`'s
    - `before/` shots whose PR has merged;
    - caches, `node_modules`, model downloads that can be fetched again, `tmp/`.
 
+   - worktrees in `.context/.worktrees/` whose branch has merged and whose
+     `git status` is clean, removed with `git worktree remove` (never `rm`,
+     which leaves git's worktree records behind).
+
    Never in the plan: `DECISIONS.md`, `decision-log.md`, `plans/`, `before/`
-   evidence for an open PR, or `research/` unless the user names it.
+   evidence for an open PR, a worktree with an unmerged branch or unsaved
+   changes, or `research/` unless the user names it.
 4. **Ask** with the question tool (AskUserQuestion in Claude Code), one option
    per group, before moving or deleting anything.
 5. **Apply**, then fix every reference to a moved path anywhere in `.context`:
