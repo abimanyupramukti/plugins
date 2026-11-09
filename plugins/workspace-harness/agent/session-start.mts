@@ -4,13 +4,10 @@ import { ensureContextDir } from "../core/context-dir.mts";
 import { readGitInfo } from "../core/git-info.mts";
 import { buildHarnessBlock, HARNESS_SKILLS } from "../core/harness-prompt.mts";
 import { resolveSkills } from "../core/skills.mts";
-import { handledByApp, hookCwd, readHookInput, runHook } from "./hook-io.mts";
+import { hookCwd, readHookInput, runHook } from "./hook-io.mts";
 
 await runHook("session-start", async () => {
   const input = await readHookInput();
-  if (handledByApp()) {
-    return;
-  }
   const cwd = hookCwd(input);
   const app = detectApp(process.env);
 

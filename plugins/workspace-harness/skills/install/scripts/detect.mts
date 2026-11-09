@@ -9,7 +9,6 @@ import { promisify } from "node:util";
 const run = promisify(execFile);
 const MARKETPLACE = "abimanyupramukti-plugins";
 const PLUGIN_ID = `workspace-harness@${MARKETPLACE}`;
-const PASEO_PLUGIN_ID = "workspace-harness";
 
 async function marketplaceListsHarness(): Promise<boolean | null> {
   const path = join(homedir(), ".claude", "plugins", "marketplaces", MARKETPLACE, ".claude-plugin", "marketplace.json");
@@ -76,44 +75,9 @@ async function codexTarget() {
   return { available: true, version: version.trim(), harnessInstalled: list.includes(PLUGIN_ID) };
 }
 
-async function paseoTarget() {
-  const app = await findApp(["Paseo"]);
-  const status = await output("paseo", ["daemon", "status", "--json"]);
-  if (app === null && status === null) {
-    return { available: false };
-  }
-  let daemon: { home?: string; localDaemon?: string } = {};
-  try {
-    daemon = status ? JSON.parse(status) : {};
-  } catch {
-    daemon = {};
-  }
-  let pluginsEnabled: boolean | null = null;
-  if (daemon.home) {
-    try {
-      const config = JSON.parse(await readFile(join(daemon.home, "config.json"), "utf8"));
-      pluginsEnabled = config.pluginsEnabled === true;
-    } catch {
-      pluginsEnabled = false;
-    }
-  }
-  const running = daemon.localDaemon === "running";
-  const plugins = running ? ((await output("paseo", ["plugin", "ls"])) ?? "") : "";
-  const row = plugins.split("\n").find((line) => line.trim().startsWith(PASEO_PLUGIN_ID));
-  return {
-    available: true,
-    app,
-    cliOnPath: status !== null,
-    daemon: daemon.localDaemon ?? "unknown",
-    pluginsEnabled,
-    harness: row ? row.trim().split(/\s{2,}/).slice(0, 4).join(" | ") : running ? "not installed" : "unknown (daemon stopped)",
-  };
-}
-
-const [claude, codex, paseo, conductor, supacode] = await Promise.all([
+const [claude, codex, conductor, supacode] = await Promise.all([
   claudeTarget(),
   codexTarget(),
-  paseoTarget(),
   findApp(["Conductor"]),
   findApp(["supacode", "Supacode"]),
 ]);
@@ -124,7 +88,6 @@ console.log(
       node: process.version,
       agents: { claude, codex },
       apps: {
-        paseo,
         conductor: conductor ? { available: true, app: conductor } : { available: false },
         supacode: supacode ? { available: true, app: supacode } : { available: false },
       },

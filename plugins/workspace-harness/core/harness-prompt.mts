@@ -94,7 +94,7 @@ function skillInstructions(skills: ReadonlyMap<string, ResolvedSkill>): string[]
   ];
 }
 
-/** "a Paseo workspace" -> "Paseo". */
+/** "a Conductor workspace" -> "Conductor". */
 function appName(app: HarnessApp): string {
   return (app.workspaceLabel ?? app.id).replace(/^an? /, "").replace(/ workspace$/, "");
 }

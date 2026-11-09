@@ -13,7 +13,7 @@ GitHub: https://github.com/abimanyupramukti/plugins
 | `swift-ios` | `project-context`, `style-guide`, `style-review`, `component-architecture`, `component-builder` | Swift and iOS style, project conventions, and UIKit/SwiftUI component work |
 | `git-workflow` | `conventional-commits`, `commit-rules`, `branch-sync`, `pull-request`, `automerge` | Atomic commit boundaries, Conventional Commits v1.0.0 messages, resolving a repo's enforced commit types, catching a branch up to its target without rewriting shared history, opening assigned, labelled, self-contained pull requests, and merging them (then deleting the branch) when no review, check or protection rule blocks it |
 | `app-store-connect` | `asc-api`, `xcode-cloud` + read-only MCP server | Calling the App Store Connect API (ES256 tokens, paging, rate limits, checking fields in Apple's docs) and reading or changing Xcode Cloud workflows, build runs, and CI environment variables without losing settings the API can't see |
-| `workspace-harness` | `install` + session hooks + Paseo app plugin | The same workspace rules in every agent session (branch, base branch, these skills, a git-ignored `.context/` folder, no comments that describe code, changes scoped to the request), rejecting edits that add such comments, saving approved plans to `.context/plans/`, and app integrations such as a Paseo Progress tab |
+| `workspace-harness` | `install` + session hooks | The same workspace rules in every agent session (branch, base branch, these skills, a git-ignored `.context/` folder, no comments that describe code, changes scoped to the request), rejecting edits that add such comments, saving approved plans to `.context/plans/` |
 | `project-workflow` | `build-feature`, `enforce-rule`, `tidy-context` | How personal projects are built. `build-feature` is one flow that starts at whichever phase a request is in: decide (grilling, `.context/DECISIONS.md` with current decisions only plus an append-only `decision-log.md`), brief a coding agent of any provider (model tier announced, a worktree only for code that runs, hard rules taken from the project, one brief per feedback round, a checkable `Done when` per change), build UI from tokens and components with one look per state, and review before merging. `enforce-rule` turns a repeated correction into one `CLAUDE.md` rule plus a static test or lint rule (never UI tests). `tidy-context` reorganizes and shrinks `.context/`, on request or when `build-feature` offers it after a review round or a merge. Worktrees live in `.context/.worktrees/`, and agents run in the background |
 | `plugin-maintenance` | `plugin-audit`, `plugin-update` | Keeping these plugins current as models and agent tools change: a static check script plus a review against current docs for every skill, an optional with/without-skill comparison on the skills you pick, a keep / update / slim / retire verdict per skill, and turning lessons from any project session into general skill changes (no project facts) with version bumps, shipped as a PR that is never merged automatically |
 | `migration-workflow` | `start`, `charting`, `item-workflow`, `slice`, `shipping`, `autopilot` + Stop hook | Large codebase migrations (design tokens, UI components, networking, code style, UIKit to SwiftUI): turning a one-sentence request into the right next step, charting a destination and plan file, running each item through six steps, Tier A / Tier B slices with fixtures and before/after evidence, stacked PRs that stay accurate across rebases, and an autopilot mode that keeps going without stopping for OKs and logs every automatic choice for review |
@@ -60,25 +60,15 @@ inline in `.codex-plugin/plugin.json`, because Codex does not expand `${CLAUDE_P
 | Target | What it adds | Where |
 |---|---|---|
 | Agent hooks (Claude Code, Codex) | A `SessionStart` hook adds the `<workspace_harness>` block and sets up `.context/`; a hook on `ExitPlanMode` saves approved plans (Claude Code only, since Codex has no plan approval tool); a `PreToolUse` hook on `Write`, `Edit` and `NotebookEdit` rejects edits that add comments describing code, full-line, trailing or inline, allowing only tool directives such as `MARK:`, `TODO:` with a reason, linter directives, license headers and shebangs (Claude Code only; other agents get the rule from the block) | `hooks/`, `agent/` |
-| Paseo app | Puts the block in the system prompt for every provider, saves plans approved in Paseo, turns on Claude's task tools, and adds a Progress tab that flags stalled agents and can nudge them | `apps/paseo/` |
 
 The shared logic is in `core/`, plain TypeScript that Node 22.18+ runs directly. `core/apps.mts`
 is the app registry: each app has a detector (an environment variable the app sets), a block
 tag, and optionally a base-branch source and extra instructions. Adding an app means adding an
-entry there, plus an `apps/<id>/` folder if the app has its own UI to extend. When an app plugin
-injects the block itself, it sets `WORKSPACE_HARNESS_INJECTED` and the agent hooks stay quiet.
-
-Paseo only bundles code from a plugin's own `client/`, `server/` and `shared/` folders, so
-`apps/paseo/server/core/` is a generated copy. After editing `core/`, run
-`node plugins/workspace-harness/scripts/sync-core.mts`; `--check` fails when a copy is stale. The comment detector's tests run with `node --test plugins/workspace-harness/tests/`.
+entry there. The comment detector's tests run with `node --test plugins/workspace-harness/tests/`.
 
 Install the plugin from this marketplace like the others, then ask the agent to install the
 harness (the `workspace-harness:install` skill). It detects which agents and apps you have and
-installs and checks the right targets. The Paseo target on its own:
-
-```bash
-paseo plugin install github:abimanyupramukti/plugins:plugins/workspace-harness/apps/paseo
-```
+installs and checks the right targets.
 
 ## Migration Workflow Roles
 
@@ -100,7 +90,7 @@ The shared briefs for the five subagent roles are in `skills/item-workflow/refer
 The Claude Code adapter's agents in `.claude-plugin/agents/` add the model and tools and point at
 those briefs. `planner` and `lead` have no prompt of their own, so they keep Claude Code's default
 instructions and only set the model. The aliases always resolve to the latest version of each
-model. Without `--agent`, or in Paseo, pick the main session's model yourself.
+model. Without `--agent`, pick the main session's model yourself.
 
 Codex has no adapter for these yet. It spawns the briefs on whatever model it chooses.
 
@@ -118,7 +108,6 @@ continuations with no progress. In other agents, autopilot runs only as long as 
 - `.claude-plugin/marketplace.json` is the Claude Code marketplace adapter.
 - `plugins/<plugin-name>/.claude-plugin/plugin.json` is the Claude Code plugin adapter.
 - `plugins/<plugin-name>/.claude-plugin/agents/` holds Claude Code agent definitions that map a plugin's neutral roles to models, listed in that adapter's `agents` key.
-- `plugins/<plugin-name>/apps/<app>/` contains an app integration, such as a Paseo plugin with its own `paseo-plugin.json`.
 
 ## Supported Agent Targets
 
