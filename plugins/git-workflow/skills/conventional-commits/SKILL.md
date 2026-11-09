@@ -80,163 +80,39 @@ Do not use `git add -A`, `git add .`, or `git commit -a` unless `git status` has
 
 ## 2. Message format
 
-```
-<type>[optional scope][!]: <description>
+Follow [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
+`<type>[(scope)][!]: <description>`, then an optional body and footers, each
+after one blank line. Only what the spec leaves open, or what is easy to get
+wrong, is written here.
 
-[optional body]
-
-[optional footer(s)]
-```
-
-The type, optional scope, optional `!`, and a **required** `: ` (colon + space) form the prefix (rule 1). Body and footers are each separated by exactly one blank line (rules 6, 8).
-
-### Type
-
-| Type | Status | SemVer | Use for |
-|---|---|---|---|
-| `feat` | **Spec, rule 2** — MUST be used | MINOR | Adds a new feature to the application or library |
-| `fix` | **Spec, rule 3** — MUST be used | PATCH | Fixes a bug in the application |
-
-Rule 14 allows any other type. The set below is the widely used **Angular / `@commitlint/config-conventional` convention — not part of the specification.** The repo decides which types it accepts: resolve them with `git-workflow:commit-rules` (or read `../commit-rules/SKILL.md`) before picking one. Its commitlint config outranks both this table and `git log`.
-
-| Type | Use for |
-|---|---|
-| `build` | Build system or external dependencies |
-| `chore` | Maintenance with no src or test change |
-| `ci` | CI configuration and scripts |
-| `docs` | Documentation only |
-| `perf` | Performance improvement |
-| `refactor` | Restructuring that neither fixes a bug nor adds a feature |
-| `revert` | Reverts a previous commit |
-| `style` | Formatting only — whitespace, semicolons; no behavior change |
-| `test` | Adding or correcting tests |
-
-Choosing the type: the type describes **what the change does for the user of the code**, not what you edited. New capability → `feat`. Corrects wrong behavior → `fix`. Same behavior, different structure → `refactor`. Same behavior, faster → `perf`.
-
-**Removals and renames of public API.** The spec does not settle which type these take — rule 2 only says that *adding* a feature MUST be `feat`. What is not optional is the `!` (§3); the type is secondary. Convention: `refactor!` for structural changes (rename, move, changed signature), `feat!` for a deliberate product decision (dropping a platform or a documented capability — the spec illustrates this shape with `feat!: drop support for Node 6`). Never `chore:` — a breaking change is not a chore.
-
-Every type other than `feat` and `fix` implies **no version bump** — unless it carries a breaking-change signal (§3), which makes it MAJOR regardless of type.
-
-### Scope
-
-Optional. A noun naming a section of the codebase, in parentheses, before the colon (rule 4): `fix(parser): ...`. Use the repo's established scopes; do not invent a taxonomy for a single commit.
-
-### Description
-
-A short summary of the change, immediately after the colon and space (rule 5).
-
-The spec does **not** mandate imperative mood, lowercase, absence of a trailing period, or a character limit. Those are widespread git/Angular conventions and most repos enforce them via commitlint. Default to: imperative mood ("add", not "added"/"adds"), lowercase start, no trailing period, ≤ 72 characters — unless the repo's commitlint config says otherwise, or, when it has none, its history does (see `git-workflow:commit-rules`).
-
-### Body
-
-Optional, free-form, any number of paragraphs, beginning one blank line after the description (rules 6, 7). Explain **why** and any non-obvious consequence — the diff already shows what changed.
-
-A commit outlives the session that wrote it, and everyone who clones the repo reads it. Reference only what they can open — the repo, its PRs and issues, team trackers; a personal tracker id or a local path (`.context/`, `/tmp/`) goes in as plain words. The same rule covers PR text: `git-workflow:pull-request`.
-
-### Footers
-
-One or more, one blank line after the body (rule 8). Each is a token, then either `: ` or ` #`, then a value.
-
-Rule 9, verbatim:
-
-> A footer's token MUST use `-` in place of whitespace characters, e.g., `Acked-by` (this helps differentiate the footer section from a multi-paragraph body). An exception is made for `BREAKING CHANGE`, which MAY also be used as a token.
-
-A footer value may span spaces and newlines; parsing stops at the next valid token/separator pair (rule 10).
-
-```
-Reviewed-by: Z
-Refs: #123
-```
-
-### Casing
-
-Rule 15, verbatim:
-
-> The units of information that make up Conventional Commits MUST NOT be treated as case-sensitive by implementors, with the exception of BREAKING CHANGE which MUST be uppercase.
-
----
+- **Type.** The repo decides which types it accepts: resolve them with
+  `git-workflow:commit-rules` (or read `../commit-rules/SKILL.md`) before
+  picking one. Its commitlint config outranks `git log` and the usual
+  Angular list. Choose the type from what the change does for the user of
+  the code, not from the files you touched.
+- **Description.** Default to imperative mood, lowercase start, no trailing
+  period, at most 72 characters, unless the repo's commitlint config (or,
+  when it has none, its history) says otherwise.
+- **Body.** Explain why and any non-obvious consequence; the diff shows what.
+  A commit outlives the session and everyone who clones the repo reads it, so
+  reference only what they can open (the repo, its PRs and issues, team
+  trackers). A personal tracker id or a local path (`.context/`, `/tmp/`)
+  goes in as plain words. The same rule covers PR text:
+  `git-workflow:pull-request`.
 
 ## 3. Breaking changes
 
-A breaking change MUST be signalled in the prefix, in a footer, or both (rule 11). Either signal alone triggers a MAJOR bump.
+Signal a broken public contract with `!` before the colon, a
+`BREAKING CHANGE: <what broke>` footer (uppercase), or both. `!` works on any
+type: a bug fix that changes a public contract is `fix!:`.
 
-| Signal | Form | Notes |
-|---|---|---|
-| Prefix | `!` immediately before the `:` — `feat(api)!: ...` | The description then describes the break; the footer MAY be omitted (rule 13) |
-| Footer | `BREAKING CHANGE: <description>`, uppercase, colon + space (rule 12) | `BREAKING-CHANGE` is synonymous when used as a footer token (rule 16) |
-
-`!` is not restricted to `feat`. A bug fix that changes a public contract is `fix!:` and bumps MAJOR — the type still describes the change; `!` describes its blast radius.
-
-**SemVer mapping:** `fix` → PATCH · `feat` → MINOR · any type with `!` or a `BREAKING CHANGE` footer → MAJOR.
+A removal or rename of public API is never `chore:`. Use `refactor!` for a
+structural change (rename, move, changed signature) and `feat!` for a
+deliberate product decision (dropping a platform or a documented capability).
 
 ---
 
-## 4. Examples
-
-```
-docs: correct spelling of CHANGELOG
-```
-
-```
-feat(lang): add Polish language
-```
-
-```
-feat!: send an email to the customer when a product is shipped
-```
-
-```
-feat!: drop support for Node 6
-
-BREAKING CHANGE: use JavaScript features not available in Node 6.
-```
-
-```
-feat: allow provided config object to extend other configs
-
-BREAKING CHANGE: `extends` key in config file is now used for extending other config files
-```
-
-```
-fix: prevent racing of requests
-
-Introduce a request id and a reference to latest request. Dismiss
-incoming responses other than from latest request.
-
-Remove timeouts which were used to mitigate the racing issue but are
-obsolete now.
-
-Reviewed-by: Z
-Refs: #123
-```
-
-Reverting: use type `revert` with a footer naming the reverted SHAs.
-
-```
-revert: let us never again speak of the noodle incident
-
-Refs: 676104e, a215868
-```
-
----
-
-## 5. Common mistakes
-
-| Mistake | Fix |
-|---|---|
-| `feat: add filter and fix crash on empty list` | Two changes → two commits (see §1) |
-| `Feat: Add filter.` — type is fine, but check the repo | Casing is not spec-enforced (rule 15), but be consistent with existing history |
-| `breaking change: drop Node 6` | Must be uppercase `BREAKING CHANGE` and belongs in a footer, not the type slot |
-| `feat:add filter` | The space after the colon is required (rule 1) |
-| `chore: rename getUser to fetchUser` on a public API | A public rename is breaking → `refactor!: rename getUser to fetchUser`, with the break described |
-| Body starts on the line right after the description | A blank line between description and body is required (rule 6) |
-| `Reviewed by: Z` as a footer | Footer tokens replace whitespace with `-` → `Reviewed-by: Z` (rule 9). `BREAKING CHANGE` is the only exception |
-| Inventing `feature:` / `bugfix:` | `feat` and `fix` are the spec's mandated spellings (rules 2, 3) |
-| Type chosen from the files touched | Choose from the effect on the code's users |
-
----
-
-## 6. After the last commit: offer the PR
+## 4. After the last commit: offer the PR
 
 Once the series is finished — every logical change of the work committed,
 typically as the session wraps up — ask in one line whether to open a pull
@@ -268,6 +144,6 @@ gh pr view --json number,state -q '"\(.number) \(.state)"' 2>/dev/null
 2. Apply the split test — one logical change per commit
 3. Stage that change only (`git add <path>` / `git add -p`), confirm with `git diff --staged`
 4. Type from effect, not from files touched — and from the repo's allowed set (`git-workflow:commit-rules`)
-5. `!` or `BREAKING CHANGE:` footer if a public contract changes
+5. `!` or `BREAKING CHANGE:` footer if a public contract changes (§3)
 6. Repeat from 1 for the next logical change
-7. Series finished → ask once whether to open (or update) the PR (§6)
+7. Series finished → ask once whether to open (or update) the PR (§4)

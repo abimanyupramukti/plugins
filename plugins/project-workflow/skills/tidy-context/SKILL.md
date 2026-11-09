@@ -25,9 +25,8 @@ The target layout is in `project-workflow:build-feature`'s
    - mockups of screens that are already built (their shots exist in
      `shots/<screen>/`);
    - `before/` shots whose PR has merged;
-   - caches, `node_modules`, model downloads that can be fetched again, `tmp/`.
-
-   - worktrees in `.context/.worktrees/` whose branch has merged and whose
+   - caches, `node_modules`, model downloads that can be fetched again, `tmp/`;
+   - worktrees in `.context/worktrees/` whose branch has merged and whose
      `git status` is clean, removed with `git worktree remove` (never `rm`,
      which leaves git's worktree records behind).
 

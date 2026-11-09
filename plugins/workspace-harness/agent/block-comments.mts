@@ -33,10 +33,6 @@ async function bannedCommentsIn(input: HookInput): Promise<BannedComment[]> {
       return findBannedComments(filePath, stringField(toolInput, "content") ?? "", await existingText(input, filePath));
     case "Edit":
       return findBannedComments(filePath, stringField(toolInput, "new_string") ?? "", stringField(toolInput, "old_string") ?? "");
-    case "MultiEdit":
-      return (Array.isArray(toolInput.edits) ? toolInput.edits : []).map(asRecord).flatMap((edit) =>
-        findBannedComments(filePath, stringField(edit, "new_string") ?? "", stringField(edit, "old_string") ?? ""),
-      );
     case "NotebookEdit":
       return stringField(toolInput, "cell_type") === "markdown"
         ? []

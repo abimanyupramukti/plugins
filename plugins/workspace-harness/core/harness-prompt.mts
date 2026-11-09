@@ -31,6 +31,7 @@ export function buildHarnessBlock({ app, cwd, git, skills }: HarnessPromptInput)
     "Approved plans are saved under .context/plans; read the newest one before continuing planned work.",
     `Save screenshots under .context and embed them in your reply with Markdown image syntax, for example ![Screenshot](<${cwd}/.context/screenshot.png>).`,
     "Files the user attaches may be placed in .context, for example .context/pull-requests/<number>.md.",
+    "When you create a git worktree yourself, put it in the main checkout's .context/worktrees/<branch-slug>.",
     "Do not write comments that describe code, including doc comments. Make the code describe itself: names that state intent, small well-named functions and constants, and types instead of explanations. Only tool directives are allowed: MARK:, TODO: or FIXME: with a reason, linter and compiler directives, license headers, and shebangs.",
     "Keep each change to what was asked: every changed line traces to the request, the code is the least that meets it, and anything else worth changing gets reported instead of changed.",
     ...app.extraInstructions,
@@ -94,7 +95,7 @@ function skillInstructions(skills: ReadonlyMap<string, ResolvedSkill>): string[]
   ];
 }
 
-/** "a Paseo workspace" -> "Paseo". */
+/** "a Conductor workspace" -> "Conductor". */
 function appName(app: HarnessApp): string {
   return (app.workspaceLabel ?? app.id).replace(/^an? /, "").replace(/ workspace$/, "");
 }

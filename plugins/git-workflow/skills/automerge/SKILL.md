@@ -111,7 +111,7 @@ git worktree list
 
 `gh pr merge --delete-branch` deletes the local branch too, and to do that it
 checks out `<base>` here. When this checkout is one of several worktrees
-(Paseo, Conductor, `git worktree add`), `<base>` is usually checked out in
+(Conductor, `git worktree add`), `<base>` is usually checked out in
 another one, so the switch fails, and switching would pull the workspace out
 from under the app that made it. So:
 
@@ -127,7 +127,10 @@ to the queue, or arms auto-merge until the checks pass. Treat that like
 `--auto`.
 
 With several worktrees, leave the local branch and the worktree as they are;
-the app that created the worktree removes both when the user archives it.
+the app that created the worktree removes both when the user archives it. A
+worktree an agent created in `.context/worktrees/<branch-slug>` has no app to
+remove it: once its `git status` is clean, run `git worktree remove <path>`
+from the main checkout and delete the local branch.
 
 Auto-merge merges later, after this session may have ended, so nothing local
 is cleaned up by it. The remote branch goes with the merge only when
