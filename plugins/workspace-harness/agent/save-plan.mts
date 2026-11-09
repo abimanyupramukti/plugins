@@ -1,10 +1,10 @@
 // PostToolUse hook on ExitPlanMode: saves the approved plan to .context/plans/.
 import { savePlan } from "../core/plans.mts";
-import { handledByApp, hookCwd, readHookInput, runHook } from "./hook-io.mts";
+import { hookCwd, readHookInput, runHook } from "./hook-io.mts";
 
 await runHook("save-plan", async () => {
   const input = await readHookInput();
-  if (handledByApp() || input.tool_name !== "ExitPlanMode") {
+  if (input.tool_name !== "ExitPlanMode") {
     return;
   }
   const text = planFrom(input.tool_response) ?? planFrom(input.tool_input);

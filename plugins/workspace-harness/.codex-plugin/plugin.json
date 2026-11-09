@@ -1,7 +1,7 @@
 {
   "name": "workspace-harness",
-  "version": "0.8.0+codex.20261107141448",
-  "description": "Agent-neutral workspace harness: gives every agent session the workspace's branch and base branch, the git-workflow and swift-ios skills, and a git-ignored .context/ folder, saves approved plans, and installs app integrations such as Paseo.",
+  "version": "0.9.0+codex.20261109101146",
+  "description": "Agent-neutral workspace harness: gives every agent session the workspace's branch and base branch, the git-workflow and swift-ios skills and a git-ignored .context/ folder, and saves approved plans.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -13,7 +13,6 @@
     "context",
     "plans",
     "hooks",
-    "paseo",
     "conductor",
     "worktree"
   ],
@@ -22,7 +21,7 @@
   "interface": {
     "displayName": "Workspace Harness",
     "shortDescription": "Shared workspace rules, a git-ignored .context/ folder and saved plans for every agent, plus app integrations",
-    "longDescription": "Use Workspace Harness to give every agent the same workspace rules in any app that runs Claude Code or Codex: a SessionStart hook adds a block naming the workspace, branch and base branch with the matching git diff and gh pr create commands, points at the git-workflow and swift-ios skills by name and SKILL.md path, and sets up a .context/ folder that git ignores for notes, plans, screenshots and handoff files. Approved plans are saved to .context/plans/. App integrations add what only an app can do; the Paseo plugin in apps/paseo adds a Progress tab and injects the block itself. The install skill detects your agents and apps and installs the right targets. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json; Codex asks you to approve the plugin's hooks with /hooks before they run.",
+    "longDescription": "Use Workspace Harness to give every agent the same workspace rules in any app that runs Claude Code or Codex: a SessionStart hook adds a block naming the workspace, branch and base branch with the matching git diff and gh pr create commands, points at the git-workflow and swift-ios skills by name and SKILL.md path, and sets up a .context/ folder that git ignores for notes, plans, screenshots and handoff files. Approved plans are saved to .context/plans/. The install skill detects your agents and apps and installs the right targets. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json; Codex asks you to approve the plugin's hooks with /hooks before they run.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
@@ -31,7 +30,6 @@
     ],
     "defaultPrompt": [
       "Install the workspace harness for my setup.",
-      "Add the Paseo integration of the workspace harness.",
       "Is the workspace harness working in this session?",
       "Uninstall the workspace harness from Codex."
     ],

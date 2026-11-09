@@ -22,7 +22,7 @@ small.
   agents/<role>.md        an agent's own working notes
   notes/                  the user's own loose notes and handoff files
   tmp/                    scratch; safe to delete at any time
-  .worktrees/<branch>/    git worktrees for agents' branches (see Worktrees)
+  worktrees/<branch>/     git worktrees for agents' branches (see Worktrees)
 ```
 
 - Nothing goes loose at the top level except the two decision files.
@@ -37,8 +37,8 @@ small.
 
 ## Worktrees
 
-Create worktrees inside the project, in `<main checkout>/.context/.worktrees/<branch-slug>`
-(`git worktree add .context/.worktrees/feat-search -b feat/search <base>`).
+Create worktrees inside the project, in `<main checkout>/.context/worktrees/<branch-slug>`
+(`git worktree add .context/worktrees/feat-search -b feat/search <base>`).
 They stay git-ignored, next to the project they belong to, and easy to find
 and remove. Worktrees created anywhere else get forgotten and outlive their
 branches. When a runner picks its own worktree path (an orchestrator, an
