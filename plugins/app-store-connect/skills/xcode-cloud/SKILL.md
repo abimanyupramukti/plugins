@@ -7,7 +7,7 @@ description: >-
   Xcode and macOS versions), build runs and why one failed, repositories and
   branches — and whenever environment variables, secrets, shared environment
   variables, or ci_scripts (ci_post_clone.sh, CI_* variables) come up, including
-  syncing or templating workflows across many apps. Load app-store-connect:asc-api
+  syncing or templating workflows across many apps. Load app-store-connect:api
   too for authentication and request mechanics.
 ---
 
@@ -18,7 +18,7 @@ some workflow settings are not in the API at all. Code that builds a workflow
 from scratch and PATCHes it silently erases settings it did not know about.
 
 Fact tags (`[docs 2026-10-09]`, `[inferred]`, `[live]`) mean what
-`app-store-connect:asc-api` says they mean. If its MCP tools are available,
+`app-store-connect:api` says they mean. If its MCP tools are available,
 use them to read real data before reasoning about it.
 
 ## The object model

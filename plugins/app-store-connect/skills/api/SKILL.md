@@ -1,5 +1,5 @@
 ---
-name: asc-api
+name: api
 description: >-
   Use when calling the App Store Connect API (api.appstoreconnect.apple.com) from
   code, a script, curl, or an agent — signing the ES256 JWT from a .p8 API key,

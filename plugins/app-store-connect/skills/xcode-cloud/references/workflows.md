@@ -2,7 +2,7 @@
 
 Sources: Apple docs JSON `[docs 2026-10-09]` and the OpenAPI spec v4.5.1 (marked
 `[spec 2026-10-08]`) for required and nullable flags. Page slugs are in parentheses;
-print any of them with `asc-api`'s `fetch-doc.mts`.
+print any of them with `api`'s `fetch-doc.mts`.
 
 ## Contents
 
