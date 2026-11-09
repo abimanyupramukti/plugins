@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diagnose Build Failure"
+  short_description: "Explain why an Xcode Cloud build failed"
+  default_prompt: "Use $diagnose to find out why my Xcode Cloud build failed."

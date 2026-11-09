@@ -1,0 +1,60 @@
+---
+name: manage-signing
+description: >-
+  Use when the user works on code signing in App Store Connect: "list my
+  certificates", "revoke the distribution certificate", "register a device", "create
+  a bundle ID", "regenerate the provisioning profile", "profile is invalid".
+---
+
+# Manage certificates, profiles, bundle IDs and devices
+
+Goal: signing assets listed, created, or removed with the user's explicit yes, and
+profiles that work for the intended certificates and devices. `asc` means
+`node <this file's directory>/../../scripts/asc.mts`.
+
+## Rules
+
+- There is no MCP tool for signing; read with `asc GET <path>`.
+- Every write goes through `asc`: run it without `--apply`, show the user the dry run,
+  and add `--apply` only after a yes.
+- Ask separately, naming the consequence, before: revoking a certificate (profiles
+  that contain it stop working), deleting a profile, deleting a bundle ID, and
+  disabling a device.
+- Never print or save key material in the chat. Certificate and profile content is
+  written to a file the user names. The private key for a certificate stays on the
+  user's machine; the user supplies the signing request.
+- Take endpoints, fields and enum values from the references. If one is missing, look
+  it up with `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
+- Name the team's app, bundle ID and certificate back to the user before the first
+  write. Several assets can share a display name.
+
+## Steps
+
+1. **Check the key.** Individual keys cannot reach these endpoints:
+   `../../references/signing.md` §Access limits. If the key is wrong, hand over to
+   `app-store-connect:setup`.
+2. **Take stock.** List what exists, with expiry dates, and flag what is expired or
+   invalid: certificates, profiles and devices from `../../references/signing.md`
+   §Certificates, §Profiles and §Devices.
+3. **Create a certificate.** Ask the user for the signing request and the type, then
+   `../../references/signing.md` §Certificates. Save the returned content to a file the
+   user chooses.
+4. **Create a bundle ID or enable a capability.** `../../references/signing.md`
+   §Bundle IDs and capabilities. Look the capability type up before sending it.
+5. **Register a device.** Ask for the name, platform and UDID:
+   `../../references/signing.md` §Devices. There is no delete; disable instead.
+6. **Create or refresh a profile.** `../../references/signing.md` §Profiles. List its
+   certificates and devices in the dry run so the user sees exactly what it will
+   contain. To fix an invalid profile, replace it as that section describes.
+7. **Revoke or delete.** Before revoking a certificate, list the profiles that use it and
+   show them, then ask separately. The same for a profile or bundle ID that an app still
+   uses.
+8. **Verify.** Read the resource again after each write and report its state and
+   expiry.
+
+## Done when
+
+The user sees each created, changed or removed item read back from the API, and any
+profile that still needs regenerating or downloading is named.
+
+For questions outside these steps, start from `../../references/README.md`.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Manage TestFlight Testers"
+  short_description: "Manage TestFlight groups, testers and beta review"
+  default_prompt: "Use $manage-testers to manage my TestFlight groups and testers."

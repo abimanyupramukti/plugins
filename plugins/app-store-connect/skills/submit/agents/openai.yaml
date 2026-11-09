@@ -1,0 +1,4 @@
+interface:
+  display_name: "Submit to App Review"
+  short_description: "Prepare and submit an app version to App Review"
+  default_prompt: "Use $submit to submit my app version to App Review."
