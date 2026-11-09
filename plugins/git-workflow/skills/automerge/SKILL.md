@@ -111,7 +111,7 @@ git worktree list
 
 `gh pr merge --delete-branch` deletes the local branch too, and to do that it
 checks out `<base>` here. When this checkout is one of several worktrees
-(Paseo, Conductor, `git worktree add`), `<base>` is usually checked out in
+(Conductor, `git worktree add`), `<base>` is usually checked out in
 another one, so the switch fails, and switching would pull the workspace out
 from under the app that made it. So:
 
