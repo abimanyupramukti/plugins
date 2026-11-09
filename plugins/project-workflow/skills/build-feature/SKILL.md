@@ -60,7 +60,7 @@ Hand the build to an agent. Read `references/agent-brief.md` and
 - Pick a tier (fast / standard / strong), map it to a model from the
   project's rules (any provider), and tell the user the runner, model and
   reason before launching.
-- Use a worktree only for code that runs, in `.context/.worktrees/<branch>`.
+- Use a worktree only for code that runs, in `.context/worktrees/<branch>`.
   Point the agent at the **main checkout's** `.context/` by absolute path.
 - Launch the agent in the background and end the turn, so the user's messages
   are not queued while it works.

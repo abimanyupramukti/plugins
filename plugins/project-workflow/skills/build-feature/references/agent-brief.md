@@ -28,7 +28,7 @@ Pick a tier for the task, then map it to a model:
 
 - **Code that runs changes** → its own git worktree and branch, from the
   commit that is live or the base branch, created in
-  `.context/.worktrees/<branch-slug>` (context-layout.md, "Worktrees"). Record the base commit in the brief.
+  `.context/worktrees/<branch-slug>` (context-layout.md, "Worktrees"). Record the base commit in the brief.
   A worktree only contains committed work: if the task depends on uncommitted
   changes (a new rule, a check), get them committed first (ask the user) so
   the agent starts from them.
