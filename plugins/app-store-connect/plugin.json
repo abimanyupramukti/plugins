@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "app-store-connect",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Agent-neutral App Store Connect API skills and a read-only MCP server: JWT auth, paging, doc lookup, and Xcode Cloud workflows, build runs, and CI environment variables.",
   "author": {
     "name": "Abimanyu Pramukti"
