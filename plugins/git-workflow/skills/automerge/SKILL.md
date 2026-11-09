@@ -127,7 +127,10 @@ to the queue, or arms auto-merge until the checks pass. Treat that like
 `--auto`.
 
 With several worktrees, leave the local branch and the worktree as they are;
-the app that created the worktree removes both when the user archives it.
+the app that created the worktree removes both when the user archives it. A
+worktree an agent created in `.context/worktrees/<branch-slug>` has no app to
+remove it: once its `git status` is clean, run `git worktree remove <path>`
+from the main checkout and delete the local branch.
 
 Auto-merge merges later, after this session may have ended, so nothing local
 is cleaned up by it. The remote branch goes with the merge only when
