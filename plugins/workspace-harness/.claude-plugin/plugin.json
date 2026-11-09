@@ -1,7 +1,7 @@
 {
   "name": "workspace-harness",
   "description": "Agent-neutral workspace harness: gives every agent session the workspace's branch and base branch, the git-workflow and swift-ios skills and a git-ignored .context/ folder, and saves approved plans.",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "author": {
     "name": "Abimanyu Pramukti"
   },
