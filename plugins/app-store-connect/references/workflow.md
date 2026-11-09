@@ -1,8 +1,10 @@
-# ciWorkflows reference
+# Xcode Cloud workflows (ciWorkflows)
 
-Sources: Apple docs JSON `[docs 2026-10-09]` and the OpenAPI spec v4.5.1 (marked
+Endpoints, attributes, start conditions, actions, create and safe update for Xcode Cloud workflows. **Read before you write:** workflow updates replace whole arrays and objects, and some settings are not in the API at all, so code that builds a workflow from scratch and PATCHes it silently erases settings it did not know about.
+
+Sources: Apple docs JSON `[docs 2026-10-09]`, re-read `[docs 2026-11-09]`, and the OpenAPI spec v4.5.1 (marked
 `[spec 2026-10-08]`) for required and nullable flags. Page slugs are in parentheses;
-print any of them with `asc-api`'s `fetch-doc.mts`.
+print any of them with `fetch-doc.mts` (`docs-lookup` explains how).
 
 ## Contents
 
@@ -14,6 +16,7 @@ print any of them with `asc-api`'s `fetch-doc.mts`.
 6. Creating a workflow
 7. Updating without losing data
 8. Example: a full workflow body
+9. Not in the API
 
 ## 1. Endpoints
 
@@ -25,7 +28,7 @@ print any of them with `asc-api`'s `fetch-doc.mts`.
 | `PATCH /v1/ciWorkflows/{id}` | Update (section 7) |
 | `DELETE /v1/ciWorkflows/{id}` | Delete; irreversible |
 | `GET /v1/ciWorkflows/{id}/repository` | `include` = `scmProvider,defaultBranch` |
-| `GET /v1/ciWorkflows/{id}/buildRuns` | See build-runs.md |
+| `GET /v1/ciWorkflows/{id}/buildRuns` | See `get-v1-ciworkflows-_id_-buildruns` |
 
 There is **no** `GET /v1/ciWorkflows` collection endpoint.
 
@@ -90,7 +93,7 @@ as having no trigger, and may delete those conditions on save.
 `testPlanName` is the plan's name without `.xctestplan`, e.g. `UnitTests`
 `[live 2026-10-09]`). Each `testDestinations[]`
 entry is flat: `{kind: SIMULATOR|MAC, deviceTypeName, deviceTypeIdentifier, runtimeName, runtimeIdentifier}`.
-Build the list from `ciXcodeVersions.testDestinations` (catalog.md): pick a device, then
+Build the list from `ciXcodeVersions.testDestinations` (`get-v1-cixcodeversions`): pick a device, then
 one of its `availableRuntimes`. Destinations chosen in the UI can also be aliases
 that appear in no version's list, e.g. `{"deviceTypeName": "Recommended iPhones",
 "deviceTypeIdentifier": "recommended_iphones", "runtimeName": "Latest from Selected
@@ -148,7 +151,7 @@ user before changing versions on such a workflow.
 
 The repository ID comes from `GET /v1/ciProducts/{id}/primaryRepositories`. A
 created workflow has no environment variables and no post-actions; tell the user to
-add them in the UI (environment-and-scripts.md).
+add them in the UI (section 9).
 
 ## 7. Updating without losing data
 
@@ -212,3 +215,21 @@ no field for them.
 
 Values here are illustrative; shapes follow the docs. Copy identifiers from a real
 `ciXcodeVersions` response rather than from this example.
+
+## 9. Not in the API
+
+These exist in Xcode and the App Store Connect UI but have **no endpoint or field**
+`[docs 2026-10-09]`. Say so; do not invent one:
+
+| Setting | Where people change it |
+|---|---|
+| Workflow environment variables and secrets | Workflow → Environment section (Xcode or App Store Connect) |
+| Shared environment variables | App Store Connect → app → Xcode Cloud → Settings → Shared Environment Variables; Xcode → Report navigator → Cloud → Control-click project → Manage Environment Variables |
+| Post-actions (TestFlight distribution, notifications, App Store upload) | Workflow → Post-Actions |
+
+You cannot read, write, or even list the names of these. A tool that "syncs
+workflows" must hand the user a checklist for them. Post-actions do leave a trace:
+each one runs as an extra action in a build run, e.g. `TestFlight Internal Testing -
+iOS` with `actionType: TEST` `[live 2026-10-09]`. For variables, secrets and
+`ci_scripts`, fetch `xcode/environment-variable-reference` and
+`xcode/writing-custom-build-scripts`.

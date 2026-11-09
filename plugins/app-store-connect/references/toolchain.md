@@ -1,6 +1,20 @@
-# Apps, products, toolchains, repositories, icons
+# Apps, Xcode Cloud products, toolchains, icons
 
-`[docs 2026-10-09]` unless tagged.
+How to find an app's Xcode Cloud product, pick an Xcode and macOS version pair, and fetch app icons. `[docs 2026-10-09]` unless tagged.
+
+## The object model
+
+```
+App ──1:1── ciProduct ──┬── ciWorkflows ──── ciBuildRuns ── ciBuildActions ──┬── ciIssues
+                        │      │  ├─ xcodeVersion (ciXcodeVersions)          ├── ciTestResults
+                        │      │  ├─ macOsVersion (ciMacOsVersions)          └── ciArtifacts
+                        │      └─ repository (scmRepositories) ── scmGitReferences
+                        └── primaryRepositories / additionalRepositories
+```
+
+An app has an Xcode Cloud product only after someone sets up Xcode Cloud for it.
+`GET /v1/apps/{id}/ciProduct` 404s otherwise; `GET /v1/ciProducts?include=app` lists
+every product with its app.
 
 ## Apps and products
 
@@ -27,8 +41,7 @@ send the resource `id` in relationships.
 
 The aliases **Latest Release** and **Latest Beta or Release** are entries in both
 lists, each with its own `id` and with `version` set to the build they currently
-resolve to `[live 2026-10-09]`. Custom aliases a team creates are not listed (see
-workflows.md).
+resolve to `[live 2026-10-09]`. Custom aliases a team creates are not listed (`xcode/sharing-custom-aliases-across-xcode-cloud-workflows`).
 
 Each Xcode version lists its compatible macOS versions in
 `relationships.macOsVersions.data` (resolve via `included[]`, type `ciMacOsVersions`).
@@ -40,18 +53,6 @@ release number inside `name`; neither field sorts correctly as a plain string.
 `{deviceTypeName, deviceTypeIdentifier, kind, availableRuntimes[{runtimeName, runtimeIdentifier}]}`.
 A workflow test action's `testDestinations[]` is flat — one device plus one runtime
 per entry. Expand one device × one runtime per entry when building an action.
-
-## Repositories and branches
-
-| Request | Returns |
-|---|---|
-| `GET /v1/ciProducts/{id}/primaryRepositories` | `scmRepositories`: `ownerName`, `repositoryName`, `httpCloneUrl`, `sshCloneUrl`, `lastAccessedDate`; `include=scmProvider,defaultBranch` |
-| `GET /v1/ciProducts/{id}/additionalRepositories` | Other repositories the product may clone |
-| `GET /v1/scmRepositories/{id}/gitReferences?limit=200` | `scmGitReferences`: `name`, `canonicalName` (`refs/heads/…`), `kind` (`BRANCH` \| `TAG`), `isDeleted` |
-| `GET /v1/scmRepositories/{id}/pullRequests` | Open and closed PRs Xcode Cloud knows about |
-
-Skip `isDeleted: true` references. These IDs are what a build run's
-`sourceBranchOrTag` and a manual build's request body expect.
 
 ## App icons
 

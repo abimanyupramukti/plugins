@@ -1,4 +1,6 @@
-# Environment variables, secrets, and ci_scripts
+# Xcode Cloud environment variables, secrets, and ci_scripts
+
+What the API cannot do for variables and secrets, how to keep many apps in sync anyway, and the `ci_scripts` and `CI_*` conventions.
 
 Sources: `xcode/writing-custom-build-scripts`, `xcode/environment-variable-reference`,
 `xcode/sharing-environment-variables-across-xcode-cloud-workflows`,

@@ -1,5 +1,30 @@
 # Looking things up in Apple's docs
 
+How to check an endpoint, object, enum or release in Apple's own docs before relying on it.
+
+**Check a field in Apple's docs before you write code against it.** The API is large,
+Apple changes it, and plausible-sounding endpoints often do not exist (there is no
+`GET /v1/ciWorkflows`, for example). One `fetch-doc` call settles it.
+
+## How sure is each fact in these references
+
+| Tag | Meaning | What to do |
+|---|---|---|
+| `[docs <date>]` | Read from Apple's docs on that date | Safe to rely on; re-check with `fetch-doc` if the date is old or a call fails |
+| `[inferred]` | Follows from the schema or JSON:API rules, not stated by Apple | Say so when you rely on it; verify against a real response |
+| `[live <date>]` | Observed in a real API response | Strongest; still dated |
+| `[spec <date>]` | Read from Apple's OpenAPI spec | Authority for required and nullable fields |
+
+## Fetching a page
+
+Apple's documentation pages are rendered by JavaScript, so a plain HTTP fetch of
+`developer.apple.com/documentation/...` returns an empty shell. This plugin prints the
+JSON twin as text (Node 22.18+, no install):
+
+```bash
+node <plugin root>/scripts/fetch-doc.mts <page>
+```
+
 ## Where the machine-readable docs live
 
 Every page under `https://developer.apple.com/documentation/<framework>/<path>` has a
@@ -16,9 +41,10 @@ https://developer.apple.com/tutorials/data/documentation/<framework>/<path>.json
 | `appstoreconnectapi` | Every endpoint, object, and enum of the REST API |
 | `xcode` | Xcode Cloud articles: workflow reference, custom build scripts, environment variables |
 
-`scripts/fetch-doc.mts` fetches and prints one page. Run it with the bare page path
-(App Store Connect API is assumed), with `xcode/<path>`, or with any
-developer.apple.com documentation URL.
+`fetch-doc.mts` takes the bare page path (App Store Connect API is assumed),
+`xcode/<path>`, or any developer.apple.com documentation URL. Every type in the output
+is followed by `-> <slug>` for its own page, so you can walk from an endpoint to its
+response to its attributes.
 
 ## Page path patterns
 
@@ -31,8 +57,11 @@ developer.apple.com documentation URL.
 | Request body | `<object>createrequest`, `<object>updaterequest` | `ciworkflowupdaterequest` |
 | Enum | lowercase type name | `ciactiontype`, `cicompletionstatus` |
 | Topic index | lowercase title | `xcode-cloud-workflows-and-builds` |
+| Xcode Cloud article | `xcode/<article>` | `xcode/environment-variable-reference`, `xcode/writing-custom-build-scripts` |
+| Release notes | `app-store-connect-api-<major>-<minor>-release-notes` | `app-store-connect-api-4-6-release-notes` |
 
-When a guessed path 404s, start from a topic index and follow the `->` slugs.
+A 404 means the slug is wrong, not that the thing does not exist. Open the parent page
+or a topic index and follow the `->` slugs.
 
 ## Reading the output
 
@@ -56,6 +85,6 @@ When a guessed path 404s, start from a topic index and follow the `->` slugs.
 
 ## Release notes
 
-`app-store-connect-api-release-notes` lists what each API version added. Check it
-when a field seems missing: it may be newer than the code or the tool you are
-reading, or deprecated.
+`app-store-connect-api-release-notes` lists what each API version added or deprecated.
+Check it when a field seems missing: it may be newer than the code or the tool you are
+reading, or deprecated. Latest is 4.6 `[docs 2026-11-09]`.

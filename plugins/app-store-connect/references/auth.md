@@ -1,7 +1,10 @@
 # Authenticating with an App Store Connect API key
 
+How to make a key, sign the ES256 token, and fix a 401. Every request carries
+`Authorization: Bearer <JWT>`.
+
 Source: `generating-tokens-for-api-requests`, `creating-api-keys-for-app-store-connect-api`
-`[docs 2026-10-09]`.
+`[docs 2026-11-09]`; unchanged since `[docs 2026-10-09]`.
 
 ## Contents
 
@@ -10,6 +13,7 @@ Source: `generating-tokens-for-api-requests`, `creating-api-keys-for-app-store-c
 - Lifetime and scope
 - Signing code: Node, browser (WebCrypto), Python, shell
 - Where to keep the key
+- Credentials this plugin reads
 - Diagnosing a 401
 
 ## Keys: team vs individual
@@ -52,12 +56,15 @@ Apple computes lifetime as `exp - iat`.
   Actions, Build Runs, Git References, Issues, macOS Versions, Products, Providers,
   Power and Performance Metrics and Logs, Pull Requests, Repositories, Test Results,
   Workflows, Xcode Versions. This suits a read-only CI dashboard.
-- Reuse a token for many requests; refresh about a minute before `exp`.
+- Reuse a token for many requests; refresh about a minute before `exp`. Do not sign
+  one per request.
 
 ## Signing code
 
 All three produce the same compact JWT: `base64url(header).base64url(payload).base64url(signature)`,
 where the signature is ES256 over the first two parts and is the raw 64-byte `r‖s`.
+Node's `crypto.sign` returns DER unless you pass `dsaEncoding: 'ieee-p1363'`, and a DER
+signature gets a 401 even with the right key. WebCrypto already returns the raw form.
 
 ### Node (no dependencies)
 
@@ -131,6 +138,17 @@ converted to raw `r‖s`. Call the Node or Python version from the shell instead
   (mode 600) at job start.
 - Never in a repository, a chat transcript, or a log line. If it leaks, revoke it in
   App Store Connect; a revoked key cannot be restored.
+
+## Credentials this plugin reads
+
+`mcp/setup.mts` asks for the issuer ID and key ID, copies the `.p8` to
+`~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`, writes
+`~/.appstoreconnect/config.json`, and makes one test request. It is interactive, so
+the user runs it (in Claude Code: `! node <plugin root>/mcp/setup.mts`); restart the
+session afterwards so the MCP server reloads. The environment variables
+`ASC_ISSUER_ID`, `ASC_KEY_ID`, and `ASC_PRIVATE_KEY_PATH` override the config file field
+by field. An individual key has no issuer ID: pass `--individual` or leave it empty. Never ask for the
+private key in chat.
 
 ## Diagnosing a 401
 

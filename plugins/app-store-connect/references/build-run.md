@@ -1,6 +1,17 @@
-# Build runs, actions, issues, test results, artifacts
+# Xcode Cloud build runs: start, follow, diagnose
 
-All facts `[docs 2026-10-09]` unless tagged. Slugs in parentheses.
+How to start a build, read its actions, issues, test results and artifacts, and explain a failure. All facts `[docs 2026-10-09]` unless tagged. Slugs in parentheses.
+
+## Contents
+
+- Endpoints
+- CiBuildRun attributes
+- CiBuildAction
+- CiIssue
+- CiTestResult
+- CiArtifact
+- Recipe: why did the latest build fail?
+- Starting a build
 
 ## Endpoints
 
@@ -100,6 +111,11 @@ signing method (app-store, development, ad-hoc).
 
 ## Starting a build (`post-v1-cibuildruns`)
 
+Body fields `[docs 2026-11-09]`: `attributes.clean` (bool, optional) and one of the
+relationships `workflow` (`ciWorkflows`), `buildRun` (`ciBuildRuns`, rebuild),
+`pullRequest` (`scmPullRequests`) with `sourceBranchOrTag` (`scmGitReferences`) for
+branch or tag builds. The response is 201 with the new build run.
+
 ```json
 { "data": { "type": "ciBuildRuns", "attributes": { "clean": false },
   "relationships": {
@@ -109,4 +125,6 @@ signing method (app-store, development, ad-hoc).
 ```
 
 Use `buildRun` instead of `workflow` to rebuild an existing run, or `pullRequest` for a
-PR build. This starts real CI work and uses compute hours; confirm with the user first.
+PR build. Which combinations the server accepts is not stated; read the 409 and 422
+`detail` if one is refused `[inferred]`. This starts real CI work and uses compute
+hours; confirm with the user first.
