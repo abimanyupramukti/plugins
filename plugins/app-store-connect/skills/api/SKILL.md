@@ -6,8 +6,10 @@ description: >-
   issuer ID and key ID, a 401 NOT_AUTHORIZED, a CORS error calling ASC from a
   browser, paging with links.next, include/fields/limit query parameters, 429
   rate limits — or when you need to check what an ASC endpoint, object, or enum
-  really contains before relying on it, or set up the plugin's App Store Connect
-  MCP tools. For Xcode Cloud workflows, build runs, and CI environment variables,
+  really contains before relying on it, or whether Apple has deprecated it
+  (screenshot and preview sets, v1 In-App Purchase and subscription
+  localizations and submissions, the INSTALLS sales report), or set up the
+  plugin's App Store Connect MCP tools. For Xcode Cloud workflows, build runs, and CI environment variables,
   also load app-store-connect:xcode-cloud.
 ---
 
@@ -43,6 +45,7 @@ node <this skill's directory>/scripts/fetch-doc.mts <page>
 | An endpoint's query parameters, `include` values, limits | `get-v1-ciproducts-_id_-workflows` (method, then path with `{id}` → `_id_`, slashes → `-`) |
 | An enum's values | `ciactiontype`, `cicompletionstatus` |
 | An Xcode Cloud article | `xcode/environment-variable-reference`, `xcode/writing-custom-build-scripts` |
+| What a version added or deprecated | `app-store-connect-api-release-notes`, then `app-store-connect-api-4-6-release-notes` |
 | Find a page's children | Any page; follow the `->` slugs it prints under related sections |
 
 Every type in the output is followed by `-> <slug>` for its own page, so you can
@@ -57,7 +60,7 @@ authority. More detail: [references/docs-lookup.md](references/docs-lookup.md).
 Every request carries `Authorization: Bearer <JWT>`. Signing details, team vs
 individual keys, scoped and long-lived tokens, and working code for Node, the
 browser, and Python are in [references/auth.md](references/auth.md). The facts that
-cause most failures `[docs 2026-10-09]`:
+cause most failures `[docs 2026-11-09]`:
 
 - Header `{"alg":"ES256","kid":"<KEY_ID>","typ":"JWT"}`; payload `iss` (issuer ID),
   `iat`, `exp`, `aud: "appstoreconnect-v1"`. Individual keys use `sub: "user"` instead of `iss`.
@@ -87,9 +90,29 @@ cause most failures `[docs 2026-10-09]`:
   Never ship the `.p8` to a browser you do not control.
 - **Rate limits.** Every response has `X-Rate-Limit: user-hour-lim:N;user-hour-rem:M;`,
   per API key, over a rolling hour. Over the limit is HTTP 429 `RATE_LIMIT_EXCEEDED`;
-  back off, do not retry in a loop `[docs 2026-10-09]`.
+  back off, do not retry in a loop `[docs 2026-11-09]`.
 - **Errors.** Error bodies are `{"errors":[{"status","code","title","detail"}]}`. Show
   `detail`; it usually names the bad parameter.
+
+## Deprecated resources
+
+A deprecated resource still answers, so code built on it works until Apple turns
+it off. Before you write new code against a resource, check the release notes for
+it. As of API 4.6 `[docs 2026-11-09]`:
+
+| Deprecated | Use instead | Since |
+|---|---|---|
+| App Screenshot Sets, App Screenshots, App Preview Sets, App Previews, App Event Screenshots, App Event Video Clips | App Asset Library images and videos, placed on a localization with App Asset Library placements (see Apple's "Migrating to the App Asset Library") | 4.5.1 |
+| In-App Purchase, subscription and subscription group localizations (v1), In-App Purchase and subscription images (v1) | The v2 endpoints, scoped to an In-App Purchase, subscription or subscription group **version** | 4.4.1 |
+| In-App Purchase Submissions, Subscription and Subscription Group Submissions | Review submissions, with an `inAppPurchaseVersion`, `subscriptionVersion` or `subscriptionGroupVersion` item | 4.4.1 |
+| The `territories` relationship on app tags | Nothing; `include=territories` on List App Tags is no longer accepted | 4.5 |
+| The `INSTALLS` Download sales and trends report | Nothing; no new reports after November 4, 2026, but older ones still download | 4.6 |
+
+New since 4.4.1: In-App Purchase and subscription metadata live in versions (4.4.1);
+an app performance overview, multi-seat subscriptions and Game Center score
+moderation (4.5); the `IPHONE_DUO` display class for media (4.5.1); retention
+messages and offers for subscriptions (4.6). Look up their endpoints with
+`fetch-doc` before you use them.
 
 ## MCP tools in this plugin
 
