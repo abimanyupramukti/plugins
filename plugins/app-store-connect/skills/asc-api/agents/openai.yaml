@@ -1,4 +1,0 @@
-interface:
-  display_name: "App Store Connect API"
-  short_description: "Authenticate, page, and look up App Store Connect API facts"
-  default_prompt: "Use $asc-api to call the App Store Connect API correctly."

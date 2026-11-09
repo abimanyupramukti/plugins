@@ -1,0 +1,60 @@
+---
+name: manage-testers
+description: >-
+  Use when the user manages TestFlight people or access: "create a beta group", "add
+  these testers", "remove a tester", "give this build to the QA group", "submit for
+  beta review", "delete the group".
+---
+
+# Manage TestFlight groups and testers
+
+Goal: the right people in the right groups with the right build, and external beta
+review handled when a group needs it. `asc` means
+`node <this file's directory>/../../scripts/asc.mts`.
+
+## Rules
+
+- Reads: the plugin's MCP tool `list_apps` for the app id, otherwise `asc GET <path>`.
+- Every write goes through `asc`: run it without `--apply`, show the user the dry run,
+  and add `--apply` only after a yes. Show tester emails in full before adding or
+  removing them; they are personal data.
+- Ask separately, naming the consequence, before: deleting a group (testers lose access
+  to its builds), deleting a tester (they lose access to every app), submitting a build
+  for beta review (it goes to Apple), and expiring a build.
+- Take endpoints, fields and enum values from the references. If one is missing, look
+  it up with `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
+- Name the app and group back to the user before the first write. Group names repeat
+  across apps, and the ids are what the API uses.
+
+## Steps
+
+1. **Find the app and build.** `list_apps` with the bundle ID, then
+   `../../references/testflight.md` §Find the build. Use a `VALID`, unexpired build.
+2. **Read the groups.** List them and tell internal from external:
+   `../../references/testflight.md` §Groups. Reuse a group before creating one, and if the user names a group that does
+   not exist, ask before creating it.
+3. **Create or change a group.** §Groups lists the settings: public link, feedback,
+   access to all builds. Internal or external is set at creation and cannot be patched.
+4. **Add or remove testers.** `../../references/testflight.md` §Testers. Ask for the
+   emails if the user did not give them, show the list, then dry run. Removing from a
+   group is different from deleting the tester; confirm which one is meant.
+5. **Give a build to a group.** `../../references/testflight.md` §Give a build to a
+   group.
+6. **Write test notes.** What to test, per locale, from the user's words:
+   `../../references/testflight.md` §What to test.
+7. **Send an external group's build to beta review.** First read the beta app
+   localizations for the missing description, then follow
+   `../../references/testflight.md` §External beta review. Ask separately before
+   submitting, and read the state afterwards.
+8. **Remove access.** Deleting a group or a tester, or expiring a build, only after the
+   separate yes (§Groups, §Testers, §Find the build).
+9. **Report.** Group names, tester counts, which build each group has, and each build's
+   beta review state.
+
+## Done when
+
+The user sees the final groups, their testers and builds, and the state of any beta
+review, read back from the API after the writes.
+
+To start a build first, use `app-store-connect:build`. For questions outside these
+steps, start from `../../references/README.md`.

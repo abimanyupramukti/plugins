@@ -1,0 +1,4 @@
+interface:
+  display_name: "Manage Signing"
+  short_description: "Manage certificates, profiles, bundle IDs and devices"
+  default_prompt: "Use $manage-signing to manage my signing certificates and profiles."

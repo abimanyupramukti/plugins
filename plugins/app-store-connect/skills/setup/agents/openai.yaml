@@ -1,0 +1,4 @@
+interface:
+  display_name: "App Store Connect Setup"
+  short_description: "Get App Store Connect API access working"
+  default_prompt: "Use $setup to get my App Store Connect API key working."

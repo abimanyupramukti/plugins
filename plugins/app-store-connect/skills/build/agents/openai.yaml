@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build for Testers"
+  short_description: "Run an Xcode Cloud build and deliver it to TestFlight"
+  default_prompt: "Use $build to make a build and get it to testers."

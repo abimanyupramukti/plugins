@@ -1,7 +1,7 @@
 {
   "name": "app-store-connect",
-  "description": "Agent-neutral App Store Connect API skills and a read-only MCP server: JWT auth, paging, doc lookup, and Xcode Cloud workflows, build runs, and CI environment variables.",
-  "version": "0.1.0",
+  "description": "Agent-neutral App Store Connect skills for the jobs around a release (set up API access, submit a version to App Review, build for testers with Xcode Cloud, diagnose a failed build, configure workflows, manage TestFlight testers and signing) over shared references, a dry-run-first request helper for writes, and a read-only MCP server.",
+  "version": "0.2.0",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -10,12 +10,12 @@
   "license": "UNLICENSED",
   "keywords": [
     "app-store-connect",
+    "app-review",
+    "testflight",
     "xcode-cloud",
+    "code-signing",
     "ci",
     "ios",
-    "jwt",
-    "workflows",
-    "build-runs",
     "mcp"
   ]
 }

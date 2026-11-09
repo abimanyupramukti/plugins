@@ -1,0 +1,4 @@
+interface:
+  display_name: "Configure Xcode Cloud"
+  short_description: "Change or sync Xcode Cloud workflows safely"
+  default_prompt: "Use $configure-ci to change my Xcode Cloud workflows."

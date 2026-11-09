@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0",
   "name": "app-store-connect",
-  "version": "0.1.0",
-  "description": "Agent-neutral App Store Connect API skills and a read-only MCP server: JWT auth, paging, doc lookup, and Xcode Cloud workflows, build runs, and CI environment variables.",
+  "version": "0.2.0",
+  "description": "Agent-neutral App Store Connect skills for the jobs around a release (set up API access, submit a version to App Review, build for testers with Xcode Cloud, diagnose a failed build, configure workflows, manage TestFlight testers and signing) over shared references, a dry-run-first request helper for writes, and a read-only MCP server.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -10,20 +10,20 @@
   "license": "UNLICENSED",
   "keywords": [
     "app-store-connect",
+    "app-review",
+    "testflight",
     "xcode-cloud",
+    "code-signing",
     "ci",
     "ios",
-    "jwt",
-    "workflows",
-    "build-runs",
     "mcp"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "App Store Connect",
-    "shortDescription": "App Store Connect API auth and paging, Xcode Cloud workflows and builds, and a read-only MCP server",
-    "longDescription": "Use App Store Connect to call the App Store Connect API correctly — ES256 tokens from a .p8 key, JSON:API includes and paging, rate limits, and Apple's machine-readable docs for checking any endpoint or field — and to read and change Xcode Cloud safely: workflows with all start conditions and action settings, toolchain pairing, build runs with their errors and failing tests, and the environment variables and ci_scripts the API cannot reach. A read-only MCP server lists apps, products, workflows, Xcode versions, repositories, branches, and build results. Shared skill files are agent-neutral; install adapters stay thin.",
+    "shortDescription": "App Store Connect jobs: set up, submit to App Review, build for testers, diagnose, configure Xcode Cloud, manage TestFlight and signing",
+    "longDescription": "Use App Store Connect for the jobs around shipping an app: get API access working (setup), send a version to App Review with its release notes, build, media, age rating and review details (submit), make an Xcode Cloud build and deliver it to TestFlight groups (build), explain why a build failed (diagnose), change or sync Xcode Cloud workflows without losing settings the API cannot see (configure-ci), manage TestFlight groups, testers and beta review (manage-testers), and manage certificates, profiles, bundle IDs and devices (manage-signing). Each skill reads from shared noun references, checked against Apple's docs, and sends every write through a request helper that shows a dry run before anything is applied. A read-only MCP server lists apps, products, workflows, Xcode versions, repositories, branches, and build results. Shared skill files are agent-neutral; install adapters stay thin.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
@@ -31,11 +31,11 @@
       "Write"
     ],
     "defaultPrompt": [
+      "Submit version 2.4.0 of com.example.app to App Review with these release notes.",
       "Why did the last Xcode Cloud build of our Release workflow fail?",
-      "List every Xcode Cloud workflow for com.example.app with its triggers.",
-      "Write a script that signs an App Store Connect API token from my .p8 key.",
-      "Can I set Xcode Cloud environment variables through the API?",
-      "Check what fields ciWorkflows actually supports before I PATCH one."
+      "Build the release/2.4 branch and give the build to the QA group on TestFlight.",
+      "Add these five testers to the external beta group and send the build to beta review.",
+      "Register this iPhone's UDID and regenerate my development provisioning profile."
     ],
     "brandColor": "#0D96F6",
     "screenshots": []
