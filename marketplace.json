@@ -98,7 +98,7 @@
         "app-store-connect",
         "app-review",
         "testflight",
-        "xcodecloud",
+        "xcode-cloud",
         "code-signing",
         "ci",
         "ios",
