@@ -4,7 +4,7 @@ Endpoints, attributes, start conditions, actions, create and safe update for Xco
 
 Sources: Apple docs JSON `[docs 2026-10-09]`, re-read `[docs 2026-11-09]`, and the OpenAPI spec v4.5.1 (marked
 `[spec 2026-10-08]`) for required and nullable flags. Page slugs are in parentheses;
-print any of them with `fetch-doc.mts` (`docs-lookup` explains how).
+print any of them with `fetch-doc.mts`.
 
 ## Contents
 
