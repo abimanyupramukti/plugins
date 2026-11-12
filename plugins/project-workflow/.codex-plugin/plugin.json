@@ -1,6 +1,6 @@
 {
   "name": "project-workflow",
-  "version": "0.5.1+codex.20261109170433",
+  "version": "0.5.2+codex.20261112125144",
   "description": "Agent-neutral skills for how personal projects are built: settle choices in a grilling session and keep current decisions plus an append-only log, brief coding agents of any provider with project-derived hard rules and review their work, build UI from a design system first with side-by-side checks, turn repeated corrections into enforced rules, and keep a tidy git-ignored .context/ folder.",
   "author": {
     "name": "Abimanyu Pramukti"
