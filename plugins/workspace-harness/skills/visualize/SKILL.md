@@ -20,7 +20,8 @@ HTML or CSS for the page and never edit `template.html` for one plan. The design
 node "<this skill's directory>/scripts/visualize.mts" [plan file]
 ```
 
-Run it from the project root. Without a file it takes the newest plan in `.context/plans/`. It
+Run it from the project root. Without a file it takes the tracked plan (the one whose
+`.progress.json` changed last), else the newest plan in `.context/plans/`. It
 prints the path of the page, `.context/visuals/<plan name>.html`. Open it for the user
 (`open <path>` on macOS) and say in one line what needs them, if anything.
 
@@ -55,7 +56,11 @@ example `grep -q '"version": "0.6.0"' plugins/a/plugin.json`. Without `run:`, a 
 holding exactly one command in backticks is used. Steps without a command are never checked
 automatically, so prefer `manual` over an `auto` step you can't express as a command. The
 commands run from the project root as part of the approved plan, so write only commands that
-read and test: no installs, deletes, pushes or network writes.
+read and test: no installs, deletes, pushes or network writes. At the end of a turn the harness
+runs only commands built from read-only programs (`grep`, `test`, `cat`, `diff`, `jq`, `find`
+without `-exec` or `-delete`, read-only `git` subcommands, `node --test`, `npm test`,
+`claude plugin validate`), joined by `&&`, `||` or `|`, with no `;`, redirects, `$` or
+backticks. Other commands run only when you call `check.mts`.
 
 ## 3. Checks
 

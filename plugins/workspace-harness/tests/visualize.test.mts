@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { applyProgress, buildPlanPage, parsePlan, progressPath, renderPage, writePlanPage } from "../core/visualize.mts";
+import { applyProgress, buildPlanPage, parsePlan, progressPath, readProgress, renderPage, writePlanPage } from "../core/visualize.mts";
 
 const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template.html");
 
@@ -102,4 +102,24 @@ test("writes a page from the plan and its progress", async () => {
   const html = await readFile(out, "utf8");
   assert.ok(!html.includes("__PLAN_DATA__"));
   assert.ok(html.includes('"title":"Add automerge"'));
+});
+
+test("malformed progress fields are dropped and unknown ones kept", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "progress-"));
+  const path = join(dir, "p.progress.json");
+  await writeFile(path, JSON.stringify({
+    updatedAt: "yesterday-ish",
+    steps: { S1: { status: "done" }, S2: "done" },
+    drift: "a.md",
+    activity: [{ at: "10:00", text: "ok" }, { text: "no time" }],
+    flow: { root: "PR state" },
+    board: { tracker: "linear", id: "ENG-1" },
+  }));
+  const progress = await readProgress(path);
+  assert.equal(progress.updatedAt, undefined);
+  assert.deepEqual(progress.steps, { S1: { status: "done" } });
+  assert.equal(progress.drift, undefined);
+  assert.deepEqual(progress.activity, [{ at: "10:00", text: "ok" }]);
+  assert.equal(progress.flow, undefined);
+  assert.deepEqual(progress.board, { tracker: "linear", id: "ENG-1" });
 });

@@ -97,6 +97,7 @@
   .item:first-child { border-top: 0; }
   .item > .row { border-top: 0; }
   .item:hover { background: var(--soft); }
+  .item:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 
   .app { display: grid; grid-template-columns: 200px minmax(0, 1fr); }
   .wrap { position: relative; max-width: 1120px; width: 100%; margin: 0 auto; border-left: var(--bw) solid var(--frame); border-right: var(--bw) solid var(--frame); min-height: 100vh; }
@@ -231,6 +232,16 @@
   .hero .meta .copy > span { word-break: normal; white-space: nowrap; }
   a.ext { color: var(--blue); font: 500 12px var(--mono); text-decoration: none; }
   a.ext:hover { text-decoration: underline; }
+  @media (max-width: 700px) {
+    .hero h1, .hero h1.long { font-size: 36px; overflow-wrap: anywhere; }
+    .hero .meta { flex-wrap: wrap; gap: var(--s4); }
+    .detail { margin-left: 0; grid-template-columns: 1fr; }
+    .flow, .flow li { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+    .flow ul { grid-column: 1; }
+    .flow .root::after, .flow ul::before, .flow li::before, .flow li .arrow { display: none; }
+    .flow .node { height: auto; min-height: var(--node); white-space: normal; }
+    .flow li .then { width: auto; justify-self: stretch; }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -435,6 +446,7 @@ function renderSteps() {
   mount("stepRows", [...P.steps].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)).map(s => {
     const isOpen = s.id === openId;
     return h("div", { class: `item${isOpen ? " open" : ""}`, "data-key": `step-${s.id}`, "data-target": "", style: { "--hl": `var(--st-${s.status})` },
+        tabindex: "0", role: "button", "aria-expanded": String(isOpen),
         onclick: () => { openId = isOpen ? null : s.id; renderSteps(); select(isOpen ? null : `step-${s.id}`); } },
       h("div", { class: `row click${isOpen ? " open" : ""}` },
         h("span", null, icon(s.status)), h("span", { class: "id" }, num(s.id).padStart(2, "0")), h("span", { class: "t" }, s.title),
@@ -491,13 +503,19 @@ mount("hLegend", ORDER.map(st => [icon(st), h("span", { class: "muted" }, STATUS
 
 addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
-  if (e.key === "t") $("theme").click();
+  const item = e.target.closest?.(".item[role=button]");
+  if (item && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    const key = item.dataset.key;
+    item.click();
+    document.querySelector(`main .item[data-key="${CSS.escape(key)}"]`)?.focus();
+  } else if (e.key === "t") $("theme").click();
   else if (e.key === "g") scrollTo({ top: 0, behavior: "smooth" });
 });
 renderSteps();
 
 mount("qCount", `${P.open.length} open`);
-mount("qRows", P.open.map(q => h("div", { class: "item", "data-key": `q-${q.id}`, "data-target": "", style: { "--hl": "var(--blue)" }, onclick: () => select(`q-${q.id}`) },
+mount("qRows", P.open.map(q => h("div", { class: "item", "data-key": `q-${q.id}`, "data-target": "", style: { "--hl": "var(--blue)" }, tabindex: "0", role: "button", onclick: () => select(`q-${q.id}`) },
   h("div", { class: "row" }, h("span", { class: "id" }, num(q.id).padStart(2, "0")), text(q.text, `If you skip it: ${q.def}`),
     tag(q.kind === "answer" ? "Answer" : "Assumed", q.kind === "answer" ? "var(--ochre)" : "var(--plum)")))));
 const kc = { new: "var(--green)", same: "var(--grey)", watch: "var(--ochre)", stops: "var(--rust)" };

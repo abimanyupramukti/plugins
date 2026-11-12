@@ -42,8 +42,9 @@ export interface PlanActivity {
 }
 
 export interface PlanFlow {
+  title?: string;
   root: string;
-  note: string;
+  note?: string;
   branches: { status: StepStatus; when: string; then: string }[];
 }
 
@@ -209,13 +210,39 @@ export async function writePlanPage(cwd: string, planPath: string, templatePath:
 export async function readProgress(path: string): Promise<PlanProgress> {
   try {
     const value: unknown = JSON.parse(await readFile(path, "utf8"));
-    return typeof value === "object" && value !== null ? (value as PlanProgress) : {};
+    return isRecord(value) ? normalizeProgress(value) : {};
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT") {
       return {};
     }
     throw new Error(`Could not read ${path}: ${error instanceof Error ? error.message : String(error)}`);
   }
+}
+
+function normalizeProgress(value: Record<string, unknown>): PlanProgress {
+  const { updatedAt, steps, drift, activity, flow } = value;
+  return {
+    ...value,
+    updatedAt: typeof updatedAt === "string" && !Number.isNaN(Date.parse(updatedAt)) ? updatedAt : undefined,
+    steps: isRecord(steps) ? (Object.fromEntries(Object.entries(steps).filter(([, step]) => isRecord(step))) as Record<string, StepProgress>) : undefined,
+    drift: Array.isArray(drift) ? drift.filter((file): file is string => typeof file === "string") : undefined,
+    activity: Array.isArray(activity) ? activity.filter(isActivity) : undefined,
+    flow: isRecord(flow) && typeof flow.root === "string" && Array.isArray(flow.branches)
+      ? ({ ...flow, branches: flow.branches.filter(isFlowBranch) } as PlanFlow)
+      : undefined,
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isActivity(value: unknown): value is PlanActivity {
+  return isRecord(value) && typeof value.at === "string" && typeof value.text === "string";
+}
+
+function isFlowBranch(value: unknown): boolean {
+  return isRecord(value) && typeof value.when === "string" && typeof value.then === "string";
 }
 
 function section(lines: string[], name: RegExp): string[] {
