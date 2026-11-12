@@ -13,8 +13,8 @@ description: >-
 ## Step 1 — run this before you answer, not after
 
 ```bash
-cat commitlint.config.js commitlint.config.cjs commitlint.config.mjs \
-    .commitlintrc .commitlintrc.json .commitlintrc.yml 2>/dev/null
+cat commitlint.config.{js,cjs,mjs,ts,cts,mts} \
+    .commitlintrc .commitlintrc.{json,yml,yaml,js,cjs,mjs,ts,cts,mts} 2>/dev/null
 grep -A8 '"commitlint"' package.json 2>/dev/null
 ls .husky/commit-msg .git/hooks/commit-msg 2>/dev/null
 ```
@@ -52,7 +52,7 @@ History *is* the convention. Match it exactly — including whether it uses type
 at all. A repo whose log reads `Improve reference loading` does not want
 `docs: improve reference loading`.
 
-## Rationalizations — all quoted verbatim from agents that got this wrong
+## Rationalizations
 
 | Excuse | Reality |
 |---|---|
