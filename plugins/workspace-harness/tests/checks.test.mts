@@ -3,7 +3,9 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { activePlan, driftFiles, runChecks, runShell } from "../core/checks.mts";
+import { execFileSync } from "node:child_process";
+import { activePlan, driftFiles, runChecks, runShell, workFingerprint } from "../core/checks.mts";
+import { runGit } from "../core/git.mts";
 import { type PlanProgress, parsePlan, progressPath } from "../core/visualize.mts";
 
 const PLAN = `# Bump
@@ -74,6 +76,44 @@ test("checks set status from the command, keep manual steps and flag false claim
   assert.deepEqual(progress.drift, ["README.md", "src/new.ts"]);
   assert.equal(progress.updatedAt, new Date("2026-11-13T10:05:00").toISOString());
   assert.deepEqual(progress.activity?.map((item) => item.text), ["Step 1 check failed", "Step 2 check passed", "File not in plan"]);
+});
+
+test("a failing claimed step is reported as claimed, not marked done", async () => {
+  const { cwd, plan } = await setup({ steps: { S1: { claim: true } } });
+  const report = await runChecks(cwd, plan, { run: async () => ({ ok: false, output: "nope" }), listChanged: async () => [] });
+  assert.equal(report.outcomes[0]?.falseClaim, true);
+  const progress = JSON.parse(await readFile(progressPath(plan), "utf8")) as PlanProgress;
+  assert.equal(progress.activity?.find((item) => item.text === "Step 1 check failed")?.detail, "It was claimed done before");
+});
+
+test("steps past the time budget are skipped and keep their status", async () => {
+  const { cwd, plan } = await setup({ steps: { S1: { status: "done" } } });
+  const report = await runChecks(cwd, plan, {
+    run: async () => ({ ok: false, output: "ran" }),
+    listChanged: async () => [],
+    budgetMs: 0,
+  });
+  assert.deepEqual(report.outcomes, []);
+  assert.deepEqual(report.skipped, ["S1", "S2"]);
+  const progress = JSON.parse(await readFile(progressPath(plan), "utf8")) as PlanProgress;
+  assert.equal(progress.steps?.S1?.status, "done");
+});
+
+test("editing an untracked file changes the work fingerprint", async () => {
+  const { cwd, plan } = await setup();
+  execFileSync("git", ["init", "-q"], { cwd });
+  await writeFile(join(cwd, "new.ts"), "one");
+  const before = await workFingerprint(cwd, plan);
+  await writeFile(join(cwd, "new.ts"), "two");
+  assert.notEqual(await workFingerprint(cwd, plan), before);
+});
+
+test("git output larger than 1 MB is still read", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "big-"));
+  execFileSync("git", ["init", "-q"], { cwd });
+  await writeFile(join(cwd, "big.txt"), "x\n".repeat(1_000_000));
+  execFileSync("git", ["add", "-N", "big.txt"], { cwd });
+  assert.ok(((await runGit(cwd, ["diff"])) ?? "").length > 1024 * 1024);
 });
 
 test("the shell runner reports exit status and output", async () => {

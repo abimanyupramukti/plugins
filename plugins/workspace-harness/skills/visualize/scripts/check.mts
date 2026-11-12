@@ -1,6 +1,6 @@
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { activePlan, recordFingerprint, runChecks, workFingerprint } from "../../../core/checks.mts";
+import { activePlan, claimWording, recordFingerprint, runChecks, workFingerprint } from "../../../core/checks.mts";
 import { writePlanPage } from "../../../core/visualize.mts";
 
 const template = join(dirname(fileURLToPath(import.meta.url)), "..", "template.html");
@@ -16,7 +16,7 @@ const report = await runChecks(cwd, plan);
 await recordFingerprint(plan, await workFingerprint(cwd, plan));
 for (const outcome of report.outcomes) {
   const mark = outcome.after === "done" ? "pass" : "FAIL";
-  console.log(`${mark} ${outcome.id} ${outcome.title}${outcome.falseClaim ? " (was marked done)" : ""}`);
+  console.log(`${mark} ${outcome.id} ${outcome.title}${outcome.falseClaim ? ` (was ${claimWording(outcome)})` : ""}`);
   if (outcome.after !== "done") {
     console.log(outcome.output.replace(/^/gm, "     "));
   }

@@ -35,6 +35,7 @@ export interface CheckOutcome {
 
 export interface CheckReport {
   outcomes: CheckOutcome[];
+  skipped: string[];
   drift: string[];
   newDrift: string[];
 }
@@ -44,9 +45,11 @@ export interface CheckOptions {
   listChanged?: ListChanged;
   now?: Date;
   timeoutMs?: number;
+  budgetMs?: number;
 }
 
 const COMMAND_TIMEOUT_MS = 120_000;
+const MIN_COMMAND_MS = 1_000;
 const OUTPUT_LINES = 20;
 const OUTPUT_CHARS = 2_000;
 const MAX_ACTIVITY = 50;
@@ -85,12 +88,19 @@ export async function runChecks(cwd: string, planPath: string, options: CheckOpt
   const steps = applyProgress(parsePlan(text).steps, progress);
   const updates = { ...progress.steps };
   const outcomes: CheckOutcome[] = [];
+  const skipped: string[] = [];
+  const deadline = performance.now() + (options.budgetMs ?? Number.POSITIVE_INFINITY);
 
   for (const step of steps) {
     if (!step.run) {
       continue;
     }
-    const result = await run(cwd, step.run, options.timeoutMs ?? COMMAND_TIMEOUT_MS);
+    const remaining = deadline - performance.now();
+    if (remaining < MIN_COMMAND_MS) {
+      skipped.push(step.id);
+      continue;
+    }
+    const result = await run(cwd, step.run, Math.min(options.timeoutMs ?? COMMAND_TIMEOUT_MS, remaining));
     const after: StepStatus = result.ok ? "done" : "fail";
     outcomes.push({
       id: step.id,
@@ -121,7 +131,7 @@ export async function runChecks(cwd: string, planPath: string, options: CheckOpt
         at,
         status: outcome.after,
         text: `Step ${outcome.id.replace(/\D/g, "")} check ${outcome.after === "done" ? "passed" : "failed"}`,
-        detail: outcome.falseClaim ? "It was marked done before" : outcome.command,
+        detail: outcome.falseClaim ? `It was ${claimWording(outcome)} before` : outcome.command,
       })),
     ...newDrift.map((file) => ({ at, status: "drift" as const, text: "File not in plan", detail: file })),
   ];
@@ -134,7 +144,11 @@ export async function runChecks(cwd: string, planPath: string, options: CheckOpt
     activity: [...activity, ...(progress.activity ?? [])].slice(0, MAX_ACTIVITY),
   };
   await writeFile(progressPath(planPath), `${JSON.stringify(next, null, 2)}\n`, "utf8");
-  return { outcomes, drift, newDrift };
+  return { outcomes, skipped, drift, newDrift };
+}
+
+export function claimWording(outcome: CheckOutcome): string {
+  return outcome.before === "done" ? "marked done" : "claimed done";
 }
 
 export async function activePlan(cwd: string): Promise<string | null> {
@@ -159,13 +173,24 @@ export async function activePlan(cwd: string): Promise<string | null> {
 }
 
 export async function workFingerprint(cwd: string, planPath: string): Promise<string> {
-  const [head, status, diff, plan] = await Promise.all([
+  const [head, status, diff, untracked, plan] = await Promise.all([
     runGit(cwd, ["rev-parse", "HEAD"]),
     runGit(cwd, ["status", "--porcelain"]),
     runGit(cwd, ["diff", "HEAD"]),
+    runGit(cwd, ["ls-files", "--others", "--exclude-standard"]),
     readFile(planPath, "utf8"),
   ]);
-  return createHash("sha256").update([head, status, diff, plan].join("\0")).digest("hex");
+  const untrackedFiles = (untracked ?? "").split("\n").filter(Boolean);
+  const untrackedHashes = await Promise.all(untrackedFiles.map(async (file) => `${file}:${await contentHash(join(cwd, file))}`));
+  return createHash("sha256").update([head, status, diff, ...untrackedHashes, plan].join("\0")).digest("hex");
+}
+
+async function contentHash(path: string): Promise<string> {
+  try {
+    return createHash("sha256").update(await readFile(path)).digest("hex");
+  } catch {
+    return "unreadable";
+  }
 }
 
 export async function recordFingerprint(planPath: string, fingerprint: string, now = new Date()): Promise<void> {
