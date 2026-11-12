@@ -99,6 +99,23 @@ test("steps past the time budget are skipped and keep their status", async () =>
   assert.equal(progress.steps?.S1?.status, "done");
 });
 
+test("commands the allow check refuses are not run and keep their status", async () => {
+  const { cwd, plan } = await setup({ steps: { S2: { status: "done" } } });
+  const ran: string[] = [];
+  const report = await runChecks(cwd, plan, {
+    run: async (_cwd, command) => {
+      ran.push(command);
+      return { ok: true, output: "" };
+    },
+    listChanged: async () => [],
+    allow: (command) => command.startsWith("grep -q"),
+  });
+  assert.deepEqual(ran, ["grep -q 0.6.0 plugins/a/plugin.json"]);
+  assert.deepEqual(report.notAllowed, ["S2"]);
+  const progress = JSON.parse(await readFile(progressPath(plan), "utf8")) as PlanProgress;
+  assert.equal(progress.steps?.S2?.status, "done");
+});
+
 test("editing an untracked file changes the work fingerprint", async () => {
   const { cwd, plan } = await setup();
   execFileSync("git", ["init", "-q"], { cwd });

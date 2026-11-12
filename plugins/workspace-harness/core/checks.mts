@@ -36,6 +36,7 @@ export interface CheckOutcome {
 export interface CheckReport {
   outcomes: CheckOutcome[];
   skipped: string[];
+  notAllowed: string[];
   drift: string[];
   newDrift: string[];
 }
@@ -46,6 +47,7 @@ export interface CheckOptions {
   now?: Date;
   timeoutMs?: number;
   budgetMs?: number;
+  allow?: (command: string) => boolean;
 }
 
 const COMMAND_TIMEOUT_MS = 120_000;
@@ -89,10 +91,15 @@ export async function runChecks(cwd: string, planPath: string, options: CheckOpt
   const updates = { ...progress.steps };
   const outcomes: CheckOutcome[] = [];
   const skipped: string[] = [];
+  const notAllowed: string[] = [];
   const deadline = performance.now() + (options.budgetMs ?? Number.POSITIVE_INFINITY);
 
   for (const step of steps) {
     if (!step.run) {
+      continue;
+    }
+    if (options.allow && !options.allow(step.run)) {
+      notAllowed.push(step.id);
       continue;
     }
     const remaining = deadline - performance.now();
@@ -144,7 +151,7 @@ export async function runChecks(cwd: string, planPath: string, options: CheckOpt
     activity: [...activity, ...(progress.activity ?? [])].slice(0, MAX_ACTIVITY),
   };
   await writeFile(progressPath(planPath), `${JSON.stringify(next, null, 2)}\n`, "utf8");
-  return { outcomes, skipped, drift, newDrift };
+  return { outcomes, skipped, notAllowed, drift, newDrift };
 }
 
 export function claimWording(outcome: CheckOutcome): string {

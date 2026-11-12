@@ -1,6 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type CheckReport, activePlan, claimWording, recordFingerprint, runChecks, workFingerprint } from "../core/checks.mts";
+import { isReadOnlyCommand } from "../core/safe-command.mts";
 import { readProgress, readTracker, progressPath, writePlanPage } from "../core/visualize.mts";
 import { hookCwd, readHookInput, runHook } from "./hook-io.mts";
 
@@ -18,7 +19,7 @@ await runHook("check-plan", async () => {
   if ((await readProgress(progressPath(plan))).lastCheck?.fingerprint === fingerprint) {
     return;
   }
-  const report = await runChecks(cwd, plan, { budgetMs: CHECK_BUDGET_MS });
+  const report = await runChecks(cwd, plan, { budgetMs: CHECK_BUDGET_MS, allow: isReadOnlyCommand });
   await recordFingerprint(plan, fingerprint);
   await writePlanPage(cwd, plan, TEMPLATE);
 
@@ -42,6 +43,9 @@ function blockReason(report: CheckReport, tracker: string): string | null {
   const changed = report.outcomes.filter((item) => item.before !== item.after);
   if (tracker !== "local" && changed.length > 0) {
     lines.push(`Sync the ${tracker} board: ${changed.map((item) => `${item.id} → ${item.after}`).join(", ")}.`);
+  }
+  if (lines.length > 0 && report.notAllowed.length > 0) {
+    lines.push(`Not run here, the command is not on the read-only list: ${report.notAllowed.join(", ")}. Run the visualize skill's check.mts to check them.`);
   }
   return lines.length > 0 ? `Plan checks (workspace-harness):\n${lines.join("\n\n")}` : null;
 }

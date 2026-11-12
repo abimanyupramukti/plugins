@@ -55,7 +55,11 @@ example `grep -q '"version": "0.6.0"' plugins/a/plugin.json`. Without `run:`, a 
 holding exactly one command in backticks is used. Steps without a command are never checked
 automatically, so prefer `manual` over an `auto` step you can't express as a command. The
 commands run from the project root as part of the approved plan, so write only commands that
-read and test: no installs, deletes, pushes or network writes.
+read and test: no installs, deletes, pushes or network writes. At the end of a turn the harness
+runs only commands built from read-only programs (`grep`, `test`, `cat`, `diff`, `jq`, `find`
+without `-exec` or `-delete`, read-only `git` subcommands, `node --test`, `npm test`,
+`claude plugin validate`), joined by `&&`, `||` or `|`, with no `;`, redirects, `$` or
+backticks. Other commands run only when you call `check.mts`.
 
 ## 3. Checks
 
