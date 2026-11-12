@@ -62,7 +62,7 @@ Run the narrowest available verification:
 
 - Swift package: `swift test` or the relevant package test target.
 - Xcode project/workspace: `xcodebuild test` for the relevant scheme when the scheme is known.
-- Lint: SwiftLint on the changed files, with the project's config from `project-context` or `swift-ios:style-guide`'s bundled `assets/.swiftlint.yml`.
+- Lint: `swift-ios:style-guide`'s lint step on the changed files: the project's own SwiftLint or swift-format config, or the bundled SwiftLint config only when the project has neither.
 - UI component: snapshot tests, SwiftUI previews, or existing component fixtures if the project has them.
 
 If verification is unavailable or too expensive, report exactly what was skipped and why.
