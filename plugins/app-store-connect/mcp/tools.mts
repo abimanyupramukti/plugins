@@ -388,13 +388,13 @@ export const tools: Tool[] = [
   {
     name: 'list_build_runs',
     description:
-      'List recent Xcode Cloud build runs, newest first, for a workflow (workflow_id) or a whole product (product_id or bundle_id). The API cannot filter by status server-side; status filters here page through recent runs client-side.',
+      'List recent Xcode Cloud build runs, newest first, for a workflow (workflow_id) or a whole product (product_id or bundle_id). The API cannot filter by status server-side; status filters here page through recent runs client-side and stop after about 1,000 runs, so an empty filtered result means no match among those. Returns a summary per run; use get_build_run for the actions, issues and tests.',
     inputSchema: {
       type: 'object',
       properties: {
-        workflow_id: { type: 'string' },
-        product_id: { type: 'string' },
-        bundle_id: { type: 'string' },
+        workflow_id: { type: 'string', description: 'Workflow ID (from list_workflows). When set, product_id and bundle_id are ignored.' },
+        product_id: { type: 'string', description: 'Xcode Cloud product ID (from list_ci_products), to list runs of every workflow.' },
+        bundle_id: { type: 'string', description: 'App bundle ID, used to find the product when product_id is not given.' },
         status: {
           type: 'string',
           enum: ['SUCCEEDED', 'FAILED', 'ERRORED', 'CANCELED', 'SKIPPED', 'RUNNING', 'PENDING'],
@@ -433,7 +433,7 @@ export const tools: Tool[] = [
   {
     name: 'get_build_run',
     description:
-      'Explain one Xcode Cloud build run: its actions with status, compiler errors and warnings (file:line), failing tests per device, and artifact download links (short-lived). Use this to answer "why did the build fail".',
+      'Explain one Xcode Cloud build run: its actions with status, compiler errors and warnings (file:line), failing tests per device, and artifact download links (short-lived). Issues and tests are listed only for actions that did not succeed, and capped at 50 errors, 50 test-failure issues, 50 failing tests and 20 warnings of each kind, so a full list can be longer. Use this to answer "why did the build fail".',
     inputSchema: {
       type: 'object',
       properties: {
