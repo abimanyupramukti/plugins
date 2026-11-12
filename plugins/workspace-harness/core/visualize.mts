@@ -13,11 +13,13 @@ export interface PlanStep {
   files: string[];
   doneWhen: string;
   check: "auto" | "manual";
+  run: string | null;
   status: StepStatus;
   result: string | null;
   claim: boolean;
   proof: string | null;
   why: string | null;
+  url: string | null;
 }
 
 export interface PlanQuestion {
@@ -51,6 +53,15 @@ export interface StepProgress {
   claim?: boolean;
   proof?: string;
   why?: string;
+  url?: string;
+}
+
+export type Tracker = "local" | "linear" | "jira";
+
+export interface PlanBoard {
+  tracker: Tracker;
+  id?: string;
+  url?: string;
 }
 
 export interface PlanProgress {
@@ -59,6 +70,8 @@ export interface PlanProgress {
   drift?: string[];
   activity?: PlanActivity[];
   flow?: PlanFlow;
+  board?: PlanBoard;
+  lastCheck?: { at: string; fingerprint: string };
 }
 
 export interface ParsedPlan {
@@ -81,6 +94,7 @@ export interface PlanPage extends ParsedPlan {
   drift: string[];
   activity: PlanActivity[];
   flow: PlanFlow | null;
+  board: PlanBoard;
   text: string | null;
 }
 
@@ -88,6 +102,7 @@ const STATUSES: readonly StepStatus[] = ["done", "fail", "ask", "todo", "blocked
 const CHANGE_KINDS: readonly ChangeKind[] = ["new", "same", "watch", "stops"];
 const VISUALS_DIR = join(".context", "visuals");
 const PLACEHOLDER = "__PLAN_DATA__";
+const TRACKING_FILE = join(".context", "tracking.json");
 
 export function parsePlan(text: string): ParsedPlan {
   const approved = /<!--\s*approved\s+(\S+)/.exec(text)?.[1] ?? null;
@@ -127,6 +142,7 @@ export function applyProgress(steps: PlanStep[], progress: PlanProgress): PlanSt
       claim: update.claim ?? step.claim,
       proof: update.proof ?? step.proof,
       why: update.why ?? step.why,
+      url: update.url ?? step.url,
     };
   });
 }
@@ -135,12 +151,23 @@ export function progressPath(planPath: string): string {
   return join(dirname(planPath), `${basename(planPath, ".md")}.progress.json`);
 }
 
+export async function readTracker(cwd: string): Promise<Tracker> {
+  try {
+    const value: unknown = JSON.parse(await readFile(join(cwd, TRACKING_FILE), "utf8"));
+    const tracker = typeof value === "object" && value !== null && "tracker" in value ? value.tracker : null;
+    return tracker === "linear" || tracker === "jira" ? tracker : "local";
+  } catch {
+    return "local";
+  }
+}
+
 export async function buildPlanPage(cwd: string, planPath: string): Promise<PlanPage> {
-  const [text, info, progress, git] = await Promise.all([
+  const [text, info, progress, git, tracker] = await Promise.all([
     readFile(planPath, "utf8"),
     stat(planPath),
     readProgress(progressPath(planPath)),
     readGitInfo(cwd),
+    readTracker(cwd),
   ]);
   const plan = parsePlan(text);
   const slug = basename(planPath, ".md");
@@ -156,6 +183,7 @@ export async function buildPlanPage(cwd: string, planPath: string): Promise<Plan
     drift: progress.drift ?? [],
     activity: progress.activity ?? [],
     flow: progress.flow ?? null,
+    board: { ...progress.board, tracker },
     text: plan.steps.length === 0 ? text.replace(/<!--[\s\S]*?-->/g, "").trim() : null,
   };
 }
@@ -178,7 +206,7 @@ export async function writePlanPage(cwd: string, planPath: string, templatePath:
   return out;
 }
 
-async function readProgress(path: string): Promise<PlanProgress> {
+export async function readProgress(path: string): Promise<PlanProgress> {
   try {
     const value: unknown = JSON.parse(await readFile(path, "utf8"));
     return typeof value === "object" && value !== null ? (value as PlanProgress) : {};
@@ -230,30 +258,41 @@ function parseSteps(lines: string[]): PlanStep[] {
         files: [],
         doneWhen: "",
         check: "manual",
+        run: null,
         status: "todo",
         result: null,
         claim: false,
         proof: null,
         why: null,
+        url: null,
       });
       continue;
     }
     const step = steps.at(-1);
-    const prop = /^\s+(files|done-when|check)\s*:\s*(.*)$/i.exec(line);
+    const prop = /^\s+(files|done-when|check|run)\s*:\s*(.*)$/i.exec(line);
     if (!step || !prop?.[1]) {
       continue;
     }
-    const value = clean(prop[2] ?? "");
-    const key = prop[1].toLowerCase();
-    if (key === "files") {
-      step.files = /^none$/i.test(value) ? [] : value.split(",").map((file) => file.trim().replace(/^`|`$/g, "")).filter(Boolean);
-    } else if (key === "done-when") {
-      step.doneWhen = value;
-    } else {
-      step.check = /^auto$/i.test(value) ? "auto" : "manual";
-    }
+    setField(step, prop[1].toLowerCase(), clean(prop[2] ?? ""));
   }
-  return steps;
+  return steps.map((step) => ({ ...step, run: step.check === "auto" ? (step.run ?? soleCommand(step.doneWhen)) : null }));
+}
+
+function setField(step: PlanStep, key: string, value: string): void {
+  if (key === "files") {
+    step.files = /^none$/i.test(value) ? [] : value.split(",").map((file) => file.trim().replace(/^`|`$/g, "")).filter(Boolean);
+  } else if (key === "done-when") {
+    step.doneWhen = value;
+  } else if (key === "run") {
+    step.run = value.replace(/^`|`$/g, "") || null;
+  } else {
+    step.check = /^auto$/i.test(value) ? "auto" : "manual";
+  }
+}
+
+function soleCommand(doneWhen: string): string | null {
+  const commands = [...doneWhen.matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? "");
+  return commands.length === 1 && /\s/.test(commands[0] ?? "") ? (commands[0] ?? null) : null;
 }
 
 function clean(value: string): string {

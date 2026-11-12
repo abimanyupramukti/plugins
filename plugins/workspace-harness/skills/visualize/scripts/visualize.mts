@@ -23,6 +23,6 @@ async function newestPlan(root: string): Promise<string | null> {
   } catch {
     return null;
   }
-  const dated = await Promise.all(names.map(async (name) => ({ path: join(dir, name), mtime: (await stat(join(dir, name))).mtimeMs })));
+  const dated = await Promise.all(names.map(async (name: string) => ({ path: join(dir, name), mtime: (await stat(join(dir, name))).mtimeMs })));
   return dated.sort((a, b) => b.mtime - a.mtime)[0]?.path ?? null;
 }

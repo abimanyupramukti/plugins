@@ -6,7 +6,8 @@ they never write CSS or HTML for a page.
 ## Look
 
 - Blueprint: a fixed grid behind everything (96px lines plus 16px dots), with solid panels sitting
-  on it. No other texture: no grain, glow or gradients.
+  on it and one soft shadow under each panel group. No grain or glow; the only gradient is the
+  hatching on unstarted progress bars.
 - Content sits between two rails, at most 1120px wide. Each section starts with a full-width rule
   and has a `+` where the rule crosses a rail. Panels sit edge to edge and share borders.
 - Left: a mini table of contents with only number, name and count. The active section is tinted
