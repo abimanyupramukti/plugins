@@ -51,8 +51,9 @@ Use the cheapest check that reads the source. Examples for each stack are in
 - Real exceptions go in **one small allowlist** that the check reads, each
   entry with a reason (`public/logo.svg: artwork colours`). Adding an entry
   needs the user's approval. Never widen a check in any other way.
-- Run the check on the current code. It must pass after your fix, and you
-  should confirm it fails on a deliberately broken sample before trusting it.
+- Run the check on the current code. It must pass after your fix, and it
+  must fail on a deliberately broken sample before you trust it
+  (`references/checks.md`, "Prove the check works").
 
 ## 4. Close the loop
 
