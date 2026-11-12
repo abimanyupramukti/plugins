@@ -56,7 +56,7 @@ The `--next` line is what the next session continues from after a compaction or 
 | Propose a living-plan, map or tracker edit | Save it, and log that it was saved. | session |
 | Show the ticket list or draft before creating | Create it, and log what was created. | session |
 | `item-workflow` step 2: Decide (grilling) | Write the question and its options, choose the one most faithful to the source of truth and the profile's rules, then write the normal `Decided YYYY-MM-DD.` record, Glossary entry or ADR. | `decider` |
-| `item-workflow` step 3: Owner sync | Prepare the rename list and owner list as `references/owner-sync.md` says. Answer each off-source value as the owner would, with **map** or **drop** only: map within the profile's near rule; drop when the value is never shown or a near entry covers its use; otherwise **defer** (leave it exactly where it is). Mark every answer `owner-pending`. | `decider` |
+| `item-workflow` step 3: Owner sync | Prepare the rename list and owner list as `../item-workflow/references/owner-sync.md` says. Answer each off-source value as the owner would, with **map** or **drop** only: map within the profile's near rule; drop when the value is never shown or a near entry covers its use; otherwise **defer** (leave it exactly where it is). Mark every answer `owner-pending`. | `decider` |
 | Ask before adding to the destination | **Defer** the value and log it. Autopilot never adds a token, colour, API or catalog entry. | session |
 | Budget blown twice, or a subagent still stalled after moving up one size | **Hard stop.** | — |
 | Merge | Never. PRs stay open for the team's review. | — |

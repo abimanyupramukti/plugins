@@ -66,7 +66,7 @@ Then name the wait in the route, for example: "Owner sync is waiting for design 
 Step 2 is the `planner` role, and the other steps are `lead` (`../item-workflow/references/roles.md`). Point out a mismatch with the session's model the same way as above.
 
 ## 4. Explain the path
-In at most six lines:
+Briefly, so the user can take it in at a glance:
 - the six item steps, in a single line
 - where this migration is: item, step, and the last merged slice
 - what happens next, and what the user will be asked to decide
