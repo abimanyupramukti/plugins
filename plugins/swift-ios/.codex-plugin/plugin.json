@@ -1,6 +1,6 @@
 {
   "name": "swift-ios",
-  "version": "0.5.0+codex.20261102060740",
+  "version": "0.5.1+codex.20261112125144",
   "description": "Agent-neutral Swift and iOS skills for style, project context, component architecture, and UIKit/SwiftUI component creation.",
   "author": {
     "name": "Abimanyu Pramukti"
