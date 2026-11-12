@@ -1,6 +1,6 @@
 {
   "name": "app-store-connect",
-  "version": "0.2.0+codex.20261109105317",
+  "version": "0.2.1+codex.20261112125144",
   "description": "Agent-neutral App Store Connect skills for the jobs around a release (set up API access, submit a version to App Review, build for testers with Xcode Cloud, diagnose a failed build, configure workflows, manage TestFlight testers and signing) over shared references, a dry-run-first request helper for writes, and a read-only MCP server.",
   "author": {
     "name": "Abimanyu Pramukti"
