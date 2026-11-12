@@ -20,7 +20,8 @@ HTML or CSS for the page and never edit `template.html` for one plan. The design
 node "<this skill's directory>/scripts/visualize.mts" [plan file]
 ```
 
-Run it from the project root. Without a file it takes the newest plan in `.context/plans/`. It
+Run it from the project root. Without a file it takes the tracked plan (the one whose
+`.progress.json` changed last), else the newest plan in `.context/plans/`. It
 prints the path of the page, `.context/visuals/<plan name>.html`. Open it for the user
 (`open <path>` on macOS) and say in one line what needs them, if anything.
 
