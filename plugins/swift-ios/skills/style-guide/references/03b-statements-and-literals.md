@@ -72,16 +72,14 @@ default: break
 ## 4.13 Enum cases
 
 - One `case` per line in general.
-- Comma-delimited form (`case a, b, c`) allowed only when: no associated values, no raw values, all cases fit on one line, no per-case documentation needed.
+- Comma-delimited form (`case a, b, c`) allowed only when: no associated values, no raw values, and all cases fit on one line.
 - When a case has no associated values, never write empty parentheses (`case foo`, not `case foo()`).
 - When all cases must be `indirect`, mark the `enum` itself `indirect` and omit the keyword on cases.
 
 ```swift
-// ✅ — separate lines for cases with values or per-case docs
+// ✅ — separate lines when a case has an associated value
 public enum Token {
-    /// A comma separator.
     case comma
-    /// A semicolon separator.
     case semicolon
     case identifier(String)
 }

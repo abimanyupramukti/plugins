@@ -50,10 +50,14 @@ Atomicity is enforced at staging, not at commit time.
 
 ```bash
 git status                 # see the WHOLE working tree first, not just what you touched
-git add path/to/file       # or: git add -p   for hunk-level splitting
+git add path/to/file
 git diff --staged          # confirm only the one logical change is staged
 git commit
 ```
+
+To stage part of a file, write the hunks you want as a patch and apply it to
+the index with `git apply --cached <patch>`: `git add -p` waits for keyboard
+input, which an agent's shell cannot give.
 
 Do not use `git add -A`, `git add .`, or `git commit -a` unless `git status` has already shown that the entire tree is one logical change.
 
@@ -63,7 +67,7 @@ Do not use `git add -A`, `git add .`, or `git commit -a` unless `git status` has
 |---|---|
 | "It's all part of the same feature" | The feature and the unrelated lint fix you noticed are two commits. Shared session ≠ shared change. |
 | "These changes are tiny" | Size is not the unit. One logical change is the unit. |
-| "Splitting takes too long" | `git add -p` costs ~30 seconds. Bisecting an unsplittable history costs hours. |
+| "Splitting takes too long" | Staging one hunk costs seconds. Bisecting an unsplittable history costs hours. |
 | "The tests only pass with both changes" | Then verify that — run them. If it is true, they are genuinely one change. If you assumed it, split. |
 | "I'll clean it up when I squash" | The merged history is what changelog and version tooling read. Squashing removes boundaries; it does not create them. |
 | "The user is in a hurry" | Speed is the reason to stage precisely, not the reason to skip it. |
@@ -142,7 +146,7 @@ gh pr view --json number,state -q '"\(.number) \(.state)"' 2>/dev/null
 
 1. `git status` — read the whole tree
 2. Apply the split test — one logical change per commit
-3. Stage that change only (`git add <path>` / `git add -p`), confirm with `git diff --staged`
+3. Stage that change only (`git add <path>` / `git apply --cached`), confirm with `git diff --staged`
 4. Type from effect, not from files touched — and from the repo's allowed set (`git-workflow:commit-rules`)
 5. `!` or `BREAKING CHANGE:` footer if a public contract changes (§3)
 6. Repeat from 1 for the next logical change

@@ -54,16 +54,9 @@ private var availableTabs: [LeadTab] = []
 
 Reserve `didSet` for genuinely expensive derived state or when you need to trigger side effects on change (analytics, layout invalidation).
 
-## 7.4 Document non-O(1) computed properties
+## 7.4 Non-O(1) work is a method, not a computed property
 
-If a computed property is *not* O(1), say so in its documentation. Callers assume property access is cheap.
-
-```swift
-/// The number of distinct elements in the collection.
-///
-/// - Complexity: O(*n*), where *n* is the length of the collection.
-var distinctCount: Int { ... }
-```
+Callers assume property access is cheap (§7.2). When the work is O(n) or worse, make it a method whose name says it computes something (`countDistinctElements()`), not a computed property with a complexity note.
 
 ## 7.5 Local variables declared close to first use
 
@@ -207,7 +200,7 @@ If you must integrate with third-party code that uses non-natural operators, wra
 
 ## 8.10 Trapping vs. masking arithmetic
 
-Default arithmetic (`+`, `-`, `*`, `<<`, `>>`) traps on overflow — use it. Masking operators (`&+`, `&-`, etc.) are only for modular-arithmetic domains (cryptography, hashing, big integers) and must be commented to explain why.
+Default arithmetic (`+`, `-`, `*`, `<<`, `>>`) traps on overflow — use it. Masking operators (`&+`, `&-`, etc.) are only for modular-arithmetic domains (cryptography, hashing, big integers), inside a function or property whose name makes that domain clear.
 
 ```swift
 // ✅

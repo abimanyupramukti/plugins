@@ -60,7 +60,8 @@ exact wording in the option's description or preview.
 In the marketplace repo:
 
 1. `git status` must be clean (otherwise stop and tell the user). Then
-   `git switch main && git pull --ff-only`.
+   `git fetch origin`, and branch from `origin/main` (`main` may be checked
+   out in another worktree, where `git switch main` fails).
 2. Branch: `feat/<plugin>-<topic>` (one branch per update; one PR may touch
    several plugins).
 3. Edit the skills. Keep each `SKILL.md` lean: detail goes in `references/`.

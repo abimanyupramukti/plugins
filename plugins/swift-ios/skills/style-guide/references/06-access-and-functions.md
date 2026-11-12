@@ -154,7 +154,7 @@ When capturing the calling file in a public API, use `#fileID`: it's smaller and
 
 ## 10.6 No semicolons
 
-(Repeated for emphasis from §4.4.)
+See §4.4.
 
 ## 10.7 Closure expressions
 

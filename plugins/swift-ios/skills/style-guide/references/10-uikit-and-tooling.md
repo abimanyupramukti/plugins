@@ -12,8 +12,8 @@ Use `UIButton.Configuration` plus `UIAction` over the legacy `setTitle`/`setImag
 
 ```swift
 // ✅
-let button = UIButton(configuration: .filled(), primaryAction: UIAction { _ in
-    self.handleTap()
+let button = UIButton(configuration: .filled(), primaryAction: UIAction { [weak self] _ in
+    self?.handleTap()
 })
 
 // ❌
@@ -43,7 +43,7 @@ button.setNeedsUpdateConfiguration()
 @IBOutlet weak var headerView: UIView!
 ```
 
-`@IBOutlet` is one of the two narrow places where `!` (implicitly unwrapped optional) is permitted (§6.1). Use `weak` for outlets to subviews; the parent view retains them.
+`@IBOutlet` is the one place where `!` (implicitly unwrapped optional) is permitted (§6.1). Use `weak` for outlets to subviews; the parent view retains them.
 
 ## 16.3 IBAction signature
 
@@ -59,7 +59,7 @@ Use `private` unless the action genuinely needs to be exposed.
 
 ## 17.1 SwiftLint
 
-The canonical SwiftLint configuration lives at `.swiftlint.yml` in the repo root. It enables every built-in rule that maps to a guide rule, configures severities to match the guide's intent (force operators at `error`, formatting violations at `warning`), and adds custom regex rules where built-ins fall short (project type prefix, `-> ()` in closure types, leading-underscore identifiers, abbreviation blacklist, `#filePath` outside tests, etc.).
+Use the project's SwiftLint config from `swift-ios:project-context` → Tooling Paths. When the project has none, this skill bundles a starter at `assets/.swiftlint.yml`: it enables every built-in rule that maps to a guide rule, configures severities to match the guide's intent (force operators at `error`, formatting violations at `warning`), and adds custom regex rules where built-ins fall short (project type prefix, `-> ()` in closure types, leading-underscore identifiers, abbreviation blacklist, `#filePath` outside tests, etc.).
 
 The file's trailing comment block lists every guide section that is intentionally not enforced and why.
 
@@ -69,7 +69,7 @@ Run as a build phase, or `swiftlint lint` / `swiftlint analyze` from CI.
 
 ## 17.2 swift-format
 
-The canonical swift-format configuration lives at `.swift-format` in the repo root. It pairs with `.swiftlint.yml` — swift-format owns formatting (indentation, line breaks, semicolons-as-separators, no block comments, single-line getters, synthesized initializers) and SwiftLint owns lint-style violations. Running both avoids duplicate diagnostics.
+Use the project's swift-format config from `swift-ios:project-context` → Tooling Paths; the bundled starter is `assets/.swift-format`. It pairs with the SwiftLint config — swift-format owns formatting (indentation, line breaks, semicolons-as-separators, no block comments, single-line getters, synthesized initializers) and SwiftLint owns lint-style violations. Running both avoids duplicate diagnostics.
 
 Run as a build phase via `swift-format lint --configuration .swift-format <paths>` or autofix with `swift-format format -i --configuration .swift-format <paths>`.
 

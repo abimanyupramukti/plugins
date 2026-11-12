@@ -49,7 +49,7 @@ custom_rules:
     name: "Colours come from tokens"
     regex: 'Color\(\s*(red:|\.sRGB|hex:)'
     excluded: ".*/Design/Tokens\\.swift"
-    message: "Use a Leaf… colour token"
+    message: "Use a design-system colour token"
     severity: error
 ```
 
