@@ -20,18 +20,7 @@ func numericValue(of digit: UnicodeScalar, radix: Int = 10) -> Int { ... }
 
 ## 14.2 What to document
 
-Documentation comments are the **last resort**. Before adding one, ask whether a better name, a clearer parameter label, or a simpler structure would make it unnecessary.
-
-**Add a doc comment when:**
-- A parameter's meaning is not obvious from its label alone.
-- The function has a non-obvious side effect or precondition.
-- A computed property's complexity is worse than O(1).
-- The declaration is a shared, widely-consumed API where readers won't have the implementation in front of them.
-
-**Do not add a doc comment when:**
-- The name and signature already tell the whole story.
-- The comment would merely restate the function name (`/// Fetches the user.` on `func fetchUser()`).
-- The code is internal/private — invest in better naming instead.
+New code adds no doc comments (Foundations F.3 in `../SKILL.md`): an unclear parameter gets a better label, a precondition becomes a type or a `precondition(_:)`, and non-O(1) work becomes a method (§7.4). The rest of §14 applies when you review or edit doc comments that already exist.
 
 ## 14.3 Single-sentence summary
 
