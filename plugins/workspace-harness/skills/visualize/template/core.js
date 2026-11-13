@@ -1,0 +1,114 @@
+const THEME_KEY = "plan-theme";
+const COPIED_MS = 1400;
+const ICON_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">';
+const COPY_ICON = `${ICON_OPEN}<rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M10.5 5V3a.5.5 0 0 0-.5-.5H3a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h2"/></svg>`;
+const CHECK_ICON = `${ICON_OPEN}<path d="M3 8.5l3 3 7-7"/></svg>`;
+const SUN_ICON = `${ICON_OPEN}<circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg>`;
+const MOON_ICON = `${ICON_OPEN}<path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg>`;
+
+function escapeText(text) {
+  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function copyButtonHtml(value, shownHtml, label) {
+  const name = escapeText(label ?? value);
+  const attributes = `data-copy="${escapeText(value)}" title="Copy ${name}" aria-label="Copy ${name}"`;
+  return shownHtml === undefined
+    ? `<button class="copy bare" ${attributes}>${COPY_ICON}</button>`
+    : `<button class="copy" ${attributes}><span>${shownHtml}</span>${COPY_ICON}</button>`;
+}
+
+function freshness(updatedAt, now) {
+  const at = new Date(updatedAt);
+  const minutes = Math.max(0, Math.round((now - at) / 60000));
+  const ago = minutes < 1 ? "just now" : minutes < 60 ? `${minutes} min ago` : minutes < 1440 ? `${Math.round(minutes / 60)} h ago` : `${Math.round(minutes / 1440)} d ago`;
+  const pad = (value) => String(value).padStart(2, "0");
+  const when = `${at.toLocaleString("en-US", { month: "short", day: "numeric" })}, ${pad(at.getHours())}:${pad(at.getMinutes())}`;
+  return { ago, when, stale: minutes >= 1440 };
+}
+
+function hydrateCopy(root) {
+  root.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-copy]");
+    if (!button) {
+      return;
+    }
+    event.stopPropagation();
+    navigator.clipboard?.writeText(button.dataset.copy);
+    const title = button.title;
+    button.classList.add("done");
+    button.lastElementChild.outerHTML = CHECK_ICON;
+    button.title = "Copied";
+    setTimeout(() => {
+      button.classList.remove("done");
+      button.lastElementChild.outerHTML = COPY_ICON;
+      button.title = title;
+    }, COPIED_MS);
+  });
+}
+
+function hydrateFresh(element, updatedAt) {
+  const paint = () => {
+    const { ago, when, stale } = freshness(updatedAt, Date.now());
+    element.className = `label fresh${stale ? " stale" : ""}`;
+    element.title = stale ? `Updated ${when}. Not updated for over a day, so it may be out of date.` : `Updated ${when}`;
+    element.innerHTML = `<span class="dot" style="--c: var(${stale ? "--rust" : "--green"})"></span><span class="when">Updated ${escapeText(when)} ·</span><b>${escapeText(ago)}</b>`;
+  };
+  paint();
+  setInterval(paint, 30000);
+}
+
+function rememberTheme(theme) {
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function hydrateTheme(button) {
+  const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  const current = () => document.documentElement.dataset.theme || (systemDark.matches ? "dark" : "light");
+  const paint = () => {
+    const dark = current() === "dark";
+    button.innerHTML = dark ? SUN_ICON : MOON_ICON;
+    button.title = dark ? "Switch to light" : "Switch to dark";
+  };
+  button.onclick = () => {
+    const theme = current() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    rememberTheme(theme);
+    paint();
+  };
+  systemDark.addEventListener("change", paint);
+  paint();
+}
+
+function hydrateToc(sections) {
+  const links = [...document.querySelectorAll("#toc a")];
+  const sync = () => {
+    let current = sections[0];
+    sections.forEach((section) => {
+      if (section.getBoundingClientRect().top < innerHeight * 0.3) {
+        current = section;
+      }
+    });
+    links.forEach((link) => link.classList.toggle("on", link.dataset.id === current.id));
+  };
+  addEventListener("scroll", sync, { passive: true });
+  sync();
+}
+
+function hydrateKeys(themeButton) {
+  addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || /input|textarea/i.test(event.target.tagName)) {
+      return;
+    }
+    if (event.key === "t") {
+      themeButton.click();
+    } else if (event.key === "g") {
+      scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+}
