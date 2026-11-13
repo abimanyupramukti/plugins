@@ -276,6 +276,18 @@ test("table headers render inline code, emphasis and links on the page", async (
   assert.ok(view.bands.includes('<div class="row head"><span class="label"><code>dirname …</code></span><span class="label"><strong>Job</strong></span></div>'));
 });
 
+test("every table cell wraps instead of running into its neighbour", async () => {
+  const css = await readFile(join(TEMPLATE_DIR, "components", "doc.css"), "utf8");
+  const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`), css.indexOf("}", css.indexOf(`${selector} {`)));
+  const rowCells = rule(".row > *");
+  assert.match(rowCells, /min-width: 0/);
+  assert.match(rowCells, /overflow-wrap: anywhere/);
+  for (const [, columns] of css.matchAll(/grid-template-columns: ([^;]+);/g)) {
+    const bareFraction = columns.replace(/minmax\([^()]*\)/g, "").match(/\d*\.?\d+fr/);
+    assert.equal(bareFraction, null, `"${columns}" has an fr track that grows to its content; use minmax(0, …fr)`);
+  }
+});
+
 test("an intro with code shows as its own panel under the hero, in order, with or without a win", async () => {
   const intro = "Run this first:\n\n```sh\nls\n```\n\nThen read on.\n\n## First\n\nText.\n";
   const lesson = await buildSource(`---\nkind: lesson\nid: l-7\ntitle: Code intro\nwin: do it\n---\n\n${intro}`);
