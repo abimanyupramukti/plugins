@@ -22,10 +22,12 @@ const gallery = await loadTemplateScripts<{
   setComparePosition(state: CompareState, value: unknown): CompareState;
   setCompareMode(state: CompareState, mode: string): CompareState;
   toggleCompareSide(state: CompareState): CompareState;
+  renderSegmented(label: string, action: string, segments: { value: string; label: string }[], selected: string): string;
+  segmentAfterKey(index: number, key: string, length: number): number;
   assetTile(asset: Image, caption: string, standalone: boolean): string;
   renderGallery(block: { images: Image[] }): string;
   renderDiffImages(block: { images: Image[] }): string;
-}>(["core.js", "gallery.js"], ["createCompareState", "clampPosition", "setComparePosition", "setCompareMode", "toggleCompareSide", "assetTile", "renderGallery", "renderDiffImages"]);
+}>(["core.js", "gallery.js"], ["createCompareState", "clampPosition", "setComparePosition", "setCompareMode", "toggleCompareSide", "renderSegmented", "segmentAfterKey", "assetTile", "renderGallery", "renderDiffImages"]);
 
 const IMAGES: Image[] = [
   { thumb: "data:a", original: "p.assets/a.png", type: "image", caption: "rc" },
@@ -45,6 +47,22 @@ test("the slider position stays between 0 and 100 and the toggle flips sides", (
   assert.equal(gallery.setCompareMode(state, "wipe"), state);
   assert.equal(gallery.toggleCompareSide(state).side, 1);
   assert.equal(gallery.toggleCompareSide(gallery.toggleCompareSide(state)).side, 0);
+});
+
+test("a segmented control is one radio group whose active segment is checked and the only tab stop", () => {
+  const html = gallery.renderSegmented("Mode", "mode", [{ value: "slider", label: "Slider" }, { value: "toggle", label: "<Toggle>" }], "toggle");
+  assert.ok(html.startsWith('<div class="segmented" role="radiogroup" aria-label="Mode">'));
+  assert.ok(html.includes('<button type="button" class="btn" role="radio" aria-checked="false" tabindex="-1" data-action="mode" data-value="slider">Slider</button>'));
+  assert.ok(html.includes('<button type="button" class="btn" role="radio" aria-checked="true" tabindex="0" data-action="mode" data-value="toggle">&lt;Toggle&gt;</button>'));
+  assert.equal(html.match(/aria-checked="true"/g)?.length, 1);
+});
+
+test("the arrow keys move between segments and stop at the ends, and other keys stay put", () => {
+  assert.equal(gallery.segmentAfterKey(0, "ArrowRight", 3), 1);
+  assert.equal(gallery.segmentAfterKey(2, "ArrowRight", 3), 2);
+  assert.equal(gallery.segmentAfterKey(1, "ArrowLeft", 3), 0);
+  assert.equal(gallery.segmentAfterKey(0, "ArrowLeft", 3), 0);
+  assert.equal(gallery.segmentAfterKey(1, "Enter", 3), 1);
 });
 
 test("a tile carries the thumbnail and what the viewer needs, and nothing loads the original", () => {

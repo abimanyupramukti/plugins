@@ -21,6 +21,23 @@ function toggleCompareSide(state) {
   return { ...state, side: state.side === 0 ? 1 : 0 };
 }
 
+const SEGMENT_STEPS = { ArrowLeft: -1, ArrowRight: 1 };
+
+function renderSegmented(label, action, segments, selected) {
+  const buttons = segments
+    .map((segment) => {
+      const checked = segment.value === selected;
+      return `<button type="button" class="btn" role="radio" aria-checked="${checked}" tabindex="${checked ? 0 : -1}" data-action="${action}" data-value="${escapeText(segment.value)}">${escapeText(segment.label)}</button>`;
+    })
+    .join("");
+  return `<div class="segmented" role="radiogroup" aria-label="${escapeText(label)}">${buttons}</div>`;
+}
+
+function segmentAfterKey(index, key, length) {
+  const step = SEGMENT_STEPS[key] ?? 0;
+  return Math.min(length - 1, Math.max(0, index + step));
+}
+
 function assetTile(asset, caption, standalone) {
   const attributes = `${standalone ? "data-asset " : ""}data-type="${asset.type}" data-original="${escapeText(asset.original)}" data-caption="${escapeText(caption)}"`;
   const picture = asset.thumb === null ? "" : `<img src="${asset.thumb}" alt="${escapeText(caption)}">`;
