@@ -85,12 +85,20 @@ test("prose escapes HTML and refuses unsafe link schemes", () => {
 
 test("images and links to other documents go through the resolvers", () => {
   const document = parseDocument(`${HEADER}## S\n\n![shot](a/b.png) and [Other](../other.md#top)\n`, {
-    image: (source) => `data:resolved,${source}`,
+    image: (source) => ({ thumb: `data:resolved,${source}`, original: `page.assets/${source}`, type: "gif" }),
     documentLink: (href) => `built/${href}`,
   });
   const html = (document?.bands[0]?.cells[0]?.blocks[0] as { html: string }).html;
+  assert.ok(html.includes('<button type="button" class="zoom inline" data-asset data-type="gif" data-original="page.assets/a/b.png" data-caption="shot"'));
   assert.ok(html.includes('<img src="data:resolved,a/b.png" alt="shot">'));
   assert.ok(html.includes('<a href="built/../other.md#top">Other</a>'));
+});
+
+test("a video with no poster becomes a plain play tile, and diff-images refuses videos", () => {
+  const resolvers = { image: (source: string) => ({ thumb: null, original: source, type: "video" as const }), documentLink: (href: string) => href };
+  const html = (parseDocument(`${HEADER}## S\n\n![clip](a.mp4)\n`, resolvers)?.bands[0]?.cells[0]?.blocks[0] as { html: string }).html;
+  assert.ok(html.includes('class="zoom inline plain"') && !html.includes("<img"));
+  assert.throws(() => parseDocument(`${HEADER}## S\n\n\`\`\`diff-images\n![a](a.png)\n![b](b.mp4)\n\`\`\`\n`, { ...resolvers, image: (source) => ({ thumb: null, original: source, type: source.endsWith(".mp4") ? "video" : "image" }) }), /not videos/);
 });
 
 test("a resolver failure carries the line of the text that used it", () => {

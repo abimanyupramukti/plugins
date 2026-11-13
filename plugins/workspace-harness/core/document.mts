@@ -3,6 +3,7 @@ import { SHELL_LANGUAGES, escapeHtml, highlightCode, parseLineRanges } from "./h
 import {
   DocumentError,
   type CiteSource,
+  type ImageAsset,
   type InlineContext,
   type Resolvers,
   type SourceLine,
@@ -12,7 +13,7 @@ import {
 } from "./markdown.mts";
 
 export { DocumentError } from "./markdown.mts";
-export type { CiteSource, Resolvers } from "./markdown.mts";
+export type { AssetType, CiteSource, ImageAsset, Resolvers } from "./markdown.mts";
 
 export const DOCUMENT_KINDS = ["lesson", "reference", "index", "evidence", "decision", "note"] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
@@ -34,8 +35,7 @@ export interface QuizQuestion {
   feedback: string;
 }
 
-export interface GalleryImage {
-  src: string;
+export interface GalleryImage extends ImageAsset {
   caption: string;
 }
 
@@ -125,7 +125,7 @@ interface FieldRecord {
   fields: Field[];
 }
 
-const IDENTITY_RESOLVERS: Resolvers = { image: (source) => source, documentLink: (href) => href };
+const IDENTITY_RESOLVERS: Resolvers = { image: (source) => ({ thumb: source, original: source, type: "image" }), documentLink: (href) => href };
 const FENCE = /^\s*(`{3,}|~{3,})\s*(.*)$/;
 const HEADING = /^(#{1,6})\s+(.*?)\s*$/;
 const KEY_VALUE = /^([^\s:][^:]*?)\s*:\s*(.*)$/;
@@ -578,7 +578,7 @@ function imageLines(item: Extract<Item, { kind: "fence" }>, context: ParseContex
       throw new DocumentError(`expected an image line like ![caption](path), found "${line.text.trim()}"`, line.number);
     }
     try {
-      return { src: context.resolvers.image(match[2]), caption: match[1] ?? "" };
+      return { ...context.resolvers.image(match[2]), caption: match[1] ?? "" };
     } catch (error) {
       throw new DocumentError(error instanceof Error ? error.message : String(error), line.number);
     }
@@ -594,6 +594,10 @@ function diffImagesBlock(item: Extract<Item, { kind: "fence" }>, context: ParseC
   const [before, after] = images;
   if (images.length !== 2 || !before || !after) {
     throw new DocumentError(`diff-images needs exactly two images, found ${images.length}`, item.line);
+  }
+  const video = images.find((image) => image.type === "video");
+  if (video) {
+    throw new DocumentError("diff-images compares images and GIFs, not videos", item.line);
   }
   return { type: "diff-images", images: [before, after] };
 }
@@ -742,13 +746,13 @@ function evidenceBlock(item: Extract<Item, { kind: "fence" }>, context: ParseCon
         status: status as EvidenceStatus,
         proof: proof === null ? null : renderInline(proof, context, record.line),
         output: field(record, "output")?.lines.join("\n").trim() || null,
-        image: image === null ? null : { src: resolveImage(image, context, field(record, "image")?.line ?? record.line), caption: plainText(claim) },
+        image: image === null ? null : { ...resolveImage(image, context, field(record, "image")?.line ?? record.line), caption: plainText(claim) },
       };
     }),
   };
 }
 
-function resolveImage(source: string, context: ParseContext, line: number): string {
+function resolveImage(source: string, context: ParseContext, line: number): ImageAsset {
   try {
     return context.resolvers.image(source);
   } catch (error) {

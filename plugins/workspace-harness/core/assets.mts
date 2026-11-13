@@ -1,19 +1,13 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { type DocumentKind, type Resolvers, readDocumentHeader } from "./document.mts";
+import { type DocumentKind, type ImageAsset, type Resolvers, readDocumentHeader } from "./document.mts";
+import { ASSET_TYPES, type ToolRunner, assetTypeOf, inlineOriginal, makeThumbnail, runTool } from "./thumbnails.mts";
 
-export const PAGE_SIZE_LIMIT_BYTES = 1.5 * 1024 * 1024;
+export const INLINED_LIMIT_BYTES = 1.5 * 1024 * 1024;
 
 const CONTEXT_DIR = ".context";
 const ROOT_MARKERS = [".obsidian", ".git"];
-const IMAGE_TYPES: Record<string, string> = {
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".gif": "image/gif",
-  ".webp": "image/webp",
-  ".svg": "image/svg+xml",
-};
 
 export interface PageIdentity {
   kind: DocumentKind;
@@ -41,25 +35,41 @@ export function documentPagePath(visualsDir: string, sourcePath: string, identit
   return join(visualsDir, slugify(identity.course ?? identity.kind), `${slugify(basename(sourcePath, extname(sourcePath)))}.html`);
 }
 
-export function imageDataUri(path: string): string {
-  const type = IMAGE_TYPES[extname(path).toLowerCase()];
-  if (!type) {
-    throw new Error(`Image ${path} is not one of ${Object.keys(IMAGE_TYPES).join(", ")}`);
-  }
-  if (!existsSync(path)) {
-    throw new Error(`Image not found: ${path}`);
-  }
-  return `data:${type};base64,${readFileSync(path).toString("base64")}`;
+export interface AssetReport {
+  warnings: string[];
+  inlinedBytes: number;
 }
 
-export function createResolvers(sourcePath: string, pagePath: string): Resolvers {
+export interface ResolverOptions {
+  run?: ToolRunner;
+  report?: AssetReport;
+}
+
+export function createResolvers(sourcePath: string, pagePath: string, options: ResolverOptions = {}): Resolvers {
   const sourceDirectory = dirname(sourcePath);
+  const run = options.run ?? runTool;
+  const report = options.report ?? { warnings: [], inlinedBytes: 0 };
+  const prepared = new Map<string, ImageAsset>();
   return {
     image(source) {
       if (/^[a-z][a-z0-9+.-]*:/i.test(source)) {
         throw new Error(`Image ${source} is remote; pages work offline, so use a file next to the document`);
       }
-      return imageDataUri(resolve(sourceDirectory, source));
+      const file = resolve(sourceDirectory, source);
+      const type = assetTypeOf(file);
+      if (!type) {
+        throw new Error(`Image ${file} is not one of ${Object.keys(ASSET_TYPES).join(", ")}`);
+      }
+      if (!existsSync(file)) {
+        throw new Error(`Image not found: ${file}`);
+      }
+      const asset: ImageAsset = prepared.get(file) ?? {
+        original: copyOriginal(file, pagePath),
+        thumb: thumbnailOrFallback(file, type, run, report),
+        type,
+      };
+      prepared.set(file, asset);
+      return asset;
     },
     documentLink(href) {
       const [file = "", fragment] = href.split("#");
@@ -74,12 +84,43 @@ export function createResolvers(sourcePath: string, pagePath: string): Resolvers
   };
 }
 
-export function pageSizeWarning(html: string): string | null {
-  const bytes = Buffer.byteLength(html);
-  if (bytes <= PAGE_SIZE_LIMIT_BYTES) {
+export function assetsDirOf(pagePath: string): string {
+  return join(dirname(pagePath), `${basename(pagePath, extname(pagePath))}.assets`);
+}
+
+export function copyOriginal(file: string, pagePath: string): string {
+  const hash = createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 16);
+  const target = join(assetsDirOf(pagePath), `${hash}${extname(file).toLowerCase()}`);
+  if (!existsSync(target)) {
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(file, target);
+  }
+  return relative(dirname(pagePath), target);
+}
+
+export function inlinedSizeWarning(bytes: number): string | null {
+  if (bytes <= INLINED_LIMIT_BYTES) {
     return null;
   }
-  return `The page is ${(bytes / 1024 / 1024).toFixed(1)} MB, over the ${(PAGE_SIZE_LIMIT_BYTES / 1024 / 1024).toFixed(1)} MB limit. Shrink or crop its images.`;
+  return `The page inlines ${(bytes / 1024 / 1024).toFixed(1)} MB of thumbnails, over the ${(INLINED_LIMIT_BYTES / 1024 / 1024).toFixed(1)} MB limit. Use fewer or smaller images.`;
+}
+
+function thumbnailOrFallback(file: string, type: ImageAsset["type"], run: ToolRunner, report: AssetReport): string | null {
+  try {
+    const thumb = makeThumbnail(file, type, run);
+    report.inlinedBytes += thumb.length;
+    return thumb;
+  } catch (error) {
+    const reason = (error instanceof Error ? error.message : String(error)).split("\n")[0];
+    if (type === "video") {
+      report.warnings.push(`No poster for ${file} (${reason}); the video shows a plain play tile`);
+      return null;
+    }
+    const thumb = inlineOriginal(file);
+    report.inlinedBytes += thumb.length;
+    report.warnings.push(`No thumbnail for ${file} (${reason}); inlined the original`);
+    return thumb;
+  }
 }
 
 function slugify(text: string): string {

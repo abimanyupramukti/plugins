@@ -10,8 +10,16 @@ export interface CiteSource {
   url: string;
 }
 
+export type AssetType = "image" | "gif" | "video";
+
+export interface ImageAsset {
+  thumb: string | null;
+  original: string;
+  type: AssetType;
+}
+
 export interface Resolvers {
-  image(source: string): string;
+  image(source: string): ImageAsset;
   documentLink(href: string): string;
 }
 
@@ -44,7 +52,7 @@ export function renderInline(text: string, context: InlineContext, line: number)
         return keep(`<code>${escapeHtml(code)}</code>`);
       }
       if (source !== undefined) {
-        return keep(`<img src="${escapeAttribute(context.resolvers.image(source))}" alt="${escapeAttribute(alt ?? "")}">`);
+        return keep(assetTileHtml(context.resolvers.image(source), alt ?? ""));
       }
       return keep(renderLink(label ?? "", url ?? "", cite !== undefined, context, line));
     });
@@ -106,6 +114,12 @@ export function renderProse(lines: SourceLine[], context: InlineContext): string
 
 export function plainText(markdown: string): string {
   return markdown.replace(/`([^`]+)`/g, "$1").replace(/!?\[([^\]]*)\]\([^)]*\)(\{cite\})?/g, "$1").replace(/\*\*|==|(?<![*\w])\*|\*(?![*\w])/g, "").trim();
+}
+
+function assetTileHtml(asset: ImageAsset, caption: string): string {
+  const attributes = `data-asset data-type="${asset.type}" data-original="${escapeAttribute(asset.original)}" data-caption="${escapeAttribute(caption)}"`;
+  const picture = asset.thumb === null ? "" : `<img src="${escapeAttribute(asset.thumb)}" alt="${escapeAttribute(caption)}">`;
+  return `<button type="button" class="zoom inline${asset.thumb === null ? " plain" : ""}" ${attributes} aria-label="Open ${escapeAttribute(caption || asset.type)}">${picture}</button>`;
 }
 
 export function escapeAttribute(text: string): string {

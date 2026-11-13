@@ -1,7 +1,7 @@
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { assembleDocumentTemplate } from "./assemble.mts";
-import { createResolvers, documentPagePath, findContextRoot, pageSizeWarning, visualsDirOf } from "./assets.mts";
+import { type AssetReport, createResolvers, documentPagePath, findContextRoot, inlinedSizeWarning, visualsDirOf } from "./assets.mts";
 import { ensureContextDir } from "./context-dir.mts";
 import {
   type Band,
@@ -83,7 +83,8 @@ export async function writeDocumentPage(sourcePath: string): Promise<BuiltDocume
   }
   const root = findContextRoot(sourcePath);
   const pagePath = documentPagePath(visualsDirOf(root), sourcePath, header);
-  const resolvers = createResolvers(sourcePath, pagePath);
+  const report: AssetReport = { warnings: [], inlinedBytes: 0 };
+  const resolvers = createResolvers(sourcePath, pagePath, { report });
   try {
     const parsed = parseDocument(text, resolvers);
     if (!parsed) {
@@ -94,7 +95,7 @@ export async function writeDocumentPage(sourcePath: string): Promise<BuiltDocume
     await ensureContextDir(root);
     await mkdir(dirname(pagePath), { recursive: true });
     await writeFile(pagePath, html, "utf8");
-    return { source: sourcePath, path: pagePath, warnings: [...parsed.warnings, pageSizeWarning(html)].filter((warning): warning is string => warning !== null) };
+    return { source: sourcePath, path: pagePath, warnings: [...parsed.warnings, ...report.warnings, inlinedSizeWarning(report.inlinedBytes)].filter((warning): warning is string => warning !== null) };
   } catch (error) {
     throw error instanceof DocumentError ? new Error(`${sourcePath} ${error.message}`) : error;
   }
