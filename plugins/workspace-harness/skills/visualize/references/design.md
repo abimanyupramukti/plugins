@@ -43,9 +43,10 @@ Theme follows the system until the user clicks the toggle, then is remembered (`
 | Grey | not started, blocked, `same`, rejected, unanswered |
 | Marker (yellow wash, `--marker`) | marked text: `==text==` and `mark=` lines; only ever behind text, paler than ochre |
 
-Code tokens use the blue family only: keywords blue, strings a desaturated blue, types and numbers
-bold ink, comments muted italic. Green and rust appear in code only on the added and removed lines
-of a `diff` block.
+Code tokens use Xcode's Default (Light) and Default (Dark) syntax colours (`--code-*` in `code.css`):
+keywords bold, then strings, numbers, comments, types, function calls, attributes, variables and
+JSON keys each in their own hue. These hues are code-only and carry no status meaning. Green and
+rust appear in code only on the added and removed lines of a `diff` block.
 
 ## Components
 
@@ -63,7 +64,7 @@ Every composite is built from the primitives and listed here. Nothing else ships
 | Steps proven | plan data | cell, label, tag | status colours | One stacked bar, a segment per status, sized by its count (done first, not started and blocked hatched), counts with their icons under it |
 | Needs card | plan data | cell, tag | status colours | The big number or symbol sits on the left; title and description wrap under it like a news column |
 | Decision flow | plan `flow` | cell, label | status icons | Root box, one box per outcome, a dashed box for what happens then; SVG connectors redrawn on resize; a tree at 700px or less |
-| Code | ```` ```swift title="…" mark=3-5 ```` | code, label, button | blue family; diff green and rust; marker | Coloured at build time, copy button, shell blocks wrap |
+| Code | ```` ```swift title="…" mark=3-5 ```` | code, label, button | Xcode code hues; diff green and rust; marker | Coloured at build time, copy button, shell blocks wrap |
 | Quiz | ```` ```quiz ```` | cell, row, label | green right, rust wrong pick, grey unanswered | One try, feedback, score stored per document id, last score shown, two columns that become one at 700px |
 | Gallery | ```` ```gallery ```` | cell, button | none | Click to enlarge; ← and → step and wrap; Esc closes |
 | Diff images | ```` ```diff-images ```` | cell, button, label | none | Exactly two captures; a slider and a toggle in the lightbox |

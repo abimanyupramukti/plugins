@@ -1,4 +1,6 @@
-type TokenClass = "kw" | "str" | "ty" | "num" | "com";
+export const TOKEN_CLASSES = ["kw", "str", "ty", "num", "com", "fn", "attr", "var", "key"] as const;
+
+type TokenClass = (typeof TOKEN_CLASSES)[number];
 
 interface Grammar {
   pattern: RegExp;
@@ -142,21 +144,27 @@ function classify(match: RegExpMatchArray, grammar: Grammar, source: string): To
   }
   if (str !== undefined) {
     const followedByColon = /^\s*:/.test(source.slice((match.index ?? 0) + str.length));
-    return grammar.stringsBeforeColonAreKeys && followedByColon ? "ty" : "str";
+    return grammar.stringsBeforeColonAreKeys && followedByColon ? "key" : "str";
   }
   if (attr !== undefined) {
-    return "kw";
+    return "attr";
   }
   if (num !== undefined) {
     return "num";
   }
   if (variable !== undefined) {
-    return "ty";
+    return "var";
   }
-  if (word !== undefined && grammar.keywords.has(word)) {
+  if (word === undefined) {
+    return null;
+  }
+  if (grammar.keywords.has(word)) {
     return "kw";
   }
-  return word !== undefined && grammar.capitalizedWordsAreTypes && /^[A-Z]/.test(word) ? "ty" : null;
+  if (grammar.capitalizedWordsAreTypes && /^[A-Z]/.test(word)) {
+    return "ty";
+  }
+  return source[(match.index ?? 0) + word.length] === "(" ? "fn" : null;
 }
 
 function highlightDiff(source: string): HighlightedLine[] {

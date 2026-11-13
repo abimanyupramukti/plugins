@@ -1,8 +1,22 @@
+  :root {
+    --code-plain: rgba(0, 0, 0, .85); --code-kw: #9b2393; --code-str: #c41a16; --code-num: #1c00cf; --code-com: #5d6c79;
+    --code-ty: #3900a0; --code-fn: #6c36a9; --code-attr: #815f03; --code-var: #326d74; --code-key: #0f68a0;
+  }
+  :root[data-theme="dark"] {
+    --code-plain: rgba(255, 255, 255, .85); --code-kw: #fc5fa3; --code-str: #fc6a5d; --code-num: #d0bf69; --code-com: #6c7986;
+    --code-ty: #d0a8ff; --code-fn: #a167e6; --code-attr: #bf8555; --code-var: #67b7a4; --code-key: #41a1c0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --code-plain: rgba(255, 255, 255, .85); --code-kw: #fc5fa3; --code-str: #fc6a5d; --code-num: #d0bf69; --code-com: #6c7986;
+      --code-ty: #d0a8ff; --code-fn: #a167e6; --code-attr: #bf8555; --code-var: #67b7a4; --code-key: #41a1c0;
+    }
+  }
   .code { border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--soft); min-width: 0; }
   .code > header { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 32px; padding: 0 var(--s3) 0 var(--s4);
     border-bottom: var(--bw) solid var(--line); }
   .code > header .label { text-transform: none; }
-  .code pre { margin: 0; padding: var(--s4); overflow-x: auto; font: 400 12.5px/1.65 var(--mono); color: var(--ink2); }
+  .code pre { margin: 0; padding: var(--s4); overflow-x: auto; font: 400 12.5px/1.65 var(--mono); color: var(--code-plain); }
   .code pre code { padding: 0; background: none; font: inherit; color: inherit; }
   .code pre.shell { white-space: pre-wrap; overflow-wrap: anywhere; }
   .ln { display: block; }
@@ -11,7 +25,12 @@
   .ln.add { color: var(--green); background: color-mix(in srgb, var(--green) 10%, transparent); }
   .ln.del { color: var(--rust); background: color-mix(in srgb, var(--rust) 10%, transparent); }
   .ln.hunk, .ln.meta { color: var(--muted); }
-  .tk-kw { color: var(--blue); }
-  .tk-str { color: color-mix(in srgb, var(--blue) 50%, var(--ink2)); }
-  .tk-ty, .tk-num { color: var(--ink); font-weight: 700; }
-  .tk-com { color: var(--muted); font-style: italic; }
+  .tk-kw { color: var(--code-kw); font-weight: 700; }
+  .tk-str { color: var(--code-str); }
+  .tk-ty { color: var(--code-ty); }
+  .tk-num { color: var(--code-num); }
+  .tk-com { color: var(--code-com); }
+  .tk-fn { color: var(--code-fn); }
+  .tk-attr { color: var(--code-attr); }
+  .tk-var { color: var(--code-var); }
+  .tk-key { color: var(--code-key); }
