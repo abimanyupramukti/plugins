@@ -3,6 +3,8 @@
       --bg: #fff; --panel: #fff; --ink: #000; --ink2: #333; --muted: #666;
       --line: rgba(0, 0, 0, .12); --frame: rgba(0, 0, 0, .3); --soft: rgba(0, 0, 0, .04);
       --blue: #2453c7; --green: #16794f; --rust: #c2410c; --ochre: #a16207; --plum: #86198f; --grey: #8a8a85;
+      --code-plain: rgba(0, 0, 0, .85); --code-kw: #9b2393; --code-str: #c41a16; --code-num: #1c00cf; --code-com: #5d6c79;
+      --code-ty: #3900a0; --code-fn: #6c36a9; --code-attr: #815f03; --code-var: #326d74; --code-key: #0f68a0;
       --marker: rgba(245, 197, 24, .45); --shadow: none; --grid: transparent; --dot: transparent;
     }
     body { background: #fff; color: #000; }
