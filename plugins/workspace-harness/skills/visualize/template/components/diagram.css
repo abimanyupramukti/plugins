@@ -1,0 +1,20 @@
+  .diagram { min-width: 0; max-width: 100%; overflow-x: auto; padding-bottom: var(--s2); scrollbar-width: thin; scrollbar-color: var(--muted) var(--soft);
+    --edge: color-mix(in srgb, var(--ink) 22%, transparent);
+    background:
+      linear-gradient(to right, var(--panel) 40%, transparent) left / 32px 100% no-repeat local,
+      linear-gradient(to left, var(--panel) 40%, transparent) right / 32px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, var(--edge), transparent) left / 12px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, var(--edge), transparent) right / 12px 100% no-repeat scroll,
+      var(--panel); }
+  .diagram::-webkit-scrollbar { height: 8px; }
+  .diagram::-webkit-scrollbar-track { background: var(--soft); border-radius: var(--r); }
+  .diagram::-webkit-scrollbar-thumb { background: var(--muted); border-radius: var(--r); }
+  .diagram .pele, .viewer-canvas .pele { max-width: none !important; }
+  .diagram > header { position: sticky; left: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 32px; }
+  .diagram .copy[data-expand], .diagram > svg { cursor: zoom-in; }
+  .diagram .pele, .viewer-canvas .pele { --pele-bg: var(--panel); --pele-fg: var(--ink); --pele-muted: var(--muted); --pele-line: var(--ink2);
+    --pele-surface: color-mix(in srgb, var(--ink) 5%, var(--panel)); --pele-surface-alt: color-mix(in srgb, var(--ink) 9%, var(--panel));
+    --pele-border: var(--frame); --pele-accent: var(--blue); --pele-font: var(--sans); --pele-font-mono: var(--mono); --pele-radius: var(--r); }
+  .viewer-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; }
+  .viewer-canvas { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+  .viewer-canvas .pele { display: block; }

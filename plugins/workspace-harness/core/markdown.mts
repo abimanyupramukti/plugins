@@ -1,0 +1,153 @@
+import { escapeHtml } from "./highlight.mts";
+
+export interface SourceLine {
+  text: string;
+  number: number;
+}
+
+export interface CiteSource {
+  label: string;
+  url: string;
+}
+
+export type AssetType = "image" | "gif" | "video";
+
+export interface ImageAsset {
+  thumb: string | null;
+  original: string;
+  type: AssetType;
+}
+
+export interface Resolvers {
+  image(source: string): ImageAsset;
+  documentLink(href: string): string;
+}
+
+export interface InlineContext {
+  resolvers: Resolvers;
+  sources: CiteSource[];
+}
+
+export class DocumentError extends Error {
+  readonly line: number;
+
+  constructor(message: string, line: number) {
+    super(`line ${line}: ${message}`);
+    this.line = line;
+  }
+}
+
+const URL = String.raw`((?:[^()\s]|\([^()\s]*\))+)`;
+const CODE_SPAN = String.raw`(?<!\x60)(\x60+)(?!\x60)([\s\S]+?)(?<!\x60)\1(?!\x60)`;
+const SPAN = new RegExp(String.raw`${CODE_SPAN}|!\[([^\]]*)\]\(${URL}\)|\[([^\]]+)\]\(${URL}\)(\{cite\})?`, "g");
+const CODE_SPANS = new RegExp(CODE_SPAN, "g");
+const LIST_ITEM = /^\s{0,3}([-*]|\d+[.)])\s+(.*)$/;
+const STASH_OPEN = "\u0001";
+const STASH_CLOSE = "\u0002";
+const STASH_REFERENCE = new RegExp(`${STASH_OPEN}(\\d+)${STASH_CLOSE}`, "g");
+
+export function renderInline(text: string, context: InlineContext, line: number): string {
+  const stash: string[] = [];
+  const keep = (html: string) => `${STASH_OPEN}${stash.push(html) - 1}${STASH_CLOSE}`;
+  try {
+    const stashed = text.replace(SPAN, (_match, run?: string, code?: string, alt?: string, source?: string, label?: string, url?: string, cite?: string) => {
+      if (code !== undefined) {
+        return keep(`<code>${escapeHtml(codeContent(run ?? "", code))}</code>`);
+      }
+      if (source !== undefined) {
+        return keep(assetTileHtml(context.resolvers.image(source), alt ?? ""));
+      }
+      return keep(renderLink(label ?? "", url ?? "", cite !== undefined, context, line));
+    });
+    const emphasised = escapeHtml(stashed)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(?<![*\w])\*(?![\s*])(.+?)(?<![\s*])\*(?![*\w])/g, "<em>$1</em>")
+      .replace(/==(.+?)==/g, "<mark>$1</mark>");
+    return emphasised.replace(STASH_REFERENCE, (_match, index: string) => stash[Number(index)] ?? "");
+  } catch (error) {
+    throw error instanceof DocumentError ? error : new DocumentError(error instanceof Error ? error.message : String(error), line);
+  }
+}
+
+export function renderProse(lines: SourceLine[], context: InlineContext): string {
+  const html: string[] = [];
+  let paragraph: SourceLine[] = [];
+  let list: { ordered: boolean; items: SourceLine[][] } | null = null;
+
+  const flushParagraph = () => {
+    if (paragraph.length > 0) {
+      html.push(`<p>${inline(paragraph)}</p>`);
+      paragraph = [];
+    }
+  };
+  const flushList = () => {
+    if (list) {
+      const tag = list.ordered ? "ol" : "ul";
+      html.push(`<${tag}>${list.items.map((item) => `<li>${inline(item)}</li>`).join("")}</${tag}>`);
+      list = null;
+    }
+  };
+  const inline = (parts: SourceLine[]) => renderInline(parts.map((part) => part.text.trim()).join(" "), context, parts[0]?.number ?? 0);
+
+  for (const line of lines) {
+    if (line.text.trim() === "") {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+    const item = LIST_ITEM.exec(line.text);
+    if (item?.[1]) {
+      flushParagraph();
+      const ordered = /\d/.test(item[1]);
+      if (list && list.ordered !== ordered) {
+        flushList();
+      }
+      list ??= { ordered, items: [] };
+      list.items.push([{ text: item[2] ?? "", number: line.number }]);
+    } else if (list) {
+      list.items.at(-1)?.push(line);
+    } else {
+      paragraph.push(line);
+    }
+  }
+  flushParagraph();
+  flushList();
+  return html.join("");
+}
+
+export function plainText(markdown: string): string {
+  const code: string[] = [];
+  const stashed = markdown.replace(CODE_SPANS, (_match, run: string, content: string) => `${STASH_OPEN}${code.push(codeContent(run, content)) - 1}${STASH_CLOSE}`);
+  const stripped = stashed.replace(/!?\[([^\]]*)\]\([^)]*\)(\{cite\})?/g, "$1").replace(/\*\*|==|(?<![*\w])\*|\*(?![*\w])/g, "");
+  return stripped.replace(STASH_REFERENCE, (_match, index: string) => code[Number(index)] ?? "").trim();
+}
+
+function codeContent(run: string, content: string): string {
+  const padded = run.length > 1 && content.startsWith(" ") && content.endsWith(" ") && content.trim() !== "";
+  return padded ? content.slice(1, -1) : content;
+}
+
+function assetTileHtml(asset: ImageAsset, caption: string): string {
+  const attributes = `data-asset data-type="${asset.type}" data-original="${escapeAttribute(asset.original)}" data-caption="${escapeAttribute(caption)}"`;
+  const picture = asset.thumb === null ? "" : `<img src="${escapeAttribute(asset.thumb)}" alt="${escapeAttribute(caption)}">`;
+  return `<button type="button" class="zoom inline${asset.thumb === null ? " plain" : ""}" ${attributes} aria-label="Open ${escapeAttribute(caption || asset.type)}">${picture}</button>`;
+}
+
+export function escapeAttribute(text: string): string {
+  return escapeHtml(text).replace(/"/g, "&quot;");
+}
+
+function renderLink(label: string, url: string, cite: boolean, context: InlineContext, line: number): string {
+  const absolute = /^[a-z][a-z0-9+.-]*:/i.test(url);
+  if ((absolute && !/^(https?|mailto):/i.test(url)) || url.startsWith("//")) {
+    throw new DocumentError(`link "${url}" is not http, https or mailto`, line);
+  }
+  const href = !absolute && /\.md(#.*)?$/i.test(url) ? context.resolvers.documentLink(url) : url;
+  const external = /^https?:/i.test(url);
+  const attributes = `href="${escapeAttribute(href.replace(/"/g, "%22"))}"${external ? ' target="_blank" rel="noopener"' : ""}`;
+  if (cite) {
+    context.sources.push({ label, url });
+    return `<a class="cite" ${attributes}>[${escapeHtml(label)}]</a>`;
+  }
+  return `<a ${attributes}>${renderInline(label, context, line)}</a>`;
+}

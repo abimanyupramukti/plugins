@@ -1,0 +1,46 @@
+  <section class="band hero" id="top" data-name="Overview">
+    <div class="cells" style="--n:2; margin-top: calc(-1 * var(--s6)); border-top: 0">
+      <div class="cell"><div class="body" style="padding-top: var(--s6); padding-bottom: var(--s6)">
+        <div class="kicker" id="kicker"></div>
+        <h1 id="title"></h1>
+        <p class="lede" id="outcome"></p>
+        <div class="meta" id="meta"></div>
+      </div></div>
+      <div class="cell" id="prog"></div>
+    </div>
+  </section>
+
+  <section class="band" id="needs" data-name="Needs you"><div class="sh"><span class="n"></span><h2>Needs you</h2><span class="label" id="needCount"></span></div>
+    <div class="cells" id="needGrid"></div></section>
+
+  <section class="band" id="steps" data-name="Steps"><div class="sh"><span class="n"></span><h2>Steps</h2><span class="label">Click a row. Done means proven, not claimed.</span></div>
+    <div class="cells"><div class="cell"><div class="body flush items steps" id="stepRows"></div></div></div></section>
+
+  <section class="band" id="more" data-name="Questions"><div class="sh"><span class="n"></span><h2>Questions and changes</h2></div>
+    <div class="cells" id="moreGrid">
+      <div class="cell" id="qCell"><header><h3>Open questions</h3><span class="label" id="qCount"></span></header><div class="body flush items qs" id="qRows"></div></div>
+      <div class="cell" id="cCell"><header><h3>What changes for you</h3><span class="label" id="cCount"></span></header><div class="body flush chg" id="cRows"></div></div>
+    </div></section>
+
+  <section class="band" id="flow" data-name="Decision"><div class="sh"><span class="n"></span><h2 id="flowTitle"></h2></div>
+    <div class="cells"><div class="cell"><div class="body"><div class="flow" id="flowBody"></div></div></div></div></section>
+
+  <section class="band" id="activity" data-name="Activity"><div class="sh"><span class="n"></span><h2>Activity</h2></div>
+    <div class="cells"><div class="cell"><div class="body flush log" id="log"></div></div></div></section>
+
+  <section class="band" id="source" data-name="Plan text"><div class="sh"><span class="n"></span><h2>Plan text</h2><span class="label">No numbered steps found, so the plan is shown as written</span></div>
+    <div class="cells"><div class="cell"><div class="body"><pre class="raw" id="raw"></pre></div></div></div></section>
+</main>
+<aside class="help">
+  <div><span class="label">Helper</span></div>
+  <div class="wait"><span class="k"><span class="label">Waiting on you</span><span class="label" id="hWaitN"></span></span><div id="hWait"></div></div>
+  <div><span class="label">Plan file</span><span id="hFile"></span>
+    <span class="label" id="hBranchK">Branch</span><span id="hBranch"></span>
+    <span class="k" id="hTypeK"><span class="label">Type</span><span id="hType"></span></span>
+    <span class="k" id="hBoardK"><span class="label">Tracked in</span><span id="hBoard"></span></span></div>
+  <div><span class="label">Legend</span><div class="legend" id="hLegend"></div></div>
+  <div class="grow"></div>
+  <div><span class="label">Keys</span><div class="keys">
+    <span><span class="kbd">T</span></span><span class="muted">Light / dark</span>
+    <span><span class="kbd">G</span></span><span class="muted">Back to top</span></div></div>
+</aside>

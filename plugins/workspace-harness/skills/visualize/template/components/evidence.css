@@ -1,0 +1,12 @@
+  .ev .body-text { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+  .ev.row { grid-template-columns: 16px minmax(0, 1fr) auto; }
+  .ev .out { margin: 0; padding: var(--s3); overflow-x: auto; border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--soft);
+    font: 400 12px/1.6 var(--mono); color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ev .state { color: var(--c); }
+
+  .opts .row { grid-template-columns: 80px minmax(0, 1fr); }
+  .opts .row .body-text { display: flex; flex-direction: column; gap: var(--s1); }
+  .opts .row.chosen { box-shadow: inset 2px 0 0 var(--green); }
+  .opts .row.rejected { color: var(--muted); }
+  .opts .row .t { font: var(--t-strong); }
+  @media (max-width: 700px) { .opts .row { grid-template-columns: minmax(0, 1fr); } }

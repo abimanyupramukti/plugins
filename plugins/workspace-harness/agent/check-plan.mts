@@ -1,11 +1,8 @@
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { type CheckReport, activePlan, claimWording, recordFingerprint, runChecks, workFingerprint } from "../core/checks.mts";
 import { isReadOnlyCommand } from "../core/safe-command.mts";
 import { readProgress, readTracker, progressPath, writePlanPage } from "../core/visualize.mts";
 import { hookCwd, readHookInput, runHook } from "./hook-io.mts";
 
-const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template.html");
 const CHECK_BUDGET_MS = 480_000;
 
 await runHook("check-plan", async () => {
@@ -21,7 +18,7 @@ await runHook("check-plan", async () => {
   }
   const report = await runChecks(cwd, plan, { budgetMs: CHECK_BUDGET_MS, allow: isReadOnlyCommand });
   await recordFingerprint(plan, fingerprint);
-  await writePlanPage(cwd, plan, TEMPLATE);
+  await writePlanPage(cwd, plan);
 
   const reason = blockReason(report, await readTracker(cwd));
   if (reason && input.stop_hook_active !== true) {

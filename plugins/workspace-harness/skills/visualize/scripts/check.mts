@@ -1,9 +1,7 @@
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { activePlan, claimWording, recordFingerprint, runChecks, workFingerprint } from "../../../core/checks.mts";
 import { writePlanPage } from "../../../core/visualize.mts";
 
-const template = join(dirname(fileURLToPath(import.meta.url)), "..", "template.html");
 const cwd = process.cwd();
 const plan = process.argv[2] ? resolve(cwd, process.argv[2]) : await activePlan(cwd);
 
@@ -27,4 +25,4 @@ if (report.outcomes.length === 0) {
 for (const file of report.drift) {
   console.log(`drift ${file}`);
 }
-console.log(await writePlanPage(cwd, plan, template));
+console.log(await writePlanPage(cwd, plan));

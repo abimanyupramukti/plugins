@@ -1,12 +1,9 @@
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { applyProgress, buildPlanPage, parsePlan, progressPath, readProgress, renderPage, writePlanPage } from "../core/visualize.mts";
-
-const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template.html");
 
 const PLAN = `<!-- approved 2026-10-15T14:02:00.000Z by session abc -->
 
@@ -97,7 +94,7 @@ test("writes a page from the plan and its progress", async () => {
   assert.equal(page.steps[0]?.status, "fail");
   assert.equal(page.text, null);
 
-  const out = await writePlanPage(cwd, planPath, TEMPLATE);
+  const out = await writePlanPage(cwd, planPath);
   assert.equal(out, join(cwd, ".context", "visuals", "2026-10-15-automerge.html"));
   const html = await readFile(out, "utf8");
   assert.ok(!html.includes("__PLAN_DATA__"));

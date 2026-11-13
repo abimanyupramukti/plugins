@@ -3,16 +3,21 @@ name: visualize
 description: >-
   Use when the user asks to see, visualize or review a plan as a page — "/visualize", "show me
   the plan", "visualize the automerge plan", "what's left on this plan?" — or after updating a
-  plan's progress, to check a plan's steps, or to sync a plan with its Linear or Jira board. Turns
-  a plan in .context/plans/ into one HTML page with its outcome, what needs the user, steps with
-  proof, open questions, what changes for the user and activity.
+  plan's progress, to check a plan's steps, or to sync a plan with its Linear or Jira board. Also
+  use it to turn a markdown document into the same page: a lesson, a reference sheet, a course map,
+  PR evidence with screenshots, a decision record, a research or handoff note — "visualize this
+  document", "make a lesson page", "show the PR evidence". A plan in .context/plans/ becomes one
+  HTML page with its outcome, what needs the user, steps with proof, open questions, what changes
+  for the user and activity; a document becomes one page with its sections, code, quizzes, images
+  and diagrams.
 ---
 
-# Visualize a plan
+# Visualize a plan or a document
 
-One page per plan, always in the same look. You fill data; the template does the rest. Never write
-HTML or CSS for the page and never edit `template.html` for one plan. The design rules are in
-`references/design.md`.
+One page per plan or document, always in the same look. You fill data; the template does the rest.
+Never write HTML or CSS for the page and never edit the files in `template/` for one page. The
+design rules are in `references/design.md`. A plan follows sections 1 to 5. Any other document
+follows section 6.
 
 ## 1. Build the page
 
@@ -20,7 +25,8 @@ HTML or CSS for the page and never edit `template.html` for one plan. The design
 node "<this skill's directory>/scripts/visualize.mts" [plan file]
 ```
 
-Run it from the project root. Without a file it takes the tracked plan (the one whose
+Run it from the project root. A file with `kind:` in its frontmatter is a document (section 6);
+any other file is a plan. Without a file it takes the tracked plan (the one whose
 `.progress.json` changed last), else the newest plan in `.context/plans/`. It
 prints the path of the page, `.context/visuals/<plan name>.html`. Open it for the user
 (`open <path>` on macOS) and say in one line what needs them, if anything.
@@ -111,3 +117,43 @@ Progress lives next to the plan, never in it: `<plan name>.progress.json`.
 
 If `.context/tracking.json` says `linear` or `jira`, mirror progress to the board as described in
 `references/tracking.md`. With no file, or `local`, the progress file is the only record.
+
+## 6. Documents
+
+A markdown file with `kind:` in its frontmatter becomes a page in the same look. Write the file
+from `references/documents.md`, which gives the frontmatter and every block with an example. You
+write markdown and `key: value` blocks only; the template draws code colours, quizzes, image
+viewers, comparison sliders and diagrams.
+
+| Kind | Use it for |
+|---|---|
+| `lesson` | One lesson: win, ideas, code, a try-it exercise and a quiz |
+| `reference` | A quick-lookup sheet that compresses lessons; prints well |
+| `index` | A course map, built from the frontmatter of the lessons and reference sheets next to it |
+| `evidence` | PR evidence: claims with proof, screenshots, rc vs tip comparisons |
+| `decision` | A decision record: options with reasons, one chosen |
+| `note` | Research or handoff notes with sources and files |
+
+```bash
+node "<this skill's directory>/scripts/visualize.mts" <document.md>
+node "<this skill's directory>/scripts/visualize.mts" --all <folder>
+```
+
+- The page goes to the nearest `.context/visuals/` above the file, created when missing. Without
+  a `.context/` above it, the nearest folder holding `.obsidian/` or `.git` gets one. Documents
+  land in `visuals/<course or kind>/<name>.html`. `--all` builds every document under a folder
+  and lists the ones that fail.
+- A bad block stops the build and names its line. Fix the markdown and build again; never patch
+  the page.
+- Warnings do not stop the build: quiz options with different word counts hint at the answer,
+  and inlined thumbnails over 1.5 MB mean fewer or smaller images. A missing thumbnail tool
+  (not macOS) falls back to inlining the original, with a warning.
+- Pages inline thumbnails; the originals sit in `<name>.assets/` next to each page. Links to other
+  `.md` documents point at their built pages, so the `visuals/` folder keeps working when it
+  moves with its `.assets` folders. Pages are regenerable: rebuild with `--all`.
+- Open the page for the user (`open <path>` on macOS) and say what is in it in one line.
+
+**When the format has a gap.** If a document needs something no block can express, don't write
+HTML, CSS or a template change for that page. Use the closest block so the page still builds, and
+tell the user "needs a <name> composite", with the content it affected and where. Adding the
+composite is a separate plugin change the user approves, following `references/extending.md`.
