@@ -1,7 +1,8 @@
 # Design rules for visual pages
 
-Every page uses the look in `template.html`. Change the template, never one page. Agents fill data;
-they never write CSS or HTML for a page.
+Every page uses the look in `template/` (`core.html` for the shell, `plan.html` and `plan.js` for
+plans, `doc.html`, `doc.js` and `components/*.css` for documents). Change the template, never one
+page. Agents fill data; they never write CSS or HTML for a page.
 
 ## Look
 
@@ -39,26 +40,49 @@ Theme follows the system until the user clicks the toggle, then is remembered (`
 | Ochre | waiting for the user, `watch`, `Suggestion` |
 | Plum | drift (a file no step lists), assumed |
 | Blue | questions, section numbers |
-| Grey | not started, blocked, `same` |
+| Grey | not started, blocked, `same`, rejected, unanswered |
+| Marker (yellow wash, `--marker`) | marked text: `==text==` and `mark=` lines; only ever behind text, paler than ochre |
+
+Code tokens use the blue family only: keywords blue, strings a desaturated blue, types and numbers
+bold ink, comments muted italic. Green and rust appear in code only on the added and removed lines
+of a `diff` block.
 
 ## Components
 
-Only these six: **label**, **tag** (outlined, uppercase), **button**, **code**, **cell** (a panel
+Six primitives: **label**, **tag** (outlined, uppercase), **button**, **code**, **cell** (a panel
 with optional header, body and footer), **row** (one line in a list). Status icons: filled circle
 with a check (done) or cross (failed), a quarter-filled ring (waiting for you), a ring (not
 started), a dashed ring (blocked).
 
-Composites built from these:
+Every composite is built from the primitives and listed here. Nothing else ships.
 
-- **Steps proven:** one stacked bar with a segment per status, sized by its count (done first,
-  not started and blocked hatched), and the counts with their icons listed under it. Lengths
-  always come from counts, never from made-up percentages.
-- **Needs card:** the big number or symbol sits on the left, and the title and description start
-  beside it and wrap under it when they are longer, like a news column.
-- **Decision flow:** a root box, one box per outcome and a dashed box for what happens then. Boxes
-  wrap their text. Connectors are drawn in SVG after layout and redrawn when the flow resizes:
-  curves from the root to each outcome, arrows from each outcome to its result. At 700px or less
-  it becomes a tree hanging from the root.
+### Composites
+
+| Composite | Block syntax | Primitives | Colour use | Behaviour |
+|---|---|---|---|---|
+| Steps proven | plan data | cell, label, tag | status colours | One stacked bar, a segment per status, sized by its count (done first, not started and blocked hatched), counts with their icons under it |
+| Needs card | plan data | cell, tag | status colours | The big number or symbol sits on the left; title and description wrap under it like a news column |
+| Decision flow | plan `flow` | cell, label | status icons | Root box, one box per outcome, a dashed box for what happens then; SVG connectors redrawn on resize; a tree at 700px or less |
+| Code | ```` ```swift title="…" mark=3-5 ```` | code, label, button | blue family; diff green and rust; marker | Coloured at build time, copy button, shell blocks wrap |
+| Quiz | ```` ```quiz ```` | cell, row, label | green right, rust wrong pick, grey unanswered | One try, feedback, score stored per document id, last score shown, two columns that become one at 700px |
+| Gallery | ```` ```gallery ```` | cell, button | none | Click to enlarge; ← and → step and wrap; Esc closes |
+| Diff images | ```` ```diff-images ```` | cell, button, label | none | Exactly two captures; a slider and a toggle in the lightbox |
+| Callout | ```` ```callout note ```` | cell, tag | grey note, ochre warn, green win | Dashed box with the variant's tag |
+| Steps | ```` ````steps ```` | row, code | predict step in ochre | Numbered try-it list; the first step may start with `predict:` |
+| Predict | ```` ```predict ```` | cell, button, label | blue | Hides the answer until clicked |
+| Terms and compare | ```` ```terms ````, ```` ```compare ```` | row, label | `yes` green, `no` grey | Pipe tables; compare cells can start with `yes:` or `no:` |
+| Cite and sources | `[Label](url){cite}`, ```` ```sources ```` | label | blue | Small `[Label]` links, collected into a Sources list |
+| Next | ```` ```next ```` | row, label | none | Read next, Keep, Then, Stuck rows |
+| Options | ```` ```options ```` | row, tag | chosen green, rejected grey | Decision options with their reasons |
+| Evidence | ```` ```evidence ```` | row, code, label | status colours | Claim, proof (text, output or image), status icon |
+| Diagram | ```` ```mermaid ```` | none | tokens only | Rendered to SVG at build time; light and dark follow the page |
+| Print | none | none | light tokens | No rails or grid, page breaks between sections |
+
+### Adding a composite
+
+A new composite needs, before it ships: its block syntax (a row in `references/documents.md`),
+the primitives it uses, its colour use taken from the meaning table, its behaviour, and a test
+that builds a page with it. No per-page CSS: its styles live in `template/components/`.
 
 ## Behaviour
 

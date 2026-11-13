@@ -1,0 +1,366 @@
+# Document format
+
+Write a markdown file, build it with `scripts/visualize.mts`, and the page appears in the same look
+as a plan. You never write HTML or CSS. Every piece below is markdown or a fenced block with
+`key: value` lines. A bad block stops the build and names its line.
+
+## File layout
+
+````markdown
+---
+kind: lesson
+id: app-intents-0001
+title: Intents and App Shortcuts
+---
+
+One or more intro paragraphs: they become the page's lede.
+
+## A section | optional label on the right
+
+### A cell | optional label {beside}
+
+Prose and blocks go here.
+````
+
+- `## ` starts a section (a band with a number and a left-list entry).
+- `### ` starts a cell, a panel with a header, inside the section. Text before the first `###`
+  sits in a cell without a header. `{beside}` at the end puts the cell beside the cell before it
+  (two cells share a row, 5 : 7); it stacks at 1100px or less.
+- Everything after ` | ` in a heading is a label shown on the right of that heading.
+- `# ` headings are ignored: the title comes from the frontmatter. Deeper headings are an error.
+- `<!-- comments -->` are dropped.
+
+## Frontmatter
+
+| Field | Used by | Meaning |
+|---|---|---|
+| `kind` | all | `lesson`, `reference`, `index`, `evidence`, `decision` or `note`. Without it the file is a plan |
+| `id` | all | Stable name; a quiz score is stored under it, so never change it |
+| `title` | all | The page title |
+| `course` | all | Groups pages: the output folder, the crumb and the course map |
+| `number`, `minutes` | lesson | Lesson number and minutes |
+| `status` | lesson, reference | `ready` (default) or `planned`; planned rows show but do not link |
+| `win` | lesson | The win, shown as "Your win: …" |
+| `ideas` | lesson | List of the new ideas |
+| `example` | lesson | An example file path, shown and copyable in the helper |
+| `links` | lesson, reference, decision, note | List of markdown links: `"[Course map](index.md)"`. Links to `.md` files point at their built pages |
+| `mission` | index | One sentence for the course |
+| `pr`, `branch`, `verdict`, `build`, `devices` | evidence | PR URL, branch, `pass`, `fail` or `mixed`, build or version, list of devices |
+| `status`, `date` | decision | `proposed`, `accepted`, `rejected` or `superseded`; the date |
+| `date`, `source`, `files` | note | Date, where it came from, list of file paths |
+
+Lists are `key:` followed by `- item` lines, or `[a, b]`.
+
+## Inline text
+
+| Write | Get |
+|---|---|
+| `**bold**`, `*term*` | bold; a term shown in bold ink |
+| `` `code` `` | inline code |
+| `==marked==` | yellow marker behind the text |
+| `[text](https://…)` | link in a new tab |
+| `[Label](https://…){cite}` | a small `[Label]` source link; collected by ```` ```sources ```` |
+| `[Course map](index.md)` | link to another document's built page |
+| `![caption](shot.png)` | image, inlined into the page |
+
+HTML in the text is escaped, not rendered. Images must be files next to the document, never URLs.
+Lists use `- ` or `1. `.
+
+## Blocks
+
+### Code
+
+````markdown
+```swift title="OpenShortlistsIntent.swift" mark=2-3
+struct OpenShortlistsIntent: AppIntent {
+    static let title: LocalizedStringResource = "Open Shortlists"
+}
+```
+````
+
+Coloured languages: `swift`, `sh`, `bash`, `zsh`, `json`, `ts`, `js`, `diff`. Others stay plain.
+`title="…"` and `mark=3-5,8` (lines to highlight) go on the first line; both are optional. Every
+block has a copy button. Shell blocks wrap their lines.
+
+### Quiz
+
+One quiz per document. Questions are separated by `---`. Each has `question`, options `a:` to
+`d:` (two or more), `answer` (the letter) and `feedback`. Keep the options the same length: the
+build warns when their word counts differ.
+
+````markdown
+```quiz
+question: How does Siri know `OpenShortlistsIntent` exists **before 99 has ever been opened**?
+a: The app registers it on launch
+b: Siri downloads it from App Store
+c: The compiler writes it into metadata
+d: The user adds it in Shortcuts
+answer: c
+feedback: The compiler writes a description of every intent while building.
+---
+question: Besides `title`, which is the **only method** an `AppIntent` must implement?
+a: `perform()`
+b: `resolve()`
+c: `handle()`
+d: `confirm()`
+answer: a
+feedback: `perform()` does the action and returns a result.
+```
+````
+
+### Steps and predict
+
+Use four backticks around `steps` when a step holds a code block. A step starts with `- `; start
+the first one with `predict:` for the "predict first" step. Indent what belongs to a step by two
+spaces. `predict` hides its answer until the reader clicks.
+
+`````markdown
+````steps
+- predict: **Predict first:** does it fail when you compile or only when Siri runs it?
+- Typecheck the file:
+
+  ```sh
+  xcrun swiftc -typecheck 0001-open-shortlists.swift
+  ```
+- Check your prediction.
+````
+
+```predict
+question: What does the compiler say about the missing title?
+answer: The type does not conform to `AppIntent`.
+```
+`````
+
+### Callout
+
+Variants: `note` (grey), `warn` (ochre) and `win` (green). The body is markdown and may hold code
+blocks (use four backticks around it then).
+
+````markdown
+```callout note
+`openAppWhenRun = true` brings the app to the foreground first.
+```
+````
+
+### Terms and compare
+
+Pipe tables. The first row is the header. `terms` has exactly two columns. In `compare`, a cell can
+start with `yes:` (green) or `no:` (grey); the first column names the row.
+
+````markdown
+```terms
+| Member | Job |
+| `static let title` | The name people see |
+| `func perform()` | Does the action |
+```
+
+```compare
+| | Intent only | Intent + App Shortcut |
+| Siri phrase | no: None | yes: Works after install |
+| Set up by | The user | yes: You, in code |
+```
+````
+
+### Next
+
+One `Label: text` row per line. The labels are yours (Read next, Keep, Then, Stuck?).
+
+````markdown
+```next
+Read next: [Creating your first app intent](https://developer.apple.com/documentation/appintents/creating-your-first-app-intent)
+Keep: [Anatomy of an intent](reference-anatomy.md)
+Stuck?: Ask your teacher (Claude).
+```
+````
+
+### Sources
+
+Lists every `{cite}` link in the document once, wherever you put the block.
+
+````markdown
+```sources
+```
+````
+
+### Gallery and diff-images
+
+One `![caption](file)` line per image. Click an image to enlarge it; ← and → step, Esc closes.
+`diff-images` takes exactly two images, usually the release candidate and the tip, and offers a
+slider and a toggle between them.
+
+````markdown
+```gallery
+![Dark theme at 390px](shots/dark-390.png)
+![Light theme at 1440px](shots/light-1440.png)
+```
+
+```diff-images
+![rc](shots/rc.png)
+![tip](shots/tip.png)
+```
+````
+
+### Evidence
+
+One record per claim, separated by `---`. `status` is `done` (shown as proven), `fail`, `ask`,
+`todo` or `blocked`. A record can add `proof` (a sentence), `output` (preformatted lines, indent
+the continuation) and `image` (a file).
+
+````markdown
+```evidence
+claim: Long text wraps under the number
+status: done
+proof: Checked at 1440px and 390px.
+image: shots/wrap-390.png
+---
+claim: The unit tests pass
+status: done
+output: 12 passing
+  0 failing
+---
+claim: Dark theme keeps the contrast
+status: fail
+proof: The number is too faint.
+```
+````
+
+### Options
+
+One record per option, separated by `---`. `status` is `chosen` (green), `rejected` (grey) or
+`open`; `reason` is required.
+
+````markdown
+```options
+option: Vendor Pele 1.13.0
+status: chosen
+reason: Renders in plain Node and follows our colours.
+---
+option: Load Mermaid from a CDN
+status: rejected
+reason: Pages must work offline.
+```
+````
+
+### Mermaid
+
+````markdown
+```mermaid
+flowchart LR
+  Source[Intent struct] --> Compiler[Compiler]
+  Compiler --> Bundle[Description in the app bundle]
+```
+````
+
+Drawn at build time as SVG in the page's colours. A syntax error stops the build at the line of
+the diagram that failed.
+
+## Kinds
+
+Each kind has its own hero and helper rail. The blocks listed are the usual ones, not a limit.
+
+| Kind | Hero shows | Helper rail shows | Usual blocks |
+|---|---|---|---|
+| `lesson` | Lesson number, minutes, the win, counts of ideas, steps and questions | Course links, example file, quiz colours | callout, code, terms, compare, steps, predict, quiz, next, mermaid |
+| `reference` | Title and what it covers (the intro), counts | Lessons it serves | terms, code, compare, callout |
+| `index` | Course, mission, lesson counts | Progress and last scores, read in the browser | none: the course map is built from the folder |
+| `evidence` | PR, branch, verdict, claim counts | Build and devices | evidence, gallery, diff-images, code |
+| `decision` | Status, date, the chosen option | Options count, links | options, compare, callout |
+| `note` | Date, source, counts | Sources and files | callout, code, sources, steps |
+
+An `index` is built from the frontmatter of the `lesson` and `reference` documents under its
+folder: number, title, `status`, minutes and, in the browser, the last quiz score. Write only the
+frontmatter and any intro sections; the course map is added first.
+
+Every page also shows and copies the path of its source file.
+
+### A minimal page of each kind
+
+````markdown
+---
+kind: reference
+id: app-intents-anatomy
+title: Anatomy of an intent
+course: App Intents
+links:
+  - "[Lesson 0001](lesson-0001.md)"
+---
+
+The members, the shortcut and the rules on one printable page.
+
+## The members
+
+```terms
+| Member | Job |
+| `static let title` | The name people see |
+```
+````
+
+````markdown
+---
+kind: evidence
+id: pr-42-wrap
+title: Needs card wraps around its number
+pr: https://github.com/example/plugins/pull/42
+branch: feat/needs-card-wrap
+verdict: pass
+devices: [Chrome 140, Safari 26]
+---
+
+## Claims
+
+```evidence
+claim: Long text wraps under the number
+status: done
+```
+
+## rc vs tip
+
+```diff-images
+![rc](rc.png)
+![tip](tip.png)
+```
+````
+
+````markdown
+---
+kind: decision
+id: decision-pele
+title: Render diagrams with Pele
+status: accepted
+date: 2026-11-13
+---
+
+## Options
+
+```options
+option: Vendor Pele
+status: chosen
+reason: Works offline.
+---
+option: Use a CDN
+status: rejected
+reason: Needs the network.
+```
+````
+
+````markdown
+---
+kind: note
+id: note-why-pele
+title: Why Pele
+date: 2026-11-13
+source: Obsidian 1.15 changelog
+files: [plugins/workspace-harness/core/diagram.mts]
+---
+
+## Findings
+
+Pele renders ==Mermaid to SVG== without a DOM.[Pele](https://pele.run){cite}
+````
+
+## Where the page goes
+
+Next to the nearest `.context/` above the source: `.context/visuals/<course or kind>/<name>.html`.
+Without a `.context/` above it, the first folder above holding `.obsidian/` or `.git` gets one.
+Images are inlined and links to other documents are relative, so the whole `visuals/` folder can
+move. Pages can be deleted and rebuilt: `visualize.mts --all <folder>`.
