@@ -155,9 +155,8 @@ test("sips shrinks only what is over 640px and keeps alpha as PNG", async () => 
     const calls: string[][] = [];
     makeThumbnail(join(root, "shot.png"), "image", (_command, args) => {
       calls.push(args);
-      const target = args[args.indexOf("--out") + 1];
-      if (target) {
-        writeFileSync(target, "x");
+      if (args.includes("--out")) {
+        writeFileSync(args[args.indexOf("--out") + 1] ?? "", "x");
       }
       return info;
     });
