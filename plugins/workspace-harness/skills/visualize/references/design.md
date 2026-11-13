@@ -21,7 +21,7 @@ they never write CSS or HTML for a page.
 | Group | Values |
 |---|---|
 | Spacing | 4, 8, 12, 16, 20, 32, 48 (`--s1`…`--s7`) |
-| Shape | one radius 2px, 1px borders, rows 44px, controls 28px, diagram nodes 36px |
+| Shape | one radius 2px, 1px borders, rows 44px, controls 28px, diagram nodes at least 36px |
 | Type | Mona Sans (condensed, uppercase for headings and big numbers), Martian Mono (uppercase labels, code) |
 | Sizes | label 10.5, small 13, body 15, card title 15, section 22, big number 44, page title 56 (40 when long) |
 | Dark | bg `#0a0a0b`, panel `#0e0e10`, ink `#ededed` |
@@ -52,6 +52,10 @@ Composites built from these:
 - **Steps proven:** one stacked bar with a segment per status, sized by its count (done first,
   not started and blocked hatched), and the counts with their icons listed under it. Lengths
   always come from counts, never from made-up percentages.
+- **Decision flow:** a root box, one box per outcome and a dashed box for what happens then. Boxes
+  wrap their text. Connectors are drawn in SVG after layout and redrawn when the flow resizes:
+  curves from the root to each outcome, arrows from each outcome to its result. At 700px or less
+  it becomes a tree hanging from the root.
 
 ## Behaviour
 

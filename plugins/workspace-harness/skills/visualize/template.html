@@ -177,20 +177,19 @@
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
   .dot.hollow { background: none; box-shadow: inset 0 0 0 1.5px var(--c); }
 
-  .flow { --gap: var(--s2); --arm: var(--s6); display: grid; grid-template-columns: 200px var(--arm) minmax(0, 1fr); align-items: center; padding: var(--s2) 0; }
-  .flow .node { height: var(--node); display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s3); border: var(--bw) solid var(--frame);
-    border-radius: var(--r); background: var(--panel); white-space: nowrap; }
-  .flow .root { height: auto; white-space: normal; padding: var(--s3); flex-direction: column; align-items: flex-start; gap: var(--s1); position: relative; border-color: var(--ink2); }
+  .flow { --gap: var(--s2); --arm: var(--s7); position: relative; display: grid; grid-template-columns: minmax(120px, 200px) var(--arm) minmax(0, 1fr);
+    align-items: center; padding: var(--s2) 0; }
+  .flow .node { min-height: var(--node); display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border: var(--bw) solid var(--frame);
+    border-radius: var(--r); background: var(--panel); }
+  .flow .root { padding: var(--s3); flex-direction: column; align-items: flex-start; gap: var(--s1); border-color: var(--ink2); }
   .flow .root b { font: var(--t-title); font-stretch: 85%; text-transform: uppercase; }
-  .flow .root::after { content: ""; position: absolute; left: 100%; top: 50%; width: calc(var(--arm) / 2); border-top: var(--bw) solid var(--ink2); }
-  .flow ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap); position: relative; grid-column: 3; }
-  .flow ul::before { content: ""; position: absolute; left: calc(-1 * var(--arm) / 2); top: calc(var(--node) / 2); bottom: calc(var(--node) / 2); border-left: var(--bw) solid var(--ink2); }
-  .flow li { display: grid; grid-template-columns: 200px var(--arm) minmax(0, 1fr); align-items: center; position: relative; }
-  .flow li::before { content: ""; position: absolute; left: calc(-1 * var(--arm) / 2); width: calc(var(--arm) / 2); top: 50%; border-top: var(--bw) solid var(--ink2); }
+  .flow ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap); grid-column: 3; }
+  .flow li { display: grid; grid-template-columns: minmax(0, 2fr) var(--arm) minmax(0, 3fr); align-items: center; }
   .flow li .when { font: var(--t-strong); }
-  .flow li .arrow { height: var(--bw); background: var(--ink2); position: relative; }
-  .flow li .arrow::after { content: ""; position: absolute; right: 0; top: -3px; border: 3.5px solid transparent; border-left: 5px solid var(--ink2); border-right: 0; }
-  .flow li .then { border-style: dashed; color: var(--ink2); justify-self: start; width: 340px; }
+  .flow li .then { grid-column: 3; border-style: dashed; color: var(--ink2); }
+  .flow .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .flow .wires path { fill: none; stroke: var(--ink2); stroke-width: 1; }
+  .flow .wires .head { fill: var(--ink2); stroke: none; }
 
   .app { grid-template-columns: 200px minmax(0, 1fr) 248px; }
   aside.help { position: sticky; top: 0; height: 100vh; overflow: auto; display: flex; flex-direction: column;
@@ -235,11 +234,11 @@
     .hero h1, .hero h1.long { font-size: 36px; overflow-wrap: anywhere; }
     .hero .meta { flex-wrap: wrap; gap: var(--s4); }
     .detail { margin-left: 0; grid-template-columns: 1fr; }
-    .flow, .flow li { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
-    .flow ul { grid-column: 1; }
-    .flow .root::after, .flow ul::before, .flow li::before, .flow li .arrow { display: none; }
-    .flow .node { height: auto; min-height: var(--node); white-space: normal; }
-    .flow li .then { width: auto; justify-self: stretch; }
+    .flow { display: flex; flex-direction: column; align-items: stretch; gap: var(--gap); }
+    .flow .root { align-self: flex-start; max-width: 100%; }
+    .flow ul { padding-left: var(--s6); }
+    .flow li { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+    .flow li .then { grid-column: auto; margin-left: var(--s5); }
   }
   [hidden] { display: none !important; }
 </style>
@@ -526,9 +525,46 @@ mount("cRows", P.changes.map(c => row("", h("span", { class: "lead" }, tag(c.kin
 if (P.flow) {
   mount("flowTitle", P.flow.title || "How it’s decided");
   mount("flowNote", P.flow.note);
-  mount("flowBody", h("div", { class: "node root" }, h("b", null, P.flow.root), P.flow.note ? label(P.flow.note) : null), h("span"),
+  mount("flowBody", h("div", { class: "node root" }, h("b", null, P.flow.root), P.flow.note ? label(P.flow.note) : null),
     h("ul", null, P.flow.branches.map(b => h("li", null,
-      h("div", { class: "node when" }, icon(b.status), b.when), h("span", { class: "arrow" }), h("div", { class: "node then" }, b.then)))));
+      h("div", { class: "node when" }, icon(b.status), b.when), h("div", { class: "node then" }, b.then)))));
+  const flow = $("flowBody");
+  new ResizeObserver(() => drawWires(flow)).observe(flow);
+  document.fonts?.ready.then(() => drawWires(flow));
+}
+
+function drawWires(flow) {
+  const origin = flow.getBoundingClientRect();
+  const box = el => {
+    const r = el.getBoundingClientRect();
+    return { l: r.left - origin.left, r: r.right - origin.left, b: r.bottom - origin.top, y: (r.top + r.bottom) / 2 - origin.top };
+  };
+  const arrowHead = (x, y) => `M${x - 5} ${y - 3.5}L${x} ${y}L${x - 5} ${y + 3.5}z`;
+  const stacked = matchMedia("(max-width: 700px)").matches;
+  const root = box(flow.querySelector(".root"));
+  let lines = "", heads = "";
+  for (const li of flow.querySelectorAll("li")) {
+    const when = box(li.querySelector(".when")), then = box(li.querySelector(".then"));
+    if (stacked) {
+      const rootX = root.l + 12, whenX = when.l + 12;
+      lines += `M${rootX} ${root.b}V${when.y - 8}Q${rootX} ${when.y} ${rootX + 8} ${when.y}H${when.l}`;
+      lines += `M${whenX} ${when.b}V${then.y - 6}Q${whenX} ${then.y} ${whenX + 6} ${then.y}H${then.l - 5}`;
+      heads += arrowHead(then.l, then.y);
+    } else {
+      const midX = (root.r + when.l) / 2;
+      lines += `M${root.r} ${root.y}C${midX} ${root.y} ${midX} ${when.y} ${when.l} ${when.y}`;
+      lines += `M${when.r} ${when.y}H${then.l - 5}`;
+      heads += arrowHead(then.l, when.y);
+    }
+  }
+  let wires = flow.querySelector(".wires");
+  if (!wires) {
+    wires = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    wires.setAttribute("class", "wires");
+    wires.setAttribute("aria-hidden", "true");
+    flow.prepend(wires);
+  }
+  wires.innerHTML = `<path d="${lines}"/><path class="head" d="${heads}"/>`;
 }
 
 const ac = { done: "var(--green)", fail: "var(--rust)", ask: "var(--ochre)", todo: "var(--grey)", blocked: "var(--grey)", drift: "var(--plum)", commit: "var(--ink2)", plan: "var(--blue)" };
