@@ -12,6 +12,7 @@ interface Grammar {
 const C_COMMENTS = String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`;
 const NUMBER = String.raw`\b\d[\d_]*(?:\.\d+)?\b`;
 const HEX_NUMBER = String.raw`\b0[xX][\da-fA-F]+\b`;
+const PREPROCESSOR_LINE = String.raw`(?<=^[ \t]*)#(?:include|import|define|undef|ifdef|ifndef|if|elif|else|endif|pragma|error|warning|line)\b`;
 const WORD = String.raw`[A-Za-z_$][\w$]*`;
 
 const SWIFT_KEYWORDS = words(`actor any as associatedtype async await break case catch class continue default defer deinit do else enum
@@ -70,8 +71,8 @@ const GRAMMARS: Record<string, Grammar> = {
   },
   generic: {
     pattern: new RegExp(
-      `(?<com>${C_COMMENTS}|<!--[\\s\\S]*?-->|(?<![^\\s])#[^\\n]*)|(?<str>"(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])*'|\`(?:\\\\.|[^\`\\\\])*\`)|(?<num>${HEX_NUMBER}|${NUMBER})|(?<word>${WORD})`,
-      "g",
+      `(?<attr>${PREPROCESSOR_LINE})|(?<com>${C_COMMENTS}|<!--[\\s\\S]*?-->|(?<![^\\s])#[^\\n]*)|(?<str>"(?:\\\\.|[^"\\\\\\n])*"|(?<!\\w)'(?:\\\\.|[^'\\\\\\n])*'|\`(?:\\\\.|[^\`\\\\])*\`)|(?<num>${HEX_NUMBER}|${NUMBER})|(?<word>${WORD})`,
+      "gm",
     ),
     keywords: GENERIC_KEYWORDS,
     capitalizedWordsAreTypes: false,

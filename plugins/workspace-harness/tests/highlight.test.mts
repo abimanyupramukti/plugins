@@ -110,6 +110,16 @@ test("a language without its own grammar gets strings, numbers, comments, keywor
   assert.ok(!highlightCode("a#b", "yaml").includes("tk-com"));
 });
 
+test("the generic colouring tells a preprocessor line from a # comment, and an apostrophe from a quote", () => {
+  const c = highlightCode("#include <stdio.h>\n  #define N 3\n# import os", "c");
+  assert.ok(c.includes(span("attr", "#include")));
+  assert.ok(c.includes(`  ${span("attr", "#define")} N`));
+  assert.ok(c.includes(span("com", "# import os")));
+  const prose = highlightCode("msg: it's fine, isn't it 'quoted'", "yaml");
+  assert.ok(prose.includes("it's fine, isn't it "));
+  assert.ok(prose.includes(span("str", "'quoted'")));
+});
+
 test("mark ranges wrap exactly the marked lines", () => {
   const html = highlightCode("a\nb\nc\nd\ne", "text", parseLineRanges("2-3, 5"));
   assert.equal(html, [line("a"), line("b", " marked"), line("c", " marked"), line("d"), line("e", " marked")].join(""));
