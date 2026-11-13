@@ -23,6 +23,19 @@ interface PointerPair {
   b: Point;
 }
 
+interface ViewerState {
+  open: boolean;
+  index: number;
+}
+
+interface Asset {
+  type: string;
+  caption: string;
+  original?: string;
+  thumb?: string | null;
+  items?: { type: string; caption: string; original: string; thumb: string }[];
+}
+
 const viewer = await loadTemplateScripts<{
   clampZoom(zoom: number): number;
   fitScale(content: Size, stage: Size): number;
@@ -32,7 +45,25 @@ const viewer = await loadTemplateScripts<{
   wheelFactor(deltaY: number, pinching: boolean): number;
   pinchView(view: View, before: PointerPair, after: PointerPair): View;
   viewAfterKey(view: View, key: string, content: Size, stage: Size): View;
-}>(["viewer.js"], ["clampZoom", "fitScale", "fitView", "zoomAt", "panBy", "wheelFactor", "pinchView", "viewAfterKey"]);
+  stepIndex(index: number, delta: number, length: number): number;
+  openViewer(index: number): ViewerState;
+  viewerAfterStep(state: ViewerState, delta: number, length: number): ViewerState;
+  viewerAfterKey(state: ViewerState, key: string, length: number): ViewerState;
+  viewerModeOf(asset: { type: string }): string;
+  originalsOf(asset: Asset): string[];
+  initialLoads(asset: Asset): string[];
+  loadsAfter(loads: string[], index: number, event: string): string[];
+  overallLoad(loads: string[]): string;
+  sourcesOf(asset: Asset, loads: string[]): (string | null)[];
+  missingPathsOf(asset: Asset, loads: string[]): string[];
+  viewerCounter(index: number, total: number): string;
+  readAssets(root: { querySelectorAll(selector: string): unknown[] }): Asset[];
+  renderViewer(asset: Asset, index: number, total: number, sources: (string | null)[], compareState: unknown): string;
+  renderViewerNotice(paths: string[]): string;
+}>(["core.js", "gallery.js", "viewer.js"], [
+  "clampZoom", "fitScale", "fitView", "zoomAt", "panBy", "wheelFactor", "pinchView", "viewAfterKey", "stepIndex", "openViewer", "viewerAfterStep", "viewerAfterKey",
+  "viewerModeOf", "originalsOf", "initialLoads", "loadsAfter", "overallLoad", "sourcesOf", "missingPathsOf", "viewerCounter", "readAssets", "renderViewer", "renderViewerNotice",
+]);
 
 const CONTENT: Size = { width: 400, height: 200 };
 const STAGE: Size = { width: 1000, height: 800 };
@@ -107,4 +138,139 @@ test("plus and minus zoom around the centre, zero fits again, other keys change 
   const moved = viewer.panBy(viewer.zoomAt(start, 3, { x: 0, y: 0 }), 40, 40);
   assert.deepEqual(viewer.viewAfterKey(moved, "0", CONTENT, STAGE), start);
   assert.equal(viewer.viewAfterKey(moved, "a", CONTENT, STAGE), moved);
+});
+
+const IMAGE: Asset = { type: "image", caption: "Tip", original: "p.assets/a.png", thumb: "data:thumb-a" };
+const GIF: Asset = { type: "gif", caption: "Wrap", original: "p.assets/b.gif", thumb: "data:thumb-b" };
+const VIDEO: Asset = { type: "video", caption: "Clip <1>", original: "p.assets/c.mp4", thumb: null };
+const DIAGRAM: Asset = { type: "diagram", caption: "Diagram" };
+const COMPARE: Asset = {
+  type: "compare",
+  caption: "rc / tip",
+  items: [
+    { type: "image", caption: "rc", original: "p.assets/d.png", thumb: "data:thumb-d" },
+    { type: "image", caption: "tip", original: "p.assets/e.png", thumb: "data:thumb-e" },
+  ],
+};
+
+interface FakeElement {
+  classList: { contains(name: string): boolean };
+  dataset: Record<string, string>;
+  querySelector(selector: string): { naturalWidth: number; naturalHeight: number; getAttribute(name: string): string } | null;
+  querySelectorAll(selector: string): FakeElement[];
+}
+
+const fakeTile = (dataset: Record<string, string>, thumb: string | null): FakeElement => ({
+  classList: { contains: () => false },
+  dataset,
+  querySelector: () => (thumb === null ? null : { naturalWidth: 640, naturalHeight: 400, getAttribute: () => thumb }),
+  querySelectorAll: () => [],
+});
+
+test("the page's assets are listed in document order, a compare pair counting once and a diagram as one", () => {
+  const diagram: FakeElement = { ...fakeTile({}, null), classList: { contains: (name) => name === "diagram" } };
+  const pair = [fakeTile({ type: "image", original: "d.png", caption: "rc" }, "data:d"), fakeTile({ type: "image", original: "e.png", caption: "tip" }, "data:e")];
+  const compare: FakeElement = { ...fakeTile({ type: "compare" }, null), querySelectorAll: () => pair };
+  const assets = viewer.readAssets({
+    querySelectorAll: () => [fakeTile({ type: "gif", original: "a.gif", caption: "Wrap" }, "data:a"), diagram, compare, fakeTile({ type: "video", original: "c.mp4", caption: "Clip" }, null)],
+  });
+  assert.deepEqual(assets.map((asset) => asset.type), ["gif", "diagram", "compare", "video"]);
+  assert.deepEqual(assets.map((asset) => asset.caption), ["Wrap", "Diagram", "rc / tip", "Clip"]);
+  assert.deepEqual(assets[0], { type: "gif", original: "a.gif", caption: "Wrap", thumb: "data:a", size: { width: 640, height: 400 } });
+  assert.equal(assets[3]?.thumb, null);
+  assert.deepEqual(viewer.readAssets({ querySelectorAll: () => [] }), []);
+});
+
+test("stepping wraps around both ends", () => {
+  assert.equal(viewer.stepIndex(0, 1, 3), 1);
+  assert.equal(viewer.stepIndex(2, 1, 3), 0);
+  assert.equal(viewer.stepIndex(0, -1, 3), 2);
+  assert.equal(viewer.stepIndex(1, -4, 3), 0);
+  assert.equal(viewer.stepIndex(0, 1, 0), 0);
+});
+
+test("the arrow keys step through every asset and wrap, Escape closes, other keys do nothing", () => {
+  const open = viewer.openViewer(2);
+  assert.deepEqual(viewer.viewerAfterKey(open, "ArrowRight", 3), { open: true, index: 0 });
+  assert.deepEqual(viewer.viewerAfterKey(viewer.openViewer(0), "ArrowLeft", 3), { open: true, index: 2 });
+  assert.deepEqual(viewer.viewerAfterKey(open, "Escape", 3), { open: false, index: 2 });
+  assert.equal(viewer.viewerAfterKey(open, "a", 3), open);
+  const closed = { open: false, index: 1 };
+  assert.equal(viewer.viewerAfterKey(closed, "ArrowRight", 3), closed);
+  const only = viewer.openViewer(0);
+  assert.equal(viewer.viewerAfterKey(only, "ArrowRight", 1), only);
+});
+
+test("the counter reads '3 of 9' and is left out when there is one asset", () => {
+  assert.equal(viewer.viewerCounter(2, 9), "3 of 9");
+  assert.equal(viewer.viewerCounter(0, 1), "");
+});
+
+test("each type picks its mode: images, GIFs and diagrams zoom, a video plays, a pair compares", () => {
+  assert.deepEqual([IMAGE, GIF, DIAGRAM, VIDEO, COMPARE].map(viewer.viewerModeOf), ["zoom", "zoom", "zoom", "video", "compare"]);
+});
+
+test("an asset waits for its originals: loading, then loaded or missing, and a settled original stays settled", () => {
+  assert.deepEqual(viewer.originalsOf(IMAGE), ["p.assets/a.png"]);
+  assert.deepEqual(viewer.originalsOf(COMPARE), ["p.assets/d.png", "p.assets/e.png"]);
+  assert.deepEqual(viewer.originalsOf(DIAGRAM), []);
+  const loading = viewer.initialLoads(COMPARE);
+  assert.deepEqual(loading, ["loading", "loading"]);
+  assert.equal(viewer.overallLoad(loading), "loading");
+  const half = viewer.loadsAfter(loading, 0, "load");
+  assert.deepEqual(half, ["loaded", "loading"]);
+  assert.equal(viewer.overallLoad(half), "loading");
+  assert.equal(viewer.overallLoad(viewer.loadsAfter(half, 1, "load")), "loaded");
+  const broken = viewer.loadsAfter(half, 1, "error");
+  assert.equal(viewer.overallLoad(broken), "missing");
+  assert.deepEqual(viewer.loadsAfter(broken, 0, "error"), broken);
+  assert.equal(viewer.overallLoad([]), "loaded");
+});
+
+test("the viewer shows each thumbnail until its original has loaded, and keeps it when the original is missing", () => {
+  assert.deepEqual(viewer.sourcesOf(IMAGE, ["loading"]), ["data:thumb-a"]);
+  assert.deepEqual(viewer.sourcesOf(IMAGE, ["loaded"]), ["p.assets/a.png"]);
+  assert.deepEqual(viewer.sourcesOf(IMAGE, ["missing"]), ["data:thumb-a"]);
+  assert.deepEqual(viewer.sourcesOf(COMPARE, ["loaded", "loading"]), ["p.assets/d.png", "data:thumb-e"]);
+  assert.deepEqual(viewer.missingPathsOf(COMPARE, ["loaded", "missing"]), ["p.assets/e.png"]);
+  assert.deepEqual(viewer.missingPathsOf(IMAGE, ["loading"]), []);
+});
+
+test("a missing original shows the message, the expected path and a copy button", () => {
+  const notice = viewer.renderViewerNotice(["p.assets/a.png"]);
+  assert.ok(notice.includes("Original not found next to this page"));
+  assert.ok(notice.includes("<code>p.assets/a.png</code>"));
+  assert.ok(notice.includes('data-copy="p.assets/a.png"'));
+  assert.equal(viewer.renderViewerNotice([]), "");
+});
+
+test("the viewer frame shows caption, counter and steps, zoom controls only where zoom applies", () => {
+  const image = viewer.renderViewer(IMAGE, 2, 9, ["data:thumb-a"], null);
+  assert.ok(image.includes('<span class="caption">Tip</span>'));
+  assert.ok(image.includes('<span class="label">3 of 9</span>'));
+  assert.ok(image.includes('data-action="prev"') && image.includes('data-action="next"') && image.includes('data-action="fit"'));
+  assert.ok(image.includes('<img src="data:thumb-a" alt="Tip" draggable="false">'));
+  const alone = viewer.renderViewer(IMAGE, 0, 1, ["data:thumb-a"], null);
+  assert.ok(!alone.includes('data-action="next"') && !alone.includes("1 of 1"));
+  const video = viewer.renderViewer(VIDEO, 0, 3, [null], null);
+  assert.ok(video.includes('<video controls autoplay playsinline src="p.assets/c.mp4">'));
+  assert.ok(!video.includes('data-action="zoom-in"') && !video.includes("poster="));
+  assert.ok(video.includes("Clip &lt;1&gt;"));
+  const withPoster = viewer.renderViewer({ ...VIDEO, thumb: "data:poster" }, 0, 3, ["data:poster"], null);
+  assert.ok(withPoster.includes('poster="data:poster"'));
+  const diagram = viewer.renderViewer(DIAGRAM, 0, 3, [undefined as never], null);
+  assert.ok(diagram.includes('class="viewer-canvas"></div>'));
+});
+
+test("the comparison opens in the same viewer with a slider and a toggle, and no stepping buttons when it is alone", () => {
+  const slider = viewer.renderViewer(COMPARE, 0, 1, ["data:thumb-d", "data:thumb-e"], { mode: "slider", position: 30, side: 0 });
+  assert.ok(slider.includes('style="--pos: 30%"'));
+  assert.ok(slider.includes('type="range"'));
+  assert.ok(slider.includes('data-mode="slider"') && slider.includes('data-mode="toggle"'));
+  assert.ok(slider.includes('<span class="caption">rc / tip</span>'));
+  assert.ok(!slider.includes('data-action="next"') && !slider.includes('data-action="fit"'));
+  const toggle = viewer.renderViewer(COMPARE, 0, 4, ["data:thumb-d", "p.assets/e.png"], { mode: "toggle", position: 50, side: 1 });
+  assert.ok(toggle.includes('<img src="p.assets/e.png" alt="tip">'));
+  assert.ok(toggle.includes("Show rc"));
+  assert.ok(!toggle.includes('type="range"'));
 });

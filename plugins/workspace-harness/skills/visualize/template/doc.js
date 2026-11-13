@@ -55,13 +55,13 @@ function expandButtonHtml() {
   return `<button class="copy bare" data-expand title="Full screen" aria-label="Full screen">${EXPAND_ICON}</button>`;
 }
 
-function renderCalloutBlock(block, view) {
-  return `<div class="callout ${block.variant}"><span class="tag">${CALLOUT_LABELS[block.variant]}</span><div class="callout-body">${renderBlocks(block.blocks, view)}</div></div>`;
+function renderCalloutBlock(block) {
+  return `<div class="callout ${block.variant}"><span class="tag">${CALLOUT_LABELS[block.variant]}</span><div class="callout-body">${renderBlocks(block.blocks)}</div></div>`;
 }
 
-function renderStepsBlock(block, view) {
+function renderStepsBlock(block) {
   const rows = block.steps
-    .map((step, index) => `<div class="row${step.predict ? " predict" : ""}"><span class="id">${index + 1}</span><div>${renderBlocks(step.blocks, view)}</div></div>`)
+    .map((step, index) => `<div class="row${step.predict ? " predict" : ""}"><span class="id">${index + 1}</span><div>${renderBlocks(step.blocks)}</div></div>`)
     .join("");
   return `<div class="steps-list">${rows}</div>`;
 }
@@ -108,18 +108,16 @@ function renderOptionsBlock(block) {
   return `<div class="opts">${rows}</div>`;
 }
 
-function renderEvidenceBlock(block, view) {
-  const group = view.nextGroup();
-  let imageIndex = 0;
+function renderEvidenceBlock(block) {
   const rows = block.rows
     .map((row) => {
-      const image = row.image ? zoomButton(row.image, group, imageIndex++, row.image.caption) : "";
+      const image = row.image ? assetTile(row.image, row.image.caption, true) : "";
       return `<div class="row ev" style="--c: var(--st-${row.status})"><span class="lead">${statusIcon(row.status)}</span>` +
         `<div class="body-text"><span class="t">${row.claim}</span>${row.proof ? `<span class="muted">${row.proof}</span>` : ""}` +
         `${row.output ? `<pre class="out">${escapeText(row.output)}</pre>` : ""}${image}</div><span class="label state">${STATUS_LABELS[row.status]}</span></div>`;
     })
     .join("");
-  return `<div class="evidence" data-gallery="${group}">${rows}</div>`;
+  return `<div class="evidence">${rows}</div>`;
 }
 
 function renderCourseBlock(block) {
@@ -144,8 +142,8 @@ const BLOCK_RENDERERS = {
   code: renderCodeBlock,
   mermaid: renderMermaidBlock,
   quiz: renderQuiz,
-  gallery: (block, view) => renderGallery(block, view.nextGroup()),
-  "diff-images": (block, view) => renderDiffImages(block, view.nextGroup()),
+  gallery: renderGallery,
+  "diff-images": renderDiffImages,
   callout: renderCalloutBlock,
   steps: renderStepsBlock,
   predict: renderPredictBlock,
@@ -158,16 +156,16 @@ const BLOCK_RENDERERS = {
   course: renderCourseBlock,
 };
 
-function renderBlocks(blocks, view) {
-  return blocks.map((block) => BLOCK_RENDERERS[block.type](block, view)).join("");
+function renderBlocks(blocks) {
+  return blocks.map((block) => BLOCK_RENDERERS[block.type](block)).join("");
 }
 
-function renderCell(cell, view) {
+function renderCell(cell) {
   const flush = cell.blocks.length > 0 && cell.blocks.every((block) => FLUSH_BLOCKS.includes(block.type));
   const header = cell.title
     ? `<header><h3>${escapeText(cell.title)}</h3>${cell.label ? `<span class="label">${cell.label}</span>` : ""}</header>`
     : "";
-  return `<section class="cell">${header}<div class="body${flush ? " flush" : ""}">${renderBlocks(cell.blocks, view)}</div></section>`;
+  return `<section class="cell">${header}<div class="body${flush ? " flush" : ""}">${renderBlocks(cell.blocks)}</div></section>`;
 }
 
 function cellRows(cells) {
@@ -182,17 +180,17 @@ function cellRows(cells) {
   return rows;
 }
 
-function renderRow(row, view) {
+function renderRow(row) {
   if (row[0].wide) {
-    return renderBlocks(row[0].blocks, view);
+    return renderBlocks(row[0].blocks);
   }
-  return `<div class="cells${row.length > 1 ? " split" : ""}">${row.map((cell) => renderCell(cell, view)).join("")}</div>`;
+  return `<div class="cells${row.length > 1 ? " split" : ""}">${row.map((cell) => renderCell(cell)).join("")}</div>`;
 }
 
-function renderBand(band, index, view) {
+function renderBand(band, index) {
   const label = band.label ? `<span class="label">${band.label}</span>` : "";
   return `<section class="band" id="${band.id}" data-name="${escapeText(band.title)}"><div class="sh"><span class="n">${pad(index + 1)}</span><h2>${escapeText(band.title)}</h2>${label}</div>` +
-    `${cellRows(band.cells).map((row) => renderRow(row, view)).join("")}</section>`;
+    `${cellRows(band.cells).map((row) => renderRow(row)).join("")}</section>`;
 }
 
 function renderHero(data) {
@@ -251,15 +249,13 @@ function renderToc(data) {
 }
 
 function renderDocument(data) {
-  let groups = 0;
-  const view = { nextGroup: () => `g${(groups += 1)}` };
   return {
     title: `${data.title} · ${data.kind}`,
     mark: data.mark,
     crumb: `<span class="path">${escapeText(data.crumb.path)}</span>${escapeText(data.crumb.name)}`,
     crumbTitle: `${data.crumb.path}${data.crumb.name}`,
     hero: renderHero(data),
-    bands: data.bands.map((band, index) => renderBand(band, index, view)).join(""),
+    bands: data.bands.map((band, index) => renderBand(band, index)).join(""),
     help: renderHelper(data),
     toc: renderToc(data),
   };
@@ -313,13 +309,10 @@ function start() {
   document.querySelector("aside.help").innerHTML = view.help;
   document.getElementById("toc").innerHTML = view.toc;
 
-  const lightbox = document.body.appendChild(document.createElement("div"));
-  lightbox.hidden = true;
   const quiz = data.bands.flatMap((band) => band.cells.flatMap((cell) => cell.blocks)).find((block) => block.type === "quiz");
   if (quiz) {
     hydrateQuiz(document, quiz, data.id, storage, new Date().toISOString().slice(0, 10));
   }
-  hydrateGallery(document, lightbox);
   const viewer = document.body.appendChild(document.createElement("div"));
   viewer.hidden = true;
   hydrateViewer(document, viewer);

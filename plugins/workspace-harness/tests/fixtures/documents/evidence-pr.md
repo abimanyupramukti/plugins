@@ -46,6 +46,8 @@ status: ask
 ```gallery
 ![The tip capture](capture-tip.png)
 ![The rc capture](capture-rc.png)
+![Wrapping as a GIF](capture-demo.gif)
+![Wrapping as a video](capture-demo.mp4)
 ```
 
 ## The change

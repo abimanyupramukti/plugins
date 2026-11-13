@@ -3,11 +3,6 @@ import { test } from "node:test";
 import { parseDocument } from "../core/document.mts";
 import { loadTemplateScripts } from "./load-template-scripts.mts";
 
-interface LightboxState {
-  open: boolean;
-  index: number;
-}
-
 interface CompareState {
   mode: string;
   position: number;
@@ -15,52 +10,28 @@ interface CompareState {
 }
 
 interface Image {
-  src: string;
+  thumb: string | null;
+  original: string;
+  type: string;
   caption: string;
 }
 
 const gallery = await loadTemplateScripts<{
-  stepIndex(index: number, delta: number, length: number): number;
-  openLightbox(index: number): LightboxState;
-  lightboxAfterStep(state: LightboxState, delta: number, length: number): LightboxState;
-  lightboxAfterKey(state: LightboxState, key: string, length: number): LightboxState;
   createCompareState(): CompareState;
   clampPosition(value: unknown): number;
   setComparePosition(state: CompareState, value: unknown): CompareState;
   setCompareMode(state: CompareState, mode: string): CompareState;
   toggleCompareSide(state: CompareState): CompareState;
-  renderLightbox(images: Image[], state: LightboxState, compareState: CompareState | null): string;
-  renderGallery(block: { images: Image[] }, group: string): string;
-  renderDiffImages(block: { images: Image[] }, group: string): string;
-}>(["core.js", "gallery.js"], [
-  "stepIndex", "openLightbox", "lightboxAfterStep", "lightboxAfterKey", "createCompareState", "clampPosition", "setComparePosition",
-  "setCompareMode", "toggleCompareSide", "renderLightbox", "renderGallery", "renderDiffImages",
-]);
+  assetTile(asset: Image, caption: string, standalone: boolean): string;
+  renderGallery(block: { images: Image[] }): string;
+  renderDiffImages(block: { images: Image[] }): string;
+}>(["core.js", "gallery.js"], ["createCompareState", "clampPosition", "setComparePosition", "setCompareMode", "toggleCompareSide", "assetTile", "renderGallery", "renderDiffImages"]);
 
 const IMAGES: Image[] = [
-  { src: "data:a", caption: "rc" },
-  { src: "data:b", caption: "tip" },
-  { src: "data:c", caption: "<third>" },
+  { thumb: "data:a", original: "p.assets/a.png", type: "image", caption: "rc" },
+  { thumb: "data:b", original: "p.assets/b.gif", type: "gif", caption: "tip" },
+  { thumb: null, original: "p.assets/c.mp4", type: "video", caption: "<third>" },
 ];
-
-test("stepping wraps around both ends", () => {
-  assert.equal(gallery.stepIndex(0, 1, 3), 1);
-  assert.equal(gallery.stepIndex(2, 1, 3), 0);
-  assert.equal(gallery.stepIndex(0, -1, 3), 2);
-  assert.equal(gallery.stepIndex(1, -4, 3), 0);
-  assert.equal(gallery.stepIndex(0, 1, 0), 0);
-});
-
-test("the arrow keys step and wrap, Escape closes, other keys do nothing", () => {
-  const open = gallery.openLightbox(2);
-  assert.deepEqual(gallery.lightboxAfterKey(open, "ArrowRight", 3), { open: true, index: 0 });
-  assert.deepEqual(gallery.lightboxAfterKey(gallery.openLightbox(0), "ArrowLeft", 3), { open: true, index: 2 });
-  assert.deepEqual(gallery.lightboxAfterKey(open, "Escape", 3), { open: false, index: 2 });
-  assert.equal(gallery.lightboxAfterKey(open, "a", 3), open);
-  const closed = { open: false, index: 1 };
-  assert.equal(gallery.lightboxAfterKey(closed, "ArrowRight", 3), closed);
-  assert.deepEqual(gallery.lightboxAfterStep(open, 1, 3), { open: true, index: 0 });
-});
 
 test("the slider position stays between 0 and 100 and the toggle flips sides", () => {
   assert.equal(gallery.clampPosition(-20), 0);
@@ -76,35 +47,27 @@ test("the slider position stays between 0 and 100 and the toggle flips sides", (
   assert.equal(gallery.toggleCompareSide(gallery.toggleCompareSide(state)).side, 0);
 });
 
-test("the lightbox shows the caption and position, and steps only when there is more than one image", () => {
-  const html = gallery.renderLightbox(IMAGES, { open: true, index: 1 }, null);
-  assert.ok(html.includes('<span class="caption">tip</span>'));
-  assert.ok(html.includes('<span class="label">2 / 3</span>'));
-  assert.ok(html.includes('data-action="prev"') && html.includes('data-action="next"'));
-  assert.ok(!gallery.renderLightbox([IMAGES[0] as Image], { open: true, index: 0 }, null).includes('data-action="next"'));
-  assert.ok(gallery.renderLightbox(IMAGES, { open: true, index: 2 }, null).includes("&lt;third&gt;"));
+test("a tile carries the thumbnail and what the viewer needs, and nothing loads the original", () => {
+  const gif = gallery.assetTile(IMAGES[1] as Image, "tip", true);
+  assert.equal(gif, '<button type="button" class="zoom" data-asset data-type="gif" data-original="p.assets/b.gif" data-caption="tip" aria-label="Open tip"><img src="data:b" alt="tip"></button>');
+  assert.ok(!gif.includes('src="p.assets'));
 });
 
-test("the comparison offers a slider and a toggle for the two captures", () => {
+test("a video with no poster becomes a plain play tile, and the caption is escaped", () => {
+  const tile = gallery.assetTile(IMAGES[2] as Image, "<third>", true);
+  assert.ok(tile.includes('class="zoom plain"') && tile.includes('data-type="video"') && tile.includes("&lt;third&gt;"));
+  assert.ok(!tile.includes("<img"));
+});
+
+test("a gallery renders one standalone tile per asset, and a diff-images block is one compare asset", () => {
+  const html = gallery.renderGallery({ images: IMAGES });
+  assert.equal((html.match(/data-asset /g) ?? []).length, 3);
   const pair = [IMAGES[0], IMAGES[1]] as Image[];
-  const slider = gallery.renderLightbox(pair, { open: true, index: 0 }, { ...gallery.createCompareState(), position: 30 });
-  assert.ok(slider.includes('style="--pos: 30%"'));
-  assert.ok(slider.includes('type="range"'));
-  assert.ok(slider.includes('data-mode="slider"') && slider.includes('data-mode="toggle"'));
-  assert.ok(!slider.includes('data-action="next"'));
-  const toggle = gallery.renderLightbox(pair, { open: true, index: 0 }, { mode: "toggle", position: 50, side: 1 });
-  assert.ok(toggle.includes('<img src="data:b" alt="tip">'));
-  assert.ok(toggle.includes("Show rc"));
-  assert.ok(!toggle.includes('type="range"'));
-});
-
-test("a gallery and a diff-images block render enlargeable images in one group", () => {
-  const html = gallery.renderGallery({ images: IMAGES }, "g1");
-  assert.equal((html.match(/data-zoom="g1"/g) ?? []).length, 3);
-  assert.ok(html.includes('data-gallery="g1"'));
-  const diff = gallery.renderDiffImages({ images: [IMAGES[0], IMAGES[1]] as Image[] }, "g2");
-  assert.ok(diff.includes('data-compare-open="g2"'));
-  assert.equal((diff.match(/data-zoom="g2"/g) ?? []).length, 2);
+  const diff = gallery.renderDiffImages({ images: pair as [Image, Image] } as { images: Image[] });
+  assert.ok(diff.startsWith('<div class="diff-block" data-asset data-type="compare">'));
+  assert.equal((diff.match(/data-original=/g) ?? []).length, 2);
+  assert.equal((diff.match(/data-asset/g) ?? []).length, 1);
+  assert.ok(diff.includes("Compare rc and tip"));
 });
 
 test("diff-images takes exactly two images", () => {

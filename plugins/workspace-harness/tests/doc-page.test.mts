@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, readFile, realpath, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -78,6 +78,7 @@ test("the lesson page has its terms, code, callout, diagram, compare, steps, pre
   assert.ok(view.bands.includes('<div class="callout note"><span class="tag">Note</span>'));
   assert.ok(view.bands.includes('<div class="diagram"><header><span class="label">Diagram</span><button class="copy bare" data-expand'));
   assert.ok(view.bands.includes("</header><svg"));
+  assert.equal(count(view.bands, /<button type="button" class="zoom inline" data-asset data-type="image" data-original="lesson-0001\.assets\//g), 1);
   assert.equal(count(view.bands, /class="cmp"/g), 1);
   assert.equal(count(view.bands, /<span class="yes">/g), 3);
   assert.equal(count(view.bands, /<span class="no">/g), 1);
@@ -94,6 +95,13 @@ test("the lesson page has its terms, code, callout, diagram, compare, steps, pre
   assert.ok(view.help.includes("examples/0001-open-shortlists.swift"));
   assert.ok(view.help.includes('<a href="index.html">Course map</a>'));
   assert.ok(view.help.includes('<a href="reference-anatomy.html">Anatomy of an intent</a>'));
+});
+
+test("building a page again reuses its .assets files instead of copying them twice", async () => {
+  const root = await workspace();
+  const { path } = await buildView(root, "evidence-pr.md");
+  await buildView(root, "evidence-pr.md");
+  assert.equal((await readdir(join(dirname(path), "evidence-pr.assets"))).length, 4);
 });
 
 test("every page shows and copies its source path", async () => {
@@ -152,13 +160,18 @@ test("the evidence page has a verdict, claim rows with status, images, output an
   assert.ok(view.bands.includes('<span class="label state">Failed<'));
   assert.ok(view.bands.includes('<span class="label state">Waiting for you<'));
   assert.ok(view.bands.includes('<pre class="out">12 passing\n0 failing</pre>'));
-  assert.equal(count(view.bands, /data-zoom=/g), 5);
-  assert.equal(count(view.bands, /data-compare-open=/g), 1);
+  assert.equal(count(view.bands, /data-asset[ >]/g), 6);
+  assert.equal(count(view.bands, /data-type="compare"/g), 1);
+  assert.equal(count(view.bands, /class="zoom/g), 7);
+  assert.equal(count(view.bands, /data-type="gif"/g), 1);
+  assert.equal(count(view.bands, /data-type="video"/g), 1);
   assert.equal(count(view.bands, /class="ln (add|del)"/g), 2);
   assert.ok(view.help.includes("Devices"));
   assert.ok(view.help.includes("Safari, 390px"));
   assert.ok(view.help.includes("0.11.5"));
-  assert.ok(JSON.stringify(data).includes("data:image/png;base64,"));
+  assert.ok(/data:image\/(jpeg|png);base64,/.test(JSON.stringify(data)));
+  assert.equal(count(view.bands, /data-original="evidence-pr\.assets\/[0-9a-f]{16}\.(png|gif|mp4)"/g), 7);
+  assert.ok(!view.bands.includes('src="evidence-pr.assets'));
 });
 
 test("the decision page shows chosen and rejected options and the decision status", async () => {

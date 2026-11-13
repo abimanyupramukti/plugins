@@ -1,6 +1,8 @@
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 8;
 const KEY_ZOOM_FACTOR = 1.25;
+const VIEWER_MODES = { image: "zoom", gif: "zoom", diagram: "zoom", video: "video", compare: "compare" };
+const FALLBACK_SIZE = { width: 640, height: 400 };
 const WHEEL_SENSITIVITY = 0.0015;
 const PINCH_WHEEL_SENSITIVITY = 0.01;
 
@@ -58,13 +60,127 @@ function viewAfterKey(view, key, content, stage) {
   return key === "0" ? fitView(content, stage) : view;
 }
 
-function renderViewer() {
-  return `<div class="lightbox" role="dialog" aria-modal="true" aria-label="Diagram, full screen"><div class="lightbox-bar"><span class="caption">Diagram</span>` +
-    `<button class="btn icon" data-action="zoom-out" aria-label="Zoom out" title="Zoom out (-)">−</button>` +
-    `<button class="btn icon" data-action="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>` +
-    `<button class="btn" data-action="fit" title="Fit to screen (0)">Fit</button>` +
-    `<button class="btn icon" data-action="close" aria-label="Close" title="Close (Esc)">✕</button></div>` +
-    `<div class="viewer-stage"><div class="viewer-canvas"></div></div></div>`;
+function stepIndex(index, delta, length) {
+  return length === 0 ? 0 : (((index + delta) % length) + length) % length;
+}
+
+function openViewer(index) {
+  return { open: true, index };
+}
+
+function viewerAfterStep(state, delta, length) {
+  return state.open && length > 1 ? { ...state, index: stepIndex(state.index, delta, length) } : state;
+}
+
+function viewerAfterKey(state, key, length) {
+  if (key === "ArrowRight") {
+    return viewerAfterStep(state, 1, length);
+  }
+  if (key === "ArrowLeft") {
+    return viewerAfterStep(state, -1, length);
+  }
+  return key === "Escape" ? { ...state, open: false } : state;
+}
+
+function viewerModeOf(asset) {
+  return VIEWER_MODES[asset.type];
+}
+
+function originalsOf(asset) {
+  if (asset.type === "compare") {
+    return asset.items.map((item) => item.original);
+  }
+  return asset.type === "diagram" ? [] : [asset.original];
+}
+
+function thumbsOf(asset) {
+  return asset.type === "compare" ? asset.items.map((item) => item.thumb) : [asset.thumb];
+}
+
+function initialLoads(asset) {
+  return originalsOf(asset).map(() => "loading");
+}
+
+function loadsAfter(loads, index, event) {
+  return loads.map((state, position) => (position === index && state === "loading" ? (event === "load" ? "loaded" : "missing") : state));
+}
+
+function overallLoad(loads) {
+  if (loads.includes("missing")) {
+    return "missing";
+  }
+  return loads.every((state) => state === "loaded") ? "loaded" : "loading";
+}
+
+function sourcesOf(asset, loads) {
+  const originals = originalsOf(asset);
+  return thumbsOf(asset).map((thumb, index) => (loads[index] === "loaded" ? originals[index] : thumb));
+}
+
+function missingPathsOf(asset, loads) {
+  return originalsOf(asset).filter((_original, index) => loads[index] === "missing");
+}
+
+function viewerCounter(index, total) {
+  return total > 1 ? `${index + 1} of ${total}` : "";
+}
+
+function readTile(tile) {
+  const picture = tile.querySelector("img");
+  const size = picture && picture.naturalWidth > 0 ? { width: picture.naturalWidth, height: picture.naturalHeight } : FALLBACK_SIZE;
+  return { type: tile.dataset.type, original: tile.dataset.original, caption: tile.dataset.caption, thumb: picture ? picture.getAttribute("src") : null, size };
+}
+
+function readAsset(element) {
+  if (element.classList.contains("diagram")) {
+    return { type: "diagram", caption: "Diagram", element };
+  }
+  if (element.dataset.type === "compare") {
+    const items = [...element.querySelectorAll("[data-original]")].map(readTile);
+    return { type: "compare", caption: `${items[0].caption} / ${items[1].caption}`, items };
+  }
+  return readTile(element);
+}
+
+function readAssets(root) {
+  return [...root.querySelectorAll("[data-asset], .diagram")].map(readAsset);
+}
+
+function renderViewerNotice(paths) {
+  const expected = paths.map((path) => copyButtonHtml(path, `<code>${escapeText(path)}</code>`)).join("");
+  return paths.length === 0 ? "" : `<span>Original not found next to this page. Expected:</span>${expected}`;
+}
+
+function renderViewerBar(asset, index, total) {
+  const zoom = viewerModeOf(asset) === "zoom"
+    ? `<button class="btn icon" data-action="zoom-out" aria-label="Zoom out" title="Zoom out (-)">−</button>` +
+      `<button class="btn icon" data-action="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>` +
+      `<button class="btn" data-action="fit" title="Fit to screen (0)">Fit</button>`
+    : "";
+  const counter = viewerCounter(index, total);
+  const steps = total > 1
+    ? `<button class="btn icon" data-action="prev" aria-label="Previous" title="Previous (←)">‹</button><button class="btn icon" data-action="next" aria-label="Next" title="Next (→)">›</button>`
+    : "";
+  return `<div class="lightbox-bar"><span class="caption">${escapeText(asset.caption)}</span>${counter ? `<span class="label">${counter}</span>` : ""}${zoom}${steps}` +
+    `<button class="btn icon" data-action="close" aria-label="Close" title="Close (Esc)">✕</button></div>`;
+}
+
+function renderViewerStage(asset, sources, compareState) {
+  const mode = viewerModeOf(asset);
+  if (mode === "video") {
+    const poster = asset.thumb === null ? "" : ` poster="${asset.thumb}"`;
+    return `<div class="lightbox-stage"><video controls autoplay playsinline${poster} src="${escapeText(asset.original)}"></video></div>`;
+  }
+  if (mode === "compare") {
+    return `<div class="lightbox-stage">${renderCompare(asset.items, sources, compareState)}</div>`;
+  }
+  const picture = asset.type === "diagram" ? "" : `<img src="${sources[0]}" alt="${escapeText(asset.caption)}" draggable="false">`;
+  return `<div class="viewer-stage"><div class="viewer-canvas">${picture}</div></div>`;
+}
+
+function renderViewer(asset, index, total, sources, compareState) {
+  return `<div class="lightbox" role="dialog" aria-modal="true" aria-label="${escapeText(asset.caption)}, full screen">${renderViewerBar(asset, index, total)}` +
+    `${renderViewerStage(asset, sources, compareState)}<div class="viewer-notice" role="status"></div></div>`;
 }
 
 function hydrateViewer(root, mount) {
@@ -79,23 +195,80 @@ function hydrateViewer(root, mount) {
     session.view = view;
     paint();
   };
-  const open = (button) => {
-    const svg = button.closest(".diagram").querySelector(":scope > svg");
-    mount.innerHTML = renderViewer();
+  const sizeCanvas = () => {
+    session.canvas.style.width = `${session.content.width}px`;
+    session.canvas.style.height = `${session.content.height}px`;
+  };
+  const stopMedia = () => {
+    const video = mount.querySelector("video");
+    if (video) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    }
+  };
+  const refresh = () => {
+    const { asset, loads } = session;
+    const sources = sourcesOf(asset, loads);
+    const mode = viewerModeOf(asset);
+    if (mode === "compare") {
+      mount.querySelector(".lightbox-stage").innerHTML = renderCompare(asset.items, sources, session.compare);
+    } else if (mode === "zoom" && asset.type !== "diagram") {
+      session.canvas.firstElementChild.src = sources[0];
+    }
+    mount.querySelector(".viewer-notice").innerHTML = renderViewerNotice(missingPathsOf(asset, loads));
+  };
+  const settle = (token, index, event, loaded) => {
+    if (session?.token !== token) {
+      return;
+    }
+    session.loads = loadsAfter(session.loads, index, event);
+    if (event === "load" && session.stage && loaded) {
+      session.content = { width: loaded.naturalWidth, height: loaded.naturalHeight };
+      sizeCanvas();
+      paint();
+    }
+    refresh();
+  };
+  const loadOriginals = (asset, token) => {
+    if (asset.type === "video") {
+      mount.querySelector("video").addEventListener("error", () => settle(token, 0, "error"));
+      return;
+    }
+    originalsOf(asset).forEach((original, index) => {
+      const picture = new Image();
+      picture.onload = () => settle(token, index, "load", picture);
+      picture.onerror = () => settle(token, index, "error");
+      picture.src = original;
+    });
+  };
+  const show = (index) => {
+    stopMedia();
+    const asset = session.assets[index];
+    Object.assign(session, { asset, state: openViewer(index), token: session.token + 1, loads: initialLoads(asset), compare: createCompareState(), view: null });
+    session.pointers.clear();
+    mount.innerHTML = renderViewer(asset, index, session.assets.length, sourcesOf(asset, session.loads), session.compare);
     mount.hidden = false;
-    const stage = mount.querySelector(".viewer-stage");
-    const canvas = mount.querySelector(".viewer-canvas");
-    const box = svg.viewBox.baseVal;
-    const content = { width: box.width, height: box.height };
-    canvas.style.width = `${content.width}px`;
-    canvas.style.height = `${content.height}px`;
-    canvas.append(svg.cloneNode(true));
-    session = { opener: button, stage, canvas, content, view: null, pointers: new Map() };
-    change(fitView(content, stageSize()));
+    session.stage = mount.querySelector(".viewer-stage");
+    session.canvas = mount.querySelector(".viewer-canvas");
+    if (session.stage) {
+      if (asset.type === "diagram") {
+        const svg = asset.element.querySelector(":scope > svg");
+        const box = svg.viewBox.baseVal;
+        session.canvas.append(svg.cloneNode(true));
+        session.content = { width: box.width, height: box.height };
+      } else {
+        session.content = asset.size;
+      }
+      sizeCanvas();
+      change(fitView(session.content, stageSize()));
+    }
+    loadOriginals(asset, session.token);
     mount.querySelector("[data-action='close']").focus();
   };
   const close = () => {
     const { opener } = session;
+    stopMedia();
     session = null;
     mount.hidden = true;
     mount.innerHTML = "";
@@ -111,22 +284,43 @@ function hydrateViewer(root, mount) {
   };
 
   root.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-expand]");
-    if (button) {
-      open(button);
+    const element = event.target.closest("[data-asset], .diagram");
+    if (!element || String(getSelection()) !== "") {
+      return;
     }
+    const elements = [...root.querySelectorAll("[data-asset], .diagram")];
+    session = { assets: elements.map(readAsset), opener: event.target.closest("button") ?? element, pointers: new Map(), token: 0 };
+    show(elements.indexOf(element));
   });
   mount.addEventListener("click", (event) => {
+    if (event.target.classList.contains("lightbox-stage")) {
+      close();
+      return;
+    }
     const action = event.target.closest("[data-action]")?.dataset.action;
-    const centre = session && { x: stageSize().width / 2, y: stageSize().height / 2 };
+    const centre = session && session.stage && { x: stageSize().width / 2, y: stageSize().height / 2 };
     if (action === "close") {
       close();
+    } else if (action === "prev" || action === "next") {
+      show(viewerAfterStep(session.state, action === "next" ? 1 : -1, session.assets.length).index);
     } else if (action === "zoom-in") {
       change(zoomAt(session.view, KEY_ZOOM_FACTOR, centre));
     } else if (action === "zoom-out") {
       change(zoomAt(session.view, 1 / KEY_ZOOM_FACTOR, centre));
     } else if (action === "fit") {
       change(fitView(session.content, stageSize()));
+    } else if (action === "mode") {
+      session.compare = setCompareMode(session.compare, event.target.closest("[data-action]").dataset.mode);
+      refresh();
+    } else if (action === "flip") {
+      session.compare = toggleCompareSide(session.compare);
+      refresh();
+    }
+  });
+  mount.addEventListener("input", (event) => {
+    if (event.target.dataset.action === "position") {
+      session.compare = setComparePosition(session.compare, event.target.value);
+      mount.querySelector(".compare-stage").style.setProperty("--pos", `${session.compare.position}%`);
     }
   });
   mount.addEventListener("wheel", (event) => {
@@ -155,20 +349,27 @@ function hydrateViewer(root, mount) {
   mount.addEventListener("pointerup", release);
   mount.addEventListener("pointercancel", release);
   document.addEventListener("keydown", (event) => {
-    if (!session || event.metaKey || event.ctrlKey || event.altKey) {
+    if (!session || event.metaKey || event.ctrlKey || event.altKey || (event.target.tagName === "INPUT" && event.key.startsWith("Arrow"))) {
       return;
     }
-    if (event.key === "Escape") {
+    const next = viewerAfterKey(session.state, event.key, session.assets.length);
+    if (next !== session.state) {
       event.preventDefault();
       event.stopPropagation();
-      close();
+      if (next.open) {
+        show(next.index);
+      } else {
+        close();
+      }
       return;
     }
-    const view = viewAfterKey(session.view, event.key, session.content, stageSize());
-    if (view !== session.view) {
-      event.preventDefault();
-      event.stopPropagation();
-      change(view);
+    if (session.stage) {
+      const view = viewAfterKey(session.view, event.key, session.content, stageSize());
+      if (view !== session.view) {
+        event.preventDefault();
+        event.stopPropagation();
+        change(view);
+      }
     }
   }, true);
 }

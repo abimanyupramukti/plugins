@@ -27,7 +27,7 @@ An *app intent* is one action your app offers to the rest of the system: Siri, S
 | `func perform()` | Does the action and returns a result. `.result()` just means "done".[perform()](https://developer.apple.com/documentation/appintents/appintent/perform()){cite} |
 ```
 
-The important part is **when** the system learns about this. 99 never registers it at runtime. While building, the compiler writes a description of every intent into the app bundle, and Siri and Shortcuts read that description.[App Intents](https://developer.apple.com/documentation/appintents){cite} ==So the struct itself is the whole contract.==
+The important part is **when** the system learns about this. 99 never registers it at runtime. While building, the compiler writes a description of every intent into the app bundle, and Siri and Shortcuts read that description.[App Intents](https://developer.apple.com/documentation/appintents){cite} ==So the struct itself is the whole contract.== ![Shortcuts app listing the intent](capture-tip.png)
 
 ### In 99 | Shortlists deep link {beside}
 
