@@ -120,6 +120,15 @@ function renderEvidenceBlock(block) {
   return `<div class="evidence">${rows}</div>`;
 }
 
+function renderDetailsBlock(block) {
+  return `<details class="details"><summary>${block.summary}</summary><div class="details-body">${renderBlocks(block.blocks)}</div></details>`;
+}
+
+function renderQuoteBlock(block) {
+  const source = block.source ? `<figcaption class="label">${block.source}</figcaption>` : "";
+  return `<figure class="quote"><blockquote>${block.html}</blockquote>${source}</figure>`;
+}
+
 function renderCourseBlock(block) {
   return block.groups
     .map((group) => {
@@ -154,6 +163,8 @@ const BLOCK_RENDERERS = {
   options: renderOptionsBlock,
   evidence: renderEvidenceBlock,
   course: renderCourseBlock,
+  details: renderDetailsBlock,
+  quote: renderQuoteBlock,
 };
 
 function renderBlocks(blocks) {
@@ -282,6 +293,18 @@ function hydrateReveals(root) {
   });
 }
 
+function hydratePrintDetails(root) {
+  let reopened = [];
+  window.addEventListener("beforeprint", () => {
+    reopened = [...root.querySelectorAll("details:not([open])")];
+    reopened.forEach((details) => details.setAttribute("open", ""));
+  });
+  window.addEventListener("afterprint", () => {
+    reopened.forEach((details) => details.removeAttribute("open"));
+    reopened = [];
+  });
+}
+
 function hydrateScores(root, storage) {
   root.querySelectorAll("[data-score-for]").forEach((element) => {
     const last = readScores(storage, element.dataset.scoreFor).at(-1);
@@ -319,6 +342,7 @@ function start() {
   hydrateViewer(document, viewer);
   hydrateCopy(document);
   hydrateReveals(document);
+  hydratePrintDetails(document);
   hydrateScores(document, storage);
   hydrateFresh(document.getElementById("fresh"), data.updatedAt);
   hydrateTheme(document.getElementById("theme"));

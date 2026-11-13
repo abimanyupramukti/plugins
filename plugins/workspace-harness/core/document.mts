@@ -20,7 +20,7 @@ export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
 export const BLOCK_TYPES = [
   "prose", "code", "mermaid", "quiz", "gallery", "diff-images", "callout", "steps", "predict", "terms", "compare", "sources", "next",
-  "options", "evidence", "course",
+  "options", "evidence", "course", "details", "quote",
 ] as const;
 
 export type EvidenceStatus = "done" | "fail" | "ask" | "todo" | "blocked";
@@ -69,7 +69,9 @@ export type Block =
   | { type: "next"; rows: { label: string; html: string }[] }
   | { type: "options"; options: { title: string; status: OptionStatus; reason: string }[] }
   | { type: "evidence"; rows: { claim: string; status: EvidenceStatus; proof: string | null; output: string | null; image: GalleryImage | null }[] }
-  | { type: "course"; groups: { title: string; items: CourseItem[] }[] };
+  | { type: "course"; groups: { title: string; items: CourseItem[] }[] }
+  | { type: "details"; summary: string; blocks: Block[] }
+  | { type: "quote"; html: string; source: string | null };
 
 export interface Cell {
   title: string | null;
@@ -446,6 +448,10 @@ function blockFromFence(item: Extract<Item, { kind: "fence" }>, context: ParseCo
       return optionsBlock(item, context);
     case "evidence":
       return evidenceBlock(item, context);
+    case "details":
+      return detailsBlock(item, context);
+    case "quote":
+      return quoteBlock(item, context);
     default:
       return codeBlock(item, type, rest);
   }
@@ -624,6 +630,30 @@ function quizBlockHtml(block: Block, owner: string, line: number): string {
     return `<div class="code"><pre${block.shell ? ' class="shell"' : ""}><code>${block.html}</code></pre></div>`;
   }
   throw new DocumentError(`${owner} can hold text and code blocks, not a ${block.type} block`, line);
+}
+
+function detailsBlock(item: Extract<Item, { kind: "fence" }>, context: ParseContext): Block {
+  const first = item.body.findIndex((line) => line.text.trim() !== "");
+  const summary = /^summary:\s*(.+)$/i.exec(item.body[first]?.text ?? "");
+  if (!summary?.[1]) {
+    throw new DocumentError('a details block starts with "summary: …"', item.line);
+  }
+  const blocks = nestedBlocks(item.body.slice(first + 1), context);
+  if (blocks.length === 0) {
+    throw new DocumentError("the details block has no body below its summary", item.line);
+  }
+  return { type: "details", summary: renderInline(summary[1].trim(), context, item.body[first]?.number ?? item.line), blocks };
+}
+
+function quoteBlock(item: Extract<Item, { kind: "fence" }>, context: ParseContext): Block {
+  const sourceAt = item.body.findIndex((line) => /^source:/i.test(line.text));
+  const sourceLine = item.body[sourceAt];
+  const source = sourceLine ? sourceLine.text.replace(/^source:\s*/i, "").trim() : "";
+  const html = renderProse(item.body.filter((_line, at) => at !== sourceAt), context);
+  if (html === "") {
+    throw new DocumentError("the quote has no text", item.line);
+  }
+  return { type: "quote", html, source: sourceLine && source !== "" ? renderInline(source, context, sourceLine.number) : null };
 }
 
 function imageLines(item: Extract<Item, { kind: "fence" }>, context: ParseContext): GalleryImage[] {

@@ -10,6 +10,7 @@ import { BLOCK_TYPES } from "../core/document.mts";
 import { loadTemplateScripts } from "./load-template-scripts.mts";
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "documents");
+const TEMPLATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template");
 
 interface View {
   title: string;
@@ -248,6 +249,25 @@ test("a quiz question holds code in its prompt and options, highlighted like oth
   assert.ok(view.bands.includes('<div class="prompt"><span class="qn">Question 1</span><div class="qblock"><div class="prose"><p>What does this print?</p></div><div class="code"><pre><code><span class="ln"><span class="tk-kw">let</span> a = <span class="tk-num">1</span></span></code></pre></div></div></div>'));
   assert.ok(view.bands.includes('<button data-option="a" class="idle">One line with <code>code</code></button>'));
   assert.ok(view.bands.includes('<button data-option="b" class="idle"><div class="qblock"><div class="prose"><p>Run <code>ls</code>:</p></div><div class="code"><pre class="shell">'));
+});
+
+test("details is closed until opened, quote shows its source, and print opens every details", async () => {
+  const note = `---\nkind: note\nid: n-3\ntitle: Details\n---\n\n## S\n\n\`\`\`\`details\nsummary: Why \`$IPA\` splits\n\nBody with **bold**.\n\n\`\`\`sh\nls $IPA\n\`\`\`\n\`\`\`\`\n\n\`\`\`quote\nPlain text.\nsource: [Bash](https://example.com)\n\`\`\`\n\n\`\`\`quote\nNo source.\n\`\`\`\n`;
+  const { view } = await buildSource(note);
+  assert.ok(view.bands.includes('<details class="details"><summary>Why <code>$IPA</code> splits</summary><div class="details-body"><div class="prose"><p>Body with <strong>bold</strong>.</p></div><div class="code">'));
+  assert.ok(!view.bands.includes("<details class=\"details\" open"));
+  assert.ok(view.bands.includes('<figure class="quote"><blockquote><p>Plain text.</p></blockquote><figcaption class="label"><a href="https://example.com" target="_blank" rel="noopener">Bash</a></figcaption></figure>'));
+  assert.ok(view.bands.includes('<figure class="quote"><blockquote><p>No source.</p></blockquote></figure>'));
+  const docSource = await readFile(join(TEMPLATE_DIR, "doc.js"), "utf8");
+  assert.match(docSource, /addEventListener\("beforeprint", \(\) => \{\s+reopened = \[\.\.\.root\.querySelectorAll\("details:not\(\[open\]\)"\)\];\s+reopened\.forEach\(\(details\) => details\.setAttribute\("open", ""\)\);/);
+  assert.match(docSource, /addEventListener\("afterprint"/);
+});
+
+test("quote uses grey and ink only, and details uses no status colour", async () => {
+  const css = await readFile(join(TEMPLATE_DIR, "components", "doc.css"), "utf8");
+  const rules = css.split("\n").filter((line) => /^\s*\.(quote|details)/.test(line)).join("\n");
+  assert.ok(rules.includes("border-left: 2px solid var(--grey)"));
+  assert.doesNotMatch(rules, /var\(--(green|rust|ochre|plum|blue)\)/);
 });
 
 test("table headers render inline code, emphasis and links on the page", async () => {
