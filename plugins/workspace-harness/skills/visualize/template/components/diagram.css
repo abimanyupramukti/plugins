@@ -1,0 +1,4 @@
+  .diagram { overflow-x: auto; }
+  .diagram .pele { --pele-bg: var(--panel); --pele-fg: var(--ink); --pele-muted: var(--muted); --pele-line: var(--ink2);
+    --pele-surface: color-mix(in srgb, var(--ink) 5%, var(--panel)); --pele-surface-alt: color-mix(in srgb, var(--ink) 9%, var(--panel));
+    --pele-border: var(--frame); --pele-accent: var(--blue); --pele-font: var(--sans); --pele-font-mono: var(--mono); --pele-radius: var(--r); }
