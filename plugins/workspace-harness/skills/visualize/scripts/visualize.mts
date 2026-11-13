@@ -1,11 +1,8 @@
 import { readdir, stat } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
 import { activePlan } from "../../../core/checks.mts";
 import { writePlanPage } from "../../../core/visualize.mts";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const template = join(here, "..", "template.html");
 const cwd = process.cwd();
 const plan = process.argv[2] ? resolve(cwd, process.argv[2]) : ((await activePlan(cwd)) ?? (await newestPlan(cwd)));
 
@@ -14,7 +11,7 @@ if (!plan) {
   process.exit(1);
 }
 
-console.log(await writePlanPage(cwd, plan, template));
+console.log(await writePlanPage(cwd, plan));
 
 async function newestPlan(root: string): Promise<string | null> {
   const dir = join(root, ".context", "plans");

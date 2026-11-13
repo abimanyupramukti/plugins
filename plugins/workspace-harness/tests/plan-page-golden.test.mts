@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { assemblePlanTemplate } from "../core/assemble.mts";
 import { buildPlanPage, renderPage } from "../core/visualize.mts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const LIVE_TEMPLATE = join(HERE, "..", "skills", "visualize", "template.html");
 const BASELINE_TEMPLATE = join(HERE, "fixtures", "template-0.11.5.html");
 
 async function buildFixturePage(template: string): Promise<string> {
@@ -22,7 +22,7 @@ async function buildFixturePage(template: string): Promise<string> {
 
 test("a plan page built from the live template equals the 0.11.5 page byte for byte", async () => {
   const baseline = await buildFixturePage(await readFile(BASELINE_TEMPLATE, "utf8"));
-  const live = await buildFixturePage(await readFile(LIVE_TEMPLATE, "utf8"));
+  const live = await buildFixturePage(await assemblePlanTemplate());
   assert.ok(baseline.includes("Golden plan for the plan page"));
   assert.equal(live, baseline);
 });

@@ -1,5 +1,6 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative } from "node:path";
+import { assemblePlanTemplate } from "./assemble.mts";
 import { ensureContextDir } from "./context-dir.mts";
 import { readGitInfo } from "./git-info.mts";
 import { planTitle } from "./plans.mts";
@@ -197,8 +198,8 @@ export function renderPage(template: string, page: PlanPage): string {
   return template.replace(PLACEHOLDER, () => data);
 }
 
-export async function writePlanPage(cwd: string, planPath: string, templatePath: string): Promise<string> {
-  const [page, template] = await Promise.all([buildPlanPage(cwd, planPath), readFile(templatePath, "utf8")]);
+export async function writePlanPage(cwd: string, planPath: string): Promise<string> {
+  const [page, template] = await Promise.all([buildPlanPage(cwd, planPath), assemblePlanTemplate()]);
   await ensureContextDir(cwd);
   const dir = join(cwd, VISUALS_DIR);
   await mkdir(dir, { recursive: true });
