@@ -157,6 +157,8 @@
   .counts b { font: 600 12px var(--mono); }
 
   .need .num { font: var(--t-num); font-stretch: 75%; color: var(--c); }
+  .need > .body { display: flow-root; }
+  .need .num { float: left; margin: 2px var(--s4) var(--s1) 0; }
   #needGrid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   #needGrid > .need { grid-column: span var(--span); }
   #needGrid > .need.row-start { border-left: 0; }
@@ -220,6 +222,8 @@
   .copy:hover { background: var(--soft); }
   .copy:hover svg, .copy.done svg { opacity: 1; }
   .copy.done svg { color: var(--green); }
+  .copy.bare { vertical-align: -2px; }
+  .copy.bare svg { opacity: 1; margin-top: 0; }
   .copy code { padding: 0; background: none; }
   .is-sel { animation: sel 3s ease-in forwards; }
   @keyframes sel {
@@ -383,18 +387,19 @@ const num = id => id.replace(/\D/g, "");
 const stepName = id => `Step ${num(id)}`;
 const qName = id => `Question ${num(id)}`;
 const shortPath = f => f.split("/").slice(-2).join("/");
-const breakable = path => path.split("/").flatMap((part, i, all) => i < all.length - 1 ? [`${part}/`, h("wbr")] : [part]);
+const breakable = path => path.split(/(?<=[/-])/).flatMap((part, i, all) => i < all.length - 1 ? [part, h("wbr")] : [part]);
 const svg = d => new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">${d}</svg>`, "image/svg+xml").documentElement;
 const COPY = '<rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M10.5 5V3a.5.5 0 0 0-.5-.5H3a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h2"/>', CHECK = '<path d="M3 8.5l3 3 7-7"/>';
-function copyable(value, shown) {
-  const b = h("button", { class: "copy", title: `Copy ${value}`, onclick: e => {
+function copyButton(value, ...content) {
+  const b = h("button", { class: content.length ? "copy" : "copy bare", title: `Copy ${value}`, "aria-label": `Copy ${value}`, onclick: e => {
     e.stopPropagation();
     navigator.clipboard?.writeText(value);
     b.classList.add("done"); b.lastChild.replaceWith(svg(CHECK)); b.title = "Copied";
     setTimeout(() => { b.classList.remove("done"); b.lastChild.replaceWith(svg(COPY)); b.title = `Copy ${value}`; }, 1400);
-  } }, h("span", null, shown ?? value), svg(COPY));
+  } }, ...content, svg(COPY));
   return b;
 }
+const copyable = (value, shown) => copyButton(value, h("span", null, shown ?? value));
 const tag = (text, c) => h("span", { class: "tag", style: c ? { "--c": c } : null }, text);
 const label = text => h("span", { class: "label" }, text);
 const row = (cls, ...kids) => h("div", { class: `row ${cls || ""}` }, ...kids);
@@ -441,7 +446,7 @@ mount("prog",
     h("div", { class: "counts" }, stack.map(([st, n]) => h("span", null, icon(st, 12), h("b", null, String(n)), h("span", { class: "muted" }, STATUS[st]))))));
 
 const needs = [
-  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", sub: copyable(f, h("code", null, breakable(shortPath(f)))), act: "Add a step" })),
+  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", sub: [h("code", null, breakable(shortPath(f))), " ", copyButton(f)], act: "Add a step" })),
   ...P.steps.filter(s => s.status === "fail").map(s => ({ key: `step-${s.id}`, c: "var(--rust)", k: `${stepName(s.id)} failed`, n: "✕", t: s.title, sub: s.result ? rich(s.result) : null, act: "Re-run check" })),
   ...P.steps.filter(s => s.status === "ask").map(s => ({ key: `step-${s.id}`, c: "var(--ochre)", k: `${stepName(s.id)} needs your OK`, n: "OK?", t: s.title, sub: s.result ? rich(s.result) : "Waiting for you to confirm", act: "Approve" })),
   ...(answers.length ? [{ key: "questions", c: "var(--blue)", k: "Questions", n: String(answers.length), t: answers.length === 1 ? "Question needs an answer" : "Questions need an answer", sub: "Defaults apply if you skip", act: "Answer" }] : []),
