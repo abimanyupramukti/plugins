@@ -17,7 +17,7 @@
     border-bottom: var(--bw) solid var(--line); }
   .code > header .label { text-transform: none; }
   .code pre { margin: 0; padding: var(--s4); overflow-x: auto; font: 400 12.5px/1.65 var(--mono); color: var(--code-plain); }
-  .code pre code { padding: 0; background: none; font: inherit; color: inherit; }
+  .code pre code { display: inline-block; min-width: 100%; padding: 0; background: none; font: inherit; color: inherit; }
   .code pre.shell { white-space: pre-wrap; overflow-wrap: anywhere; }
   .ln { display: block; }
   .ln:empty::after { content: "\00a0"; }
