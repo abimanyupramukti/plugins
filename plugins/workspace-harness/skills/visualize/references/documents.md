@@ -61,10 +61,43 @@ Lists are `key:` followed by `- item` lines, or `[a, b]`.
 | `[text](https://…)` | link in a new tab |
 | `[Label](https://…){cite}` | a small `[Label]` source link; collected by ```` ```sources ```` |
 | `[Course map](index.md)` | link to another document's built page |
-| `![caption](shot.png)` | image, inlined into the page |
+| `![caption](shot.png)` | image, GIF or video: a thumbnail on the page, the original in the viewer |
 
-HTML in the text is escaped, not rendered. Images must be files next to the document, never URLs.
-Lists use `- ` or `1. `.
+HTML in the text is escaped, not rendered. Lists use `- ` or `1. `.
+
+## Images, GIFs and videos
+
+Prose `![caption](file)`, `gallery`, `diff-images` and the evidence `image` field all take the same
+files, which must sit next to the document, never at a URL:
+
+| Type | Extensions | On the page | In the viewer |
+|---|---|---|---|
+| Image | `png`, `jpg`, `jpeg`, `webp`, `heic`, `svg` | thumbnail | the original, zoom and pan |
+| GIF | `gif` | first frame with a `GIF` badge | the original, animated, zoom and pan |
+| Video | `mp4`, `mov`, `m4v`, `webm` | poster frame with a play badge | native player, plays on open |
+
+`diff-images` takes images and GIFs, not videos. A missing file fails the build with its path.
+
+At build time each original is copied to `<page folder>/<page name>.assets/<content hash>.<ext>`,
+so a rebuild never duplicates a file. The page inlines only a thumbnail (longest edge 640px, JPEG,
+PNG when the image has transparency) as a data URI; nothing loads the original until the viewer
+opens it. Thumbnails come from macOS `sips` (images, GIF first frame) and `qlmanage` (video
+poster). Without them, an image is inlined as it is and a video gets no poster, a plain play
+tile; each fallback prints one warning, and the build still succeeds. A warning also appears when
+the inlined thumbnails total over 1.5 MB.
+
+Keep the `.assets` folder next to the page when you move it. If it is missing, the viewer keeps
+the thumbnail and says "Original not found next to this page" with the expected path and a copy
+button.
+
+### The viewer
+
+Clicking any image, GIF, video or Mermaid diagram opens one full-screen viewer; a diagram's header
+button opens it too. Images, GIFs and diagrams zoom from 0.25× to 8× (wheel or pinch), drag pans,
+`+` `-` zoom and `0` fits. A video opens in the native player and plays at once. ← and → step
+through every asset on the page in document order, with a counter like "3 of 9" and the caption;
+Esc closes and focus returns to what was clicked. A `diff-images` pair opens as one entry with a
+slider and a toggle. `T` still switches the theme while the viewer is open.
 
 ## Blocks
 
@@ -184,9 +217,9 @@ Lists every `{cite}` link in the document once, wherever you put the block.
 
 ### Gallery and diff-images
 
-One `![caption](file)` line per image. Click an image to enlarge it; ← and → step, Esc closes.
+One `![caption](file)` line per image, GIF or video; each opens in the viewer.
 `diff-images` takes exactly two images, usually the release candidate and the tip, and offers a
-slider and a toggle between them.
+slider and a toggle between them in the viewer.
 
 ````markdown
 ```gallery
@@ -204,7 +237,7 @@ slider and a toggle between them.
 
 One record per claim, separated by `---`. `status` is `done` (shown as proven), `fail`, `ask`,
 `todo` or `blocked`. A record can add `proof` (a sentence), `output` (preformatted lines, indent
-the continuation) and `image` (a file).
+the continuation) and `image` (an image, GIF or video file).
 
 ````markdown
 ```evidence
@@ -363,5 +396,6 @@ Pele renders ==Mermaid to SVG== without a DOM.[Pele](https://pele.run){cite}
 
 Next to the nearest `.context/` above the source: `.context/visuals/<course or kind>/<name>.html`.
 Without a `.context/` above it, the first folder above holding `.obsidian/` or `.git` gets one.
-Images are inlined and links to other documents are relative, so the whole `visuals/` folder can
-move. Pages can be deleted and rebuilt: `visualize.mts --all <folder>`.
+Originals sit in `<name>.assets/` next to the page and links to other documents are relative, so
+the whole `visuals/` folder can move as long as each `.assets` folder goes with its page. Pages
+can be deleted and rebuilt: `visualize.mts --all <folder>`.

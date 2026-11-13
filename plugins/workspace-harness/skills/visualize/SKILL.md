@@ -146,7 +146,9 @@ node "<this skill's directory>/scripts/visualize.mts" --all <folder>
 - A bad block stops the build and names its line. Fix the markdown and build again; never patch
   the page.
 - Warnings do not stop the build: quiz options with different word counts hint at the answer,
-  and a page over 1.5 MB needs smaller images.
-- Images are inlined and links to other `.md` documents point at their built pages, so the
-  `visuals/` folder keeps working when it moves. Pages are regenerable: rebuild with `--all`.
+  and inlined thumbnails over 1.5 MB mean fewer or smaller images. A missing thumbnail tool
+  (not macOS) falls back to inlining the original, with a warning.
+- Pages inline thumbnails; the originals sit in `<name>.assets/` next to each page. Links to other
+  `.md` documents point at their built pages, so the `visuals/` folder keeps working when it
+  moves with its `.assets` folders. Pages are regenerable: rebuild with `--all`.
 - Open the page for the user (`open <path>` on macOS) and say what is in it in one line.
