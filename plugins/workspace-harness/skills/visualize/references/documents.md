@@ -27,9 +27,10 @@ Prose and blocks go here.
   sits in a cell without a header. `{beside}` at the end puts the cell beside the cell before it
   (two cells share a row, 5 : 7); it stacks at 1100px or less.
 - Everything after ` | ` in a heading is a label shown on the right of that heading.
-- Text before the first `## ` is the intro, prose only (blocks go inside a section). It shows under
-  the title in the hero; when the frontmatter has `win` (lesson) or `mission` (index), that sentence
-  takes the hero and the intro shows in its own panel right under the hero.
+- Text before the first `## ` is the intro: prose and code blocks only (other blocks go inside a
+  section). Prose alone shows under the title in the hero. When the intro has a code block, or the
+  frontmatter has `win` (lesson) or `mission` (index) to take the hero, the intro shows in its own
+  panel right under the hero, in source order.
 - `# ` headings are ignored: the title comes from the frontmatter. Deeper headings are an error.
 - `<!-- comments -->` are dropped.
 

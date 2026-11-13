@@ -267,6 +267,12 @@ test("frontmatter is validated and cells need a section", () => {
   assert.equal(lineOfFailure("## S\n\n#### Deep\n", /only #, ## and ### headings/), 8);
 });
 
+test("code may come before the first section, other blocks may not", () => {
+  const document = parse("Run this first:\n\n```sh\nls\n```\n\nThen read on.\n\n## First\n");
+  assert.deepEqual(document.intro.map((block) => block.type), ["prose", "code", "prose"]);
+  assert.throws(() => parse("```quiz\nquestion: q\n```\n\n## First\n"), /only prose and code may come before the first one/);
+});
+
 test("text before the first section is the lede, and band ids stay unique", () => {
   const document = parse("Why this note exists, in a **sentence**.\n\n## Same\n\n## Same\n");
   assert.equal(document.lede, "<p>Why this note exists, in a <strong>sentence</strong>.</p>");
