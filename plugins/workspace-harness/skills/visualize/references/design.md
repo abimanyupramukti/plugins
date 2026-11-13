@@ -89,6 +89,8 @@ A new composite needs, before it ships: its block syntax (a row in `references/d
 the primitives it uses, its colour use taken from the meaning table, its behaviour, and a test
 that builds a page with it. No per-page CSS: its styles live in `template/components/`.
 
+The steps, files, tests and checklist are in `references/extending.md`.
+
 ## Behaviour
 
 - **Selection:** one item at a time. Every place that shows the item (step row, needs card, helper
