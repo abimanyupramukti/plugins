@@ -293,8 +293,9 @@ function courseBand(groups: { title: string; items: CourseItem[] }[]): Band {
   return {
     id: "course-map",
     title: "Course map",
+    titleHtml: "Course map",
     label: `${lessons} ${lessons === 1 ? "lesson" : "lessons"}`,
-    cells: [{ title: null, label: null, beside: false, wide: false, blocks: [{ type: "course", groups }] }],
+    cells: [{ title: null, titleHtml: null, label: null, beside: false, wide: false, blocks: [{ type: "course", groups }] }],
   };
 }
 

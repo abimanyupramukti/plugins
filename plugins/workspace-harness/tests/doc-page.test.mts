@@ -276,9 +276,21 @@ test("table headers render inline code, emphasis and links on the page", async (
   assert.ok(view.bands.includes('<div class="row head"><span class="label"><code>dirname …</code></span><span class="label"><strong>Job</strong></span></div>'));
 });
 
-test("every table cell wraps instead of running into its neighbour", async () => {
+test("inline code in a section or cell heading stays code, while the table of contents shows plain text", async () => {
+  const { view } = await buildSource("---\nkind: note\nid: n-8\ntitle: Headings\n---\n\n## Calling `open(url)`\n\n### What `open(url)` does | `NNAppCall`\n\nText.\n");
+  assert.ok(view.bands.includes("<h2>Calling <code>open(url)</code></h2>"));
+  assert.ok(view.bands.includes("<h3>What <code>open(url)</code> does</h3>"));
+  assert.ok(view.bands.includes('data-name="Calling open(url)"'));
+  assert.ok(!view.toc.includes("<code>"));
+});
+
+test("heading and label code keeps its case and code font, and every table cell wraps instead of running into its neighbour", async () => {
   const css = await readFile(join(TEMPLATE_DIR, "components", "doc.css"), "utf8");
   const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`), css.indexOf("}", css.indexOf(`${selector} {`)));
+  const headingCode = rule(".band > .sh h2 code, .cell > header h3 code");
+  assert.match(headingCode, /text-transform: none/);
+  assert.match(headingCode, /var\(--mono\)/);
+  assert.match(rule(".label code"), /text-transform: none/);
   const rowCells = rule(".row > *");
   assert.match(rowCells, /min-width: 0/);
   assert.match(rowCells, /overflow-wrap: anywhere/);

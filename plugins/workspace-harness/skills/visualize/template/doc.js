@@ -174,7 +174,7 @@ function renderBlocks(blocks) {
 function renderCell(cell) {
   const flush = cell.blocks.length > 0 && cell.blocks.every((block) => FLUSH_BLOCKS.includes(block.type));
   const header = cell.title
-    ? `<header><h3>${escapeText(cell.title)}</h3>${cell.label ? `<span class="label">${cell.label}</span>` : ""}</header>`
+    ? `<header><h3>${cell.titleHtml}</h3>${cell.label ? `<span class="label">${cell.label}</span>` : ""}</header>`
     : "";
   return `<section class="cell">${header}<div class="body${flush ? " flush" : ""}">${renderBlocks(cell.blocks)}</div></section>`;
 }
@@ -200,7 +200,7 @@ function renderRow(row) {
 
 function renderBand(band, index) {
   const label = band.label ? `<span class="label">${band.label}</span>` : "";
-  return `<section class="band" id="${band.id}" data-name="${escapeText(band.title)}"><div class="sh"><span class="n">${pad(index + 1)}</span><h2>${escapeText(band.title)}</h2>${label}</div>` +
+  return `<section class="band" id="${band.id}" data-name="${escapeText(band.title)}"><div class="sh"><span class="n">${pad(index + 1)}</span><h2>${band.titleHtml}</h2>${label}</div>` +
     `${cellRows(band.cells).map((row) => renderRow(row)).join("")}</section>`;
 }
 

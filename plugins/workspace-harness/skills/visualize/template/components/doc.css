@@ -5,6 +5,8 @@
   .cells.split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .cell > .body > * { min-width: 0; }
   .row > * { min-width: 0; overflow-wrap: anywhere; }
+  .band > .sh h2 code, .cell > header h3 code { font: 500 .8em var(--mono); letter-spacing: 0; text-transform: none; vertical-align: .08em; }
+  .label code { letter-spacing: 0; text-transform: none; }
 
   .hero-cells { margin-top: calc(-1 * var(--s6)); border-top: 0; }
   .hero-cells > .cell > .body { padding-top: var(--s6); padding-bottom: var(--s6); }
