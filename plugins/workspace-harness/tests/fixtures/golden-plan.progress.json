@@ -1,0 +1,25 @@
+{
+  "updatedAt": "2026-11-13T00:30:00Z",
+  "steps": {
+    "S1": { "status": "done", "result": "all tests pass", "proof": "55 of 55", "why": "tests pass" },
+    "S2": { "status": "fail", "result": "`template.html` still exists" },
+    "S3": { "status": "ask", "result": "page built" },
+    "S4": { "status": "blocked" }
+  },
+  "drift": ["plugins/workspace-harness/core/visualize.mts"],
+  "activity": [
+    { "at": "00:10", "status": "done", "text": "Step 1 check passed" },
+    { "at": "00:20", "status": "fail", "text": "Step 2 check failed", "detail": "template.html still exists" },
+    { "at": "00:25", "status": "commit", "text": "Committed the fixture" }
+  ],
+  "flow": {
+    "title": "How the golden page is judged",
+    "root": "Built page",
+    "note": "compared byte for byte",
+    "branches": [
+      { "status": "done", "when": "Equal", "then": "Keep the split" },
+      { "status": "fail", "when": "Different", "then": "Fix the assembly" }
+    ]
+  },
+  "board": { "tracker": "linear", "id": "ENG-9", "url": "https://linear.app/x/issue/ENG-9" }
+}
