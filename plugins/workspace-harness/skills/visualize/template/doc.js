@@ -215,7 +215,7 @@ function renderHero(data) {
     .map((row) => `<div class="fact"><span class="label">${escapeText(row.label)}</span>${row.items.map((item) => `<span class="t">${item}</span>`).join("")}</div>`)
     .join("");
   const facts = stats || rows ? `<section class="cell"><div class="body facts">${stats}${rows}</div></section>` : "";
-  const intro = hero.intro ? `<div class="cells"><section class="cell"><div class="body"><div class="prose">${hero.intro}</div></div></section></div>` : "";
+  const intro = hero.intro.length > 0 ? `<div class="cells"><section class="cell"><div class="body">${renderBlocks(hero.intro)}</div></section></div>` : "";
   return `<div class="cells hero-cells" style="--n: ${facts ? 2 : 1}"><section class="cell"><div class="body"><div class="kicker">${hero.tags.map((tag) => tagHtml(tag.text, tag.tone)).join("")}${note}</div>` +
     `<h1${data.title.length > 36 ? ' class="long"' : ""}>${escapeText(data.title)}</h1>${lede}</div></section>${facts}</div>${intro}`;
 }

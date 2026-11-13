@@ -276,6 +276,16 @@ test("table headers render inline code, emphasis and links on the page", async (
   assert.ok(view.bands.includes('<div class="row head"><span class="label"><code>dirname …</code></span><span class="label"><strong>Job</strong></span></div>'));
 });
 
+test("an intro with code shows as its own panel under the hero, in order, with or without a win", async () => {
+  const intro = "Run this first:\n\n```sh\nls\n```\n\nThen read on.\n\n## First\n\nText.\n";
+  const lesson = await buildSource(`---\nkind: lesson\nid: l-7\ntitle: Code intro\nwin: do it\n---\n\n${intro}`);
+  const panel = lesson.view.hero.slice(lesson.view.hero.lastIndexOf('<div class="cells">'));
+  assert.ok(panel.indexOf("Run this first") < panel.indexOf('class="code"') && panel.indexOf('class="code"') < panel.indexOf("Then read on"));
+  const note = await buildSource(`---\nkind: note\nid: n-7\ntitle: Code intro\n---\n\n${intro}`);
+  assert.ok(!note.view.hero.includes('<div class="lede">'));
+  assert.equal(count(note.view.hero, /Run this first/g), 1);
+});
+
 test("prose before the first section stays under the hero, in the lede, or below it when a win or mission takes the lede", async () => {
   const lesson = "---\nkind: lesson\nid: l-5\ntitle: Intro\nwin: do the thing\n---\n\nThe **intro** before any section.\n\n## First\n\nText.\n";
   const { view } = await buildSource(lesson);

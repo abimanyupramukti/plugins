@@ -24,7 +24,7 @@ export interface HeroData {
   tags: { text: string; tone: Tone | null }[];
   note: string | null;
   lede: string;
-  intro: string;
+  intro: Block[];
   stats: { value: string; label: string }[];
   rows: { label: string; items: string[] }[];
 }
@@ -181,7 +181,10 @@ function countStat(value: number, label: string): { value: string; label: string
 function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], inline: (text: string) => string): HeroData {
   const blocks = allBlocks(bands);
   const kindTag = { text: KIND_LABELS[parsed.kind], tone: "blue" as const };
-  const base: HeroData = { tags: [kindTag], note: parsed.course, lede: parsed.lede, intro: "", stats: [], rows: [] };
+  const introHasCode = parsed.intro.some((block) => block.type !== "prose");
+  const ledeOrIntro = (takenLede: string | null): Pick<HeroData, "lede" | "intro"> =>
+    takenLede !== null || introHasCode ? { lede: takenLede ?? "", intro: parsed.intro } : { lede: parsed.lede, intro: [] };
+  const base: HeroData = { tags: [kindTag], note: parsed.course, ...ledeOrIntro(null), stats: [], rows: [] };
   const evidenceRows = blocks.flatMap((block) => (block.type === "evidence" ? block.rows : []));
   const options = blocks.flatMap((block) => (block.type === "options" ? block.options : []));
   switch (parsed.kind) {
@@ -193,8 +196,7 @@ function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], i
       return {
         tags: [{ text: lessonLabel(parsed.number), tone: "blue" }],
         note: parsed.minutes === null ? null : `About ${parsed.minutes} minutes`,
-        lede: win ? `<p><strong>Your win:</strong> ${inline(win)}</p>` : parsed.lede,
-        intro: win ? parsed.lede : "",
+        ...ledeOrIntro(win ? `<p><strong>Your win:</strong> ${inline(win)}</p>` : null),
         stats: [...countStat(ideas.length, "New ideas"), ...countStat(steps.length, "Try-it steps"), ...countStat(questions.length, "Questions")],
         rows: ideas.length > 0 ? [{ label: "Ideas", items: ideas.map(inline) }] : [],
       };
@@ -204,7 +206,7 @@ function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], i
     case "index": {
       const mission = text(parsed.meta, "mission");
       const planned = lessons.filter((lesson) => lesson.status === "planned").length;
-      return { ...base, lede: mission ? `<p>${inline(mission)}</p>` : parsed.lede, intro: mission ? parsed.lede : "", stats: [...countStat(lessons.length, "Lessons"), ...countStat(lessons.length - planned, "Ready"), ...countStat(planned, "Planned")] };
+      return { ...base, ...ledeOrIntro(mission ? `<p>${inline(mission)}</p>` : null), stats: [...countStat(lessons.length, "Lessons"), ...countStat(lessons.length - planned, "Ready"), ...countStat(planned, "Planned")] };
     }
     case "evidence": {
       const verdict = text(parsed.meta, "verdict");

@@ -100,6 +100,7 @@ export interface DocumentHeader {
 
 export interface ParsedDocument extends DocumentHeader {
   lede: string;
+  intro: Block[];
   bands: Band[];
   sources: CiteSource[];
   warnings: string[];
@@ -162,13 +163,13 @@ export function parseDocument(text: string, resolvers: Resolvers = IDENTITY_RESO
   const lines = toLines(text);
   const bodyStart = lines.findIndex((line, index) => index > 0 && line.text.trim() === "---") + 1;
   const context: ParseContext = { resolvers, sources: [], warnings: [], sourcesBlocks: [], quizBlocks: [] };
-  const { lede, bands } = parseBody(lines.slice(bodyStart), context);
+  const { lede, intro, bands } = parseBody(lines.slice(bodyStart), context);
   const sources = uniqueSources(context.sources);
   for (const block of context.sourcesBlocks) {
     block.sources = sources;
   }
   markQuizPositions(context.quizBlocks);
-  return { ...header, lede, bands, sources, warnings: context.warnings };
+  return { ...header, lede, intro, bands, sources, warnings: context.warnings };
 }
 
 function markQuizPositions(quizBlocks: Extract<Block, { type: "quiz" }>[]): void {
@@ -261,8 +262,9 @@ function unquote(value: string): string {
   return /^(["']).*\1$/.test(trimmed) ? trimmed.slice(1, -1) : trimmed;
 }
 
-function parseBody(lines: SourceLine[], context: ParseContext): { lede: string; bands: Band[] } {
+function parseBody(lines: SourceLine[], context: ParseContext): { lede: string; intro: Block[]; bands: Band[] } {
   const ledeLines: SourceLine[] = [];
+  const intro: Block[] = [];
   const bands: Band[] = [];
   const usedIds = new Set<string>(["top"]);
   let band: Band | null = null;
@@ -287,9 +289,17 @@ function parseBody(lines: SourceLine[], context: ParseContext): { lede: string; 
     }
     if (!band) {
       if (item.kind === "fence") {
-        throw new DocumentError("put blocks inside a ## section; only prose may come before the first one", item.line);
+        if (isComponentFence(item)) {
+          throw new DocumentError("put blocks inside a ## section; only prose and code may come before the first one", item.line);
+        }
+        intro.push(blockFromFence(item, context));
+        continue;
       }
       ledeLines.push(...item.lines);
+      const html = renderProse(item.lines, context);
+      if (html !== "") {
+        intro.push({ type: "prose", html });
+      }
       continue;
     }
     if (item.kind === "prose") {
@@ -309,7 +319,7 @@ function parseBody(lines: SourceLine[], context: ParseContext): { lede: string; 
       cell.blocks.push(block);
     }
   }
-  return { lede: renderProse(ledeLines, context), bands };
+  return { lede: renderProse(ledeLines, context), intro, bands };
 }
 
 function* scanItems(lines: SourceLine[]): Generator<Item> {
@@ -412,6 +422,10 @@ function nestedBlocks(lines: SourceLine[], context: ParseContext): Block[] {
     blocks.push(block);
   }
   return blocks;
+}
+
+function isComponentFence(item: Extract<Item, { kind: "fence" }>): boolean {
+  return (BLOCK_TYPES as readonly string[]).includes(/^\S*/.exec(item.info)?.[0] ?? "");
 }
 
 function blockFromFence(item: Extract<Item, { kind: "fence" }>, context: ParseContext): Block {
