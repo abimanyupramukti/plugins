@@ -13,6 +13,18 @@ interface Question {
   feedback: string;
 }
 
+interface FlatQuestion extends Question {
+  key: string;
+  legacyKey: string | null;
+}
+
+interface QuizBlock {
+  title: string | null;
+  offset: number;
+  last: boolean;
+  questions: Question[];
+}
+
 type Scores = { date: string; correct: number; total: number }[];
 type Attempt = { answers: (string | null)[]; scores: Scores };
 
@@ -24,14 +36,16 @@ interface Storage {
 const quiz = await loadTemplateScripts<{
   answerQuestion(questions: Question[], answers: (string | null)[], index: number, option: string): (string | null)[];
   createAnswers(questions: Question[]): (string | null)[];
+  flattenQuestions(blocks: { questions: Question[] }[]): FlatQuestion[];
+  totalQuestions(blocks: { questions: Question[] }[]): number;
   quizAnswersKey(documentId: string): string;
-  restoreAnswers(questions: Question[], savedPicks: unknown): (string | null)[];
-  savedPicks(answers: (string | null)[]): Record<string, string>;
+  restoreAnswers(questions: FlatQuestion[], savedPicks: unknown): (string | null)[];
+  savedPicks(questions: FlatQuestion[], answers: (string | null)[]): Record<string, string>;
   finishedAttempt(questions: Question[], before: (string | null)[], after: (string | null)[]): boolean;
-  readAnswers(storage: Storage, documentId: string, questions: Question[]): (string | null)[];
-  writeAnswers(storage: Storage, documentId: string, answers: (string | null)[]): boolean;
-  recordPick(storage: Storage, documentId: string, questions: Question[], attempt: Attempt, index: number, option: string, date: string): Attempt;
-  retakeQuiz(storage: Storage, documentId: string, questions: Question[], attempt: Attempt): Attempt;
+  readAnswers(storage: Storage, documentId: string, questions: FlatQuestion[]): (string | null)[];
+  writeAnswers(storage: Storage, documentId: string, questions: FlatQuestion[], answers: (string | null)[]): boolean;
+  recordPick(storage: Storage, documentId: string, questions: FlatQuestion[], attempt: Attempt, index: number, option: string, date: string): Attempt;
+  retakeQuiz(storage: Storage, documentId: string, questions: FlatQuestion[], attempt: Attempt): Attempt;
   scoresBeforeAttempt(scores: Scores, progress: { done: boolean }): Scores;
   optionState(question: Question, picked: string | null, option: string): string;
   quizProgress(questions: Question[], answers: (string | null)[]): { answered: number; correct: number; total: number; done: boolean };
@@ -42,12 +56,11 @@ const quiz = await loadTemplateScripts<{
   lastScoreText(scores: Scores): string;
   scoreLine(progress: { answered: number; correct: number; total: number; done: boolean }, earlier: Scores): string;
   renderQuestion(question: Question, index: number, picked: string | null): string;
-}>(["quiz.js"], ["answerQuestion", "createAnswers", "quizAnswersKey", "restoreAnswers", "savedPicks", "finishedAttempt", "readAnswers", "writeAnswers", "recordPick", "retakeQuiz", "scoresBeforeAttempt", "optionState", "quizProgress", "quizStorageKey", "readScores", "saveScore", "writeScores", "lastScoreText", "scoreLine", "renderQuestion"]);
+  renderQuiz(block: QuizBlock): string;
+}>(["core.js", "quiz.js"], ["renderQuiz", "flattenQuestions", "totalQuestions", "answerQuestion", "createAnswers", "quizAnswersKey", "restoreAnswers", "savedPicks", "finishedAttempt", "readAnswers", "writeAnswers", "recordPick", "retakeQuiz", "scoresBeforeAttempt", "optionState", "quizProgress", "quizStorageKey", "readScores", "saveScore", "writeScores", "lastScoreText", "scoreLine", "renderQuestion"]);
 
-const QUESTIONS: Question[] = [
-  { prompt: "One?", options: [{ key: "a", html: "x" }, { key: "b", html: "y" }], answer: "a", feedback: "f1" },
-  { prompt: "Two?", options: [{ key: "a", html: "x" }, { key: "b", html: "y" }], answer: "b", feedback: "f2" },
-];
+const question = (prompt: string, answer: string): Question => ({ prompt, options: [{ key: "a", html: "x" }, { key: "b", html: "y" }], answer, feedback: `f-${prompt}` });
+const QUESTIONS = quiz.flattenQuestions([{ questions: [question("One?", "a"), question("Two?", "b")] }]);
 
 function memoryStorage(): Storage & { values: Map<string, string> } {
   const values = new Map<string, string>();
@@ -89,15 +102,15 @@ test("a question takes one try: the first pick locks it", () => {
 });
 
 test("options turn green for the right answer, rust for the wrong pick, and stay grey otherwise", () => {
-  const [question] = QUESTIONS;
-  assert.ok(question);
-  assert.deepEqual(["a", "b"].map((key) => quiz.optionState(question, null, key)), ["idle", "idle"]);
-  assert.deepEqual(["a", "b"].map((key) => quiz.optionState(question, "b", key)), ["correct", "wrong"]);
-  assert.deepEqual(["a", "b"].map((key) => quiz.optionState(question, "a", key)), ["correct", "idle"]);
-  const html = quiz.renderQuestion(question, 0, "b");
+  const [first] = QUESTIONS;
+  assert.ok(first);
+  assert.deepEqual(["a", "b"].map((key) => quiz.optionState(first, null, key)), ["idle", "idle"]);
+  assert.deepEqual(["a", "b"].map((key) => quiz.optionState(first, "b", key)), ["correct", "wrong"]);
+  assert.deepEqual(["a", "b"].map((key) => quiz.optionState(first, "a", key)), ["correct", "idle"]);
+  const html = quiz.renderQuestion(first, 0, "b");
   assert.ok(html.includes('<button data-option="a" class="correct" disabled>'));
   assert.ok(html.includes('<button data-option="b" class="wrong" disabled>'));
-  assert.ok(quiz.renderQuestion(question, 0, null).includes('<button data-option="a" class="idle">'));
+  assert.ok(quiz.renderQuestion(first, 0, null).includes('<button data-option="a" class="idle">'));
 });
 
 test("progress counts answers and is done when every question is answered", () => {
@@ -153,13 +166,13 @@ test("the question grid has two columns and one at 700px", async () => {
 const freshAttempt = (storage: Storage): Attempt => ({ answers: quiz.readAnswers(storage, "q", QUESTIONS), scores: quiz.readScores(storage, "q") });
 const pick = (storage: Storage, attempt: Attempt, index: number, option: string, date = "2026-11-13") => quiz.recordPick(storage, "q", QUESTIONS, attempt, index, option, date);
 
-test("each pick is saved under the document id as a map from question index to option", () => {
+test("each pick is saved under the document id as a map from block and question to option", () => {
   assert.equal(quiz.quizAnswersKey("l-1"), "quiz-answers:l-1");
   const storage = memoryStorage();
   const attempt = pick(storage, freshAttempt(storage), 1, "a");
   assert.deepEqual(attempt.answers, [null, "a"]);
-  assert.equal(storage.values.get("quiz-answers:q"), '{"1":"a"}');
-  assert.deepEqual(quiz.savedPicks(["b", null]), { 0: "b" });
+  assert.equal(storage.values.get("quiz-answers:q"), '{"q1.2":"a"}');
+  assert.deepEqual(quiz.savedPicks(QUESTIONS, ["b", null]), { "q1.1": "b" });
 });
 
 test("reloading restores the picks, and so the states and the running score", () => {
@@ -238,7 +251,7 @@ test("a retake left half done adds nothing to the history and is restored on rel
 
 test("when storage fails the quiz still works for the session", () => {
   assert.deepEqual(quiz.readAnswers(brokenStorage, "q", QUESTIONS), [null, null]);
-  assert.equal(quiz.writeAnswers(brokenStorage, "q", ["a", null]), false);
+  assert.equal(quiz.writeAnswers(brokenStorage, "q", QUESTIONS, ["a", null]), false);
   const start: Attempt = { answers: [null, null], scores: [] };
   const done = quiz.recordPick(brokenStorage, "q", QUESTIONS, quiz.recordPick(brokenStorage, "q", QUESTIONS, start, 0, "a", "d"), 1, "b", "d");
   assert.deepEqual(done.scores, [{ date: "d", correct: 2, total: 2 }]);
@@ -249,4 +262,78 @@ test("the quiz footer carries a Retake button that stays hidden until a question
   const quizSource = await readFile(join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template", "quiz.js"), "utf8");
   assert.match(quizSource, /<button type="button" class="btn" data-retake hidden>Retake<\/button>/);
   assert.match(quizSource, /retakeButton\.hidden = progress\.answered === 0/);
+});
+
+const WARM_UP: QuizBlock = { title: "Warm-up", offset: 0, last: false, questions: [question("Warm?", "a")] };
+const FINAL_CHECK: QuizBlock = { title: null, offset: 1, last: true, questions: [question("Final one?", "b"), question("Final two?", "a")] };
+const TWO_QUIZZES = quiz.flattenQuestions([WARM_UP, FINAL_CHECK]);
+
+test("quiz blocks flatten into one list keyed by block and question, one score covering all of them", () => {
+  assert.deepEqual(TWO_QUIZZES.map((entry) => entry.key), ["q1.1", "q2.1", "q2.2"]);
+  assert.deepEqual(TWO_QUIZZES.map((entry) => entry.legacyKey), [null, null, null]);
+  assert.deepEqual(QUESTIONS.map((entry) => entry.legacyKey), ["0", "1"]);
+  assert.equal(quiz.totalQuestions([WARM_UP, FINAL_CHECK]), 3);
+  assert.deepEqual(quiz.quizProgress(TWO_QUIZZES, ["a", "b", null]), { answered: 2, correct: 2, total: 3, done: false });
+  const storage = memoryStorage();
+  const start: Attempt = { answers: quiz.readAnswers(storage, "q", TWO_QUIZZES), scores: [] };
+  const step = (attempt: Attempt, index: number, option: string) => quiz.recordPick(storage, "q", TWO_QUIZZES, attempt, index, option, "2026-11-13");
+  const afterTwo = step(step(start, 0, "a"), 1, "b");
+  assert.equal(afterTwo.scores.length, 0);
+  assert.deepEqual(step(afterTwo, 2, "b").scores, [{ date: "2026-11-13", correct: 2, total: 3 }]);
+});
+
+test("picks restore across quiz blocks and stay with their question when blocks change", () => {
+  const storage = memoryStorage();
+  const start: Attempt = { answers: quiz.readAnswers(storage, "q", TWO_QUIZZES), scores: [] };
+  quiz.recordPick(storage, "q", TWO_QUIZZES, quiz.recordPick(storage, "q", TWO_QUIZZES, start, 0, "b", "d"), 2, "a", "d");
+  assert.equal(storage.values.get("quiz-answers:q"), '{"q1.1":"b","q2.2":"a"}');
+  assert.deepEqual(quiz.readAnswers(storage, "q", TWO_QUIZZES), ["b", null, "a"]);
+  const grown = quiz.flattenQuestions([{ questions: [question("Warm?", "a"), question("Added?", "a")] }, FINAL_CHECK]);
+  assert.deepEqual(quiz.readAnswers(storage, "q", grown), ["b", null, null, "a"]);
+});
+
+test("old flat keys restore on a single-quiz page, are ignored once the page has several, and the next pick saves the new keys", () => {
+  const storage = memoryStorage();
+  storage.setItem("quiz-answers:q", '{"0":"b"}');
+  const restored = quiz.readAnswers(storage, "q", QUESTIONS);
+  assert.deepEqual(restored, ["b", null]);
+  assert.deepEqual(quiz.readAnswers(storage, "q", TWO_QUIZZES), [null, null, null]);
+  assert.deepEqual(quiz.restoreAnswers(QUESTIONS, { 0: "a", "q1.1": "b" }), ["b", null]);
+  quiz.recordPick(storage, "q", QUESTIONS, { answers: restored, scores: [] }, 1, "a", "d");
+  assert.equal(storage.values.get("quiz-answers:q"), '{"q1.1":"b","q1.2":"a"}');
+});
+
+test("Retake clears the picks of every quiz block and keeps the history", () => {
+  const storage = memoryStorage();
+  let attempt: Attempt = { answers: quiz.readAnswers(storage, "q", TWO_QUIZZES), scores: [] };
+  [["a", 0], ["b", 1], ["a", 2]].forEach(([option, index]) => {
+    attempt = quiz.recordPick(storage, "q", TWO_QUIZZES, attempt, index as number, option as string, "2026-11-13");
+  });
+  assert.equal(attempt.scores.length, 1);
+  const again = quiz.retakeQuiz(storage, "q", TWO_QUIZZES, attempt);
+  assert.deepEqual(again.answers, [null, null, null]);
+  assert.equal(storage.values.get("quiz-answers:q"), "{}");
+  assert.deepEqual(quiz.readAnswers(storage, "q", TWO_QUIZZES), [null, null, null]);
+  assert.deepEqual(again.scores, attempt.scores);
+});
+
+test("a quiz block shows its title, numbers its questions across the page and carries the score footer only when last", () => {
+  const first = quiz.renderQuiz(WARM_UP);
+  const last = quiz.renderQuiz(FINAL_CHECK);
+  assert.ok(first.startsWith('<div class="cells"><section class="cell"><header><h3>Warm-up</h3></header></section></div><div class="cells quiz-grid" data-quiz>'));
+  assert.ok(first.includes('data-index="0"') && first.includes("Question 1<"));
+  assert.ok(!first.includes("quiz-score") && !first.includes("data-retake"));
+  assert.ok(last.startsWith('<div class="cells quiz-grid" data-quiz>'));
+  assert.ok(last.includes('data-index="1"') && last.includes("Question 2<") && last.includes('data-index="2"') && last.includes("Question 3<"));
+  assert.equal((last.match(/class="quiz-score"/g) ?? []).length, 1);
+  assert.equal((last.match(/data-retake hidden/g) ?? []).length, 1);
+  assert.ok(quiz.renderQuiz({ ...WARM_UP, title: "<b>" }).includes("<h3>&lt;b&gt;</h3>"));
+});
+
+test("a question prompt, option and feedback take block html as they are", () => {
+  const withCode: Question = { prompt: '<div class="qblock"><div class="prose"><p>Run it</p></div><div class="code"><pre><code>x</code></pre></div></div>', options: [{ key: "a", html: "<code>ls</code>" }, { key: "b", html: '<div class="qblock"><div class="code"><pre><code>ls -la</code></pre></div></div>' }], answer: "b", feedback: '<div class="qblock"><div class="prose"><p>Because</p></div></div>' };
+  const html = quiz.renderQuestion(withCode, 0, null);
+  assert.ok(html.startsWith('<div class="prompt"><span class="qn">Question 1</span><div class="qblock">'));
+  assert.ok(html.includes('<button data-option="b" class="idle"><div class="qblock"><div class="code"><pre><code>ls -la</code></pre></div></div></button>'));
+  assert.ok(html.endsWith('<div class="feedback"><div class="qblock"><div class="prose"><p>Because</p></div></div></div>'));
 });

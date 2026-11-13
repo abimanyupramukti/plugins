@@ -235,12 +235,12 @@ function renderHelper(data) {
 }
 
 function renderToc(data) {
-  const quizQuestions = data.bands.flatMap((band) => band.cells.flatMap((cell) => cell.blocks)).find((block) => block.type === "quiz")?.questions.length;
+  const quizQuestions = totalQuestions(data.bands.flatMap((band) => band.cells.flatMap((cell) => cell.blocks)).filter((block) => block.type === "quiz"));
   const entries = [{ id: "top", name: "Overview", count: "", number: "·" }].concat(
     data.bands.map((band, index) => ({
       id: band.id,
       name: band.title,
-      count: band.cells.some((cell) => cell.blocks.some((block) => block.type === "quiz")) ? String(quizQuestions) : "",
+      count: band.cells.some((cell) => cell.blocks.some((block) => block.type === "quiz" && block.last)) ? String(quizQuestions) : "",
       number: pad(index + 1),
     })),
   );
@@ -310,9 +310,9 @@ function start() {
   document.querySelector("aside.help").innerHTML = view.help;
   document.getElementById("toc").innerHTML = view.toc;
 
-  const quiz = data.bands.flatMap((band) => band.cells.flatMap((cell) => cell.blocks)).find((block) => block.type === "quiz");
-  if (quiz) {
-    hydrateQuiz(document, quiz, data.id, storage, new Date().toISOString().slice(0, 10));
+  const quizzes = data.bands.flatMap((band) => band.cells.flatMap((cell) => cell.blocks)).filter((block) => block.type === "quiz");
+  if (quizzes.length > 0) {
+    hydrateQuiz(document, quizzes, data.id, storage, new Date().toISOString().slice(0, 10));
   }
   const viewer = document.body.appendChild(document.createElement("div"));
   viewer.hidden = true;

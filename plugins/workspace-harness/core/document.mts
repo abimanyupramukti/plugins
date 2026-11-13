@@ -57,7 +57,7 @@ export type Block =
   | { type: "prose"; html: string }
   | { type: "code"; language: string; title: string | null; shell: boolean; html: string; raw: string }
   | { type: "mermaid"; svg: string }
-  | { type: "quiz"; questions: QuizQuestion[] }
+  | { type: "quiz"; title: string | null; offset: number; last: boolean; questions: QuizQuestion[] }
   | { type: "gallery"; images: GalleryImage[] }
   | { type: "diff-images"; images: [GalleryImage, GalleryImage] }
   | { type: "callout"; variant: CalloutVariant; blocks: Block[] }
@@ -111,7 +111,7 @@ type Item =
 interface ParseContext extends InlineContext {
   warnings: string[];
   sourcesBlocks: Extract<Block, { type: "sources" }>[];
-  quizCount: number;
+  quizBlocks: Extract<Block, { type: "quiz" }>[];
 }
 
 interface Field {
@@ -137,6 +137,7 @@ const CALLOUT_VARIANTS: readonly string[] = ["note", "warn", "win"];
 const VERDICTS: readonly string[] = ["pass", "fail", "mixed"];
 const DECISION_STATUSES: readonly string[] = ["proposed", "accepted", "rejected", "superseded"];
 const COURSE_STATUSES: readonly string[] = ["ready", "planned"];
+const BLOCK_VALUE = "|";
 const CODE_OPTION = /(\w+)=(?:"([^"]*)"|(\S+))/g;
 
 export function readDocumentHeader(text: string): DocumentHeader | null {
@@ -158,13 +159,26 @@ export function parseDocument(text: string, resolvers: Resolvers = IDENTITY_RESO
   }
   const lines = toLines(text);
   const bodyStart = lines.findIndex((line, index) => index > 0 && line.text.trim() === "---") + 1;
-  const context: ParseContext = { resolvers, sources: [], warnings: [], sourcesBlocks: [], quizCount: 0 };
+  const context: ParseContext = { resolvers, sources: [], warnings: [], sourcesBlocks: [], quizBlocks: [] };
   const { lede, bands } = parseBody(lines.slice(bodyStart), context);
   const sources = uniqueSources(context.sources);
   for (const block of context.sourcesBlocks) {
     block.sources = sources;
   }
+  markQuizPositions(context.quizBlocks);
   return { ...header, lede, bands, sources, warnings: context.warnings };
+}
+
+function markQuizPositions(quizBlocks: Extract<Block, { type: "quiz" }>[]): void {
+  let offset = 0;
+  for (const block of quizBlocks) {
+    block.offset = offset;
+    offset += block.questions.length;
+  }
+  const final = quizBlocks.at(-1);
+  if (final) {
+    final.last = true;
+  }
 }
 
 function toLines(text: string): SourceLine[] {
@@ -492,6 +506,10 @@ function parseRecords(body: SourceLine[]): FieldRecord[] {
       continue;
     }
     if (line.text.trim() === "") {
+      const open = current?.fields.at(-1);
+      if (open && isBlockValue(open)) {
+        open.lines.push("");
+      }
       continue;
     }
     const indented = /^\s+/.test(line.text);
@@ -508,6 +526,10 @@ function parseRecords(body: SourceLine[]): FieldRecord[] {
     }
   }
   return records;
+}
+
+function isBlockValue(candidate: Field): boolean {
+  return candidate.lines[0]?.trim() === BLOCK_VALUE;
 }
 
 function field(record: FieldRecord, key: string): Field | undefined {
@@ -534,17 +556,13 @@ function rejectUnknownKeys(record: FieldRecord, allowed: (key: string) => boolea
 }
 
 function quizBlock(item: Extract<Item, { kind: "fence" }>, context: ParseContext): Block {
-  context.quizCount += 1;
-  if (context.quizCount > 1) {
-    throw new DocumentError("a document can hold only one quiz block", item.line);
-  }
   const records = parseRecords(item.body);
   if (records.length === 0) {
     throw new DocumentError("the quiz has no questions", item.line);
   }
   const questions = records.map((record, index): QuizQuestion => {
     const owner = `quiz question ${index + 1}`;
-    rejectUnknownKeys(record, (key) => ["question", "answer", "feedback"].includes(key) || /^[a-z]$/.test(key), owner);
+    rejectUnknownKeys(record, (key) => ["question", "answer", "feedback"].includes(key) || /^[a-z]$/.test(key) || (index === 0 && key === "title"), owner);
     const options = record.fields.filter((candidate) => /^[a-z]$/i.test(candidate.key));
     if (options.length < 2) {
       throw new DocumentError(`${owner} needs at least two options (a:, b:, …)`, record.line);
@@ -557,18 +575,55 @@ function quizBlock(item: Extract<Item, { kind: "fence" }>, context: ParseContext
     if (!keys.includes(answer)) {
       throw new DocumentError(`${owner} has answer "${answer}", which is not one of its options (${keys.join(", ")})`, field(record, "answer")?.line ?? record.line);
     }
-    const wordCounts = options.map((option) => plainText(option.lines.join(" ")).split(/\s+/).filter(Boolean).length);
+    const wordCounts = options.map(optionWordCount);
     if (new Set(wordCounts).size > 1) {
       context.warnings.push(`line ${record.line}: ${owner} options have different word counts (${wordCounts.join(", ")}), which hints at the answer`);
     }
     return {
-      prompt: renderInline(requiredText(record, "question", owner), context, record.line),
-      options: options.map((option) => ({ key: option.key.toLowerCase(), html: renderInline(option.lines.join(" ").trim(), context, option.line) })),
+      prompt: quizText(record, "question", owner, context),
+      options: options.map((option) => ({ key: option.key.toLowerCase(), html: quizValue(option, `${owner} option ${option.key}`, context) })),
       answer,
-      feedback: renderInline(requiredText(record, "feedback", owner), context, record.line),
+      feedback: quizText(record, "feedback", owner, context),
     };
   });
-  return { type: "quiz", questions };
+  const block: Extract<Block, { type: "quiz" }> = { type: "quiz", title: optionalText(records[0] as FieldRecord, "title"), offset: 0, last: false, questions };
+  context.quizBlocks.push(block);
+  return block;
+}
+
+function optionWordCount(option: Field): number {
+  const lines = isBlockValue(option) ? option.lines.slice(1).filter((line) => !FENCE.test(line)) : option.lines;
+  return plainText(lines.join(" ")).split(/\s+/).filter(Boolean).length;
+}
+
+function quizText(record: FieldRecord, key: string, owner: string, context: ParseContext): string {
+  const found = field(record, key);
+  if (!found || (!isBlockValue(found) && found.lines.join(" ").trim() === "")) {
+    throw new DocumentError(`${owner} has no ${key}`, record.line);
+  }
+  return quizValue(found, `${owner} ${key}`, context);
+}
+
+function quizValue(source: Field, owner: string, context: ParseContext): string {
+  if (!isBlockValue(source)) {
+    return renderInline(source.lines.join(" ").trim(), context, source.line);
+  }
+  const lines = source.lines.slice(1).map((text, index): SourceLine => ({ text, number: source.line + 1 + index }));
+  const blocks = nestedBlocks(lines, context);
+  if (blocks.length === 0) {
+    throw new DocumentError(`${owner} is empty`, source.line);
+  }
+  return `<div class="qblock">${blocks.map((block) => quizBlockHtml(block, owner, source.line)).join("")}</div>`;
+}
+
+function quizBlockHtml(block: Block, owner: string, line: number): string {
+  if (block.type === "prose") {
+    return `<div class="prose">${block.html}</div>`;
+  }
+  if (block.type === "code") {
+    return `<div class="code"><pre${block.shell ? ' class="shell"' : ""}><code>${block.html}</code></pre></div>`;
+  }
+  throw new DocumentError(`${owner} can hold text and code blocks, not a ${block.type} block`, line);
 }
 
 function imageLines(item: Extract<Item, { kind: "fence" }>, context: ParseContext): GalleryImage[] {

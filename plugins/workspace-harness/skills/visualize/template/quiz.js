@@ -6,20 +6,35 @@ function quizAnswersKey(documentId) {
   return `quiz-answers:${documentId}`;
 }
 
+function flattenQuestions(blocks) {
+  return blocks.flatMap((block, blockIndex) =>
+    block.questions.map((question, index) => ({ ...question, key: `q${blockIndex + 1}.${index + 1}`, legacyKey: blocks.length === 1 ? String(index) : null })),
+  );
+}
+
+function totalQuestions(blocks) {
+  return blocks.reduce((total, block) => total + block.questions.length, 0);
+}
+
 function createAnswers(questions) {
   return questions.map(() => null);
 }
 
+function savedPick(picks, question) {
+  const current = picks[question.key];
+  return current !== undefined || question.legacyKey === null ? current : picks[question.legacyKey];
+}
+
 function restoreAnswers(questions, savedPicks) {
   const picks = typeof savedPicks === "object" && savedPicks !== null ? savedPicks : {};
-  return questions.map((question, index) => {
-    const picked = picks[index];
+  return questions.map((question) => {
+    const picked = savedPick(picks, question);
     return question.options.some((option) => option.key === picked) ? picked : null;
   });
 }
 
-function savedPicks(answers) {
-  return Object.fromEntries(answers.flatMap((picked, index) => (picked === null ? [] : [[index, picked]])));
+function savedPicks(questions, answers) {
+  return Object.fromEntries(answers.flatMap((picked, index) => (picked === null ? [] : [[questions[index].key, picked]])));
 }
 
 function finishedAttempt(questions, before, after) {
@@ -88,9 +103,9 @@ function readAnswers(storage, documentId, questions) {
   }
 }
 
-function writeAnswers(storage, documentId, answers) {
+function writeAnswers(storage, documentId, questions, answers) {
   try {
-    storage.setItem(quizAnswersKey(documentId), JSON.stringify(savedPicks(answers)));
+    storage.setItem(quizAnswersKey(documentId), JSON.stringify(savedPicks(questions, answers)));
     return true;
   } catch {
     return false;
@@ -108,7 +123,7 @@ function recordPick(storage, documentId, questions, attempt, index, option, date
   if (answers === attempt.answers) {
     return attempt;
   }
-  writeAnswers(storage, documentId, answers);
+  writeAnswers(storage, documentId, questions, answers);
   const progress = quizProgress(questions, answers);
   const scores = finishedAttempt(questions, attempt.answers, answers) ? saveScore(storage, documentId, attempt.scores, progress, date) : attempt.scores;
   return { answers, scores };
@@ -116,7 +131,7 @@ function recordPick(storage, documentId, questions, attempt, index, option, date
 
 function retakeQuiz(storage, documentId, questions, attempt) {
   const answers = createAnswers(questions);
-  writeAnswers(storage, documentId, answers);
+  writeAnswers(storage, documentId, questions, answers);
   return { answers, scores: attempt.scores };
 }
 
@@ -140,28 +155,31 @@ function renderQuestion(question, index, picked) {
   const buttons = question.options
     .map((option) => `<button data-option="${option.key}" class="${optionState(question, picked, option.key)}"${picked === null ? "" : " disabled"}>${option.html}</button>`)
     .join("");
-  return `<p class="prompt"><span class="qn">Question ${index + 1}</span>${question.prompt}</p>` +
-    `<div class="options">${buttons}</div><p class="feedback">${question.feedback}</p>`;
+  return `<div class="prompt"><span class="qn">Question ${index + 1}</span>${question.prompt}</div>` +
+    `<div class="options">${buttons}</div><div class="feedback">${question.feedback}</div>`;
 }
 
 function renderQuiz(block) {
+  const title = block.title ? `<div class="cells"><section class="cell"><header><h3>${escapeText(block.title)}</h3></header></section></div>` : "";
   const questions = block.questions
-    .map((question, index) => `<section class="cell question" data-index="${index}">${renderQuestion(question, index, null)}</section>`)
+    .map((question, index) => `<section class="cell question" data-index="${block.offset + index}">${renderQuestion(question, block.offset + index, null)}</section>`)
     .join("");
-  return `<div class="cells quiz-grid" data-quiz>${questions}</div>` +
-    `<div class="cells"><div class="cell"><footer><p class="quiz-score"></p><button type="button" class="btn" data-retake hidden>Retake</button></footer></div></div>`;
+  const footer = block.last
+    ? `<div class="cells quiz-end"><div class="cell"><footer><p class="quiz-score"></p><button type="button" class="btn" data-retake hidden>Retake</button></footer></div></div>`
+    : "";
+  return `${title}<div class="cells quiz-grid" data-quiz>${questions}</div>${footer}`;
 }
 
-function hydrateQuiz(root, block, documentId, storage, today) {
-  const container = root.querySelector("[data-quiz]");
+function hydrateQuiz(root, blocks, documentId, storage, today) {
+  const containers = root.querySelectorAll("[data-quiz]");
   const scoreElement = root.querySelector(".quiz-score");
   const retakeButton = root.querySelector("[data-retake]");
-  const questions = block.questions;
+  const questions = flattenQuestions(blocks);
   let attempt = { answers: readAnswers(storage, documentId, questions), scores: readScores(storage, documentId) };
 
   const paint = () => {
     const progress = quizProgress(questions, attempt.answers);
-    container.querySelectorAll(".question").forEach((element) => {
+    root.querySelectorAll(".question").forEach((element) => {
       const index = Number(element.dataset.index);
       element.classList.toggle("answered", attempt.answers[index] !== null);
       element.innerHTML = renderQuestion(questions[index], index, attempt.answers[index]);
@@ -170,14 +188,16 @@ function hydrateQuiz(root, block, documentId, storage, today) {
     retakeButton.hidden = progress.answered === 0;
   };
 
-  container.addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-option]");
-    if (!button) {
-      return;
-    }
-    const index = Number(button.closest(".question").dataset.index);
-    attempt = recordPick(storage, documentId, questions, attempt, index, button.dataset.option, today);
-    paint();
+  containers.forEach((container) => {
+    container.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-option]");
+      if (!button) {
+        return;
+      }
+      const index = Number(button.closest(".question").dataset.index);
+      attempt = recordPick(storage, documentId, questions, attempt, index, button.dataset.option, today);
+      paint();
+    });
   });
   retakeButton.addEventListener("click", () => {
     attempt = retakeQuiz(storage, documentId, questions, attempt);

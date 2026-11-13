@@ -226,6 +226,30 @@ async function buildSource(source: string): Promise<{ view: View; html: string }
   return { view, html };
 }
 
+const QUESTION = "question: Q?\na: x\nb: y\nanswer: a\nfeedback: f\n";
+
+test("two quiz blocks draw as one quiz: a titled warm-up, numbering across the page, one score footer after the last", async () => {
+  const lesson = `---\nkind: lesson\nid: l-2\ntitle: Two quizzes\n---\n\n## Warm-up\n\n\`\`\`quiz\ntitle: Warm-up · from lesson 0002\n${QUESTION}\`\`\`\n\n## Check yourself\n\n\`\`\`quiz\n${QUESTION}---\n${QUESTION}\`\`\`\n`;
+  const { view } = await buildSource(lesson);
+  assert.equal(count(view.bands, /<section class="cell question"/g), 3);
+  assert.deepEqual([...view.bands.matchAll(/data-index="(\d)"/g)].map((match) => match[1]), ["0", "1", "2"]);
+  assert.deepEqual([...view.bands.matchAll(/Question (\d)</g)].map((match) => match[1]), ["1", "2", "3"]);
+  assert.ok(view.bands.includes("<h3>Warm-up · from lesson 0002</h3>"));
+  assert.equal(count(view.bands, /class="quiz-score"/g), 1);
+  assert.equal(count(view.bands, /data-retake hidden/g), 1);
+  assert.ok(view.bands.indexOf("quiz-score") > view.bands.lastIndexOf('data-index="2"'));
+  assert.deepEqual([...view.hero.matchAll(/<span class="num">(\d+)<\/span><span class="label">([^<]+)</g)].map((match) => [match[1], match[2]]), [["3", "Questions"]]);
+  assert.deepEqual([...view.toc.matchAll(/href="#([^"]+)"[^>]*><b>[^<]*<\/b><span class="nm"[^>]*>[^<]*<\/span><span class="c">([^<]*)</g)].map((match) => [match[1], match[2]]), [["top", ""], ["warm-up", ""], ["check-yourself", "3"]]);
+});
+
+test("a quiz question holds code in its prompt and options, highlighted like other code", async () => {
+  const lesson = `---\nkind: lesson\nid: l-3\ntitle: Code questions\n---\n\n## Check\n\n\`\`\`\`quiz\nquestion: |\n  What does this print?\n  \`\`\`swift\n  let a = 1\n  \`\`\`\na: One line with \`code\`\nb: |\n  Run \`ls\`:\n  \`\`\`sh\n  ls -la\n  \`\`\`\nanswer: a\nfeedback: f\n\`\`\`\`\n`;
+  const { view } = await buildSource(lesson);
+  assert.ok(view.bands.includes('<div class="prompt"><span class="qn">Question 1</span><div class="qblock"><div class="prose"><p>What does this print?</p></div><div class="code"><pre><code><span class="ln"><span class="tk-kw">let</span> a = <span class="tk-num">1</span></span></code></pre></div></div></div>'));
+  assert.ok(view.bands.includes('<button data-option="a" class="idle">One line with <code>code</code></button>'));
+  assert.ok(view.bands.includes('<button data-option="b" class="idle"><div class="qblock"><div class="prose"><p>Run <code>ls</code>:</p></div><div class="code"><pre class="shell">'));
+});
+
 test("table headers render inline code, emphasis and links on the page", async () => {
   const { view } = await buildSource("---\nkind: note\nid: n-4\ntitle: Headers\n---\n\n## S\n\n```terms\n| `dirname …` | **Job** |\n| a | b |\n```\n");
   assert.ok(view.bands.includes('<div class="row head"><span class="label"><code>dirname …</code></span><span class="label"><strong>Job</strong></span></div>'));

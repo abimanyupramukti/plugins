@@ -141,12 +141,74 @@ test("a malformed block fails with its source line", () => {
   assert.equal(lineOfFailure("## S\n\n```evidence\nclaim: c\nstatus: maybe\n```\n", /status must be done, fail, ask, todo, blocked/), 10);
 });
 
-test("a quiz warns when option word counts differ and rejects a second quiz", () => {
+const QUIZ = "```quiz\nquestion: Q?\na: x\nb: y\nanswer: a\nfeedback: f\n```\n\n";
+
+type QuizBlock = Extract<Block, { type: "quiz" }>;
+
+test("a quiz warns when option word counts differ", () => {
   const document = parse("## S\n\n```quiz\nquestion: Q?\na: one word\nb: two\nanswer: a\nfeedback: f\n```\n");
   assert.equal(document.warnings.length, 1);
   assert.match(document.warnings[0] ?? "", /^line 9: quiz question 1 options have different word counts \(2, 1\)/);
-  const quiz = "```quiz\nquestion: Q?\na: x\nb: y\nanswer: a\nfeedback: f\n```\n\n";
-  assert.equal(lineOfFailure(`## S\n\n${quiz}${quiz}`, /only one quiz block/), 16);
+});
+
+test("a document holds several quiz blocks; each knows where its questions start on the page and the last one carries the score", () => {
+  const second = "```quiz\ntitle: Check\nquestion: Q?\na: x\nb: y\nanswer: a\nfeedback: f\n---\nquestion: R?\na: x\nb: y\nanswer: b\nfeedback: f\n```\n\n";
+  const quizzes = blocksOf(`## S\n\n${QUIZ}${second}## T\n\n${QUIZ}`).filter((block): block is QuizBlock => block.type === "quiz");
+  assert.deepEqual(quizzes.map((block) => [block.title, block.offset, block.questions.length, block.last]), [
+    [null, 0, 1, false],
+    ["Check", 1, 2, false],
+    [null, 3, 1, true],
+  ]);
+});
+
+test("a quiz title belongs to the first question only", () => {
+  assert.equal(lineOfFailure("## S\n\n```quiz\nquestion: Q?\na: x\nb: y\nanswer: a\nfeedback: f\n---\ntitle: Late\nquestion: R?\na: x\nb: y\nanswer: a\nfeedback: f\n```\n", /quiz question 2 has an unknown key "title"/), 15);
+});
+
+test("quiz text keeps the one-line form and takes a | value with prose, inline code and fenced code", () => {
+  const [quiz] = blocksOf([
+    "## S", "",
+    "````quiz",
+    "question: |",
+    "  What does this print?",
+    "",
+    "  ```sh title=\"ignored.sh\"",
+    "  echo \"$HOME\"",
+    "",
+    "  echo ==ok==",
+    "  ```",
+    "a: Plain **one line** with `code`",
+    "b: |",
+    "  Run `ls` first, then:",
+    "  ```sh",
+    "  ls -la",
+    "  ```",
+    "c: Another plain line",
+    "answer: b",
+    "feedback: |",
+    "  Because `ls` lists files.",
+    "  ```sh",
+    "  ls",
+    "  ```",
+    "````", "",
+  ].join("\n")) as [QuizBlock];
+  const [question] = quiz.questions;
+  assert.ok(question);
+  assert.ok(question.prompt.startsWith('<div class="qblock"><div class="prose"><p>What does this print?</p></div><div class="code"><pre class="shell"><code>'));
+  assert.ok(question.prompt.includes('<span class="ln">echo ==ok==</span>'));
+  assert.ok(question.prompt.includes('<span class="ln"></span><span class="ln">echo ==ok==</span>'));
+  assert.equal(question.options[0]?.html, "Plain <strong>one line</strong> with <code>code</code>");
+  assert.equal(question.options[1]?.html, '<div class="qblock"><div class="prose"><p>Run <code>ls</code> first, then:</p></div><div class="code"><pre class="shell"><code><span class="ln">ls -la</span></code></pre></div></div>');
+  assert.equal(question.options[2]?.html, "Another plain line");
+  assert.ok(question.feedback.includes('<div class="code"><pre class="shell"><code><span class="ln">ls</span>'));
+});
+
+test("quiz text with a | value counts its words without the fence lines, and fails clearly when empty or not text and code", () => {
+  const document = parse("## S\n\n````quiz\nquestion: Q?\na: |\n  one two\n  ```sh\n  ls -la\n  ```\nb: three four five six\nanswer: a\nfeedback: f\n````\n");
+  assert.equal(document.warnings.length, 0);
+  assert.equal(lineOfFailure("## S\n\n```quiz\nquestion: |\na: x\nb: y\nanswer: a\nfeedback: f\n```\n", /quiz question 1 question is empty/), 9);
+  assert.equal(lineOfFailure("## S\n\n````quiz\nquestion: |\n  ```mermaid\n  flowchart LR\n    A --> B\n  ```\na: x\nb: y\nanswer: a\nfeedback: f\n````\n", /quiz question 1 question can hold text and code blocks, not a mermaid block/), 9);
+  assert.equal(lineOfFailure("## S\n\n```quiz\nquestion: \na: x\nb: y\nanswer: a\nfeedback: f\n```\n", /quiz question 1 has no question/), 9);
 });
 
 test("steps hold prose and code, and mark the predict step", () => {
