@@ -1,5 +1,5 @@
 import { DiagramError, renderDiagram } from "./diagram.mts";
-import { SHELL_LANGUAGES, escapeHtml, highlightCode, parseLineRanges } from "./highlight.mts";
+import { SHELL_LANGUAGES, highlightCode, parseLineRanges } from "./highlight.mts";
 import {
   DocumentError,
   type CiteSource,
@@ -651,7 +651,7 @@ function splitCells(text: string): string[] {
   return inner.split(/(?<!\\)\|/).map((cell) => cell.replace(/\\\|/g, "|").trim());
 }
 
-function parseTable(item: Extract<Item, { kind: "fence" }>, owner: string, columns: number | null): { header: string[]; rows: { cells: string[]; line: number }[] } {
+function parseTable(item: Extract<Item, { kind: "fence" }>, owner: string, columns: number | null): { header: string[]; headerLine: number; rows: { cells: string[]; line: number }[] } {
   const rows = item.body
     .filter((line) => line.text.trim() !== "")
     .map((line) => ({ cells: splitCells(line.text), line: line.number }))
@@ -667,23 +667,23 @@ function parseTable(item: Extract<Item, { kind: "fence" }>, owner: string, colum
   if (wrong) {
     throw new DocumentError(`this ${owner} row has ${wrong.cells.length} cells but the header has ${header.cells.length}`, wrong.line);
   }
-  return { header: header.cells, rows: body };
+  return { header: header.cells, headerLine: header.line, rows: body };
 }
 
 function termsBlock(item: Extract<Item, { kind: "fence" }>, context: ParseContext): Block {
-  const { header, rows } = parseTable(item, "terms", 2);
+  const { header, headerLine, rows } = parseTable(item, "terms", 2);
   return {
     type: "terms",
-    header: header.map((cell) => escapeHtml(cell)),
+    header: header.map((cell) => renderInline(cell, context, headerLine)),
     rows: rows.map((row) => row.cells.map((cell) => renderInline(cell, context, row.line))),
   };
 }
 
 function compareBlock(item: Extract<Item, { kind: "fence" }>, context: ParseContext): Block {
-  const { header, rows } = parseTable(item, "compare", null);
+  const { header, headerLine, rows } = parseTable(item, "compare", null);
   return {
     type: "compare",
-    header: header.map((cell) => escapeHtml(cell)),
+    header: header.map((cell) => renderInline(cell, context, headerLine)),
     rows: rows.map((row) =>
       row.cells.map((cell) => {
         const tone = /^(yes|no):\s*/i.exec(cell);

@@ -38,18 +38,21 @@ export class DocumentError extends Error {
 }
 
 const URL = String.raw`((?:[^()\s]|\([^()\s]*\))+)`;
-const SPAN = new RegExp(String.raw`\x60([^\x60]+)\x60|!\[([^\]]*)\]\(${URL}\)|\[([^\]]+)\]\(${URL}\)(\{cite\})?`, "g");
+const CODE_SPAN = String.raw`(?<!\x60)(\x60+)(?!\x60)([\s\S]+?)(?<!\x60)\1(?!\x60)`;
+const SPAN = new RegExp(String.raw`${CODE_SPAN}|!\[([^\]]*)\]\(${URL}\)|\[([^\]]+)\]\(${URL}\)(\{cite\})?`, "g");
+const CODE_SPANS = new RegExp(CODE_SPAN, "g");
 const LIST_ITEM = /^\s{0,3}([-*]|\d+[.)])\s+(.*)$/;
 const STASH_OPEN = "\u0001";
 const STASH_CLOSE = "\u0002";
+const STASH_REFERENCE = new RegExp(`${STASH_OPEN}(\\d+)${STASH_CLOSE}`, "g");
 
 export function renderInline(text: string, context: InlineContext, line: number): string {
   const stash: string[] = [];
   const keep = (html: string) => `${STASH_OPEN}${stash.push(html) - 1}${STASH_CLOSE}`;
   try {
-    const stashed = text.replace(SPAN, (_match, code?: string, alt?: string, source?: string, label?: string, url?: string, cite?: string) => {
+    const stashed = text.replace(SPAN, (_match, run?: string, code?: string, alt?: string, source?: string, label?: string, url?: string, cite?: string) => {
       if (code !== undefined) {
-        return keep(`<code>${escapeHtml(code)}</code>`);
+        return keep(`<code>${escapeHtml(codeContent(run ?? "", code))}</code>`);
       }
       if (source !== undefined) {
         return keep(assetTileHtml(context.resolvers.image(source), alt ?? ""));
@@ -60,7 +63,7 @@ export function renderInline(text: string, context: InlineContext, line: number)
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
       .replace(/(?<![*\w])\*(?![\s*])(.+?)(?<![\s*])\*(?![*\w])/g, "<em>$1</em>")
       .replace(/==(.+?)==/g, "<mark>$1</mark>");
-    return emphasised.replace(new RegExp(`${STASH_OPEN}(\\d+)${STASH_CLOSE}`, "g"), (_match, index: string) => stash[Number(index)] ?? "");
+    return emphasised.replace(STASH_REFERENCE, (_match, index: string) => stash[Number(index)] ?? "");
   } catch (error) {
     throw error instanceof DocumentError ? error : new DocumentError(error instanceof Error ? error.message : String(error), line);
   }
@@ -113,7 +116,15 @@ export function renderProse(lines: SourceLine[], context: InlineContext): string
 }
 
 export function plainText(markdown: string): string {
-  return markdown.replace(/`([^`]+)`/g, "$1").replace(/!?\[([^\]]*)\]\([^)]*\)(\{cite\})?/g, "$1").replace(/\*\*|==|(?<![*\w])\*|\*(?![*\w])/g, "").trim();
+  const code: string[] = [];
+  const stashed = markdown.replace(CODE_SPANS, (_match, run: string, content: string) => `${STASH_OPEN}${code.push(codeContent(run, content)) - 1}${STASH_CLOSE}`);
+  const stripped = stashed.replace(/!?\[([^\]]*)\]\([^)]*\)(\{cite\})?/g, "$1").replace(/\*\*|==|(?<![*\w])\*|\*(?![*\w])/g, "");
+  return stripped.replace(STASH_REFERENCE, (_match, index: string) => code[Number(index)] ?? "").trim();
+}
+
+function codeContent(run: string, content: string): string {
+  const padded = run.length > 1 && content.startsWith(" ") && content.endsWith(" ") && content.trim() !== "";
+  return padded ? content.slice(1, -1) : content;
 }
 
 function assetTileHtml(asset: ImageAsset, caption: string): string {

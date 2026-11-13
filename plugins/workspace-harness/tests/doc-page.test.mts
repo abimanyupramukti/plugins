@@ -218,3 +218,15 @@ test("a missing image fails the build with its path", async () => {
   await writeFile(join(root, "course", "no-image.md"), "---\nkind: note\nid: n\ntitle: N\n---\n\n## S\n\n```gallery\n![x](gone.png)\n```\n");
   await assert.rejects(writeDocumentPage(join(root, "course", "no-image.md")), new RegExp(`no-image\\.md line 10: Image not found: ${join(root, "course", "gone.png").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
 });
+
+async function buildSource(source: string): Promise<{ view: View; html: string }> {
+  const root = await workspace();
+  await writeFile(join(root, "course", "scratch.md"), source);
+  const { view, html } = await buildView(root, "scratch.md");
+  return { view, html };
+}
+
+test("table headers render inline code, emphasis and links on the page", async () => {
+  const { view } = await buildSource("---\nkind: note\nid: n-4\ntitle: Headers\n---\n\n## S\n\n```terms\n| `dirname …` | **Job** |\n| a | b |\n```\n");
+  assert.ok(view.bands.includes('<div class="row head"><span class="label"><code>dirname …</code></span><span class="label"><strong>Job</strong></span></div>'));
+});
