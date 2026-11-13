@@ -11,6 +11,7 @@ interface Grammar {
 
 const C_COMMENTS = String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`;
 const NUMBER = String.raw`\b\d[\d_]*(?:\.\d+)?\b`;
+const HEX_NUMBER = String.raw`\b0[xX][\da-fA-F]+\b`;
 const WORD = String.raw`[A-Za-z_$][\w$]*`;
 
 const SWIFT_KEYWORDS = words(`actor any as associatedtype async await break case catch class continue default defer deinit do else enum
@@ -23,6 +24,15 @@ const SCRIPT_KEYWORDS = words(`as async await break case catch class const conti
   false finally for from function if implements import in instanceof interface let new null of private protected public readonly
   return static super switch this throw true try type typeof undefined var void while yield`);
 const JSON_KEYWORDS = words("true false null");
+const OBJC_KEYWORDS = words(`auto break case char const continue default do double else enum extern float for goto if inline int long
+  register return short signed sizeof static struct switch typedef union unsigned void volatile while self super nil Nil YES NO NULL id
+  instancetype BOOL SEL IMP Class nonatomic atomic strong weak copy assign readonly readwrite nullable nonnull __block __weak __strong
+  typeof true false`);
+const GENERIC_KEYWORDS = words(`if else elif for foreach while do loop break continue return yield func fn function def lambda class
+  struct enum interface trait impl module package import from export use using namespace let var val const mut static public private
+  protected internal final abstract override new delete this self super true false null nil none None True False and or not in is as
+  async await try catch except finally throw throws raise with match case switch default when where type typedef extends implements
+  begin end then unless until`);
 
 const GRAMMARS: Record<string, Grammar> = {
   swift: {
@@ -49,6 +59,24 @@ const GRAMMARS: Record<string, Grammar> = {
     capitalizedWordsAreTypes: false,
     stringsBeforeColonAreKeys: true,
   },
+  objc: {
+    pattern: new RegExp(
+      `(?<com>${C_COMMENTS})|(?<attr>(?<=^[ \\t]*)#[ \\t]*[A-Za-z_]\\w*|@[A-Za-z_]\\w*)|(?<str>@?"(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])+')|(?<num>${HEX_NUMBER}|${NUMBER})|(?<word>${WORD})`,
+      "gm",
+    ),
+    keywords: OBJC_KEYWORDS,
+    capitalizedWordsAreTypes: true,
+    stringsBeforeColonAreKeys: false,
+  },
+  generic: {
+    pattern: new RegExp(
+      `(?<com>${C_COMMENTS}|<!--[\\s\\S]*?-->|(?<![^\\s])#[^\\n]*)|(?<str>"(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])*'|\`(?:\\\\.|[^\`\\\\])*\`)|(?<num>${HEX_NUMBER}|${NUMBER})|(?<word>${WORD})`,
+      "g",
+    ),
+    keywords: GENERIC_KEYWORDS,
+    capitalizedWordsAreTypes: false,
+    stringsBeforeColonAreKeys: false,
+  },
   script: {
     pattern: new RegExp(
       `(?<com>${C_COMMENTS})|(?<str>\`(?:\\\\.|[^\`\\\\])*\`|"(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])*')|(?<num>${NUMBER})|(?<word>${WORD})`,
@@ -71,7 +99,15 @@ const LANGUAGE_GRAMMAR: Record<string, string> = {
   typescript: "script",
   js: "script",
   javascript: "script",
+  objc: "objc",
+  "objective-c": "objc",
+  objectivec: "objc",
+  "obj-c": "objc",
+  m: "objc",
+  mm: "objc",
 };
+
+const PLAIN_LANGUAGES: readonly string[] = ["", "text", "txt", "plain", "plaintext", "output", "console", "log"];
 
 export const SHELL_LANGUAGES: readonly string[] = ["sh", "bash", "zsh", "shell"];
 
@@ -111,8 +147,11 @@ interface HighlightedLine {
 }
 
 function grammarFor(language: string): Grammar | null {
-  const name = LANGUAGE_GRAMMAR[language.toLowerCase()];
-  return name ? (GRAMMARS[name] ?? null) : null;
+  const normalized = language.toLowerCase();
+  if (PLAIN_LANGUAGES.includes(normalized)) {
+    return null;
+  }
+  return GRAMMARS[LANGUAGE_GRAMMAR[normalized] ?? "generic"] ?? null;
 }
 
 function highlightTokens(source: string, grammar: Grammar | null): HighlightedLine[] {

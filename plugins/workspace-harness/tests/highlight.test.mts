@@ -77,9 +77,37 @@ test("diff colours only added and removed lines", () => {
   ].join(""));
 });
 
-test("unknown languages stay plain and HTML is escaped everywhere", () => {
-  assert.equal(highlightCode('<b a="1">&</b>', "yaml"), line("&lt;b a=\"1\"&gt;&amp;&lt;/b&gt;"));
+test("plain text languages stay plain and HTML is escaped everywhere", () => {
+  for (const language of ["", "text", "txt", "plain", "plaintext", "output", "console", "log"]) {
+    assert.equal(highlightCode('if <b a="1">&</b> 42', language), line("if &lt;b a=\"1\"&gt;&amp;&lt;/b&gt; 42"), language);
+  }
   assert.equal(highlightCode('let s = "<i>"', "swift"), line(`${span("kw", "let")} s = ${span("str", '"&lt;i&gt;"')}`));
+});
+
+test("objc colours directives, preprocessor lines, @-strings, message sends, keywords and types", () => {
+  const html = highlightCode('#import "Call.h"\n@interface Call : NSObject\n- (BOOL)openURL:(NSURL *)url {\n  NSString *s = [NSString stringWithFormat:@"%@", url.host]; // route\n  if (!s) { return NO; }\n}', "objc");
+  assert.ok(html.includes(`${span("attr", "#import")} ${span("str", '"Call.h"')}`));
+  assert.ok(html.includes(`${span("attr", "@interface")} ${span("ty", "Call")} : ${span("ty", "NSObject")}`));
+  assert.ok(html.includes(`(${span("kw", "BOOL")})openURL:(${span("ty", "NSURL")} *)url`));
+  assert.ok(html.includes(span("str", '@"%@"')));
+  assert.ok(html.includes(span("com", "// route")));
+  assert.ok(html.includes(`${span("kw", "return")} ${span("kw", "NO")}`));
+  for (const language of ["objective-c", "objectivec", "obj-c", "m", "mm", "ObjC"]) {
+    assert.equal(highlightCode("return YES;", language), highlightCode("return YES;", "objc"), language);
+  }
+});
+
+test("a language without its own grammar gets strings, numbers, comments, keywords and calls coloured", () => {
+  const python = highlightCode('def run(x): # go\n  return "a" if x > 0x1F else None', "python");
+  assert.ok(python.includes(`${span("kw", "def")} ${span("fn", "run")}(x): ${span("com", "# go")}`));
+  assert.ok(python.includes(`${span("kw", "return")} ${span("str", '"a"')} ${span("kw", "if")} x &gt; ${span("num", "0x1F")}`));
+  assert.ok(python.includes(span("kw", "None")));
+  const kotlin = highlightCode("val n = 3 // c\n/* block */ fun f() = 'x'", "kotlin");
+  assert.ok(kotlin.includes(`${span("kw", "val")} n = ${span("num", "3")} ${span("com", "// c")}`));
+  assert.ok(kotlin.includes(span("com", "/* block */")));
+  assert.ok(kotlin.includes(span("str", "'x'")));
+  assert.ok(highlightCode("<!-- note -->", "html").includes(span("com", "&lt;!-- note --&gt;")));
+  assert.ok(!highlightCode("a#b", "yaml").includes("tk-com"));
 });
 
 test("mark ranges wrap exactly the marked lines", () => {
