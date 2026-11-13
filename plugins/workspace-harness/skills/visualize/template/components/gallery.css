@@ -27,7 +27,6 @@
   .compare-canvas .divider { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: calc(2px / var(--scale, 1)); margin-left: calc(-1px / var(--scale, 1)); background: var(--ink); pointer-events: none; }
   .compare-controls { display: flex; align-items: center; align-self: center; gap: var(--s3); box-sizing: border-box; width: min(480px, 100%); padding: var(--s3) var(--s4); }
   .compare-controls input[type="range"] { flex: 1; accent-color: var(--ink); }
-  .btn.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
   .segmented { display: inline-flex; height: var(--ctl); border: var(--bw) solid var(--frame); border-radius: var(--r); overflow: hidden; }
   .segmented .btn { height: 100%; border: 0; border-radius: 0; }
   .segmented .btn + .btn { border-left: var(--bw) solid var(--frame); }

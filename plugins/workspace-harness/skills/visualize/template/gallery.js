@@ -1,4 +1,5 @@
 const COMPARE_MODES = ["slider", "toggle"];
+const COMPARE_MODE_LABELS = { slider: "Slider", toggle: "Toggle" };
 
 function createCompareState() {
   return { mode: "slider", position: 50, side: 0 };
@@ -17,8 +18,16 @@ function setCompareMode(state, mode) {
   return COMPARE_MODES.includes(mode) ? { ...state, mode } : state;
 }
 
+function setCompareSide(state, side) {
+  return side === 0 || side === 1 ? { ...state, side } : state;
+}
+
 function toggleCompareSide(state) {
   return { ...state, side: state.side === 0 ? 1 : 0 };
+}
+
+function compareAfterKey(state, key) {
+  return key === " " && state.mode === "toggle" ? toggleCompareSide(state) : state;
 }
 
 const SEGMENT_STEPS = { ArrowLeft: -1, ArrowRight: 1 };
@@ -72,9 +81,9 @@ function renderCompareImages(images, sources, state) {
 }
 
 function renderCompareControls(images, state) {
-  const modes = COMPARE_MODES.map((mode) => `<button class="btn${state.mode === mode ? " on" : ""}" data-action="mode" data-mode="${mode}">${mode}</button>`).join("");
+  const modes = renderSegmented("Mode", "mode", COMPARE_MODES.map((mode) => ({ value: mode, label: COMPARE_MODE_LABELS[mode] })), state.mode);
   if (state.mode === "toggle") {
-    return `${modes}<button class="btn" data-action="flip">Show ${escapeText(images[state.side === 0 ? 1 : 0].caption)}</button>`;
+    return `${modes}${renderSegmented("Image shown", "side", images.map((image, side) => ({ value: String(side), label: image.caption })), String(state.side))}`;
   }
   return `${modes}<input type="range" min="0" max="100" value="${state.position}" data-action="position" aria-label="Slider position">`;
 }

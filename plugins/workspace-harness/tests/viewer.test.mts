@@ -296,7 +296,10 @@ test("the comparison opens in the same viewer with the zoom buttons, a slider an
   const slider = viewer.renderViewer(COMPARE, 0, 1, ["data:thumb-d", "data:thumb-e"], { mode: "slider", position: 30, side: 0 });
   assert.ok(slider.includes('style="--pos: 30%"'));
   assert.ok(slider.includes('type="range"'));
-  assert.ok(slider.includes('data-mode="slider"') && slider.includes('data-mode="toggle"'));
+  assert.ok(slider.includes('role="radiogroup" aria-label="Mode"'));
+  assert.ok(slider.includes('aria-checked="true" tabindex="0" data-action="mode" data-value="slider">Slider</button>'));
+  assert.ok(slider.includes('aria-checked="false" tabindex="-1" data-action="mode" data-value="toggle">Toggle</button>'));
+  assert.ok(!slider.includes('data-action="side"'));
   assert.ok(slider.includes('<span class="caption">rc / tip</span>'));
   assert.ok(slider.includes('data-action="zoom-in"') && slider.includes('data-action="zoom-out"') && slider.includes('data-action="fit"'));
   assert.ok(!slider.includes('data-action="next"'));
@@ -304,7 +307,10 @@ test("the comparison opens in the same viewer with the zoom buttons, a slider an
   assert.ok(slider.includes('<div class="compare-clip"><img class="before" src="data:thumb-d" alt="rc" style="width: 400px; height: 200px" draggable="false"></div>'));
   const toggle = viewer.renderViewer(COMPARE, 0, 4, ["data:thumb-d", "p.assets/e.png"], { mode: "toggle", position: 50, side: 1 });
   assert.ok(toggle.includes('<img class="shown" src="p.assets/e.png" alt="tip"'));
-  assert.ok(toggle.includes("Show rc"));
+  assert.ok(toggle.includes('role="radiogroup" aria-label="Image shown"'));
+  assert.ok(toggle.includes('aria-checked="false" tabindex="-1" data-action="side" data-value="0">rc</button>'));
+  assert.ok(toggle.includes('aria-checked="true" tabindex="0" data-action="side" data-value="1">tip</button>'));
+  assert.ok(!toggle.includes("Show "));
   assert.ok(!toggle.includes('type="range"') && !toggle.includes("compare-clip"));
   assert.ok(toggle.includes('<div class="viewer-canvas compare-canvas"'));
 });

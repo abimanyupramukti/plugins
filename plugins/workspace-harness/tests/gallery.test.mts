@@ -21,13 +21,15 @@ const gallery = await loadTemplateScripts<{
   clampPosition(value: unknown): number;
   setComparePosition(state: CompareState, value: unknown): CompareState;
   setCompareMode(state: CompareState, mode: string): CompareState;
+  setCompareSide(state: CompareState, side: number): CompareState;
   toggleCompareSide(state: CompareState): CompareState;
+  compareAfterKey(state: CompareState, key: string): CompareState;
   renderSegmented(label: string, action: string, segments: { value: string; label: string }[], selected: string): string;
   segmentAfterKey(index: number, key: string, length: number): number;
   assetTile(asset: Image, caption: string, standalone: boolean): string;
   renderGallery(block: { images: Image[] }): string;
   renderDiffImages(block: { images: Image[] }): string;
-}>(["core.js", "gallery.js"], ["createCompareState", "clampPosition", "setComparePosition", "setCompareMode", "toggleCompareSide", "renderSegmented", "segmentAfterKey", "assetTile", "renderGallery", "renderDiffImages"]);
+}>(["core.js", "gallery.js"], ["createCompareState", "clampPosition", "setComparePosition", "setCompareMode", "setCompareSide", "toggleCompareSide", "compareAfterKey", "renderSegmented", "segmentAfterKey", "assetTile", "renderGallery", "renderDiffImages"]);
 
 const IMAGES: Image[] = [
   { thumb: "data:a", original: "p.assets/a.png", type: "image", caption: "rc" },
@@ -47,6 +49,22 @@ test("the slider position stays between 0 and 100 and the toggle flips sides", (
   assert.equal(gallery.setCompareMode(state, "wipe"), state);
   assert.equal(gallery.toggleCompareSide(state).side, 1);
   assert.equal(gallery.toggleCompareSide(gallery.toggleCompareSide(state)).side, 0);
+});
+
+test("each image can be selected, Space flips only in toggle mode, and switching keeps the slider position", () => {
+  const toggle = gallery.setCompareMode(gallery.setComparePosition(gallery.createCompareState(), 80), "toggle");
+  assert.equal(gallery.setCompareSide(toggle, 1).side, 1);
+  assert.equal(gallery.setCompareSide(gallery.setCompareSide(toggle, 1), 0).side, 0);
+  assert.equal(gallery.setCompareSide(toggle, 2), toggle);
+  const flipped = gallery.compareAfterKey(toggle, " ");
+  assert.equal(flipped.side, 1);
+  assert.equal(gallery.compareAfterKey(flipped, " ").side, 0);
+  assert.equal(gallery.compareAfterKey(toggle, "Enter"), toggle);
+  const slider = gallery.createCompareState();
+  assert.equal(gallery.compareAfterKey(slider, " "), slider);
+  assert.equal(flipped.position, 80);
+  assert.equal(gallery.setCompareMode(flipped, "slider").position, 80);
+  assert.equal(gallery.setCompareMode(flipped, "slider").side, 1);
 });
 
 test("a segmented control is one radio group whose active segment is checked and the only tab stop", () => {

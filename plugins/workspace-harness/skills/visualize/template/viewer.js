@@ -231,7 +231,12 @@ function hydrateViewer(root, mount) {
     const mode = viewerModeOf(asset);
     if (mode === "compare") {
       session.canvas.innerHTML = renderCompareImages(asset.items, sources, session.compare);
-      mount.querySelector(".compare-controls").innerHTML = renderCompareControls(asset.items, session.compare);
+      const controls = mount.querySelector(".compare-controls");
+      const focused = controls.querySelector(":focus");
+      const focusedAction = focused?.dataset.action;
+      const focusedValue = focused?.dataset.value;
+      controls.innerHTML = renderCompareControls(asset.items, session.compare);
+      controls.querySelector(`[data-action="${focusedAction}"][data-value="${focusedValue}"]`)?.focus();
     } else if (mode === "zoom" && asset.type !== "diagram") {
       session.canvas.firstElementChild.src = sources[0];
     }
@@ -330,10 +335,10 @@ function hydrateViewer(root, mount) {
     } else if (action === "fit") {
       change(fitView(session.content, stageSize()));
     } else if (action === "mode") {
-      session.compare = setCompareMode(session.compare, event.target.closest("[data-action]").dataset.mode);
+      session.compare = setCompareMode(session.compare, event.target.closest("[data-action]").dataset.value);
       refresh();
-    } else if (action === "flip") {
-      session.compare = toggleCompareSide(session.compare);
+    } else if (action === "side") {
+      session.compare = setCompareSide(session.compare, Number(event.target.closest("[data-action]").dataset.value));
       refresh();
     }
   });
@@ -370,6 +375,22 @@ function hydrateViewer(root, mount) {
   mount.addEventListener("pointercancel", release);
   document.addEventListener("keydown", (event) => {
     if (!session || event.metaKey || event.ctrlKey || event.altKey || (event.target.tagName === "INPUT" && event.key.startsWith("Arrow"))) {
+      return;
+    }
+    const group = event.target.closest("[role='radiogroup']");
+    if (group && Object.hasOwn(SEGMENT_STEPS, event.key)) {
+      const segments = [...group.querySelectorAll("[role='radio']")];
+      event.preventDefault();
+      event.stopPropagation();
+      segments[segmentAfterKey(segments.indexOf(event.target), event.key, segments.length)].focus();
+      return;
+    }
+    const compare = group ? session.compare : compareAfterKey(session.compare, event.key);
+    if (compare !== session.compare) {
+      event.preventDefault();
+      event.stopPropagation();
+      session.compare = compare;
+      refresh();
       return;
     }
     const next = viewerAfterKey(session.state, event.key, session.assets.length);
