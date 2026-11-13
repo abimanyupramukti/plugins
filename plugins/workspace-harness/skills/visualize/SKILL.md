@@ -152,3 +152,8 @@ node "<this skill's directory>/scripts/visualize.mts" --all <folder>
   `.md` documents point at their built pages, so the `visuals/` folder keeps working when it
   moves with its `.assets` folders. Pages are regenerable: rebuild with `--all`.
 - Open the page for the user (`open <path>` on macOS) and say what is in it in one line.
+
+**When the format has a gap.** If a document needs something no block can express, don't write
+HTML, CSS or a template change for that page. Use the closest block so the page still builds, and
+tell the user "needs a <name> composite", with the content it affected and where. Adding the
+composite is a separate plugin change the user approves, following `references/extending.md`.
