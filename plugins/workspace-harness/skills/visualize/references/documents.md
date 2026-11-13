@@ -401,6 +401,8 @@ Pele renders ==Mermaid to SVG== without a DOM.[Pele](https://pele.run){cite}
 ## Where the page goes
 
 Next to the nearest `.context/` above the source: `.context/visuals/<course or kind>/<name>.html`.
+The folder is the course name, or the kind when there is no course, in lowercase with hyphens
+(`course: Shell Scripting` → `visuals/shell-scripting/`). `<name>` is the source file's name without `.md`.
 Without a `.context/` above it, the first folder above holding `.obsidian/` or `.git` gets one.
 Originals sit in `<name>.assets/` next to the page and links to other documents are relative, so
 the whole `visuals/` folder can move as long as each `.assets` folder goes with its page. Pages
