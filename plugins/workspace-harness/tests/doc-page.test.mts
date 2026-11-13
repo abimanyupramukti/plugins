@@ -71,7 +71,7 @@ test("the lesson page has its terms, code, callout, diagram, compare, steps, pre
   assert.equal(count(view.bands, /<section class="cell"><header>/g), 7);
   assert.equal(count(view.bands, /<div class="term">/g), 1);
   assert.ok(view.bands.includes('<span class="tk-kw">struct</span>'));
-  assert.ok(view.bands.includes('<span class="ln mark">'));
+  assert.ok(view.bands.includes('<span class="ln marked">'));
   assert.ok(view.bands.includes('<span class="label">OpenShortlistsIntent.swift</span>'));
   assert.equal(count(view.bands, /<pre class="shell">/g), 2);
   assert.equal(count(view.bands, /data-copy=/g), 4);

@@ -7,7 +7,7 @@
   .code pre.shell { white-space: pre-wrap; overflow-wrap: anywhere; }
   .ln { display: block; }
   .ln:empty::after { content: "\00a0"; }
-  .ln.mark { margin: 0 calc(-1 * var(--s4)); padding: 0 var(--s4); background: var(--marker); }
+  .ln.marked { margin: 0 calc(-1 * var(--s4)); padding: 0 var(--s4); background: var(--marker); }
   .ln.add { color: var(--green); background: color-mix(in srgb, var(--green) 10%, transparent); }
   .ln.del { color: var(--rust); background: color-mix(in srgb, var(--rust) 10%, transparent); }
   .ln.hunk, .ln.meta { color: var(--muted); }

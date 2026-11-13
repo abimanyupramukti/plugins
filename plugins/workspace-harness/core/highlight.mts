@@ -76,7 +76,7 @@ export const SHELL_LANGUAGES: readonly string[] = ["sh", "bash", "zsh", "shell"]
 export function highlightCode(source: string, language: string, markedLines: ReadonlySet<number> = new Set()): string {
   const lines = language === "diff" ? highlightDiff(source) : highlightTokens(source, grammarFor(language));
   return lines
-    .map(({ html, className }, index) => `<span class="${["ln", className, markedLines.has(index + 1) ? "mark" : ""].filter(Boolean).join(" ")}">${html}</span>`)
+    .map(({ html, className }, index) => `<span class="${["ln", className, markedLines.has(index + 1) ? "marked" : ""].filter(Boolean).join(" ")}">${html}</span>`)
     .join("");
 }
 

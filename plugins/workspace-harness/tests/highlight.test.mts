@@ -83,7 +83,7 @@ test("unknown languages stay plain and HTML is escaped everywhere", () => {
 
 test("mark ranges wrap exactly the marked lines", () => {
   const html = highlightCode("a\nb\nc\nd\ne", "text", parseLineRanges("2-3, 5"));
-  assert.equal(html, [line("a"), line("b", " mark"), line("c", " mark"), line("d"), line("e", " mark")].join(""));
+  assert.equal(html, [line("a"), line("b", " marked"), line("c", " marked"), line("d"), line("e", " marked")].join(""));
 });
 
 test("line ranges reject text and reversed ranges", () => {
