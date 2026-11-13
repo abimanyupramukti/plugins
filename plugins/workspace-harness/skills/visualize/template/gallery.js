@@ -43,15 +43,21 @@ function renderDiffImages(block) {
     `<button type="button" class="btn">Compare ${escapeText(before.caption)} and ${escapeText(after.caption)}</button></div>`;
 }
 
-function renderCompare(images, sources, state) {
-  const [before, after] = images;
+function compareImage(image, source, name) {
+  return `<img class="${name}" src="${source}" alt="${escapeText(image.caption)}" style="width: ${image.size.width}px; height: ${image.size.height}px" draggable="false">`;
+}
+
+function renderCompareImages(images, sources, state) {
+  if (state.mode === "toggle") {
+    return compareImage(images[state.side], sources[state.side], "shown");
+  }
+  return `${compareImage(images[1], sources[1], "after")}<div class="compare-clip">${compareImage(images[0], sources[0], "before")}</div><span class="divider"></span>`;
+}
+
+function renderCompareControls(images, state) {
   const modes = COMPARE_MODES.map((mode) => `<button class="btn${state.mode === mode ? " on" : ""}" data-action="mode" data-mode="${mode}">${mode}</button>`).join("");
   if (state.mode === "toggle") {
-    const hidden = images[state.side === 0 ? 1 : 0];
-    return `<img src="${sources[state.side]}" alt="${escapeText(images[state.side].caption)}">` +
-      `<div class="compare-controls">${modes}<button class="btn" data-action="flip">Show ${escapeText(hidden.caption)}</button></div>`;
+    return `${modes}<button class="btn" data-action="flip">Show ${escapeText(images[state.side === 0 ? 1 : 0].caption)}</button>`;
   }
-  return `<div class="compare-stage" style="--pos: ${state.position}%">` +
-    `<img class="after" src="${sources[1]}" alt="${escapeText(after.caption)}"><img class="before" src="${sources[0]}" alt="${escapeText(before.caption)}"><span class="divider"></span></div>` +
-    `<div class="compare-controls">${modes}<input type="range" min="0" max="100" value="${state.position}" data-action="position" aria-label="Slider position"></div>`;
+  return `${modes}<input type="range" min="0" max="100" value="${state.position}" data-action="position" aria-label="Slider position">`;
 }

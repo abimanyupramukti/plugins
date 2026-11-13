@@ -60,6 +60,21 @@ function viewAfterKey(view, key, content, stage) {
   return key === "0" ? fitView(content, stage) : view;
 }
 
+function compareContent(items) {
+  return { width: Math.max(...items.map((item) => item.size.width)), height: Math.max(...items.map((item) => item.size.height)) };
+}
+
+function contentOf(asset) {
+  return asset.type === "compare" ? compareContent(asset.items) : asset.size;
+}
+
+function assetWithSize(asset, index, size) {
+  if (asset.type === "compare") {
+    return { ...asset, items: asset.items.map((item, position) => (position === index ? { ...item, size } : item)) };
+  }
+  return { ...asset, size };
+}
+
 function stepIndex(index, delta, length) {
   return length === 0 ? 0 : (((index + delta) % length) + length) % length;
 }
@@ -152,7 +167,7 @@ function renderViewerNotice(paths) {
 }
 
 function renderViewerBar(asset, index, total) {
-  const zoom = viewerModeOf(asset) === "zoom"
+  const zoom = viewerModeOf(asset) !== "video"
     ? `<button class="btn icon" data-action="zoom-out" aria-label="Zoom out" title="Zoom out (-)">−</button>` +
       `<button class="btn icon" data-action="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>` +
       `<button class="btn" data-action="fit" title="Fit to screen (0)">Fit</button>`
@@ -172,7 +187,8 @@ function renderViewerStage(asset, sources, compareState) {
     return `<div class="lightbox-stage"><video controls autoplay playsinline${poster} src="${escapeText(asset.original)}"></video></div>`;
   }
   if (mode === "compare") {
-    return `<div class="lightbox-stage">${renderCompare(asset.items, sources, compareState)}</div>`;
+    return `<div class="viewer-stage"><div class="viewer-canvas compare-canvas" style="--pos: ${compareState.position}%">${renderCompareImages(asset.items, sources, compareState)}</div></div>` +
+      `<div class="compare-controls">${renderCompareControls(asset.items, compareState)}</div>`;
   }
   const picture = asset.type === "diagram" ? "" : `<img src="${sources[0]}" alt="${escapeText(asset.caption)}" draggable="false">`;
   return `<div class="viewer-stage"><div class="viewer-canvas">${picture}</div></div>`;
@@ -189,7 +205,9 @@ function hydrateViewer(root, mount) {
   const stageSize = () => ({ width: session.stage.clientWidth, height: session.stage.clientHeight });
   const paint = () => {
     const { x, y, zoom } = session.view;
-    session.canvas.style.transform = `translate(${x}px, ${y}px) scale(${fitScale(session.content, stageSize()) * zoom})`;
+    const scale = fitScale(session.content, stageSize()) * zoom;
+    session.canvas.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    session.canvas.style.setProperty("--scale", scale);
   };
   const change = (view) => {
     session.view = view;
@@ -212,7 +230,8 @@ function hydrateViewer(root, mount) {
     const sources = sourcesOf(asset, loads);
     const mode = viewerModeOf(asset);
     if (mode === "compare") {
-      mount.querySelector(".lightbox-stage").innerHTML = renderCompare(asset.items, sources, session.compare);
+      session.canvas.innerHTML = renderCompareImages(asset.items, sources, session.compare);
+      mount.querySelector(".compare-controls").innerHTML = renderCompareControls(asset.items, session.compare);
     } else if (mode === "zoom" && asset.type !== "diagram") {
       session.canvas.firstElementChild.src = sources[0];
     }
@@ -224,7 +243,8 @@ function hydrateViewer(root, mount) {
     }
     session.loads = loadsAfter(session.loads, index, event);
     if (event === "load" && session.stage && loaded) {
-      session.content = { width: loaded.naturalWidth, height: loaded.naturalHeight };
+      session.asset = assetWithSize(session.asset, index, { width: loaded.naturalWidth, height: loaded.naturalHeight });
+      session.content = contentOf(session.asset);
       sizeCanvas();
       paint();
     }
@@ -258,7 +278,7 @@ function hydrateViewer(root, mount) {
         session.canvas.append(svg.cloneNode(true));
         session.content = { width: box.width, height: box.height };
       } else {
-        session.content = asset.size;
+        session.content = contentOf(asset);
       }
       sizeCanvas();
       change(fitView(session.content, stageSize()));
@@ -320,7 +340,7 @@ function hydrateViewer(root, mount) {
   mount.addEventListener("input", (event) => {
     if (event.target.dataset.action === "position") {
       session.compare = setComparePosition(session.compare, event.target.value);
-      mount.querySelector(".compare-stage").style.setProperty("--pos", `${session.compare.position}%`);
+      session.canvas.style.setProperty("--pos", `${session.compare.position}%`);
     }
   });
   mount.addEventListener("wheel", (event) => {

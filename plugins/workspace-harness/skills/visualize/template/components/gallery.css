@@ -22,10 +22,9 @@
   .viewer-canvas > img { display: block; width: 100%; height: 100%; user-select: none; }
   .viewer-notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-top: var(--bw) solid var(--frame); font: var(--t-small); }
   .viewer-notice:empty { display: none; }
-  .compare-stage { position: relative; max-width: 100%; max-height: calc(100% - 48px); display: grid; }
-  .compare-stage > img { grid-area: 1 / 1; max-width: 100%; max-height: 100%; object-fit: contain; border: var(--bw) solid var(--frame); }
-  .compare-stage > img.before { clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
-  .compare-stage .divider { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 2px; background: var(--ink); pointer-events: none; }
-  .compare-controls { display: flex; align-items: center; gap: var(--s3); width: min(480px, 100%); }
+  .compare-canvas img { position: absolute; top: 0; left: 0; max-width: none; user-select: none; }
+  .compare-canvas .compare-clip { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
+  .compare-canvas .divider { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: calc(2px / var(--scale, 1)); margin-left: calc(-1px / var(--scale, 1)); background: var(--ink); pointer-events: none; }
+  .compare-controls { display: flex; align-items: center; align-self: center; gap: var(--s3); box-sizing: border-box; width: min(480px, 100%); padding: var(--s3) var(--s4); }
   .compare-controls input[type="range"] { flex: 1; accent-color: var(--ink); }
   .btn.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }

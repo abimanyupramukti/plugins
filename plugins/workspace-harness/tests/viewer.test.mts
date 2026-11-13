@@ -33,7 +33,8 @@ interface Asset {
   caption: string;
   original?: string;
   thumb?: string | null;
-  items?: { type: string; caption: string; original: string; thumb: string }[];
+  size?: Size;
+  items?: { type: string; caption: string; original: string; thumb: string; size: Size }[];
 }
 
 const viewer = await loadTemplateScripts<{
@@ -42,6 +43,9 @@ const viewer = await loadTemplateScripts<{
   fitView(content: Size, stage: Size): View;
   zoomAt(view: View, factor: number, point: Point): View;
   panBy(view: View, dx: number, dy: number): View;
+  compareContent(items: { size: Size }[]): Size;
+  contentOf(asset: Asset): Size;
+  assetWithSize(asset: Asset, index: number, size: Size): Asset;
   wheelFactor(deltaY: number, pinching: boolean): number;
   pinchView(view: View, before: PointerPair, after: PointerPair): View;
   viewAfterKey(view: View, key: string, content: Size, stage: Size): View;
@@ -61,7 +65,7 @@ const viewer = await loadTemplateScripts<{
   renderViewer(asset: Asset, index: number, total: number, sources: (string | null)[], compareState: unknown): string;
   renderViewerNotice(paths: string[]): string;
 }>(["core.js", "gallery.js", "viewer.js"], [
-  "clampZoom", "fitScale", "fitView", "zoomAt", "panBy", "wheelFactor", "pinchView", "viewAfterKey", "stepIndex", "openViewer", "viewerAfterStep", "viewerAfterKey",
+  "clampZoom", "fitScale", "fitView", "zoomAt", "panBy", "compareContent", "contentOf", "assetWithSize", "wheelFactor", "pinchView", "viewAfterKey", "stepIndex", "openViewer", "viewerAfterStep", "viewerAfterKey",
   "viewerModeOf", "originalsOf", "initialLoads", "loadsAfter", "overallLoad", "sourcesOf", "missingPathsOf", "viewerCounter", "readAssets", "renderViewer", "renderViewerNotice",
 ]);
 
@@ -148,8 +152,8 @@ const COMPARE: Asset = {
   type: "compare",
   caption: "rc / tip",
   items: [
-    { type: "image", caption: "rc", original: "p.assets/d.png", thumb: "data:thumb-d" },
-    { type: "image", caption: "tip", original: "p.assets/e.png", thumb: "data:thumb-e" },
+    { type: "image", caption: "rc", original: "p.assets/d.png", thumb: "data:thumb-d", size: { width: 400, height: 200 } },
+    { type: "image", caption: "tip", original: "p.assets/e.png", thumb: "data:thumb-e", size: { width: 300, height: 300 } },
   ],
 };
 
@@ -262,15 +266,52 @@ test("the viewer frame shows caption, counter and steps, zoom controls only wher
   assert.ok(diagram.includes('class="viewer-canvas"></div>'));
 });
 
-test("the comparison opens in the same viewer with a slider and a toggle, and no stepping buttons when it is alone", () => {
+test("both compared images fit the stage as one: the larger width and the larger height, top-left aligned", () => {
+  const items = [{ size: { width: 400, height: 200 } }, { size: { width: 300, height: 300 } }];
+  assert.deepEqual(viewer.compareContent(items), { width: 400, height: 300 });
+  assert.deepEqual(viewer.compareContent([items[0] as { size: Size }, items[0] as { size: Size }]), { width: 400, height: 200 });
+  assert.deepEqual(viewer.fitView(viewer.compareContent(items), STAGE), { zoom: 1, x: 0, y: 25 });
+});
+
+test("the shared compare view zooms within the same limits and fits again on zero", () => {
+  const content = viewer.compareContent(COMPARE.items as { size: Size }[]);
+  const start = viewer.fitView(content, STAGE);
+  const zoomed = viewer.panBy(viewer.zoomAt(start, 4, { x: 200, y: 100 }), -30, 12);
+  assert.equal(zoomed.zoom, 4);
+  assert.equal(viewer.zoomAt(zoomed, 1000, { x: 0, y: 0 }).zoom, 8);
+  assert.equal(viewer.zoomAt(zoomed, 0.0001, { x: 0, y: 0 }).zoom, 0.25);
+  assert.deepEqual(viewer.viewAfterKey(zoomed, "0", content, STAGE), start);
+});
+
+test("a loaded original replaces the thumbnail size of just that image, and the content follows the larger one", () => {
+  const loaded = viewer.assetWithSize(COMPARE, 1, { width: 800, height: 600 });
+  assert.deepEqual(loaded.items?.map((item) => item.size), [{ width: 400, height: 200 }, { width: 800, height: 600 }]);
+  assert.deepEqual(COMPARE.items?.[1]?.size, { width: 300, height: 300 });
+  assert.deepEqual(viewer.contentOf(loaded), { width: 800, height: 600 });
+  assert.deepEqual(viewer.assetWithSize(IMAGE, 0, { width: 5, height: 6 }).size, { width: 5, height: 6 });
+  assert.deepEqual(viewer.contentOf({ ...IMAGE, size: { width: 5, height: 6 } }), { width: 5, height: 6 });
+});
+
+test("the comparison opens in the same viewer with the zoom buttons, a slider and a toggle, and no stepping buttons when it is alone", () => {
   const slider = viewer.renderViewer(COMPARE, 0, 1, ["data:thumb-d", "data:thumb-e"], { mode: "slider", position: 30, side: 0 });
   assert.ok(slider.includes('style="--pos: 30%"'));
   assert.ok(slider.includes('type="range"'));
   assert.ok(slider.includes('data-mode="slider"') && slider.includes('data-mode="toggle"'));
   assert.ok(slider.includes('<span class="caption">rc / tip</span>'));
-  assert.ok(!slider.includes('data-action="next"') && !slider.includes('data-action="fit"'));
+  assert.ok(slider.includes('data-action="zoom-in"') && slider.includes('data-action="zoom-out"') && slider.includes('data-action="fit"'));
+  assert.ok(!slider.includes('data-action="next"'));
+  assert.ok(slider.includes('<img class="after" src="data:thumb-e" alt="tip" style="width: 300px; height: 300px" draggable="false">'));
+  assert.ok(slider.includes('<div class="compare-clip"><img class="before" src="data:thumb-d" alt="rc" style="width: 400px; height: 200px" draggable="false"></div>'));
   const toggle = viewer.renderViewer(COMPARE, 0, 4, ["data:thumb-d", "p.assets/e.png"], { mode: "toggle", position: 50, side: 1 });
-  assert.ok(toggle.includes('<img src="p.assets/e.png" alt="tip">'));
+  assert.ok(toggle.includes('<img class="shown" src="p.assets/e.png" alt="tip"'));
   assert.ok(toggle.includes("Show rc"));
-  assert.ok(!toggle.includes('type="range"'));
+  assert.ok(!toggle.includes('type="range"') && !toggle.includes("compare-clip"));
+  assert.ok(toggle.includes('<div class="viewer-canvas compare-canvas"'));
+});
+
+test("the slider sits outside the pannable stage, so dragging it moves the split and never pans", () => {
+  const slider = viewer.renderViewer(COMPARE, 0, 1, ["data:thumb-d", "data:thumb-e"], { mode: "slider", position: 50, side: 0 });
+  const stageEnd = slider.indexOf('</span></div></div><div class="compare-controls">');
+  assert.ok(stageEnd > slider.indexOf('class="viewer-stage"'));
+  assert.ok(slider.indexOf('type="range"') > stageEnd);
 });
