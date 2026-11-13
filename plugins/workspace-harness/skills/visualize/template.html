@@ -116,7 +116,8 @@
   nav.top { height: 56px; display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s6); border-bottom: var(--bw) solid var(--frame); }
   nav.top { position: sticky; top: 0; z-index: 20; }
   nav.top .grow { flex: 1; }
-  .fresh { display: inline-flex; align-items: center; gap: var(--s2); margin-right: var(--s3); white-space: nowrap; }
+  #crumb { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fresh { flex: none; display: inline-flex; align-items: center; gap: var(--s2); margin-right: var(--s3); white-space: nowrap; }
   .fresh .dot { width: 6px; height: 6px; }
   .fresh b { font-weight: 500; color: var(--ink2); }
   .fresh.stale, .fresh.stale b { color: var(--rust); }
@@ -151,13 +152,18 @@
   .stack { display: flex; gap: 2px; height: 10px; }
   .stack > i { flex: var(--n) 0 0; min-width: 4px; border-radius: var(--r); background: var(--c); }
   .stack > i.hatch { background: repeating-linear-gradient(-45deg, var(--c) 0 1.5px, transparent 1.5px 5px); box-shadow: inset 0 0 0 1px var(--c); }
-  .counts { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
+  .counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: var(--s2) var(--s4); }
   .counts > span { display: inline-flex; align-items: center; gap: var(--s2); }
   .counts b { font: 600 12px var(--mono); }
 
   .need .num { font: var(--t-num); font-stretch: 75%; color: var(--c); }
+  #needGrid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  #needGrid > .need { grid-column: span var(--span); }
+  #needGrid > .need.row-start { border-left: 0; }
+  #needGrid > .need.next-row { border-top: var(--bw) solid var(--frame); }
+  #prog > .body { justify-content: center; }
 
-  .steps .row { grid-template-columns: 16px 32px minmax(0, 1fr) 220px 120px 12px; align-items: center; }
+  .steps .row { grid-template-columns: 16px 32px minmax(0, 1fr) 220px 120px 12px; }
   .steps .row > * { min-height: 22px; display: flex; align-items: center; }
   .steps .id { font: 600 12px var(--mono); }
   .steps .why { color: var(--muted); font: var(--t-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block !important; line-height: 22px; }
@@ -182,6 +188,7 @@
   .flow .node { min-height: var(--node); display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border: var(--bw) solid var(--frame);
     border-radius: var(--r); background: var(--panel); }
   .flow .root { padding: var(--s3); flex-direction: column; align-items: flex-start; gap: var(--s1); border-color: var(--ink2); }
+  .flow .node { text-wrap: balance; }
   .flow .root b { font: var(--t-title); font-stretch: 85%; text-transform: uppercase; }
   .flow ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap); grid-column: 3; }
   .flow li { display: grid; grid-template-columns: minmax(0, 2fr) var(--arm) minmax(0, 3fr); align-items: center; }
@@ -208,7 +215,7 @@
     border-bottom-width: 2px; border-radius: var(--r); padding: 1px var(--s1); }
   .copy { display: inline-flex; align-items: flex-start; gap: var(--s2); max-width: 100%; padding: 2px var(--s1); margin: -2px calc(-1 * var(--s1));
     border: 0; border-radius: var(--r); background: none; color: inherit; font: inherit; text-align: left; cursor: copy; }
-  .copy > span { word-break: break-all; }
+  .copy > span { overflow-wrap: anywhere; }
   .copy svg { flex: none; width: 12px; height: 12px; margin-top: 2px; color: var(--muted); opacity: 0; transition: opacity .15s; }
   .copy:hover { background: var(--soft); }
   .copy:hover svg, .copy.done svg { opacity: 1; }
@@ -221,8 +228,9 @@
   @media (max-width: 1360px) { .app { grid-template-columns: 200px minmax(0, 1fr); } aside.help { display: none; } }
 
   @media (max-width: 1100px) {
-    .app { grid-template-columns: 1fr; } aside.side { display: none; }
+    .app { grid-template-columns: minmax(0, 1fr); } aside.side { display: none; }
     .cells { --n: 1 !important; } .cell + .cell { border-left: 0; border-top: var(--bw) solid var(--frame); }
+    #needGrid { grid-template-columns: minmax(0, 1fr); } #needGrid > .need { grid-column: auto; }
     .steps .row { grid-template-columns: 16px 32px minmax(0, 1fr) 12px; } .steps .why, .steps .by { display: none !important; }
   }
   .raw { margin: 0; font: 400 13px/1.6 var(--mono); white-space: pre-wrap; color: var(--ink2); }
@@ -234,6 +242,8 @@
     .hero h1, .hero h1.long { font-size: 36px; overflow-wrap: anywhere; }
     .hero .meta { flex-wrap: wrap; gap: var(--s4); }
     .detail { margin-left: 0; grid-template-columns: 1fr; }
+    nav.top { padding: 0 var(--s4); }
+    #crumb .path, .fresh .when { display: none; }
     .flow { display: flex; flex-direction: column; align-items: stretch; gap: var(--gap); }
     .flow .root { align-self: flex-start; max-width: 100%; }
     .flow ul { padding-left: var(--s6); }
@@ -283,7 +293,7 @@
       <div class="cell" id="cCell"><header><h3>What changes for you</h3><span class="label" id="cCount"></span></header><div class="body flush chg" id="cRows"></div></div>
     </div></section>
 
-  <section class="band" id="flow" data-name="Decision"><div class="sh"><span class="n"></span><h2 id="flowTitle"></h2><span class="label" id="flowNote"></span></div>
+  <section class="band" id="flow" data-name="Decision"><div class="sh"><span class="n"></span><h2 id="flowTitle"></h2></div>
     <div class="cells"><div class="cell"><div class="body"><div class="flow" id="flowBody"></div></div></div></div></section>
 
   <section class="band" id="activity" data-name="Activity"><div class="sh"><span class="n"></span><h2>Activity</h2></div>
@@ -314,7 +324,7 @@ window.UI = (() => {
   const STATUS = {
     fail: "Failed", ask: "Waiting for you", todo: "Not started", blocked: "Blocked", done: "Done",
   };
-  const ORDER = ["fail", "ask", "todo", "blocked", "done"];
+  const ORDER = ["fail", "ask", "blocked", "todo", "done"];
 
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
@@ -373,6 +383,7 @@ const num = id => id.replace(/\D/g, "");
 const stepName = id => `Step ${num(id)}`;
 const qName = id => `Question ${num(id)}`;
 const shortPath = f => f.split("/").slice(-2).join("/");
+const breakable = path => path.split("/").flatMap((part, i, all) => i < all.length - 1 ? [`${part}/`, h("wbr")] : [part]);
 const svg = d => new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">${d}</svg>`, "image/svg+xml").documentElement;
 const COPY = '<rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M10.5 5V3a.5.5 0 0 0-.5-.5H3a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h2"/>', CHECK = '<path d="M3 8.5l3 3 7-7"/>';
 function copyable(value, shown) {
@@ -405,7 +416,9 @@ $("activity").hidden = P.activity.length === 0;
 $("source").hidden = !P.text;
 if (P.steps.length === 0) document.querySelector("#top .cells").style.setProperty("--n", 1);
 
-mount("crumb", `${P.repo} / plans / ${P.slug.replace(/^\d{4}-\d{2}-\d{2}-/, "")}`);
+const planName = P.slug.replace(/^\d{4}-\d{2}-\d{2}-/, "");
+$("crumb").title = `${P.repo} / plans / ${planName}`;
+mount("crumb", h("span", { class: "path" }, `${P.repo} / plans / `), planName);
 mount("kicker", P.label ? tag(P.label, labelColor[P.label]) : null);
 mount("title", P.title);
 if (P.title.length > 36) $("title").classList.add("long");
@@ -428,18 +441,28 @@ mount("prog",
     h("div", { class: "counts" }, stack.map(([st, n]) => h("span", null, icon(st, 12), h("b", null, String(n)), h("span", { class: "muted" }, STATUS[st]))))));
 
 const needs = [
-  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", sub: copyable(f, h("code", null, shortPath(f))), act: "Add a step" })),
+  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", sub: copyable(f, h("code", null, breakable(shortPath(f)))), act: "Add a step" })),
   ...P.steps.filter(s => s.status === "fail").map(s => ({ key: `step-${s.id}`, c: "var(--rust)", k: `${stepName(s.id)} failed`, n: "✕", t: s.title, sub: s.result ? rich(s.result) : null, act: "Re-run check" })),
   ...P.steps.filter(s => s.status === "ask").map(s => ({ key: `step-${s.id}`, c: "var(--ochre)", k: `${stepName(s.id)} needs your OK`, n: "OK?", t: s.title, sub: s.result ? rich(s.result) : "Waiting for you to confirm", act: "Approve" })),
   ...(answers.length ? [{ key: "questions", c: "var(--blue)", k: "Questions", n: String(answers.length), t: answers.length === 1 ? "Question needs an answer" : "Questions need an answer", sub: "Defaults apply if you skip", act: "Answer" }] : []),
 ];
 if (!needs.length) $("needs").hidden = true;
-$("needGrid").style.setProperty("--n", Math.min(needs.length, 4) || 1);
+const NEED_COLUMNS = 12, NEEDS_PER_ROW = 4;
+const needRows = Math.ceil(needs.length / NEEDS_PER_ROW);
+const perRow = Math.ceil(needs.length / needRows);
+const lastRowStart = (needRows - 1) * perRow;
+const needLayout = i => ({
+  span: NEED_COLUMNS / (i >= lastRowStart ? needs.length - lastRowStart : perRow),
+  rowStart: i % perRow === 0,
+  nextRow: i >= perRow,
+});
 mount("needCount", `${needs.length} ${needs.length === 1 ? "item" : "items"}`);
-mount("needGrid", needs.map(x => h("div", { class: "cell need", "data-key": x.key, "data-target": x.target ? "" : null, style: { "--c": x.c, "--hl": x.c } },
+mount("needGrid", needs.map((x, i) => { const at = needLayout(i); return h("div", {
+    class: ["cell need", at.rowStart && "row-start", at.nextRow && "next-row"].filter(Boolean).join(" "),
+    "data-key": x.key, "data-target": x.target ? "" : null, style: { "--c": x.c, "--hl": x.c, "--span": at.span } },
   h("header", null, tag(x.k, x.c)),
   h("div", { class: "body" }, h("span", { class: "num" }, x.n), text(x.t, x.sub)),
-  h("footer", null, h("span", { class: "label" }, `Next: ${x.act}`)))));
+  h("footer", null, h("span", { class: "label" }, `Next: ${x.act}`))); }));
 
 let openId = (P.steps.find(s => s.status === "fail") || P.steps.find(s => s.status === "ask"))?.id ?? null;
 function renderSteps() {
@@ -457,7 +480,7 @@ function renderSteps() {
         s.run ? [label("Check"), h("span", null, copyable(s.run, h("code", null, s.run)))] : null,
         label("Result"), h("span", { class: s.claim ? "claim" : null }, s.result ? rich(s.result) : "Not checked yet"),
         s.proof ? [label("Proof"), h("span", null, rich(s.proof))] : null,
-        label("Files"), h("span", { class: "files" }, s.files.length ? s.files.map(f => copyable(f, h("code", null, f))) : "None"),
+        label("Files"), h("span", { class: "files" }, s.files.length ? s.files.map(f => copyable(f, h("code", null, breakable(f)))) : "None"),
         s.url ? [label("Issue"), h("a", { class: "ext", href: s.url, target: "_blank", rel: "noopener" }, s.url.split("/").pop())] : null) : null);
   }));
   paintSel();
@@ -489,7 +512,7 @@ const waits = [
 mount("hWaitN", String(waits.length));
 mount("hWait", waits.length ? waits.map(w => h("a", { title: w.t, "data-key": w.key, style: { "--hl": w.c }, onclick: w.go },
   h("span", { class: "dot", style: { "--c": w.c } }), h("span", { class: "label" }, w.k), h("span", null, w.t))) : h("span", { class: "muted" }, "Nothing"));
-mount("hFile", copyable(P.file, h("code", null, P.file)));
+mount("hFile", copyable(P.file, h("code", null, breakable(P.file))));
 $("hBranchK").hidden = !P.branch;
 if (P.branch) mount("hBranch", copyable(P.branch, h("code", null, P.branch)));
 $("hTypeK").hidden = !P.label;
@@ -499,7 +522,7 @@ $("hBoardK").hidden = !TRACKERS[P.board.tracker];
 if (TRACKERS[P.board.tracker]) mount("hBoard", P.board.url
   ? h("a", { class: "ext", href: P.board.url, target: "_blank", rel: "noopener" }, P.board.id || TRACKERS[P.board.tracker])
   : h("span", { class: "muted" }, TRACKERS[P.board.tracker]));
-mount("hLegend", ORDER.map(st => [icon(st), h("span", { class: "muted" }, STATUS[st])]));
+mount("hLegend", STACK_ORDER.map(st => [icon(st), h("span", { class: "muted" }, STATUS[st])]));
 
 addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
@@ -524,7 +547,6 @@ mount("cRows", P.changes.map(c => row("", h("span", { class: "lead" }, tag(c.kin
 
 if (P.flow) {
   mount("flowTitle", P.flow.title || "How it’s decided");
-  mount("flowNote", P.flow.note);
   mount("flowBody", h("div", { class: "node root" }, h("b", null, P.flow.root), P.flow.note ? label(P.flow.note) : null),
     h("ul", null, P.flow.branches.map(b => h("li", null,
       h("div", { class: "node when" }, icon(b.status), b.when), h("div", { class: "node then" }, b.then)))));
@@ -579,8 +601,8 @@ function paintFresh() {
   const when = `${at.toLocaleString("en-US", { month: "short", day: "numeric" })}, ${pad(at.getHours())}:${pad(at.getMinutes())}`;
   const stale = mins >= 1440, el = $("fresh");
   el.className = `label fresh${stale ? " stale" : ""}`;
-  el.title = stale ? "Not updated for over a day. Progress may be out of date." : "";
-  mount("fresh", h("span", { class: "dot", style: { "--c": stale ? "var(--rust)" : "var(--green)" } }), `Updated ${when}`, h("b", null, `· ${ago}`));
+  el.title = stale ? `Updated ${when}. Not updated for over a day, so progress may be out of date.` : `Updated ${when}`;
+  mount("fresh", h("span", { class: "dot", style: { "--c": stale ? "var(--rust)" : "var(--green)" } }), h("span", { class: "when" }, `Updated ${when} ·`), h("b", null, ago));
 }
 paintFresh();
 setInterval(paintFresh, 30000);
