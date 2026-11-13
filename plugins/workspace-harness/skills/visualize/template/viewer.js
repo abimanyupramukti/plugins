@@ -373,6 +373,14 @@ function hydrateViewer(root, mount) {
   const release = (event) => session?.pointers.delete(event.pointerId);
   mount.addEventListener("pointerup", release);
   mount.addEventListener("pointercancel", release);
+  let spaceFlipped = false;
+  document.addEventListener("keyup", (event) => {
+    if (event.key === " " && spaceFlipped) {
+      spaceFlipped = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
   document.addEventListener("keydown", (event) => {
     if (!session || event.metaKey || event.ctrlKey || event.altKey || (event.target.tagName === "INPUT" && event.key.startsWith("Arrow"))) {
       return;
@@ -389,6 +397,7 @@ function hydrateViewer(root, mount) {
     if (compare !== session.compare) {
       event.preventDefault();
       event.stopPropagation();
+      spaceFlipped = event.key === " ";
       session.compare = compare;
       refresh();
       return;
