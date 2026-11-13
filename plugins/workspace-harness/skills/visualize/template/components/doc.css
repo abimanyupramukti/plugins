@@ -4,7 +4,6 @@
   .band .cells + .cells { border-top: 0; }
   .cells.split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .cell > .body > * { min-width: 0; }
-  .cell > .body.flush > .code { margin: var(--s4) 0; }
 
   .hero-cells { margin-top: calc(-1 * var(--s6)); border-top: 0; }
   .hero-cells > .cell > .body { padding-top: var(--s6); padding-bottom: var(--s6); }
@@ -73,7 +72,7 @@
   @media (max-width: 1100px) { .cells.split { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 700px) {
     .band { padding-left: var(--s4); padding-right: var(--s4); }
-    .cells { margin: 0 calc(-1 * var(--s4)); }
+    .cells { margin-left: calc(-1 * var(--s4)); margin-right: calc(-1 * var(--s4)); }
     .cell > header, .cell > .body, .cell > .body.flush, .cell > footer { padding-left: var(--s4); padding-right: var(--s4); }
     .term { grid-template-columns: 1fr; } .term .row { grid-template-columns: 1fr; gap: var(--s1); }
     .cmp .row { grid-template-columns: 1fr 1fr; } .cmp .row > :first-child { grid-column: 1 / -1; }

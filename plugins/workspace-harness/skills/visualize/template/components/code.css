@@ -1,6 +1,7 @@
   .code { border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--soft); min-width: 0; }
   .code > header { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 32px; padding: 0 var(--s3) 0 var(--s4);
     border-bottom: var(--bw) solid var(--line); }
+  .code > header .label { text-transform: none; }
   .code pre { margin: 0; padding: var(--s4); overflow-x: auto; font: 400 12.5px/1.65 var(--mono); color: var(--ink2); }
   .code pre code { padding: 0; background: none; font: inherit; color: inherit; }
   .code pre.shell { white-space: pre-wrap; overflow-wrap: anywhere; }
