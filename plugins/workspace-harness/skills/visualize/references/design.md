@@ -53,6 +53,8 @@ Composites built from these:
 - **Steps proven:** one stacked bar with a segment per status, sized by its count (done first,
   not started and blocked hatched), and the counts with their icons listed under it. Lengths
   always come from counts, never from made-up percentages.
+- **Needs card:** the big number or symbol sits on the left, and the title and description start
+  beside it and wrap under it when they are longer, like a news column.
 - **Decision flow:** a root box, one box per outcome and a dashed box for what happens then. Boxes
   wrap their text. Connectors are drawn in SVG after layout and redrawn when the flow resizes:
   curves from the root to each outcome, arrows from each outcome to its result. At 700px or less
