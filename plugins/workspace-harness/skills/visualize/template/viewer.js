@@ -80,7 +80,7 @@ function hydrateViewer(root, mount) {
     paint();
   };
   const open = (button) => {
-    const svg = button.closest(".diagram").querySelector("svg");
+    const svg = button.closest(".diagram").querySelector(":scope > svg");
     mount.innerHTML = renderViewer();
     mount.hidden = false;
     const stage = mount.querySelector(".viewer-stage");
