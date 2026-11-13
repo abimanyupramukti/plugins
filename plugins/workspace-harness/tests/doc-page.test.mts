@@ -1,0 +1,206 @@
+import assert from "node:assert/strict";
+import { cp, mkdir, mkdtemp, readFile, realpath, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { assembleDocumentTemplate } from "../core/assemble.mts";
+import { writeAllDocuments, writeDocumentPage } from "../core/document-page.mts";
+import { BLOCK_TYPES } from "../core/document.mts";
+import { loadTemplateScripts } from "./load-template-scripts.mts";
+
+const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "documents");
+
+interface View {
+  title: string;
+  mark: string;
+  crumb: string;
+  hero: string;
+  bands: string;
+  help: string;
+  toc: string;
+}
+
+const { renderDocument, BLOCK_RENDERERS } = await loadTemplateScripts<{
+  renderDocument: (data: unknown) => View;
+  BLOCK_RENDERERS: Record<string, unknown>;
+}>(["core.js", "quiz.js", "gallery.js", "doc.js"], ["renderDocument", "BLOCK_RENDERERS"]);
+
+async function workspace(): Promise<string> {
+  const root = await realpath(await mkdtemp(join(tmpdir(), "doc-page-")));
+  await mkdir(join(root, ".context"), { recursive: true });
+  await cp(FIXTURES, join(root, "course"), { recursive: true });
+  return root;
+}
+
+async function buildView(root: string, name: string): Promise<{ view: View; html: string; data: Record<string, unknown>; path: string }> {
+  const { path } = await writeDocumentPage(join(root, "course", name));
+  const html = await readFile(path, "utf8");
+  const json = /<script type="application\/json" id="doc-data">([\s\S]*?)<\/script>/.exec(html)?.[1];
+  assert.ok(json, "the page embeds its data");
+  const data = JSON.parse(json) as Record<string, unknown>;
+  return { view: renderDocument(data), html, data, path };
+}
+
+const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
+
+test("the lesson fixture builds into a page with every section of the reference lesson", async () => {
+  const root = await workspace();
+  const { view, path } = await buildView(root, "lesson-0001.md");
+  assert.equal(path, join(root, ".context", "visuals", "app-intents", "lesson-0001.html"));
+  assert.equal(view.title, "Intents and App Shortcuts · lesson");
+  assert.equal(view.crumb, '<span class="path">App Intents / </span>Lesson 0001');
+  for (const id of ["an-intent-is-a-struct-the-compiler-describes", "an-app-shortcut-gives-it-a-phrase", "try-it", "check-yourself", "next"]) {
+    assert.ok(view.bands.includes(`<section class="band" id="${id}"`), id);
+    assert.ok(view.toc.includes(`href="#${id}"`), id);
+  }
+  assert.ok(view.toc.includes('<a href="#top" data-id="top"><b>·</b>'));
+  assert.ok(view.hero.includes("Lesson 0001"));
+  assert.ok(view.hero.includes("About 12 minutes"));
+  assert.ok(view.hero.includes("<strong>Your win:</strong> read and write the smallest useful intent"));
+  assert.deepEqual(
+    [...view.hero.matchAll(/<span class="num">(\d+)<\/span><span class="label">([^<]+)</g)].map((match) => [match[1], match[2]]),
+    [["2", "New ideas"], ["4", "Try-it steps"], ["6", "Questions"]],
+  );
+  assert.ok(view.hero.includes("An intent is a struct the compiler describes for the system"));
+});
+
+test("the lesson page has its terms, code, callout, diagram, compare, steps, predict, quiz, cites and next rows", async () => {
+  const { view } = await buildView(await workspace(), "lesson-0001.md");
+  assert.equal(count(view.bands, /class="cells split"/g), 2);
+  assert.equal(count(view.bands, /<section class="cell"><header>/g), 7);
+  assert.equal(count(view.bands, /<div class="term">/g), 1);
+  assert.ok(view.bands.includes('<span class="tk-kw">struct</span>'));
+  assert.ok(view.bands.includes('<span class="ln mark">'));
+  assert.ok(view.bands.includes('<span class="label">OpenShortlistsIntent.swift</span>'));
+  assert.equal(count(view.bands, /<pre class="shell">/g), 2);
+  assert.equal(count(view.bands, /data-copy=/g), 4);
+  assert.ok(view.bands.includes('<div class="callout note"><span class="tag">Note</span>'));
+  assert.ok(view.bands.includes('<div class="diagram"><svg'));
+  assert.equal(count(view.bands, /class="cmp"/g), 1);
+  assert.equal(count(view.bands, /<span class="yes">/g), 3);
+  assert.equal(count(view.bands, /<span class="no">/g), 1);
+  assert.equal(count(view.bands, /<div class="row predict">/g), 1);
+  assert.equal(count(view.bands, /<div class="row( predict)?"><span class="id">\d<\/span>/g), 4);
+  assert.equal(count(view.bands, /class="predict-box"/g), 1);
+  assert.equal(count(view.bands, /<section class="cell question"/g), 6);
+  assert.equal(count(view.bands, /<button data-option=/g), 24);
+  assert.equal(count(view.bands, /class="quiz-score"/g), 1);
+  assert.equal(count(view.bands, /class="cite"/g), 7);
+  assert.equal(count(view.bands, /<mark>/g), 1);
+  assert.equal(count(view.bands, /<div class="row"><span class="label">(Read next|Keep|Then|Stuck\?)</g), 4);
+  assert.ok(view.help.includes("Quiz colours"));
+  assert.ok(view.help.includes("examples/0001-open-shortlists.swift"));
+  assert.ok(view.help.includes('<a href="index.html">Course map</a>'));
+  assert.ok(view.help.includes('<a href="reference-anatomy.html">Anatomy of an intent</a>'));
+});
+
+test("every page shows and copies its source path", async () => {
+  const root = await workspace();
+  const { view } = await buildView(root, "note-research.md");
+  assert.ok(view.help.includes("Source file"));
+  assert.ok(view.help.includes(`data-copy="${join(root, "course", "note-research.md")}"`));
+  assert.ok(view.help.includes("<code>course/note-research.md</code>"));
+});
+
+test("a document page loads nothing from the network except the fonts link", async () => {
+  const { html } = await buildView(await workspace(), "lesson-0001.md");
+  assert.ok(!/<script[^>]+src=/i.test(html));
+  assert.ok(!/<link[^>]+rel="stylesheet"[^>]+href="(?!https:\/\/fonts\.googleapis\.com)/.test(html));
+  assert.ok(!/\bfetch\(|XMLHttpRequest|@import/.test(html));
+});
+
+test("the reference sheet has its hero, helper and cross-link", async () => {
+  const { view } = await buildView(await workspace(), "reference-anatomy.md");
+  assert.ok(view.hero.includes(">Reference<"));
+  assert.ok(view.hero.includes("The members, the shortcut and the rules, on one printable page."));
+  assert.deepEqual(
+    [...view.hero.matchAll(/<span class="num">(\d+)<\/span><span class="label">([^<]+)</g)].map((match) => match[2]),
+    ["Sections", "Code samples", "Tables"],
+  );
+  assert.ok(view.help.includes("Lessons it serves"));
+  assert.ok(view.help.includes('<a href="lesson-0001.html">Lesson 0001</a>'));
+  assert.ok(view.bands.includes('<div class="callout warn"><span class="tag">Warning</span>'));
+  assert.ok(view.bands.includes('<p class="muted">No sources cited.</p>'));
+});
+
+test("the course map is built from the folder's frontmatter", async () => {
+  const { view } = await buildView(await workspace(), "index.md");
+  assert.ok(view.hero.includes(">Course map<"));
+  assert.ok(view.hero.includes("Add the smallest useful intent to 99"));
+  assert.ok(view.bands.indexOf('id="course-map"') < view.bands.indexOf('id="how-to-use-this-course"'));
+  assert.ok(view.bands.includes('<a class="t" href="lesson-0001.html">Intents and App Shortcuts</a>'));
+  assert.ok(view.bands.includes('<div class="row planned"><span class="id">02</span><span class="t">Parameters and the app in the background</span>'));
+  assert.ok(view.bands.includes('<a class="t" href="reference-anatomy.html">Anatomy of an intent</a>'));
+  assert.ok(view.bands.includes('data-score-for="app-intents-0001"'));
+  assert.ok(view.help.includes('data-progress="app-intents-0001,app-intents-0002"'));
+  assert.deepEqual(
+    [...view.hero.matchAll(/<span class="num">(\d+)<\/span><span class="label">([^<]+)</g)].map((match) => [match[1], match[2]]),
+    [["2", "Lessons"], ["1", "Ready"], ["1", "Planned"]],
+  );
+});
+
+test("the evidence page has a verdict, claim rows with status, images, output and a before-after pair", async () => {
+  const { view, data } = await buildView(await workspace(), "evidence-pr.md");
+  assert.ok(view.hero.includes(">Evidence<"));
+  assert.ok(view.hero.includes(">Mixed<"));
+  assert.ok(view.hero.includes('<a href="https://github.com/example/plugins/pull/42" target="_blank" rel="noopener">#42</a>'));
+  assert.ok(view.hero.includes("<code>feat/visualize-needs-card-wrap</code>"));
+  assert.equal(count(view.bands, /class="row ev"/g), 4);
+  assert.equal(count(view.bands, /<span class="label state">Proven</g), 2);
+  assert.ok(view.bands.includes('<span class="label state">Failed<'));
+  assert.ok(view.bands.includes('<span class="label state">Waiting for you<'));
+  assert.ok(view.bands.includes('<pre class="out">12 passing\n0 failing</pre>'));
+  assert.equal(count(view.bands, /data-zoom=/g), 5);
+  assert.equal(count(view.bands, /data-compare-open=/g), 1);
+  assert.equal(count(view.bands, /class="ln (add|del)"/g), 2);
+  assert.ok(view.help.includes("Devices"));
+  assert.ok(view.help.includes("Safari, 390px"));
+  assert.ok(view.help.includes("0.11.5"));
+  assert.ok(JSON.stringify(data).includes("data:image/png;base64,"));
+});
+
+test("the decision page shows chosen and rejected options and the decision status", async () => {
+  const { view } = await buildView(await workspace(), "decision-pele.md");
+  assert.ok(view.hero.includes(">Accepted<"));
+  assert.ok(view.hero.includes("2026-11-13"));
+  assert.ok(view.hero.includes("Vendor Pele 1.13.0"));
+  assert.equal(count(view.bands, /<div class="row chosen">/g), 1);
+  assert.equal(count(view.bands, /<div class="row rejected">/g), 2);
+  assert.ok(view.help.includes("3 options"));
+  assert.ok(view.help.includes('<a href="../app-intents/lesson-0001.html">Lesson 0001</a>'));
+});
+
+test("the note page collects its cites into sources and files", async () => {
+  const { view } = await buildView(await workspace(), "note-research.md");
+  assert.ok(view.hero.includes(">Note<"));
+  assert.ok(view.hero.includes("Obsidian 1.15 changelog"));
+  assert.ok(view.hero.includes("Pele renders <mark>Mermaid syntax to SVG</mark> without a DOM."));
+  assert.equal(count(view.bands, /<ol class="sources-list">/g), 1);
+  assert.equal(count(view.bands, /<li><a href="https:\/\/pele\.run/g), 2);
+  assert.ok(view.help.includes("plugins/workspace-harness/core/diagram.mts"));
+  assert.ok(view.help.includes(">Sources<"));
+});
+
+test("every block type has a renderer, and the print layout hides the rails", async () => {
+  assert.deepEqual(Object.keys(BLOCK_RENDERERS).sort(), [...BLOCK_TYPES].sort());
+  const template = await assembleDocumentTemplate();
+  assert.match(template, /@media print \{[\s\S]*aside\.side, aside\.help, nav\.top, \.lightbox, \.copy, \.reveal \{ display: none; \}/);
+  assert.match(template, /\.band \{ break-before: page; \}/);
+});
+
+test("--all builds every document under a folder and names the ones that fail", async () => {
+  const root = await workspace();
+  await writeFile(join(root, "course", "broken.md"), "---\nkind: note\nid: b\ntitle: Broken\n---\n\n## S\n\n```mermaid\nflowchart LR\n  A --> B\n  B [[[\n```\n");
+  await writeFile(join(root, "course", "plain.md"), "# Not a document\n");
+  const { built, failed } = await writeAllDocuments(join(root, "course"));
+  assert.equal(built.length, 7);
+  assert.equal(failed.length, 1);
+  assert.match(failed[0]?.message ?? "", /broken\.md line 12: mermaid: Parse error/);
+});
+
+test("a missing image fails the build with its path", async () => {
+  const root = await workspace();
+  await writeFile(join(root, "course", "no-image.md"), "---\nkind: note\nid: n\ntitle: N\n---\n\n## S\n\n```gallery\n![x](gone.png)\n```\n");
+  await assert.rejects(writeDocumentPage(join(root, "course", "no-image.md")), new RegExp(`no-image\\.md line 10: Image not found: ${join(root, "course", "gone.png").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+});

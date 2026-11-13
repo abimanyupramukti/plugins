@@ -248,7 +248,7 @@ function unquote(value: string): string {
 function parseBody(lines: SourceLine[], context: ParseContext): { lede: string; bands: Band[] } {
   const ledeLines: SourceLine[] = [];
   const bands: Band[] = [];
-  const usedIds = new Set<string>();
+  const usedIds = new Set<string>(["top"]);
   let band: Band | null = null;
   let cell: Cell | null = null;
 

@@ -4,6 +4,9 @@ import { fileURLToPath } from "node:url";
 
 const TEMPLATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template");
 
+const DOCUMENT_STYLES = ["marker", "doc", "code", "diagram", "quiz", "gallery", "evidence", "print"];
+const DOCUMENT_SCRIPTS = ["core.js", "quiz.js", "gallery.js", "doc.js"];
+
 interface TemplateParts {
   mark: string;
   componentStyles: string;
@@ -14,6 +17,15 @@ interface TemplateParts {
 export async function assemblePlanTemplate(): Promise<string> {
   const [page, script] = await Promise.all([readPart("plan.html"), readPart("plan.js")]);
   return fillShell({ mark: "plan", componentStyles: "", page, script });
+}
+
+export async function assembleDocumentTemplate(): Promise<string> {
+  const [page, styles, scripts] = await Promise.all([
+    readPart("doc.html"),
+    Promise.all(DOCUMENT_STYLES.map((name) => readPart(join("components", `${name}.css`)))),
+    Promise.all(DOCUMENT_SCRIPTS.map(readPart)),
+  ]);
+  return fillShell({ mark: "", componentStyles: styles.join(""), page, script: scripts.join("") });
 }
 
 async function fillShell(parts: TemplateParts): Promise<string> {

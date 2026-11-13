@@ -191,11 +191,15 @@ export async function buildPlanPage(cwd: string, planPath: string): Promise<Plan
 }
 
 export function renderPage(template: string, page: PlanPage): string {
-  if (!template.includes(PLACEHOLDER)) {
-    throw new Error(`Template has no ${PLACEHOLDER} placeholder`);
+  return fillTemplate(template, PLACEHOLDER, page);
+}
+
+export function fillTemplate(template: string, placeholder: string, value: unknown): string {
+  if (!template.includes(placeholder)) {
+    throw new Error(`Template has no ${placeholder} placeholder`);
   }
-  const data = JSON.stringify(page).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
-  return template.replace(PLACEHOLDER, () => data);
+  const data = JSON.stringify(value).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+  return template.replace(placeholder, () => data);
 }
 
 export async function writePlanPage(cwd: string, planPath: string): Promise<string> {
