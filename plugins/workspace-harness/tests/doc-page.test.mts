@@ -10,6 +10,7 @@ import { BLOCK_TYPES } from "../core/document.mts";
 import { loadTemplateScripts } from "./load-template-scripts.mts";
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "documents");
+const VAULT_LESSONS = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "vault-lessons");
 const TEMPLATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template");
 
 interface View {
@@ -285,4 +286,29 @@ test("prose before the first section stays under the hero, in the lede, or below
   assert.equal(count(note.view.hero, /intro in the lede/g), 1);
   const bare = await buildSource("---\nkind: lesson\nid: l-6\ntitle: Win only\nwin: do it\n---\n\n## First\n\nText.\n");
   assert.ok(!bare.view.hero.includes('class="prose"'));
+});
+
+test("copies of three vault lessons build with their links, quizzes, code and a heading that holds ==", async () => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), "vault-lessons-")));
+  await mkdir(join(root, ".context"), { recursive: true });
+  await cp(VAULT_LESSONS, join(root, "course"), { recursive: true });
+  const { built, failed } = await writeAllDocuments(join(root, "course"));
+  assert.deepEqual(failed, []);
+  assert.equal(built.length, 9);
+  const warnings = built.flatMap((page) => page.warnings);
+  assert.deepEqual(warnings, []);
+  const questions = async (name: string) => {
+    const { view } = await buildView(root, join("lessons", name));
+    return { view, questions: count(view.bands, /<section class="cell question"/g) };
+  };
+  const intents = await questions("0001-intents-and-app-shortcuts.md");
+  assert.equal(intents.questions, 6);
+  assert.ok(intents.view.hero.includes("<strong>Your win:</strong>"));
+  assert.ok(intents.view.help.includes('<a href="../reference/anatomy-of-an-intent.html">Anatomy of an intent</a>'));
+  const shell = await questions("0011-parameter-expansion.md");
+  assert.ok(shell.questions >= 1);
+  assert.ok(shell.view.bands.includes("<code>[[ $REQUEST_STATUS == 2?? ]]</code>"));
+  const design = await questions("0001-tier-a-tier-b-and-delta-e.md");
+  assert.ok(design.questions >= 1);
+  assert.equal(count(design.view.bands, /class="quiz-score"/g), 1);
 });
