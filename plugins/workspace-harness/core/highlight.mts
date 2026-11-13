@@ -34,7 +34,7 @@ const GRAMMARS: Record<string, Grammar> = {
   },
   shell: {
     pattern: new RegExp(
-      `(?<com>(?<![^\\s])#[^\\n]*)|(?<str>"(?:\\\\.|[^"\\\\])*"|'[^']*')|(?<variable>\\$(?:\\{[^}]*\\}|[A-Za-z_]\\w*|[0-9@#?$!*-]))|(?<num>${NUMBER})|(?<word>[A-Za-z_][\\w-]*)`,
+      `(?<com>(?<![^\\s])#[^\\n]*)|(?<str>"(?:\\\\.|[^"\\\\])*"|'[^']*')|(?<variable>\\$(?:\\{[^}]*\\}|[A-Za-z_]\\w*|[0-9@#?$!*-]))|(?<num>(?<![\\w.-])\\d+(?:\\.\\d+)?(?![\\w.-]))|(?<word>[A-Za-z_][\\w-]*)`,
       "g",
     ),
     keywords: SHELL_KEYWORDS,

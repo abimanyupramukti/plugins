@@ -38,6 +38,12 @@ test("a # inside a shell word is not a comment", () => {
   assert.ok(!highlightCode("echo a#b", "sh").includes("tk-com"));
 });
 
+test("digits inside a shell word or path are not numbers", () => {
+  const html = highlightCode("swiftc -target arm64-apple-ios16.0-simulator 0001-open.swift", "sh");
+  assert.ok(!html.includes("tk-num"));
+  assert.ok(highlightCode("sleep 2", "sh").includes(span("num", "2")));
+});
+
 test("json keys are bold, string values are strings, literals are keywords", () => {
   const html = highlightCode('{"name": "x", "n": -1.5, "ok": true, "none": null}', "json");
   assert.ok(html.includes(span("ty", '"name"')));
