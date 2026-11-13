@@ -97,7 +97,8 @@ button opens it too. Images, GIFs and diagrams zoom from 0.25× to 8× (wheel or
 `+` `-` zoom and `0` fits. A video opens in the native player and plays at once. ← and → step
 through every asset on the page in document order, with a counter like "3 of 9" and the caption;
 Esc closes and focus returns to what was clicked. A `diff-images` pair opens as one entry with a
-slider and a toggle. `T` still switches the theme while the viewer is open.
+slider and a toggle, and it zooms, pans and fits like an image, both captures sharing one view so
+they stay aligned (Fit uses the larger capture, top-left aligned). `T` still switches the theme while the viewer is open.
 
 ## Blocks
 
@@ -225,7 +226,7 @@ Lists every `{cite}` link in the document once, wherever you put the block.
 
 One `![caption](file)` line per image, GIF or video; each opens in the viewer.
 `diff-images` takes exactly two images, usually the release candidate and the tip, and offers a
-slider and a toggle between them in the viewer.
+slider and a toggle between them in the viewer, with the same zoom, pan and Fit as an image.
 
 ````markdown
 ```gallery

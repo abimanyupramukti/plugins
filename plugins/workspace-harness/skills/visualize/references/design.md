@@ -67,7 +67,7 @@ Every composite is built from the primitives and listed here. Nothing else ships
 | Code | ```` ```swift title="…" mark=3-5 ```` | code, label, button | Xcode code hues; diff green and rust; marker | Coloured at build time, copy button, shell blocks wrap |
 | Quiz | ```` ```quiz ```` | cell, row, label | green right, rust wrong pick, grey unanswered | One try, feedback, each pick saved per document id so a reload restores it, Retake button once a question is answered, score history kept and last score shown, two columns that become one at 700px |
 | Gallery | ```` ```gallery ```` | cell, button | none | Thumbnails only, a `GIF` or play badge on animated and video tiles; each opens in the viewer |
-| Diff images | ```` ```diff-images ```` | cell, button, label | none | Exactly two captures; one entry in the viewer with a slider and a toggle |
+| Diff images | ```` ```diff-images ```` | cell, button, label | none | Exactly two captures; one entry in the viewer with a slider and a toggle, and zoom, pan and Fit like an image |
 | Callout | ```` ```callout note ```` | cell, tag | grey note, ochre warn, green win | Dashed box with the variant's tag |
 | Steps | ```` ````steps ```` | row, code | predict step in ochre | Numbered try-it list; the first step may start with `predict:` |
 | Predict | ```` ```predict ```` | cell, button, label | blue | Hides the answer until clicked |
@@ -77,7 +77,7 @@ Every composite is built from the primitives and listed here. Nothing else ships
 | Options | ```` ```options ```` | row, tag | chosen green, rejected grey | Decision options with their reasons |
 | Evidence | ```` ```evidence ```` | row, code, label | status colours | Claim, proof (text, output or image), status icon |
 | Diagram | ```` ```mermaid ```` | label, button | tokens only | Rendered to SVG at build time; light and dark follow the page; its header button, or a click on it, opens the viewer |
-| Viewer | any image, GIF, video or diagram | button, label | tokens only | One full-screen overlay for every asset: the thumbnail shows until the original loads from `<page>.assets/`; images, GIFs and diagrams zoom 0.25× to 8× (wheel or pinch), drag pans, `+` `-` zoom, `0` fits; a video plays in the native player; ← and → step through all assets in document order ("3 of 9"), Esc closes and focus returns; a missing original keeps the thumbnail and shows the expected path with copy |
+| Viewer | any image, GIF, video or diagram | button, label | tokens only | One full-screen overlay for every asset: the thumbnail shows until the original loads from `<page>.assets/`; images, GIFs, diagrams and the diff-images pair (both captures in one shared view, Fit to the larger) zoom 0.25× to 8× (wheel or pinch), drag pans, `+` `-` zoom, `0` fits; a video plays in the native player; ← and → step through all assets in document order ("3 of 9"), Esc closes and focus returns; a missing original keeps the thumbnail and shows the expected path with copy |
 | Print | none | none | light tokens | No rails or grid, page breaks between sections |
 
 ### Adding a composite
