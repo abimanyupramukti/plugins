@@ -47,6 +47,12 @@ with optional header, body and footer), **row** (one line in a list). Status ico
 with a check (done) or cross (failed), a quarter-filled ring (waiting for you), a ring (not
 started), a dashed ring (blocked).
 
+Composites built from these:
+
+- **Steps proven:** one stacked bar with a segment per status, sized by its count (done first,
+  not started and blocked hatched), and the counts with their icons listed under it. Lengths
+  always come from counts, never from made-up percentages.
+
 ## Behaviour
 
 - **Selection:** one item at a time. Every place that shows the item (step row, needs card, helper

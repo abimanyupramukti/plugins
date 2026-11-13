@@ -148,13 +148,12 @@
   .big { display: flex; align-items: baseline; gap: var(--s3); }
   .big .num { font: var(--t-num); font-stretch: 75%; color: var(--green); }
   .big .num small { font-size: .5em; color: var(--muted); }
-  .bar { display: grid; grid-template-columns: 24px minmax(0, 1fr) 128px; gap: var(--s3); align-items: center; height: 20px; }
-  .bar .track { height: 6px; border-radius: var(--r); background: var(--soft); overflow: hidden; }
-  .bar .fill { height: 100%; background: var(--c); }
-  .bar .fill.hatch { background: repeating-linear-gradient(-45deg, var(--c) 0 1.5px, transparent 1.5px 5px); }
-  .bar .label { white-space: nowrap; }
-  .bar .label:first-child { color: var(--ink); }
-  .bar .label:last-child { text-align: right; }
+  .stack { display: flex; gap: 2px; height: 10px; }
+  .stack > i { flex: var(--n) 0 0; min-width: 4px; border-radius: var(--r); background: var(--c); }
+  .stack > i.hatch { background: repeating-linear-gradient(-45deg, var(--c) 0 1.5px, transparent 1.5px 5px); box-shadow: inset 0 0 0 1px var(--c); }
+  .counts { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
+  .counts > span { display: inline-flex; align-items: center; gap: var(--s2); }
+  .counts b { font: 600 12px var(--mono); }
 
   .need .num { font: var(--t-num); font-stretch: 75%; color: var(--c); }
 
@@ -416,16 +415,18 @@ if (P.steps.length) mount("meta", [P.branch ? ["Branch", copyable(P.branch)] : n
   .filter(Boolean).map(([k, v]) => h("div", null, label(k), h("span", { class: "t" }, typeof v === "object" ? v : String(v)))));
 if (P.text) mount("raw", P.text);
 
-const fill = { done: 100, fail: 70, ask: 85, todo: 100, blocked: 100 };
+const STACK_ORDER = ["done", "fail", "ask", "blocked", "todo"];
+const stack = STACK_ORDER.map(st => [st, count(P, st)]).filter(([, n]) => n);
+const hatched = st => st === "todo" || st === "blocked";
 const allDone = P.steps.length > 0 && done === P.steps.length;
 mount("prog",
   h("header", null, h("h3", null, "Steps proven"), allDone ? tag("All proven", "var(--green)") : tag("Not proven yet", "var(--rust)")),
   h("div", { class: "body" },
     h("div", { class: "big" }, h("span", { class: "num" }, String(done), h("small", null, ` / ${P.steps.length}`)),
       h("span", { class: "muted" }, "steps have proof they’re done")),
-    h("div", null, P.steps.map(s => h("div", { class: "bar" }, label(num(s.id)),
-      h("div", { class: "track" }, h("div", { class: `fill${s.status === "todo" || s.status === "blocked" ? " hatch" : ""}`, style: { width: `${fill[s.status]}%`, "--c": `var(--st-${s.status})` } })),
-      label(STATUS[s.status]))))));
+    h("div", { class: "stack", role: "img", "aria-label": stack.map(([st, n]) => `${n} ${STATUS[st]}`).join(", ") },
+      stack.map(([st, n]) => h("i", { class: hatched(st) ? "hatch" : null, title: `${n} ${STATUS[st]}`, style: { "--n": n, "--c": `var(--st-${st})` } }))),
+    h("div", { class: "counts" }, stack.map(([st, n]) => h("span", null, icon(st, 12), h("b", null, String(n)), h("span", { class: "muted" }, STATUS[st]))))));
 
 const needs = [
   ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", sub: copyable(f, h("code", null, shortPath(f))), act: "Add a step" })),
