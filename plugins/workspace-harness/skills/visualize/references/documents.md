@@ -13,7 +13,7 @@ id: app-intents-0001
 title: Intents and App Shortcuts
 ---
 
-One or more intro paragraphs: they become the page's lede.
+One or more intro paragraphs: the intro of the page.
 
 ## A section | optional label on the right
 
@@ -27,6 +27,9 @@ Prose and blocks go here.
   sits in a cell without a header. `{beside}` at the end puts the cell beside the cell before it
   (two cells share a row, 5 : 7); it stacks at 1100px or less.
 - Everything after ` | ` in a heading is a label shown on the right of that heading.
+- Text before the first `## ` is the intro, prose only (blocks go inside a section). It shows under
+  the title in the hero; when the frontmatter has `win` (lesson) or `mission` (index), that sentence
+  takes the hero and the intro shows in its own panel right under the hero.
 - `# ` headings are ignored: the title comes from the frontmatter. Deeper headings are an error.
 - `<!-- comments -->` are dropped.
 
@@ -56,14 +59,16 @@ Lists are `key:` followed by `- item` lines, or `[a, b]`.
 | Write | Get |
 |---|---|
 | `**bold**`, `*term*` | bold; a term shown in bold ink |
-| `` `code` `` | inline code |
+| `` `code` `` | inline code; `==`, `*` and `[…]` inside it stay as written, also in headings |
+| ``` `` a`b `` ``` | inline code that contains a backtick: wrap it in double backticks (one space of padding is dropped) |
 | `==marked==` | yellow marker behind the text |
 | `[text](https://…)` | link in a new tab |
 | `[Label](https://…){cite}` | a small `[Label]` source link; collected by ```` ```sources ```` |
 | `[Course map](index.md)` | link to another document's built page |
 | `![caption](shot.png)` | image, GIF or video: a thumbnail on the page, the original in the viewer |
 
-HTML in the text is escaped, not rendered. Lists use `- ` or `1. `.
+HTML in the text is escaped, not rendered. Lists use `- ` or `1. `. The header row of a `terms` or
+`compare` table renders the same inline markdown as its other rows: code, emphasis and links.
 
 ## Images, GIFs and videos
 
@@ -118,17 +123,38 @@ block has a copy button. Shell blocks wrap their lines.
 
 ### Quiz
 
-One quiz per document. Questions are separated by `---`. Each has `question`, options `a:` to
-`d:` (two or more), `answer` (the letter) and `feedback`. Keep the options the same length: the
-build warns when their word counts differ.
+A document may hold any number of `quiz` blocks, for example a one-question warm-up and the final
+check. They share one score: the left list shows the total count (on the section of the last
+quiz), questions are numbered across the page, and the score line and the Retake button appear once,
+after the last quiz.
+
+Questions are separated by `---`. Each has `question`, options `a:` to `d:` (two or more),
+`answer` (the letter) and `feedback`. The first question of a block may start with `title:`, shown as
+the block's header (for example `title: Warm-up · from lesson 0002`). Keep the options the same
+length: the build warns when their word counts differ.
 
 The browser saves each pick as it happens, so reloading the page restores the answers, the right
-and wrong marks, the feedback and the running score. Picks that no longer match the quiz are
-ignored. The finished attempt goes into the score history once. A Retake button in the score
-footer clears the saved picks and reopens every question; the history stays, so the last finished
-score still shows, and a retake left unfinished adds nothing to it.
+and wrong marks, the feedback and the running score. Picks are saved under `quiz-answers:<id>`
+keyed by block and question (`q1.2` is the second question of the first quiz block), so adding
+questions to one block never moves the picks of another; inserting or reordering whole blocks does
+shift the block numbers. A page with one quiz block also accepts the old keys (`0`, `1`, …).
+Picks that no longer match the quiz are ignored. The finished attempt goes into the score history
+once. One Retake button in the score footer clears the saved picks of every quiz and reopens every
+question; the history stays, so the last finished score still shows, and a retake left unfinished
+adds nothing to it.
 
 ````markdown
+```quiz
+title: Warm-up · from lesson 0002
+question: Which file does Siri read to learn about an intent?
+a: The app's Info.plist
+b: The build metadata
+c: The store listing
+d: The Shortcuts library
+answer: b
+feedback: The compiler writes it while building.
+```
+
 ```quiz
 question: How does Siri know `OpenShortlistsIntent` exists **before 99 has ever been opened**?
 a: The app registers it on launch
@@ -147,6 +173,44 @@ answer: a
 feedback: `perform()` does the action and returns a result.
 ```
 ````
+
+#### Code in a question
+
+A question, an option or the feedback can hold several lines and fenced code. Write `key: |` and
+indent what follows by two spaces; the lines are markdown, so they can mix text, inline code and
+fenced code blocks (highlighted like other code, without a title or copy button). Put four
+backticks around the `quiz` block when a value holds a fence. A line like `a: text` stays a
+one-line value, exactly as before.
+
+`````markdown
+````quiz
+question: |
+  The script runs `set -e`, then this line:
+
+  ```sh
+  grep -q token config.txt
+  ```
+  What happens when `config.txt` has no `token`?
+a: |
+  The script stops here:
+  ```sh
+  exit status 1
+  ```
+b: |
+  The script goes on:
+  ```sh
+  exit status 0
+  ```
+answer: a
+feedback: |
+  `grep -q` returns 1 when nothing matches, and `set -e` stops on any failing command.
+  Guard the line with `if`:
+
+  ```sh
+  if grep -q token config.txt; then echo found; fi
+  ```
+````
+`````
 
 ### Steps and predict
 
@@ -179,6 +243,35 @@ blocks (use four backticks around it then).
 ````markdown
 ```callout note
 `openAppWhenRun = true` brings the app to the foreground first.
+```
+````
+
+### Details
+
+A collapsible block: `summary:` on the first line, then a markdown body that can hold code blocks
+(use four backticks around it). It is closed until the reader clicks it or presses Enter on it; the
+printed page shows it open.
+
+`````markdown
+````details
+summary: Why does `ls $IPA` print two errors?
+
+Bash splits the value at the space, so `ls` receives **two words**:
+
+```sh
+ls "/Volumes/workspace/99.co Dev.ipa"
+```
+````
+`````
+
+### Quote
+
+A block quote: the text is markdown, and an optional `source:` line (text or a link) shows below it.
+
+````markdown
+```quote
+Quoting tells bash to treat some characters as plain text instead of shell syntax.
+source: [Bash manual](https://www.gnu.org/software/bash/manual/html_node/Quoting.html)
 ```
 ````
 
