@@ -118,7 +118,9 @@ struct OpenShortlistsIntent: AppIntent {
 ```
 ````
 
-Coloured languages: `swift`, `sh`, `bash`, `zsh`, `json`, `ts`, `js`, `diff`. Others stay plain.
+Coloured languages: `swift`, `objc` (also `m`, `mm`, `objective-c`), `sh`, `bash`, `zsh`, `json`, `ts`, `js`, `diff`. Any other
+language gets a generic colouring of strings, numbers, comments, common keywords and calls; `text`,
+`txt`, `plain`, `output`, `console`, `log` and a fence with no language stay plain.
 `title="…"` and `mark=3-5,8` (lines to highlight) go on the first line; both are optional. Every
 block has a copy button. Shell blocks wrap their lines.
 

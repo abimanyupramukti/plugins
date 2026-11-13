@@ -75,6 +75,7 @@ export type Block =
 
 export interface Cell {
   title: string | null;
+  titleHtml: string | null;
   label: string | null;
   beside: boolean;
   wide: boolean;
@@ -84,6 +85,7 @@ export interface Cell {
 export interface Band {
   id: string;
   title: string;
+  titleHtml: string;
   label: string | null;
   cells: Cell[];
 }
@@ -367,7 +369,7 @@ function* scanItems(lines: SourceLine[]): Generator<Item> {
 }
 
 function emptyCell(): Cell {
-  return { title: null, label: null, beside: false, wide: false, blocks: [] };
+  return { title: null, titleHtml: null, label: null, beside: false, wide: false, blocks: [] };
 }
 
 function addCell(band: Band): Cell {
@@ -389,13 +391,13 @@ function newBand(heading: string, line: number, usedIds: Set<string>, context: P
     id = `${base}-${copy}`;
   }
   usedIds.add(id);
-  return { id, title: plainText(title), label: label === null ? null : renderInline(label, context, line), cells: [] };
+  return { id, title: plainText(title), titleHtml: renderInline(title, context, line), label: label === null ? null : renderInline(label, context, line), cells: [] };
 }
 
 function newCell(heading: string, line: number, context: ParseContext): Cell {
   const beside = /\s\{beside\}\s*$/.test(heading);
   const [title, label] = splitLabel(heading.replace(/\s*\{beside\}\s*$/, ""));
-  return { ...emptyCell(), title: plainText(title), label: label === null ? null : renderInline(label, context, line), beside };
+  return { ...emptyCell(), title: plainText(title), titleHtml: renderInline(title, context, line), label: label === null ? null : renderInline(label, context, line), beside };
 }
 
 function slugify(text: string): string {

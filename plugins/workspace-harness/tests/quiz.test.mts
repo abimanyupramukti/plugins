@@ -163,6 +163,11 @@ test("the question grid has two columns and one at 700px", async () => {
   assert.match(css, /@media \(max-width: 700px\) \{\n    \.quiz-grid \{ grid-template-columns: minmax\(0, 1fr\); \}/);
 });
 
+test("a last question with no partner fills the row instead of leaving an empty column", async () => {
+  const css = await readFile(join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template", "components", "quiz.css"), "utf8");
+  assert.match(css, /\.quiz-grid > \.cell:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1; \}/);
+});
+
 const freshAttempt = (storage: Storage): Attempt => ({ answers: quiz.readAnswers(storage, "q", QUESTIONS), scores: quiz.readScores(storage, "q") });
 const pick = (storage: Storage, attempt: Attempt, index: number, option: string, date = "2026-11-13") => quiz.recordPick(storage, "q", QUESTIONS, attempt, index, option, date);
 
