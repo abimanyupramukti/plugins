@@ -230,3 +230,15 @@ test("table headers render inline code, emphasis and links on the page", async (
   const { view } = await buildSource("---\nkind: note\nid: n-4\ntitle: Headers\n---\n\n## S\n\n```terms\n| `dirname …` | **Job** |\n| a | b |\n```\n");
   assert.ok(view.bands.includes('<div class="row head"><span class="label"><code>dirname …</code></span><span class="label"><strong>Job</strong></span></div>'));
 });
+
+test("prose before the first section stays under the hero, in the lede, or below it when a win or mission takes the lede", async () => {
+  const lesson = "---\nkind: lesson\nid: l-5\ntitle: Intro\nwin: do the thing\n---\n\nThe **intro** before any section.\n\n## First\n\nText.\n";
+  const { view } = await buildSource(lesson);
+  assert.ok(view.hero.includes("<strong>Your win:</strong> do the thing"));
+  assert.ok(view.hero.endsWith('<div class="cells"><section class="cell"><div class="body"><div class="prose"><p>The <strong>intro</strong> before any section.</p></div></div></section></div>'));
+  const note = await buildSource("---\nkind: note\nid: n-5\ntitle: Intro\n---\n\nThe intro in the lede.\n\n## First\n\nText.\n");
+  assert.ok(note.view.hero.includes('<div class="lede"><p>The intro in the lede.</p></div>'));
+  assert.equal(count(note.view.hero, /intro in the lede/g), 1);
+  const bare = await buildSource("---\nkind: lesson\nid: l-6\ntitle: Win only\nwin: do it\n---\n\n## First\n\nText.\n");
+  assert.ok(!bare.view.hero.includes('class="prose"'));
+});
