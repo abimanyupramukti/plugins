@@ -121,6 +121,12 @@ One quiz per document. Questions are separated by `---`. Each has `question`, op
 `d:` (two or more), `answer` (the letter) and `feedback`. Keep the options the same length: the
 build warns when their word counts differ.
 
+The browser saves each pick as it happens, so reloading the page restores the answers, the right
+and wrong marks, the feedback and the running score. Picks that no longer match the quiz are
+ignored. The finished attempt goes into the score history once. A Retake button in the score
+footer clears the saved picks and reopens every question; the history stays, so the last finished
+score still shows, and a retake left unfinished adds nothing to it.
+
 ````markdown
 ```quiz
 question: How does Siri know `OpenShortlistsIntent` exists **before 99 has ever been opened**?

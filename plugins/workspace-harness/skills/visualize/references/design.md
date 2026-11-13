@@ -65,7 +65,7 @@ Every composite is built from the primitives and listed here. Nothing else ships
 | Needs card | plan data | cell, tag | status colours | The big number or symbol sits on the left; title and description wrap under it like a news column |
 | Decision flow | plan `flow` | cell, label | status icons | Root box, one box per outcome, a dashed box for what happens then; SVG connectors redrawn on resize; a tree at 700px or less |
 | Code | ```` ```swift title="…" mark=3-5 ```` | code, label, button | Xcode code hues; diff green and rust; marker | Coloured at build time, copy button, shell blocks wrap |
-| Quiz | ```` ```quiz ```` | cell, row, label | green right, rust wrong pick, grey unanswered | One try, feedback, score stored per document id, last score shown, two columns that become one at 700px |
+| Quiz | ```` ```quiz ```` | cell, row, label | green right, rust wrong pick, grey unanswered | One try, feedback, each pick saved per document id so a reload restores it, Retake button once a question is answered, score history kept and last score shown, two columns that become one at 700px |
 | Gallery | ```` ```gallery ```` | cell, button | none | Thumbnails only, a `GIF` or play badge on animated and video tiles; each opens in the viewer |
 | Diff images | ```` ```diff-images ```` | cell, button, label | none | Exactly two captures; one entry in the viewer with a slider and a toggle |
 | Callout | ```` ```callout note ```` | cell, tag | grey note, ochre warn, green win | Dashed box with the variant's tag |
