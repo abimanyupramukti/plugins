@@ -2,6 +2,7 @@
   .quiz-grid > .cell + .cell { border-top: 0; border-left: var(--bw) solid var(--frame); }
   .quiz-grid > .cell:nth-child(odd) { border-left: 0; }
   .quiz-grid > .cell:nth-child(n+3) { border-top: var(--bw) solid var(--frame); }
+  .quiz-grid > .cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .band .quiz-grid + .cells:not(.quiz-end) { border-top: var(--bw) solid var(--frame); }
   .qblock { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
   .question .prompt { padding: var(--s5) var(--s6) var(--s4); font: var(--t-body); }
