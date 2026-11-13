@@ -14,6 +14,7 @@ interface Question {
 }
 
 type Scores = { date: string; correct: number; total: number }[];
+type Attempt = { answers: (string | null)[]; scores: Scores };
 
 interface Storage {
   getItem(key: string): string | null;
@@ -23,6 +24,15 @@ interface Storage {
 const quiz = await loadTemplateScripts<{
   answerQuestion(questions: Question[], answers: (string | null)[], index: number, option: string): (string | null)[];
   createAnswers(questions: Question[]): (string | null)[];
+  quizAnswersKey(documentId: string): string;
+  restoreAnswers(questions: Question[], savedPicks: unknown): (string | null)[];
+  savedPicks(answers: (string | null)[]): Record<string, string>;
+  finishedAttempt(questions: Question[], before: (string | null)[], after: (string | null)[]): boolean;
+  readAnswers(storage: Storage, documentId: string, questions: Question[]): (string | null)[];
+  writeAnswers(storage: Storage, documentId: string, answers: (string | null)[]): boolean;
+  recordPick(storage: Storage, documentId: string, questions: Question[], attempt: Attempt, index: number, option: string, date: string): Attempt;
+  retakeQuiz(storage: Storage, documentId: string, questions: Question[], attempt: Attempt): Attempt;
+  scoresBeforeAttempt(scores: Scores, progress: { done: boolean }): Scores;
   optionState(question: Question, picked: string | null, option: string): string;
   quizProgress(questions: Question[], answers: (string | null)[]): { answered: number; correct: number; total: number; done: boolean };
   quizStorageKey(documentId: string): string;
@@ -32,7 +42,7 @@ const quiz = await loadTemplateScripts<{
   lastScoreText(scores: Scores): string;
   scoreLine(progress: { answered: number; correct: number; total: number; done: boolean }, earlier: Scores): string;
   renderQuestion(question: Question, index: number, picked: string | null): string;
-}>(["quiz.js"], ["answerQuestion", "createAnswers", "optionState", "quizProgress", "quizStorageKey", "readScores", "saveScore", "writeScores", "lastScoreText", "scoreLine", "renderQuestion"]);
+}>(["quiz.js"], ["answerQuestion", "createAnswers", "quizAnswersKey", "restoreAnswers", "savedPicks", "finishedAttempt", "readAnswers", "writeAnswers", "recordPick", "retakeQuiz", "scoresBeforeAttempt", "optionState", "quizProgress", "quizStorageKey", "readScores", "saveScore", "writeScores", "lastScoreText", "scoreLine", "renderQuestion"]);
 
 const QUESTIONS: Question[] = [
   { prompt: "One?", options: [{ key: "a", html: "x" }, { key: "b", html: "y" }], answer: "a", feedback: "f1" },
@@ -138,4 +148,105 @@ test("the question grid has two columns and one at 700px", async () => {
   const css = await readFile(join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template", "components", "quiz.css"), "utf8");
   assert.match(css, /\.quiz-grid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
   assert.match(css, /@media \(max-width: 700px\) \{\n    \.quiz-grid \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+});
+
+const freshAttempt = (storage: Storage): Attempt => ({ answers: quiz.readAnswers(storage, "q", QUESTIONS), scores: quiz.readScores(storage, "q") });
+const pick = (storage: Storage, attempt: Attempt, index: number, option: string, date = "2026-11-13") => quiz.recordPick(storage, "q", QUESTIONS, attempt, index, option, date);
+
+test("each pick is saved under the document id as a map from question index to option", () => {
+  assert.equal(quiz.quizAnswersKey("l-1"), "quiz-answers:l-1");
+  const storage = memoryStorage();
+  const attempt = pick(storage, freshAttempt(storage), 1, "a");
+  assert.deepEqual(attempt.answers, [null, "a"]);
+  assert.equal(storage.values.get("quiz-answers:q"), '{"1":"a"}');
+  assert.deepEqual(quiz.savedPicks(["b", null]), { 0: "b" });
+});
+
+test("reloading restores the picks, and so the states and the running score", () => {
+  const storage = memoryStorage();
+  pick(storage, pick(storage, freshAttempt(storage), 0, "b"), 1, "b");
+  const restored = freshAttempt(storage);
+  assert.deepEqual(restored.answers, ["b", "b"]);
+  assert.deepEqual(quiz.quizProgress(QUESTIONS, restored.answers), { answered: 2, correct: 1, total: 2, done: true });
+  assert.equal(quiz.optionState(QUESTIONS[0] as Question, restored.answers[0] ?? null, "b"), "wrong");
+});
+
+test("saved picks that no longer fit the quiz are dropped, the rest are kept", () => {
+  assert.deepEqual(quiz.restoreAnswers(QUESTIONS, { 0: "a", 1: "z", 7: "a", "-1": "a", x: "a" }), ["a", null]);
+  assert.deepEqual(quiz.restoreAnswers(QUESTIONS, { 0: "c" }), [null, null]);
+  for (const garbage of [null, undefined, 3, "text", []]) {
+    assert.deepEqual(quiz.restoreAnswers(QUESTIONS, garbage), [null, null]);
+  }
+  const storage = memoryStorage();
+  storage.setItem("quiz-answers:q", "not json");
+  assert.deepEqual(quiz.readAnswers(storage, "q", QUESTIONS), [null, null]);
+});
+
+test("the finishing pick, and only that pick, adds one entry to the score history", () => {
+  assert.equal(quiz.finishedAttempt(QUESTIONS, ["a", null], ["a", "b"]), true);
+  assert.equal(quiz.finishedAttempt(QUESTIONS, [null, null], ["a", null]), false);
+  assert.equal(quiz.finishedAttempt(QUESTIONS, ["a", "b"], ["a", "b"]), false);
+  const storage = memoryStorage();
+  const half = pick(storage, freshAttempt(storage), 0, "a");
+  assert.equal(half.scores.length, 0);
+  assert.equal(storage.values.has("quiz-scores:q"), false);
+  const done = pick(storage, half, 1, "b");
+  assert.deepEqual(done.scores, [{ date: "2026-11-13", correct: 2, total: 2 }]);
+  assert.equal(pick(storage, done, 1, "a"), done);
+  assert.equal(quiz.readScores(storage, "q").length, 1);
+  assert.equal(freshAttempt(storage).scores.length, 1);
+});
+
+test("a finished attempt shows the one before it as the last time, and shows itself after a retake", () => {
+  const earlier = [{ date: "2026-11-01", correct: 1, total: 2 }];
+  const storage = memoryStorage();
+  storage.setItem("quiz-scores:q", JSON.stringify(earlier));
+  const done = pick(storage, pick(storage, freshAttempt(storage), 0, "a"), 1, "b", "2026-11-13");
+  const progress = quiz.quizProgress(QUESTIONS, done.answers);
+  assert.deepEqual(quiz.scoresBeforeAttempt(done.scores, progress), earlier);
+  assert.equal(quiz.scoreLine(progress, quiz.scoresBeforeAttempt(freshAttempt(storage).scores, progress)), "You got 2 of 2. Last time (2026-11-01): 1 of 2. Retake it in a few days to check it has stuck.");
+  const again = quiz.retakeQuiz(storage, "q", QUESTIONS, done);
+  const reopened = quiz.quizProgress(QUESTIONS, again.answers);
+  assert.equal(quiz.scoreLine(reopened, quiz.scoresBeforeAttempt(again.scores, reopened)), "0 of 2 answered. Last time (2026-11-13): 2 of 2.");
+});
+
+test("a retake after a finished attempt clears the picks and keeps the history", () => {
+  const storage = memoryStorage();
+  const done = pick(storage, pick(storage, freshAttempt(storage), 0, "a"), 1, "b");
+  const again = quiz.retakeQuiz(storage, "q", QUESTIONS, done);
+  assert.deepEqual(again.answers, [null, null]);
+  assert.deepEqual(again.scores, done.scores);
+  assert.deepEqual(freshAttempt(storage).answers, [null, null]);
+  assert.equal(quiz.readScores(storage, "q").length, 1);
+  const second = pick(storage, pick(storage, again, 0, "b"), 1, "b", "2026-11-20");
+  assert.deepEqual(second.scores.map((score) => [score.date, score.correct]), [["2026-11-13", 2], ["2026-11-20", 1]]);
+});
+
+test("a retake left half done adds nothing to the history and is restored on reload", () => {
+  const storage = memoryStorage();
+  const done = pick(storage, pick(storage, freshAttempt(storage), 0, "a"), 1, "b");
+  const half = pick(storage, quiz.retakeQuiz(storage, "q", QUESTIONS, done), 0, "b");
+  assert.equal(quiz.readScores(storage, "q").length, 1);
+  assert.deepEqual(half.scores, done.scores);
+  const reloaded = freshAttempt(storage);
+  assert.deepEqual(reloaded.answers, ["b", null]);
+  assert.equal(reloaded.scores.length, 1);
+  const retakenAgain = quiz.retakeQuiz(storage, "q", QUESTIONS, reloaded);
+  assert.equal(quiz.readScores(storage, "q").length, 1);
+  assert.deepEqual(retakenAgain.answers, [null, null]);
+});
+
+test("when storage fails the quiz still works for the session", () => {
+  assert.deepEqual(quiz.readAnswers(brokenStorage, "q", QUESTIONS), [null, null]);
+  assert.equal(quiz.writeAnswers(brokenStorage, "q", ["a", null]), false);
+  const start: Attempt = { answers: [null, null], scores: [] };
+  const done = quiz.recordPick(brokenStorage, "q", QUESTIONS, quiz.recordPick(brokenStorage, "q", QUESTIONS, start, 0, "a", "d"), 1, "b", "d");
+  assert.deepEqual(done.scores, [{ date: "d", correct: 2, total: 2 }]);
+  assert.deepEqual(quiz.retakeQuiz(brokenStorage, "q", QUESTIONS, done).answers, [null, null]);
+});
+
+test("the quiz footer carries a Retake button that stays hidden until a question is answered", async () => {
+  const quizSource = await readFile(join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template", "quiz.js"), "utf8");
+  assert.match(quizSource, /<button type="button" class="btn" data-retake hidden>Retake<\/button>/);
+  assert.match(quizSource, /retakeButton\.hidden = progress\.answered === 0/);
 });

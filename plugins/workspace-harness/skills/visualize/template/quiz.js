@@ -2,8 +2,28 @@ function quizStorageKey(documentId) {
   return `quiz-scores:${documentId}`;
 }
 
+function quizAnswersKey(documentId) {
+  return `quiz-answers:${documentId}`;
+}
+
 function createAnswers(questions) {
   return questions.map(() => null);
+}
+
+function restoreAnswers(questions, savedPicks) {
+  const picks = typeof savedPicks === "object" && savedPicks !== null ? savedPicks : {};
+  return questions.map((question, index) => {
+    const picked = picks[index];
+    return question.options.some((option) => option.key === picked) ? picked : null;
+  });
+}
+
+function savedPicks(answers) {
+  return Object.fromEntries(answers.flatMap((picked, index) => (picked === null ? [] : [[index, picked]])));
+}
+
+function finishedAttempt(questions, before, after) {
+  return !quizProgress(questions, before).done && quizProgress(questions, after).done;
 }
 
 function answerQuestion(questions, answers, index, option) {
@@ -60,10 +80,48 @@ function writeScores(storage, documentId, scores) {
   }
 }
 
+function readAnswers(storage, documentId, questions) {
+  try {
+    return restoreAnswers(questions, JSON.parse(storage.getItem(quizAnswersKey(documentId))));
+  } catch {
+    return createAnswers(questions);
+  }
+}
+
+function writeAnswers(storage, documentId, answers) {
+  try {
+    storage.setItem(quizAnswersKey(documentId), JSON.stringify(savedPicks(answers)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function saveScore(storage, documentId, scores, progress, date) {
   const saved = [...scores, { date, correct: progress.correct, total: progress.total }];
   writeScores(storage, documentId, saved);
   return saved;
+}
+
+function recordPick(storage, documentId, questions, attempt, index, option, date) {
+  const answers = answerQuestion(questions, attempt.answers, index, option);
+  if (answers === attempt.answers) {
+    return attempt;
+  }
+  writeAnswers(storage, documentId, answers);
+  const progress = quizProgress(questions, answers);
+  const scores = finishedAttempt(questions, attempt.answers, answers) ? saveScore(storage, documentId, attempt.scores, progress, date) : attempt.scores;
+  return { answers, scores };
+}
+
+function retakeQuiz(storage, documentId, questions, attempt) {
+  const answers = createAnswers(questions);
+  writeAnswers(storage, documentId, answers);
+  return { answers, scores: attempt.scores };
+}
+
+function scoresBeforeAttempt(scores, progress) {
+  return progress.done ? scores.slice(0, -1) : scores;
 }
 
 function lastScoreText(scores) {
@@ -91,24 +149,25 @@ function renderQuiz(block) {
     .map((question, index) => `<section class="cell question" data-index="${index}">${renderQuestion(question, index, null)}</section>`)
     .join("");
   return `<div class="cells quiz-grid" data-quiz>${questions}</div>` +
-    `<div class="cells"><div class="cell"><footer><p class="quiz-score"></p></footer></div></div>`;
+    `<div class="cells"><div class="cell"><footer><p class="quiz-score"></p><button type="button" class="btn" data-retake hidden>Retake</button></footer></div></div>`;
 }
 
 function hydrateQuiz(root, block, documentId, storage, today) {
   const container = root.querySelector("[data-quiz]");
   const scoreElement = root.querySelector(".quiz-score");
-  const earlierScores = readScores(storage, documentId);
-  let answers = createAnswers(block.questions);
+  const retakeButton = root.querySelector("[data-retake]");
+  const questions = block.questions;
+  let attempt = { answers: readAnswers(storage, documentId, questions), scores: readScores(storage, documentId) };
 
   const paint = () => {
-    const progress = quizProgress(block.questions, answers);
+    const progress = quizProgress(questions, attempt.answers);
     container.querySelectorAll(".question").forEach((element) => {
       const index = Number(element.dataset.index);
-      element.classList.toggle("answered", answers[index] !== null);
-      element.innerHTML = renderQuestion(block.questions[index], index, answers[index]);
+      element.classList.toggle("answered", attempt.answers[index] !== null);
+      element.innerHTML = renderQuestion(questions[index], index, attempt.answers[index]);
     });
-    scoreElement.textContent = scoreLine(progress, earlierScores);
-    return progress;
+    scoreElement.textContent = scoreLine(progress, scoresBeforeAttempt(attempt.scores, progress));
+    retakeButton.hidden = progress.answered === 0;
   };
 
   container.addEventListener("click", (event) => {
@@ -117,15 +176,12 @@ function hydrateQuiz(root, block, documentId, storage, today) {
       return;
     }
     const index = Number(button.closest(".question").dataset.index);
-    const next = answerQuestion(block.questions, answers, index, button.dataset.option);
-    if (next === answers) {
-      return;
-    }
-    answers = next;
-    const progress = paint();
-    if (progress.done) {
-      saveScore(storage, documentId, earlierScores, progress, today);
-    }
+    attempt = recordPick(storage, documentId, questions, attempt, index, button.dataset.option, today);
+    paint();
+  });
+  retakeButton.addEventListener("click", () => {
+    attempt = retakeQuiz(storage, documentId, questions, attempt);
+    paint();
   });
   paint();
 }

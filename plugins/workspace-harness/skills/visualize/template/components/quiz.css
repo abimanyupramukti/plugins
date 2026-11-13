@@ -20,6 +20,8 @@
   .question button code { justify-self: start; }
   .question .feedback { display: none; padding: var(--s3) var(--s6) var(--s4); border-top: var(--bw) dashed var(--frame); color: var(--ink2); font: var(--t-small); }
   .question.answered .feedback { display: block; }
+  .cell > footer:has(.quiz-score) { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
+  [data-retake][hidden] { display: none; }
   .quiz-score { font: var(--t-label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); }
   @media (max-width: 700px) {
     .quiz-grid { grid-template-columns: minmax(0, 1fr); }
