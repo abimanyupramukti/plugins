@@ -14,7 +14,8 @@ they never write CSS or HTML for a page.
   with a 2px bar. Right: a helper rail with general information (waiting on you, file, branch,
   type, legend, keys), never details of one item. It hides below 1360px.
 - Top bar: breadcrumb, freshness ("Updated Nov 12, 23:50 · 5 min ago", turning orange after a
-  day) and one sun/moon button.
+  day) and one sun/moon button, always on one line: a long breadcrumb ends in "…". At 700px or
+  less it shows only the plan name and how long ago; the full text shows on hover.
 
 ## Tokens
 

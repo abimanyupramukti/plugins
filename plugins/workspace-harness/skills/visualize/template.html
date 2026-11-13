@@ -116,7 +116,8 @@
   nav.top { height: 56px; display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s6); border-bottom: var(--bw) solid var(--frame); }
   nav.top { position: sticky; top: 0; z-index: 20; }
   nav.top .grow { flex: 1; }
-  .fresh { display: inline-flex; align-items: center; gap: var(--s2); margin-right: var(--s3); white-space: nowrap; }
+  #crumb { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fresh { flex: none; display: inline-flex; align-items: center; gap: var(--s2); margin-right: var(--s3); white-space: nowrap; }
   .fresh .dot { width: 6px; height: 6px; }
   .fresh b { font-weight: 500; color: var(--ink2); }
   .fresh.stale, .fresh.stale b { color: var(--rust); }
@@ -221,7 +222,7 @@
   @media (max-width: 1360px) { .app { grid-template-columns: 200px minmax(0, 1fr); } aside.help { display: none; } }
 
   @media (max-width: 1100px) {
-    .app { grid-template-columns: 1fr; } aside.side { display: none; }
+    .app { grid-template-columns: minmax(0, 1fr); } aside.side { display: none; }
     .cells { --n: 1 !important; } .cell + .cell { border-left: 0; border-top: var(--bw) solid var(--frame); }
     .steps .row { grid-template-columns: 16px 32px minmax(0, 1fr) 12px; } .steps .why, .steps .by { display: none !important; }
   }
@@ -234,6 +235,8 @@
     .hero h1, .hero h1.long { font-size: 36px; overflow-wrap: anywhere; }
     .hero .meta { flex-wrap: wrap; gap: var(--s4); }
     .detail { margin-left: 0; grid-template-columns: 1fr; }
+    nav.top { padding: 0 var(--s4); }
+    #crumb .path, .fresh .when { display: none; }
     .flow { display: flex; flex-direction: column; align-items: stretch; gap: var(--gap); }
     .flow .root { align-self: flex-start; max-width: 100%; }
     .flow ul { padding-left: var(--s6); }
@@ -405,7 +408,9 @@ $("activity").hidden = P.activity.length === 0;
 $("source").hidden = !P.text;
 if (P.steps.length === 0) document.querySelector("#top .cells").style.setProperty("--n", 1);
 
-mount("crumb", `${P.repo} / plans / ${P.slug.replace(/^\d{4}-\d{2}-\d{2}-/, "")}`);
+const planName = P.slug.replace(/^\d{4}-\d{2}-\d{2}-/, "");
+$("crumb").title = `${P.repo} / plans / ${planName}`;
+mount("crumb", h("span", { class: "path" }, `${P.repo} / plans / `), planName);
 mount("kicker", P.label ? tag(P.label, labelColor[P.label]) : null);
 mount("title", P.title);
 if (P.title.length > 36) $("title").classList.add("long");
@@ -579,8 +584,8 @@ function paintFresh() {
   const when = `${at.toLocaleString("en-US", { month: "short", day: "numeric" })}, ${pad(at.getHours())}:${pad(at.getMinutes())}`;
   const stale = mins >= 1440, el = $("fresh");
   el.className = `label fresh${stale ? " stale" : ""}`;
-  el.title = stale ? "Not updated for over a day. Progress may be out of date." : "";
-  mount("fresh", h("span", { class: "dot", style: { "--c": stale ? "var(--rust)" : "var(--green)" } }), `Updated ${when}`, h("b", null, `· ${ago}`));
+  el.title = stale ? `Updated ${when}. Not updated for over a day, so progress may be out of date.` : `Updated ${when}`;
+  mount("fresh", h("span", { class: "dot", style: { "--c": stale ? "var(--rust)" : "var(--green)" } }), h("span", { class: "when" }, `Updated ${when} ·`), h("b", null, ago));
 }
 paintFresh();
 setInterval(paintFresh, 30000);
