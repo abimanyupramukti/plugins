@@ -1,5 +1,6 @@
   a { color: var(--blue); }
   strong { font-weight: 640; }
+  .app { overflow-x: clip; }
   main.wrap > .band:last-of-type { padding-bottom: var(--s7); }
   .band .cells + .cells { border-top: 0; }
   .cells.split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }

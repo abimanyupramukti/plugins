@@ -294,6 +294,7 @@ test("heading and label code keeps its case and code font, and every table cell 
   const rowCells = rule(".row > *");
   assert.match(rowCells, /min-width: 0/);
   assert.match(rowCells, /overflow-wrap: anywhere/);
+  assert.match(css, /\.app \{ overflow-x: clip; \}/, "the section marks on the rails must not widen the page");
   for (const [, columns] of css.matchAll(/grid-template-columns: ([^;]+);/g)) {
     const bareFraction = columns.replace(/minmax\([^()]*\)/g, "").match(/\d*\.?\d+fr/);
     assert.equal(bareFraction, null, `"${columns}" has an fr track that grows to its content; use minmax(0, …fr)`);
