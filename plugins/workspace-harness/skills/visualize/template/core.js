@@ -2,6 +2,7 @@ const THEME_KEY = "plan-theme";
 const COPIED_MS = 1400;
 const ICON_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">';
 const COPY_ICON = `${ICON_OPEN}<rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M10.5 5V3a.5.5 0 0 0-.5-.5H3a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h2"/></svg>`;
+const EXPAND_ICON = `${ICON_OPEN}<path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5L9 7M2.5 13.5L7 9"/></svg>`;
 const CHECK_ICON = `${ICON_OPEN}<path d="M3 8.5l3 3 7-7"/></svg>`;
 const SUN_ICON = `${ICON_OPEN}<circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg>`;
 const MOON_ICON = `${ICON_OPEN}<path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg>`;

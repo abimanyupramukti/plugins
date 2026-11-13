@@ -76,7 +76,8 @@ test("the lesson page has its terms, code, callout, diagram, compare, steps, pre
   assert.equal(count(view.bands, /<pre class="shell">/g), 2);
   assert.equal(count(view.bands, /data-copy=/g), 4);
   assert.ok(view.bands.includes('<div class="callout note"><span class="tag">Note</span>'));
-  assert.ok(view.bands.includes('<div class="diagram"><svg'));
+  assert.ok(view.bands.includes('<div class="diagram"><header><span class="label">Diagram</span><button class="copy bare" data-expand'));
+  assert.ok(view.bands.includes("</header><svg"));
   assert.equal(count(view.bands, /class="cmp"/g), 1);
   assert.equal(count(view.bands, /<span class="yes">/g), 3);
   assert.equal(count(view.bands, /<span class="no">/g), 1);

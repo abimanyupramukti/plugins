@@ -48,7 +48,11 @@ function renderCodeBlock(block) {
 }
 
 function renderMermaidBlock(block) {
-  return `<div class="diagram">${block.svg}</div>`;
+  return `<div class="diagram"><header><span class="label">Diagram</span>${expandButtonHtml()}</header>${block.svg}</div>`;
+}
+
+function expandButtonHtml() {
+  return `<button class="copy bare" data-expand title="Full screen" aria-label="Full screen">${EXPAND_ICON}</button>`;
 }
 
 function renderCalloutBlock(block, view) {
@@ -316,6 +320,9 @@ function start() {
     hydrateQuiz(document, quiz, data.id, storage, new Date().toISOString().slice(0, 10));
   }
   hydrateGallery(document, lightbox);
+  const viewer = document.body.appendChild(document.createElement("div"));
+  viewer.hidden = true;
+  hydrateViewer(document, viewer);
   hydrateCopy(document);
   hydrateReveals(document);
   hydrateScores(document, storage);

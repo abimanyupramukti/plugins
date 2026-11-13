@@ -76,7 +76,7 @@ Every composite is built from the primitives and listed here. Nothing else ships
 | Next | ```` ```next ```` | row, label | none | Read next, Keep, Then, Stuck rows |
 | Options | ```` ```options ```` | row, tag | chosen green, rejected grey | Decision options with their reasons |
 | Evidence | ```` ```evidence ```` | row, code, label | status colours | Claim, proof (text, output or image), status icon |
-| Diagram | ```` ```mermaid ```` | none | tokens only | Rendered to SVG at build time; light and dark follow the page |
+| Diagram | ```` ```mermaid ```` | label, button | tokens only | Rendered to SVG at build time; light and dark follow the page; a full-screen button in its header opens an overlay: wheel or pinch zooms 0.25× to 8×, drag pans, `+` `-` zoom, `0` fits, Esc closes |
 | Print | none | none | light tokens | No rails or grid, page breaks between sections |
 
 ### Adding a composite

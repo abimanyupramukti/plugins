@@ -1,5 +1,10 @@
   .diagram { overflow-x: auto; }
-  .diagram .pele { max-width: none !important; }
-  .diagram .pele { --pele-bg: var(--panel); --pele-fg: var(--ink); --pele-muted: var(--muted); --pele-line: var(--ink2);
+  .diagram .pele, .viewer-canvas .pele { max-width: none !important; }
+  .diagram > header { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 32px; }
+  .diagram .copy[data-expand] { cursor: zoom-in; }
+  .diagram .pele, .viewer-canvas .pele { --pele-bg: var(--panel); --pele-fg: var(--ink); --pele-muted: var(--muted); --pele-line: var(--ink2);
     --pele-surface: color-mix(in srgb, var(--ink) 5%, var(--panel)); --pele-surface-alt: color-mix(in srgb, var(--ink) 9%, var(--panel));
     --pele-border: var(--frame); --pele-accent: var(--blue); --pele-font: var(--sans); --pele-font-mono: var(--mono); --pele-radius: var(--r); }
+  .viewer-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; }
+  .viewer-canvas { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+  .viewer-canvas .pele { display: block; }
