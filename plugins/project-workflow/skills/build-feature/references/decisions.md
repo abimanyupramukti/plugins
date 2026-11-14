@@ -22,7 +22,10 @@ When the choices aren't settled yet:
   question has 2–4 clear options. Use plain text only for open questions or
   when the tool isn't available.
 - Look up facts yourself (files, hardware, docs, what a library supports). Ask
-  the user only for decisions. Record checked facts with their source.
+  the user only for decisions. Record checked facts with their level and
+  source, graded by `../../knowledge/references/evidence.md`. When the project
+  has a knowledge base (`project-workflow:knowledge`), cite its entry IDs instead
+  of copying the fact.
 - Before writing, read the existing `DECISIONS.md`, the project's
   `CLAUDE.md`/`AGENTS.md` and its memories, so new decisions don't contradict
   old ones silently.
@@ -47,7 +50,7 @@ choice in bold.
 | D2 | Identity | **Personal link per person**; no passwords. |
 
 ## Facts checked
-- <fact> (<source or how it was checked>, <date>)
+- <fact> (<level>: <source or how it was checked>, <date>), or <entry ID> (<level>)
 
 ## Still needed
 - <open item, and from whom>

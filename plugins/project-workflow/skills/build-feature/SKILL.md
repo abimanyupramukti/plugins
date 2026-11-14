@@ -26,6 +26,7 @@ Read that file before writing any file there.
 
 | The request is… | Start at |
 |---|---|
+| finding out what something can do: no settled plan, "can it", "we don't know" | `project-workflow:explore` |
 | a new idea, feature or screen; choices not settled | 1. Decide |
 | "change decision N", "we're no longer doing X" | 1. Decide (a change only) |
 | decisions settled, work to hand off | 2. Brief |
@@ -48,7 +49,9 @@ Read `references/decisions.md`. In short:
 - Use a grilling skill when one is installed. Ask through the question tool
   (AskUserQuestion in Claude Code) whenever there are 2–4 clear options, with
   a recommended answer.
-- Look up facts yourself; ask the user only for decisions.
+- Look up facts yourself; ask the user only for decisions. Grade each fact by
+  `../knowledge/references/evidence.md` and cite knowledge IDs when a
+  knowledge base exists.
 - `.context/DECISIONS.md` holds current decisions only (stable IDs, one-row
   edits). `.context/decision-log.md` is the append-only history.
 

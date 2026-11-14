@@ -91,6 +91,10 @@ Evidence rules to include:
 - Report: commits, test counts before and after, the screenshot folder, what it
   could not check, the assumptions it made, and **every departure from the
   brief**.
+- A research agent, which answers questions instead of changing code, reports
+  each finding as a knowledge entry: the claim, its level, its environment and
+  its evidence rows (`../../knowledge/references/entry-format.md`). The brief
+  names the notebook question IDs it answers.
 
 Launch the agent with a short prompt that points at the brief file:
 `Read <absolute path to brief> and follow it.`

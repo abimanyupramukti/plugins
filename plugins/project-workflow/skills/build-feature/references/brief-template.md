@@ -11,7 +11,8 @@ Work **only** in `<worktree path>` on branch `<branch>`, branched from
 `<test command>` and `<typecheck/lint command>` first and note the baseline.
 
 Project context lives outside the worktree, in `<main checkout>/.context/`:
-read `DECISIONS.md` there (rows <IDs>).
+read `DECISIONS.md` there (rows <IDs>). <For research: `NOTEBOOK.md` questions
+<Q IDs>, and the knowledge entries <IDs>.>
 
 Model: <model>, <tier> tier, because <reason>.
 

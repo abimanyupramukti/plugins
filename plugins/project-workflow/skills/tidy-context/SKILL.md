@@ -30,13 +30,14 @@ The target layout is in `project-workflow:build-feature`'s
      `git status` is clean, removed with `git worktree remove` (never `rm`,
      which leaves git's worktree records behind).
 
-   Never in the plan: `DECISIONS.md`, `decision-log.md`, `plans/`, `before/`
+   Never in the plan: `DECISIONS.md`, `decision-log.md`, `NOTEBOOK.md`,
+   `knowledge/`, `plans/`, `before/`
    evidence for an open PR, a worktree with an unmerged branch or unsaved
    changes, or `research/` unless the user names it.
 4. **Ask** with the question tool (AskUserQuestion in Claude Code), one option
    per group, before moving or deleting anything.
 5. **Apply**, then fix every reference to a moved path anywhere in `.context`:
-   the decision files and `plans/`, and also scripts (`.mjs`, `.js`, `.py`,
+   the decision files, `NOTEBOOK.md`, `knowledge/` and `plans/`, and also scripts (`.mjs`, `.js`, `.py`,
    `.sh`, `package.json`), which hard-code their input and output folders and
    break silently otherwise. Find them with
    `grep -rln --exclude-dir=node_modules '<old path>' .context`, rewrite
