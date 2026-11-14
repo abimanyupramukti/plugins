@@ -11,6 +11,8 @@ small.
 .context/
   DECISIONS.md            current decisions only (see decisions.md)
   decision-log.md         append-only history of decision changes
+  NOTEBOOK.md             an exploration's notebook (project-workflow:explore)
+  knowledge/              the knowledge base (project-workflow:knowledge)
   plans/                  YYYY-MM-DD-<topic>.md and YYYY-MM-DD-<topic>-brief.md
   shots/<screen>/         latest screenshots of one screen or component
   shots/<screen>/before/  "before" evidence for an open PR
@@ -25,7 +27,8 @@ small.
   worktrees/<branch>/     git worktrees for agents' branches (see Worktrees)
 ```
 
-- Nothing goes loose at the top level except the two decision files.
+- Nothing goes loose at the top level except the two decision files and
+  `NOTEBOOK.md`.
 - Scripts worth running again go in `scripts/<topic>/`, not `tmp/`: `tmp/` may
   be wiped at any time.
 - Name screens and topics in lowercase-with-hyphens, after the screen or
@@ -89,8 +92,8 @@ and delete it. Mockups for screens not built yet stay.
 longer evidence for anything. Run the steps above for that screen's
 `shots/<screen>/before/` and any mockup still left. Never delete `before/`
 while the PR that shows it is open. Never prune `plans/`,
-`DECISIONS.md` or `decision-log.md`: they are small and other files link to
-them. `research/` outputs are pruned only when the user asks.
+`DECISIONS.md`, `decision-log.md`, `NOTEBOOK.md` or `knowledge/`: they are small
+and other files link to them. `research/` outputs are pruned only when the user asks.
 
 ## Diagrams and visualizations
 
