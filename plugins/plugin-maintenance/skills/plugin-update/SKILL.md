@@ -40,7 +40,8 @@ For each lesson, decide where it belongs:
   `ls <repo>/plugins/*/skills/`; read the candidate `SKILL.md`);
 - **a new skill** in an existing plugin, only when no skill covers it;
 - **not a plugin change**: a fact about this one project stays in its
-  `CLAUDE.md`, memory or `.context/DECISIONS.md`. Say so and skip it.
+  `CLAUDE.md`, memory, `.context/DECISIONS.md`, notebook or knowledge base.
+  Say so and skip it.
 
 Only the user's own marketplace plugins are edited, never third-party ones.
 
