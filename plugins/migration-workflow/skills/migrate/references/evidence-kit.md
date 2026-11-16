@@ -12,7 +12,7 @@ Tier B needs one before/after per changed value. The owner sees exactly what cha
 - **Match the real UI.** Before rendering, check the component's real structure: banded columns, header widths, states. A mock that misrepresents the component gets rejected by the owner.
 
 ## Kit
-`scripts/` paths in this file are in the slice skill's directory (`<slice skill directory>/scripts/`), not the project's.
+`scripts/` paths in this file are in the migrate skill's directory (`<migrate skill directory>/scripts/`), not the project's.
 
 `scripts/evidence-kit/` (copy it to scratch, outside the repo):
 - `Sources/BeforeAfter.swift` — `Change` (name, before, after, new name, distance), the `ChangeMock` protocol and the stacked Before/After frame.

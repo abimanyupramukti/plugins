@@ -12,7 +12,7 @@ Fails (exit 1) on:
   - any #n inside "Related PR" that is a later stack PR (PR number > this PR's, with --pr)
   - a title without "(#N)" (and N != --stack-pos when given)
   - with --title: no "Evidence" section, or one without a "Review:" line
-    (the review results from the slice skill's Review step)
+    (the review results from the migrate skill's Review step)
 With --pr it also reads the live PR via gh: assignee present, mandatory labels
 present, forbidden labels absent, base == --base, head starts with --prefix.
 Commit messages: pipe `git log --format=%B <base>..` into --body-file - .
