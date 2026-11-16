@@ -4,6 +4,17 @@ This file defines the authoritative format for the `## Swift Project Context` se
 
 ---
 
+## Contents
+
+- Placement in Context Files
+- `### Style`
+- `### Tooling`
+- `### Codebase`
+- `### Conventions`
+- Syntax Rules
+- Minimal Example
+- Full Example (reference)
+
 ## Placement in Context Files
 
 Add the section at any location in `AGENTS.md` unless you are maintaining a Claude-only legacy project. The heading must be exactly `## Swift Project Context` (two hashes, exact casing). The section ends at the next `##`-level heading or end of file.

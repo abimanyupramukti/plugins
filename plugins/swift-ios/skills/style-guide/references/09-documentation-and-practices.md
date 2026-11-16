@@ -4,6 +4,21 @@
 
 # 14. Documentation Comments
 
+## Contents
+
+- 14.1 Format
+- 14.2 What to document
+- 14.3 Single-sentence summary
+- 14.4 Markup tags
+- 14.5 Apple's markup syntax
+- 15.1 Names carry the *why*, not comments
+- 15.2 Use `Optional` to model genuine absence — never sentinel values
+- 15.3 Use error types when there are multiple failure modes
+- 15.4 No `try!` anywhere
+- 15.5 No `as!` anywhere
+- 15.6 Don't use `init` of `ExpressibleBy*Literal` directly
+- 15.7 Prevent reference cycles
+
 ## 14.1 Format
 
 Use `///` on every line. Block-style `/** ... */` is **forbidden**.

@@ -2,6 +2,20 @@
 
 > See also: [`03a-whitespace-and-declarations.md`](03a-whitespace-and-declarations.md) and [`03b-statements-and-literals.md`](03b-statements-and-literals.md) for whitespace and formatting rules inside a file. This file covers what goes where; the formatting files cover how it looks once placed.
 
+## Contents
+
+- 3.1 File names
+- 3.2 File encoding
+- 3.3 Imports
+- 3.4 MARK section ordering inside a type
+- 3.5 Property ordering within a section
+- 3.5.1 Macro-annotated properties
+- 3.6 Protocol conformance — separate extensions
+- 3.7 Vertical whitespace
+- 3.8 Overloaded declarations
+- 3.9 Setup and configure methods
+- 3.10 Remove dead code
+
 ## 3.1 File names
 
 - Files end in `.swift`.

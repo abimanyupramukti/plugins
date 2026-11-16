@@ -2,6 +2,18 @@
 
 Architecture patterns specific to SwiftUI components. Read this when designing or reviewing SwiftUI views.
 
+## Contents
+
+- Before applying any version-gated pattern
+- View Extraction
+- State Ownership
+- `@Observable` vs `ObservableObject` (ViewModel)
+- `UIViewRepresentable`
+- `@MainActor` Placement
+- Navigation
+- Previews
+- Conflict Detection Signals
+
 ## Before applying any version-gated pattern
 
 Several patterns below are conditional on the project's iOS deployment target — `@Observable` (iOS 17+), `NavigationStack` / `NavigationSplitView` (iOS 16+; `NavigationView` is soft-deprecated, so the compiler doesn't warn), `#Preview` macro (iOS 17+ / Xcode 15+), `UIButton.Configuration` / `configurationUpdateHandler` (iOS 15+), `registerForTraitChanges` (iOS 17+; below that, override `traitCollectionDidChange(_:)`). **Read `Deployment target` from `swift-ios:project-context`** before recommending any of them. The value is auto-discovered from `Package.swift` / `*.pbxproj`, so it reflects the build floor, not your assumption. When the resolved target is below the requirement, fall back to the older alternative listed in the comparison tables below and do not silently produce code that won't compile.

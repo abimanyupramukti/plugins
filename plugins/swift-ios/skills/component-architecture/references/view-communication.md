@@ -4,6 +4,13 @@ Four patterns for events flowing from a component to its caller. Read this when 
 
 ---
 
+## Contents
+
+- The Four Patterns
+- Decision Variables
+- Optional Handling Comparison
+- Conflict Detection Signals
+
 ## The Four Patterns
 
 ### 1. Multiple optional closures

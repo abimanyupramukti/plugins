@@ -4,6 +4,22 @@
 
 # 5. Types & Type Inference
 
+## Contents
+
+- 5.1 Prefer Swift native types
+- 5.2 Prefer `let` over `var`
+- 5.3 Type inference — omit redundant annotations
+- 5.4 Numeric type coercion
+- 5.5 Syntactic sugar — use shorthand
+- 5.6 `Void`
+- 5.7 Constants — `static let` on case-less enums for namespacing
+- 5.8 One variable per `let`/`var`
+- 6.1 Force operators are forbidden, with one structural exception
+- 6.2 Implicitly unwrapped optionals (`T!`) — `@IBOutlet` only
+- 6.3 Nil checks — compare to `nil`, don't pattern-match
+- 6.4 Optional binding — shadow the original name
+- 6.5 Lazy initialization for deferred / `self`-dependent setup
+
 ## 5.1 Prefer Swift native types
 
 Use Swift's native types unless bridging to Objective-C requires otherwise.
