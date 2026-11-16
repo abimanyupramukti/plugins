@@ -113,7 +113,7 @@ struct MapView: UIViewRepresentable {
 
 ## `@MainActor` Placement
 
-The type-vs-per-method rule is owned by `swift-ios:style-guide → references/08-memory-and-concurrency.md §13.2`: annotate the ViewModel's class type, not its individual methods. The SwiftUI-specific wrinkle: for `@Observable` ViewModels, `@MainActor` and `@Observable` both apply to the type declaration, so the two attributes stack directly above the `final class` line (see `@Observable` vs `ObservableObject` above for the deployment-target gating between the two ViewModel styles).
+The type-vs-per-method rule is owned by `swift-ios:style` → `references/08-memory-and-concurrency.md` §13.2: annotate the ViewModel's class type, not its individual methods. The SwiftUI-specific wrinkle: for `@Observable` ViewModels, `@MainActor` and `@Observable` both apply to the type declaration, so the two attributes stack directly above the `final class` line (see `@Observable` vs `ObservableObject` above for the deployment-target gating between the two ViewModel styles).
 
 ---
 

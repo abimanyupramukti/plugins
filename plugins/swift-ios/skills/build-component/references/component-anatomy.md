@@ -67,7 +67,7 @@ final class <PREFIX>[Name]View: UIView {
 }
 ```
 
-**MARK ordering** — the canonical ordering list lives in `swift-ios:style-guide → references/02-organization.md §3.4`. Apply that list here; only include sections that actually have members.
+**MARK ordering** — the canonical ordering list lives in `swift-ios:style` → `references/02-organization.md` §3.4. Apply that list here; only include sections that actually have members.
 
 **Root container stack view** — when a UIKit component has multiple subviews that need linear arrangement, use a `UIStackView` named `mainStackView` as the single root container added to the view. All child subviews go into `mainStackView` as arranged subviews rather than being added individually to `self`. This keeps `setupViews()` and `setupConstraints()` simple: one `addSubview`, one edge-pinning constraint. Omit `mainStackView` only when the component has a single subview or requires non-stack layout (e.g., overlapping layers, absolute positioning).
 
@@ -121,7 +121,7 @@ public struct <PREFIX>[Name]View: View {
 | Colors, image names | **Always** — design-system values with no other home |
 | Fonts | **Always** — store the **full font object** (weight + size together), never just the size. `static let titleFont: UIFont = DesignSystem.demiBold(16)`, not `static let titleFontSize: CGFloat = 16`. Changing weight is a one-line diff. |
 | Non-localizable static strings | **Always** — reuse identifiers, accessibility identifiers, notification names |
-| Layout values — spacing, sizes, radii, durations, line counts | **Always**, even when used once — only `0` and `1` stay inline (`swift-ios:style-guide` rule 5, §5.7) |
+| Layout values — spacing, sizes, radii, durations, line counts | **Always**, even when used once — only `0` and `1` stay inline (`swift-ios:style` rule 5, §5.7) |
 | Font sizes | **Never as a number** — use a text style or the design-system font (see Fonts above) |
 | Bar and home-indicator offsets (`20`, `44`, `64`, `88`, `34`, …) | **Never** — constrain to the safe area instead |
 | Date format patterns, list separators for display | **Never** — use format styles (`date.formatted(...)`, `items.formatted()`) or `setLocalizedDateFormatFromTemplate(_:)`, which follow the user's locale |
@@ -160,7 +160,7 @@ private enum Constant {
 }
 ```
 
-**Scoped grouping** — the canonical rule for when and how to nest a scope's constants (the 3+ threshold, leaf-naming, and "move in the same change" details) lives in `swift-ios:style-guide → references/04-types-and-optionals.md §5.7`. This file's concern is only where the nested enum sits: as another member of `Constant`, inside the same `// MARK: - Constants` block shown in the shell above — it doesn't introduce a new MARK section.
+**Scoped grouping** — the canonical rule for when and how to nest a scope's constants (the 3+ threshold, leaf-naming, and "move in the same change" details) lives in `swift-ios:style` → `references/04-types-and-optionals.md` §5.7. This file's concern is only where the nested enum sits: as another member of `Constant`, inside the same `// MARK: - Constants` block shown in the shell above — it doesn't introduce a new MARK section.
 
 ```swift
 private enum Constant {

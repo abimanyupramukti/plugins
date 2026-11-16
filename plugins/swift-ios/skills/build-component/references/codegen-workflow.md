@@ -2,21 +2,21 @@
 
 Read this after the component spec is ready and before writing UIKit or SwiftUI code.
 
-## Mandatory Skill Chain
+## Mandatory Context Chain
 
-`SKILL.md` step 4 sets the order. What to take from each skill:
+`SKILL.md` step 4 sets the order. What to take from each step:
 
-1. The project-context report (swift-ios `references/project-context.md`)
+1. The project-context report (`../../../references/project-context.md`)
    - Read `Resolved Style` for type prefix, line length, indentation, layout system, callback style, ViewModel binding, subview lifecycle, Swift version, and deployment target.
    - Read `Codebase Pointers` for design-system colors, fonts, assets, base classes, helpers, and localization.
-2. `swift-ios:component-architecture`
+2. `architecture.md` (this skill's architecture guidance)
    - Resolve component anatomy, communication, binding, layout, and SwiftUI deployment-target gates.
    - Surface conflicts before generating code.
-3. `swift-ios:style-guide`
+3. `swift-ios:style`
    - Apply its "Rules to apply while writing" to every file you write; open a reference file only for a case the list does not cover.
    - After writing, run its linter step on the files you created or changed (this skill's `SKILL.md`, step 6).
 
-For agents without direct skill invocation, treat each sibling skill name as a pointer to its adjacent `SKILL.md`; read and apply the relevant sections inline before writing code.
+For agents without direct skill invocation, treat `swift-ios:style` as a pointer to `../../style/SKILL.md`; read and apply the relevant sections inline before writing code.
 
 ## Framework Decision
 
@@ -28,7 +28,7 @@ Use this order:
 4. SwiftUI for SwiftUI-first projects or iOS 17+ greenfield UI.
 5. UIKit for hybrid or UIKit-primary apps.
 
-Gate `@Observable`, `NavigationStack`, `#Preview`, `registerForTraitChanges`, and modern UIKit configuration APIs against the deployment target reported by `project-context`. The version floors and fallbacks are listed at the top of `swift-ios:component-architecture`'s `references/swiftui-patterns.md`.
+Gate `@Observable`, `NavigationStack`, `#Preview`, `registerForTraitChanges`, and modern UIKit configuration APIs against the deployment target in the project-context report. The version floors and fallbacks are listed at the top of `swiftui-patterns.md`.
 
 ## Implementation Checklist
 
@@ -39,8 +39,8 @@ Gate `@Observable`, `NavigationStack`, `#Preview`, `registerForTraitChanges`, an
 - Keep public API small: display properties in, explicit events out.
 - Implement all states in the spec, including empty/error/loading when applicable.
 - Add accessibility labels for icon-only controls and preserve minimum tap targets.
-- Put layout numbers in the type's `private enum Constant`, even single-use ones — only `0` and `1` stay inline (`swift-ios:style-guide` rule 5). Font sizes become text styles or design-system fonts, and bar or home-indicator offsets become safe-area constraints, not constants.
-- For nesting constants into a sub-enum by scope, follow the rule owned by `swift-ios:style-guide → references/04-types-and-optionals.md §5.7`.
+- Put layout numbers in the type's `private enum Constant`, even single-use ones — only `0` and `1` stay inline (`swift-ios:style` rule 5). Font sizes become text styles or design-system fonts, and bar or home-indicator offsets become safe-area constraints, not constants.
+- For nesting constants into a sub-enum by scope, follow the rule owned by `swift-ios:style` → `references/04-types-and-optionals.md` §5.7.
 - Put protocol conformances in their own extensions with `// MARK: -`.
 - Prefer project-local test, snapshot, preview, or fixture patterns when adding verification.
 
@@ -54,7 +54,7 @@ Gate `@Observable`, `NavigationStack`, `#Preview`, `registerForTraitChanges`, an
 | Model | `[Prefix][Feature]Model` |
 | Constants enum | `Constant` as a private nested enum |
 
-The prefix rule itself (including the no-prefix-configured case) is owned by `swift-ios:style-guide → references/01-naming.md §2.12`.
+The prefix rule itself (including the no-prefix-configured case) is owned by `swift-ios:style` → `references/01-naming.md` §2.12.
 
 ## Verification
 
@@ -62,7 +62,7 @@ Run the narrowest available verification:
 
 - Swift package: `swift test` or the relevant package test target.
 - Xcode project/workspace: `xcodebuild test` for the relevant scheme when the scheme is known.
-- Lint: `swift-ios:style-guide`'s lint step on the changed files: the project's own SwiftLint or swift-format config, or the bundled SwiftLint config only when the project has neither.
+- Lint: `swift-ios:style`'s lint step on the changed files: the project's own SwiftLint or swift-format config, or the bundled SwiftLint config only when the project has neither.
 - UI component: snapshot tests, SwiftUI previews, or existing component fixtures if the project has them.
 
 If verification is unavailable or too expensive, report exactly what was skipped and why.

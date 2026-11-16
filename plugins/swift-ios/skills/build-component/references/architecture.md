@@ -1,21 +1,21 @@
----
-name: component-architecture
-description: >-
-  Use when designing or reviewing iOS component architecture — choosing view
-  communication (closures vs. delegate vs. Combine vs. enum-closure), data
-  binding (closure-based VM vs. @Published vs. @Observable), a layout system,
-  or UIView/SwiftUI component internals (subview lifecycle, Constant enum
-  organization, MARK structure), or deciding whether an existing architectural
-  pattern fits the component being built.
----
-
 # Swift Component Architecture
 
-Architectural advisor for iOS UI components. Reads the project's chosen patterns via `swift-ios:project-context`, evaluates whether they fit the specific component being built, and surfaces conflicts before generating code.
+Architectural guidance for iOS UI components. It reads the project's chosen patterns from the project-context report, evaluates whether they fit the specific component being built, and surfaces conflicts before any code is generated.
+
+## Contents
+
+- Before Applying Patterns
+- Foundations
+- Component Anatomy
+- View Communication
+- Data Binding
+- Layout
+- Conflict Output Format
+- Related guidance
 
 ## Before Applying Patterns
 
-Always invoke `swift-ios:project-context` first. If your agent cannot invoke that skill directly, read `../project-context/SKILL.md` and run its resolver or follow it inline. Read `## Resolved Style` for:
+Run the project-context resolver first (`../SKILL.md` step 4; the procedure is in `../../../references/project-context.md`). Read `## Resolved Style` for:
 
 | Key | Drives | Applies to |
 |---|---|---|
@@ -40,19 +40,19 @@ One optional callback → a closure is simpler than a 5-method delegate. Eight r
 When a project convention is detected as a poor fit for the specific component, raise a conflict before generating code. The human decides which path to take; this skill does not override silently.
 
 **F.4 New code uses current idioms gated by deployment target.**
-Storyboards, XIBs, `UIViewRepresentable` for non-bridging use, KVO, and `@IBAction`/`@IBOutlet` patterns belong in legacy or migration contexts. New components start from the current idiom that compiles for the project's platform target. When you're working *inside* an existing legacy module (so you must match its style) or weighing a migration, see `references/legacy-patterns.md` — it covers when to keep vs. when to migrate, and an explicit risk-assessment table.
+Storyboards, XIBs, `UIViewRepresentable` for non-bridging use, KVO, and `@IBAction`/`@IBOutlet` patterns belong in legacy or migration contexts. New components start from the current idiom that compiles for the project's platform target. When you're working *inside* an existing legacy module (so you must match its style) or weighing a migration, see `legacy-patterns.md` — it covers when to keep vs. when to migrate, and an explicit risk-assessment table.
 
 ## Component Anatomy
 
-When generating code, read `references/component-anatomy.md` — it contains the UIKit and SwiftUI shell templates (MARK structure, initializer pattern, subview lifecycle, root `mainStackView` rule) and the `private enum Constant` organization rules (when to use it, semantic naming, scoped grouping).
+When generating code, read `component-anatomy.md` — it contains the UIKit and SwiftUI shell templates (MARK structure, initializer pattern, subview lifecycle, root `mainStackView` rule) and the `private enum Constant` organization rules (when to use it, semantic naming, scoped grouping).
 
-For SwiftUI components, also read `references/swiftui-patterns.md` before code generation. It covers `@Observable` vs `ObservableObject`, navigation, previews, UIKit bridging, and deployment-target gates that the anatomy shell intentionally omits.
+For SwiftUI components, also read `swiftui-patterns.md` before code generation. It covers `@Observable` vs `ObservableObject`, navigation, previews, UIKit bridging, and deployment-target gates that the anatomy shell intentionally omits.
 
 For architecture questions that don't generate code (pattern decisions, conflict surfacing), skip the anatomy file — it's only needed at codegen time, and loading it for "should I use Combine or closures?" is pure context overhead.
 
 ## View Communication
 
-Read `Callback style` from project-context, then evaluate fit against F.2:
+Read `Callback style` from the project-context report, then evaluate fit against F.2:
 
 | Convention | Apply | Conflict trigger |
 |---|---|---|
@@ -71,11 +71,11 @@ enum CardEvent {
 }
 ```
 
-→ Pattern details, code examples, trade-off table, optional-handling comparison: `references/view-communication.md`
+→ Pattern details, code examples, trade-off table, optional-handling comparison: `view-communication.md`
 
 ## Data Binding
 
-Read `ViewModel binding` from project-context. A value marked `(default)` means the project hasn't chosen one — pick from `references/data-binding.md` § Defaults for new code instead (for SwiftUI on iOS 17+, that's `@Observable`). Otherwise evaluate the project's choice for fit:
+Read `ViewModel binding` from the project-context report. A value marked `(default)` means the project hasn't chosen one — pick from `data-binding.md` § Defaults for new code instead (for SwiftUI on iOS 17+, that's `@Observable`). Otherwise evaluate the project's choice for fit:
 
 | Convention | Apply | Conflict trigger |
 |---|---|---|
@@ -84,11 +84,11 @@ Read `ViewModel binding` from project-context. A value marked `(default)` means 
 | `@Observable` | `@MainActor @Observable` class ViewModel; direct SwiftUI binding, or `withObservationTracking` for UIKit (one-shot — re-register on each change) | Check deployment target — iOS 17+ only |
 | `Rx` | RxSwift `Observable` + `DisposeBag` | — |
 
-→ Pattern details, code examples, when-each-fits, anti-pattern signals: `references/data-binding.md`
+→ Pattern details, code examples, when-each-fits, anti-pattern signals: `data-binding.md`
 
 ## Layout
 
-Read `Layout system` from project-context.
+Read `Layout system` from the project-context report.
 
 For components with **4+ distinct constraint configurations** across states (loading / empty / error / full etc.): a "clear and remake" approach is safer than toggling individual constraints — stale un-deactivated constraints cause silent runtime layout conflicts.
 
@@ -98,7 +98,7 @@ For components with **4+ distinct constraint configurations** across states (loa
 | `SnapKit` | `snp.remakeConstraints { }` block per state |
 | Other DSL | Equivalent reset method |
 
-→ Layout system trade-offs, multi-state examples: `references/layout-systems.md`
+→ Layout system trade-offs, multi-state examples: `layout-systems.md`
 
 ## Conflict Output Format
 
@@ -122,12 +122,10 @@ Recommended: [what fits better for this specific component]
 → Say "[option A]" or "[option B]" to choose, or continue to apply convention.
 ```
 
-## Sibling Skills
+## Related guidance
 
-- **`swift-ios:project-context`** — always invoke first; supplies layout system, callback style, ViewModel binding, subview lifecycle
-- **`swift-ios:style-guide`** — invoke after architecture decisions; enforces naming, formatting, access control, `[weak self]`, `@MainActor`
-- **`swift-ios:component-builder`** — workflow orchestrator; invokes this skill during codegen
+- **Project context** — read first; supplies layout system, callback style, ViewModel binding, subview lifecycle.
+- **`swift-ios:style`** — apply after the architecture decisions; enforces naming, formatting, access control, `[weak self]`, `@MainActor`.
+- **`../SKILL.md`** — the build workflow that reads this file before code generation.
 
-A SwiftUI or UIKit framework skill, if one is installed, may load alongside this one. They decide which API to use and how it behaves — correctness, availability, deprecations, performance. This skill decides how the component is structured within the project's conventions. When the two disagree on an API, use the framework skill's choice and fit it into this skill's structure.
-
-If your agent cannot invoke namespaced sibling skills directly, read the sibling skill directory's `SKILL.md` and follow the relevant section inline.
+A SwiftUI or UIKit framework skill, if one is installed, may load alongside this one. They decide which API to use and how it behaves — correctness, availability, deprecations, performance. This guidance decides how the component is structured within the project's conventions. When the two disagree on an API, use the framework skill's choice and fit it into this structure.

@@ -139,7 +139,7 @@ struct <PREFIX>[Name]View: View {
 }
 ```
 
-Mark the class `@MainActor` (§13.2 of `swift-ios:style-guide`'s `08-memory-and-concurrency.md`): views read it on the main actor, so without the annotation a background write can race a view's read. The exception is a project whose default actor isolation is already the main actor (`SWIFT_DEFAULT_ACTOR_ISOLATION`).
+Mark the class `@MainActor` (§13.2 of `swift-ios:style`'s `08-memory-and-concurrency.md`): views read it on the main actor, so without the annotation a background write can race a view's read. The exception is a project whose default actor isolation is already the main actor (`SWIFT_DEFAULT_ACTOR_ISOLATION`).
 
 **Fits when:**
 - SwiftUI project targeting iOS 17+
