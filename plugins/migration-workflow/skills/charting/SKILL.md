@@ -36,7 +36,7 @@ Every migration charted here keeps these. They are not up for renegotiation per 
 ## Steps
 
 ### 1. Grill the destination
-Ask through the question tool, not in prose: a decision written as a paragraph gets skimmed or answered half-way. Use `mattpocock-skills:grilling` with `mattpocock-skills:domain-modeling` when available.
+Run it as `mattpocock-skills:grilling` with `mattpocock-skills:domain-modeling` when available: one round at a time, only questions whose prerequisites are settled, a recommended answer on each. Ask each round through the question tool when there is one, since a decision written as a paragraph gets skimmed or answered half-way; fall back to grilling's prose rounds only without a question tool.
 
 Settle each of these:
 - **Destination**: what "done" looks like, in one paragraph.
