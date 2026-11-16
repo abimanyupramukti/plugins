@@ -38,7 +38,10 @@ For each lesson, decide where it belongs:
 
 - **an existing skill** of the user's plugins (list them:
   `ls <repo>/plugins/*/skills/`; read the candidate `SKILL.md`);
-- **a new skill** in an existing plugin, only when no skill covers it;
+- **a new skill** in an existing plugin, only when no skill covers it and the
+  lesson passes `../../references/rules.md` §Skill, reference or hook;
+  otherwise a reference of the skill that uses it, or a hook when a script
+  can decide it. Name a new skill by `../../references/rules.md` §Skill names;
 - **not a plugin change**: a fact about this one project stays in its
   `CLAUDE.md`, memory, `.context/DECISIONS.md`, notebook or knowledge base.
   Say so and skip it.
