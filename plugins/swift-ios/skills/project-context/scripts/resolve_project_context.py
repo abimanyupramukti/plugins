@@ -347,7 +347,7 @@ def discover_swift_version(project_root: Path) -> tuple[str, str, list[str]]:
         result = discover(project_root)
         if result:
             return result
-    return "not detected — safe baseline 5.5+", "not detected", []
+    return "not detected — safe baseline 5.10+", "not detected", []
 
 
 def package_deployment_targets(project_root: Path) -> tuple[dict[str, str], str, list[str]] | None:
@@ -398,7 +398,7 @@ def discover_deployment_targets(project_root: Path) -> tuple[str, str, list[str]
             targets, source, notes = result
             ordered = [f"{platform} {targets[platform]}" for platform in sorted(targets)]
             return ", ".join(ordered), source, notes
-    return "not detected — safe baseline iOS 15", "not detected", []
+    return "not detected — safe baseline iOS 17", "not detected", []
 
 
 def get_merged_value(merged: dict[str, tuple[str, Path, str]], key: str) -> tuple[str, Path, str] | None:

@@ -55,8 +55,8 @@ A mature production app with a custom prefix, full design system, and strong net
 - Callback style: closure
 - ViewModel binding: closure
 - Subview lifecycle: lazy
-- Swift version: not detected — safe baseline 5.5+
-- Deployment target: not detected — safe baseline iOS 15
+- Swift version: not detected — safe baseline 5.10+
+- Deployment target: not detected — safe baseline iOS 17
 
 ## Tooling Paths
 - SwiftLint config: /path/to/project/tools/.swiftlint.yml
@@ -132,8 +132,8 @@ A straightforward project — no custom prefix, stock indentation and line lengt
 - Callback style: delegate (default)
 - ViewModel binding: closure (default)
 - Subview lifecycle: init-time
-- Swift version: not detected — safe baseline 5.5+
-- Deployment target: not detected — safe baseline iOS 15
+- Swift version: not detected — safe baseline 5.10+
+- Deployment target: not detected — safe baseline iOS 17
 
 ## Tooling Paths
 - SwiftLint config: not specified
@@ -207,8 +207,8 @@ Resolved:
 - Callback style: delegate (default)
 - ViewModel binding: closure (default)
 - Subview lifecycle: lazy (default)
-- Swift version: not detected — safe baseline 5.5+
-- Deployment target: not detected — safe baseline iOS 15
+- Swift version: not detected — safe baseline 5.10+
+- Deployment target: not detected — safe baseline iOS 17
 
 ## Tooling Paths
 - SwiftLint config: not specified

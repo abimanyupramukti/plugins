@@ -12,7 +12,7 @@ If `swift-ios:project-context` doesn't pin a `ViewModel binding` convention, pic
 | SwiftUI | iOS 13–16 | `ObservableObject` + `@Published` (pattern 5) |
 | UIKit | any | Single `@Published` state (pattern 2) or closure-based VM (pattern 1) — choose by Combine comfort and async-source count |
 
-If project-context reports "not detected" for deployment target, treat it as iOS 15 (the documented safe baseline) and pick `ObservableObject` + `@Published` for SwiftUI — never default to `@Observable` without evidence the target supports it, because the code won't compile and the failure mode is silent until build time.
+If project-context reports "not detected" for deployment target, treat it as iOS 17 (the documented safe baseline), so `@Observable` is the SwiftUI default. When anything suggests an older floor (a Pod or package pinned below iOS 17, `ObservableObject` everywhere in the code), pick `ObservableObject` + `@Published` instead: `@Observable` below iOS 17 doesn't compile.
 
 Project-context conventions still win when set — only fall back to these defaults when the project hasn't expressed an opinion.
 
