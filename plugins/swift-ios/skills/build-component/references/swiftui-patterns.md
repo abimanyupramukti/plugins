@@ -71,7 +71,7 @@ var body: some View {
 
 ## `@Observable` vs `ObservableObject` (ViewModel)
 
-Full pattern details — comparison table (per-property vs whole-object observation, UIKit integration, deployment-target gating) and code examples — live in `data-binding.md` §3 (`@Observable` macro, iOS 17+) and §5 (`ObservableObject` + `@Published`, iOS 13+). Read those before deciding which to use; this section only adds the SwiftUI-view-side wiring details that don't belong in the general data-binding file.
+Full pattern details — comparison table (per-property vs whole-object observation, UIKit integration, deployment-target gating) and code examples — live in `data-binding-patterns.md` §3 (`@Observable` macro, iOS 17+) and §5 (`ObservableObject` + `@Published`, iOS 13+). Read those before deciding which to use; this section only adds the SwiftUI-view-side wiring details that don't belong in the general data-binding file.
 
 **SwiftUI view-side wiring:**
 

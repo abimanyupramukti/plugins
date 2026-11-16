@@ -138,8 +138,8 @@ Use these as loading bundles when reviewing Swift, or when a case you are writin
 
 | Work type | Read before applying |
 |---|---|
-| New Swift file, component, screen, cell, or broad rewrite | `01-naming.md`, `02-organization.md`, `03a-whitespace-and-declarations.md`, `04-types-and-optionals.md`, `06-access-and-functions.md`, `08-memory-and-concurrency.md` |
-| Control flow, collections, switches, closures, or literals | Add `03b-statements-and-literals.md` and `07-control-flow.md` |
+| New Swift file, component, screen, cell, or broad rewrite | `01a-naming-usage.md`, `01b-naming-declarations.md`, `02-organization.md`, `03a-whitespace-and-declarations.md`, `04a-types.md`, `04b-optionals.md`, `06-access-and-functions.md`, `08-memory-and-concurrency.md` |
+| Control flow, collections, switches, closures, or literals | Add `03b-statements.md`, `03c-literals-and-attributes.md` and `07-control-flow.md` |
 | New or changed stored/computed properties, classes, structs, enums | Add `05-properties-classes-enums.md` |
 | Documentation, error modeling, optional-vs-sentinel choices | Add `09-documentation-and-practices.md` |
 | UIKit-specific APIs, IBOutlets/IBActions, lint or format tooling | Add `10-uikit-and-tooling.md` |
@@ -153,11 +153,14 @@ Each reference file is a complete chapter. Cross-references within the guide use
 
 | File | Sections covered |
 |---|---|
-| `references/01-naming.md` | **§2 Naming** — case conventions, language, fluent usage, booleans, mutating/nonmutating pairs, factory methods, protocol naming, generics, delegate methods, argument labels, project-specific type prefix (`<PREFIX>*`), abbreviations, optional names, static/class properties, nested types, closure parameters |
+| `references/01a-naming-usage.md` | **§2.1–2.9 Naming** — case conventions, language, clear and fluent usage, booleans, mutating/nonmutating pairs, factory methods, protocol naming, generics |
+| `references/01b-naming-declarations.md` | **§2.10–2.17 Naming** — delegate methods, argument labels, project-specific type prefix (`<PREFIX>*`), abbreviations, optional names, static/class properties, nested types, closure parameters |
 | `references/02-organization.md` | **§3 File & Code Organization** — file names, encoding, imports, MARK ordering, property ordering, macro-annotated properties, protocol conformance, vertical whitespace, overloaded declarations, dead code |
 | `references/03a-whitespace-and-declarations.md` | **§4.1–4.10 Formatting** — indentation (4 spaces), line length (100), braces, semicolons, colons, whitespace, alignment, parentheses, multi-line function declarations and conformance lists |
-| `references/03b-statements-and-literals.md` | **§4.11–4.21 Formatting** — multi-line collections, switch, enum cases, multi-line `guard`/`if let`, closures, trailing closures, multi-line strings, numeric literals, attributes, no emoji |
-| `references/04-types-and-optionals.md` | **§5 Types & Type Inference**, **§6 Optionals** — native types, `let`/`var`, type inference, numeric coercion, syntactic sugar, `Void`, namespaced constants, force operators, IUOs, nil checks, optional binding, lazy initialization |
+| `references/03b-statements.md` | **§4.11–4.17 Formatting** — multi-line collections, switch, enum cases, multi-line `guard`/`if let`, empty bodies, closures, trailing closures |
+| `references/03c-literals-and-attributes.md` | **§4.18–4.21 Formatting** — multi-line strings, string content, numeric literals, attributes, no emoji |
+| `references/04a-types.md` | **§5 Types & Type Inference** — native types, `let`/`var`, type inference, numeric coercion, syntactic sugar, `Void`, namespaced constants |
+| `references/04b-optionals.md` | **§6 Optionals** — force operators, IUOs, nil checks, optional binding, lazy initialization |
 | `references/05-properties-classes-enums.md` | **§7 Properties**, **§8 Classes, Structs, Enums** — read-only computed properties, computed-vs-method, struct vs class default, `final`, memberwise init, init naming, nesting, pattern matching, custom operators, trapping arithmetic |
 | `references/06-access-and-functions.md` | **§9 Access Control**, **§10 Functions, Methods & Closures** — restrictive access, `public extension`, modifier order, methods over free functions, default parameters, `#fileID`, closure summary |
 | `references/07-control-flow.md` | **§11 Control Flow** — golden path, `guard` else exit, `defer` cleanup, exhaustive switch, ternary, `for-in`, `for-where`, `fallthrough` |
@@ -172,14 +175,14 @@ Each reference file is a complete chapter. Cross-references within the guide use
 
 | If you're … | Read |
 |---|---|
-| Naming a new type, function, or property | `references/01-naming.md` |
+| Naming a new type, function, or property | `references/01a-naming-usage.md` (§2.1–2.9), `references/01b-naming-declarations.md` (§2.10–2.17) |
 | Organizing code inside a type (MARK sections, property order) | `references/02-organization.md` §3.4–3.6 |
 | Ordering `@Published`/`@State`/`@Binding` properties in SwiftUI ViewModels | `references/02-organization.md` §3.5.1 |
 | Wrapping a long signature or call | `references/03a-whitespace-and-declarations.md` §4.10 |
 | Choosing between `class` and `struct` | `references/05-properties-classes-enums.md` §8.1 |
 | Deciding whether to add `[weak self]` to a closure | `references/08-memory-and-concurrency.md` §12.2–12.3 |
-| Force-unwrapping or force-casting | `references/04-types-and-optionals.md` §6.1 |
-| Setting up a switch statement | `references/03b-statements-and-literals.md` §4.12 |
+| Force-unwrapping or force-casting | `references/04b-optionals.md` §6.1 |
+| Setting up a switch statement | `references/03b-statements.md` §4.12 |
 | Reviewing an existing doc comment (new code adds none) | `references/09-documentation-and-practices.md` §14 |
 | Configuring SwiftLint or swift-format | `references/10-uikit-and-tooling.md` §17 |
 | Reviewing a PR | `references/review.md` |

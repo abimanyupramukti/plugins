@@ -1,6 +1,6 @@
 # 4. Formatting — Whitespace & Declarations
 
-> §4.1–4.10 of the Swift Style Guide. Covers indentation, line length, brace style, whitespace, alignment, parentheses, and multi-line declaration wrapping. For control-flow / statement / literal formatting (§4.11–4.21), see `03b-statements-and-literals.md`.
+> §4.1–4.10 of the Swift Style Guide. Covers indentation, line length, brace style, whitespace, alignment, parentheses, and multi-line declaration wrapping. For control-flow / statement formatting (§4.11–4.17), see `03b-statements.md`; for literals and attributes (§4.18–4.21), `03c-literals-and-attributes.md`.
 >
 > Most of these rules are mechanical and should be enforced by your formatter (`swift-format` and SwiftLint cover ~90%). Configure your tools to do the work; this file documents the rules that apply.
 >
@@ -21,7 +21,7 @@
 - [4.10.1 Multi-line type inheritance and conformance lists](#4101-multi-line-type-inheritance-and-conformance-lists)
 - [4.10.2 Multi-line `for-in-where`](#4102-multi-line-for-in-where)
 
-→ §4.11–4.21 (collections, switch, enum cases, guard/if-let, closures, strings, numerics, attributes) live in `03b-statements-and-literals.md`
+→ §4.11–4.21 (collections, switch, enum cases, guard/if-let, closures, strings, numerics, attributes) live in `03b-statements.md` (§4.11–4.17) and `03c-literals-and-attributes.md` (§4.18–4.21)
 
 ## 4.1 Indentation
 

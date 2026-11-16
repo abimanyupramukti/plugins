@@ -1,6 +1,6 @@
 # 3. File & Code Organization
 
-> See also: [`03a-whitespace-and-declarations.md`](03a-whitespace-and-declarations.md) and [`03b-statements-and-literals.md`](03b-statements-and-literals.md) for whitespace and formatting rules inside a file. This file covers what goes where; the formatting files cover how it looks once placed.
+> See also: [`03a-whitespace-and-declarations.md`](03a-whitespace-and-declarations.md) [`03b-statements.md`](03b-statements.md) and [`03c-literals-and-attributes.md`](03c-literals-and-attributes.md) for whitespace and formatting rules inside a file. This file covers what goes where; the formatting files cover how it looks once placed.
 
 ## Contents
 

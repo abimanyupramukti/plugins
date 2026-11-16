@@ -84,7 +84,7 @@ Read `ViewModel binding` from the project-context report. A value marked `(defau
 | `@Observable` | `@MainActor @Observable` class ViewModel; direct SwiftUI binding, or `withObservationTracking` for UIKit (one-shot — re-register on each change) | Check deployment target — iOS 17+ only |
 | `Rx` | RxSwift `Observable` + `DisposeBag` | — |
 
-→ Pattern details, code examples, when-each-fits, anti-pattern signals: `data-binding.md`
+→ Defaults, when-each-fits and anti-pattern signals: `data-binding.md`; each pattern with code: `data-binding-patterns.md`
 
 ## Layout
 

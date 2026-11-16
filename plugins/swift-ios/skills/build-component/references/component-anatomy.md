@@ -160,7 +160,7 @@ private enum Constant {
 }
 ```
 
-**Scoped grouping** — the canonical rule for when and how to nest a scope's constants (the 3+ threshold, leaf-naming, and "move in the same change" details) lives in `swift-ios:style` → `references/04-types-and-optionals.md` §5.7. This file's concern is only where the nested enum sits: as another member of `Constant`, inside the same `// MARK: - Constants` block shown in the shell above — it doesn't introduce a new MARK section.
+**Scoped grouping** — the canonical rule for when and how to nest a scope's constants (the 3+ threshold, leaf-naming, and "move in the same change" details) lives in `swift-ios:style` → `references/04a-types.md` §5.7. This file's concern is only where the nested enum sits: as another member of `Constant`, inside the same `// MARK: - Constants` block shown in the shell above — it doesn't introduce a new MARK section.
 
 ```swift
 private enum Constant {

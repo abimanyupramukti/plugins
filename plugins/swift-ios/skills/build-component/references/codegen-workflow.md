@@ -40,7 +40,7 @@ Gate `@Observable`, `NavigationStack`, `#Preview`, `registerForTraitChanges`, an
 - Implement all states in the spec, including empty/error/loading when applicable.
 - Add accessibility labels for icon-only controls and preserve minimum tap targets.
 - Put layout numbers in the type's `private enum Constant`, even single-use ones — only `0` and `1` stay inline (`swift-ios:style` rule 5). Font sizes become text styles or design-system fonts, and bar or home-indicator offsets become safe-area constraints, not constants.
-- For nesting constants into a sub-enum by scope, follow the rule owned by `swift-ios:style` → `references/04-types-and-optionals.md` §5.7.
+- For nesting constants into a sub-enum by scope, follow the rule owned by `swift-ios:style` → `references/04a-types.md` §5.7.
 - Put protocol conformances in their own extensions with `// MARK: -`.
 - Prefer project-local test, snapshot, preview, or fixture patterns when adding verification.
 
@@ -54,7 +54,7 @@ Gate `@Observable`, `NavigationStack`, `#Preview`, `registerForTraitChanges`, an
 | Model | `[Prefix][Feature]Model` |
 | Constants enum | `Constant` as a private nested enum |
 
-The prefix rule itself (including the no-prefix-configured case) is owned by `swift-ios:style` → `references/01-naming.md` §2.12.
+The prefix rule itself (including the no-prefix-configured case) is owned by `swift-ios:style` → `references/01b-naming-declarations.md` §2.12.
 
 ## Verification
 

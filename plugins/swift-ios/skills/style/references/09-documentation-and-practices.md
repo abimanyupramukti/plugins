@@ -1,6 +1,6 @@
 # 14. Documentation Comments, 15. Programming Practices
 
-> §14 covers how to write docs; §15 covers programming patterns that are too high-level to belong in formatting/naming. §15.4–15.5 cross-reference the force-operator policy in [`04-types-and-optionals.md`](04-types-and-optionals.md) §6.1.
+> §14 covers how to write docs; §15 covers programming patterns that are too high-level to belong in formatting/naming. §15.4–15.5 cross-reference the force-operator policy in [`04b-optionals.md`](04b-optionals.md) §6.1.
 
 # 14. Documentation Comments
 
