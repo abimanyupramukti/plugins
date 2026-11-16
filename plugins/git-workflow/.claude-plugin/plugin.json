@@ -1,7 +1,7 @@
 {
   "name": "git-workflow",
   "description": "Git workflow that follows each repo's own conventions: atomic commits, catching a branch up with its base without rewriting shared history, opening self-contained pull requests, and merging them when nothing blocks. Claude Code hooks lint new commits with commitlint and check new PRs for assignee, labels and title.",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "author": {
     "name": "Abimanyu Pramukti"
   },
