@@ -49,15 +49,15 @@ once. One Retake button in the score footer clears the saved picks of every quiz
 question; the history stays, so the last finished score still shows, and a retake left unfinished
 adds nothing to it.
 
-Some viewers cannot save. T3 Code's in-app browser serves a page with
-`content-security-policy: sandbox allow-scripts …` and no `allow-same-origin`, so `localStorage`
-throws and picks and scores vanish on reload. The page checks once, by writing and reading back a
-probe key, and when that fails it shows an ochre Warning callout above the first quiz block: saving
-is blocked here, so answers and scores are lost on reload. Its **Copy page path** button copies the
-page's own `file://` URL (written into the page at build time and shown under the button) to paste
-into the address bar of a normal browser, where the page saves. A direct "open in browser" link is
-not offered: Chromium and T3's preview both refuse to open a `file://` URL from a sandboxed page.
-When saving works, nothing is shown.
+Some viewers cannot save. T3 Code's in-app browser serves a page with `content-security-policy:
+sandbox allow-scripts …` and no `allow-same-origin`, so `localStorage` throws and picks and scores
+vanish on reload. The page checks once, by writing and reading back a probe key, and when that fails
+it shows an ochre Warning callout above the first quiz block, with the tag on its own line above the
+text: saving is blocked here, so answers and scores are lost on reload. Under the text, a read-only
+field holds the page's own `file://` URL (written into the page at build time); clicking it selects
+the whole path, to paste into the address bar of a normal browser, where the page saves. A direct
+"open in browser" link is not offered: Chromium and T3's preview both refuse to open a `file://` URL
+from a sandboxed page. When saving works, nothing is shown.
 
 When the quiz is finished, a **Copy result** button sits next to Retake. It copies plain text to
 paste to a teacher in chat, whether or not saving works:
@@ -69,10 +69,10 @@ Score: 5/6 · 2026-11-13
 2. ✗ wrong: What does an iOS 26 phone read from openAppWhenRun?
 ```
 
-Both buttons try the clipboard API, then a hidden field with `document.execCommand("copy")`. If
-both are blocked, the text is shown selected (the result in a field under the footer, the path under
-its button) and the button says "Selected, press ⌘C". Print hides the warning, the buttons and the
-field. At 700px or less the footer stacks the score line above its buttons and the path wraps.
+The button tries the clipboard API, then a hidden field with `document.execCommand("copy")`. If
+both are blocked, the result is shown selected in a field under the footer and the button says
+"Selected, press ⌘C". Print hides the warning, the buttons and the field. At 700px or less the
+footer stacks the score line above its buttons and the path wraps.
 
 ````markdown
 ```quiz

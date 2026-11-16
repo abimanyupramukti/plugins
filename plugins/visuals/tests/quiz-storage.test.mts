@@ -78,7 +78,7 @@ test("the storage warning is drawn once, before the first quiz block, and starts
   const first = quiz.renderQuiz({ title: null, offset: 0, last: false, questions: [QUESTIONS[0] as Question] });
   const last = quiz.renderQuiz({ title: null, offset: 1, last: true, questions: [QUESTIONS[1] as Question] });
   assert.match(first, /^<div class="cells quiz-storage" data-storage-warning hidden>.*<div class="callout warn"><span class="tag">Warning<\/span>/);
-  assert.ok(first.includes('<button type="button" class="btn" data-copy-page>Copy page path</button><code class="quiz-page-path" data-page-path></code>'));
+  assert.ok(first.includes('<textarea class="quiz-page-path" readonly rows="2" aria-label="Page path" data-page-path></textarea>'));
   assert.ok(!last.includes("data-storage-warning"));
   assert.ok(last.includes('<button type="button" class="btn" data-copy-result hidden>Copy result</button>'));
   assert.ok(last.includes('<textarea class="quiz-result" readonly hidden aria-label="Quiz result"></textarea>'));

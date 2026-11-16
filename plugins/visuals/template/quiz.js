@@ -195,8 +195,8 @@ function formatQuizResult(page, questions, answers, date) {
 function renderStorageWarning() {
   return `<div class="cells quiz-storage" data-storage-warning hidden><section class="cell"><div class="body"><div class="callout warn"><span class="tag">Warning</span>` +
     `<div class="callout-body"><p>This browser blocks saving here, so your answers and scores are lost when you reload or leave the page. ` +
-    `To keep them, copy the page path and paste it into the address bar of your usual browser.</p>` +
-    `<p class="quiz-actions"><button type="button" class="btn" data-copy-page>Copy page path</button><code class="quiz-page-path" data-page-path></code></p></div></div></div></section></div>`;
+    `To keep them, copy the page path below and paste it into the address bar of your usual browser.</p>` +
+    `<textarea class="quiz-page-path" readonly rows="2" aria-label="Page path" data-page-path></textarea></div></div></div></section></div>`;
 }
 
 function renderQuestion(question, index, picked) {
@@ -250,25 +250,11 @@ function flashLabel(button, text) {
   }, COPIED_MS);
 }
 
-function selectContents(element) {
-  const range = document.createRange();
-  range.selectNodeContents(element);
-  getSelection().removeAllRanges();
-  getSelection().addRange(range);
-}
-
 function hydrateStorageWarning(root, storage, pageUrl) {
   const warning = root.querySelector("[data-storage-warning]");
   const path = warning.querySelector("[data-page-path]");
-  path.textContent = pageUrl;
-  const button = warning.querySelector("[data-copy-page]");
-  button.addEventListener("click", async () => {
-    const copied = await copyText(pageUrl);
-    if (!copied) {
-      selectContents(path);
-    }
-    flashLabel(button, copied ? "Copied" : "Selected, press ⌘C");
-  });
+  path.value = pageUrl;
+  path.addEventListener("focus", () => path.select());
   warning.hidden = storageAvailable(storage);
 }
 
