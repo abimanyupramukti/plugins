@@ -1,20 +1,23 @@
 ---
-name: style-guide
+name: style
 description: >-
-  Use when writing, reviewing, or refactoring any Swift code — new files, PR
-  review, naming, formatting, doc comments, choosing between class/struct,
-  deciding on [weak self], force-unwrap/force-cast questions, or configuring
-  SwiftLint/swift-format — including when the user asks "how should I
-  name/organize/format X" without naming the style guide.
+  Use when writing, reviewing, or refactoring any Swift code — new files, a
+  PR, diff or file reviewed for style ("review this for style", "does this
+  follow our Swift style?"), naming, formatting, choosing between
+  class/struct, deciding on [weak self], force-unwrap/force-cast questions,
+  configuring SwiftLint/swift-format, or asking what a project's Swift
+  conventions are (type prefix, design system, Swift version, deployment
+  target) — including when the user asks "how should I name/organize/format
+  X" without naming the style guide.
 ---
 
-# Swift Style Guide
+# Swift Style
 
 ## Before applying any rule
 
-**Invoke `swift-ios:project-context` first.** Use its output to fill in project-specific values referenced throughout the topic files. If your agent cannot invoke that skill directly, read `../project-context/SKILL.md` and run its resolver or follow it inline. Three values are overridable by the project — everything else is non-negotiable correctness, applied uniformly.
+**Read the project context first:** run `python3 <this-skill-dir>/../../scripts/resolve_project_context.py <project-root>` as `../../references/project-context.md` §Run the resolver now describes, and use its report to fill in project-specific values referenced throughout the topic files. Asked only what a project's Swift conventions are? Answer with that report and write no code. Three values are overridable by the project — everything else is non-negotiable correctness, applied uniformly.
 
-**Overridable defaults** (substituted by `swift-ios:project-context` when set):
+**Overridable defaults** (substituted from the project-context report when set):
 
 | Placeholder | Default | Project context key | Rationale |
 |---|---|---|---|
@@ -24,7 +27,7 @@ description: >-
 
 Everything else applies to every Swift project regardless of project context.
 
-If the `swift-ios:project-context` report opens with a warning, prepend it to your response. When it says a context file has no `## Swift Project Context` section, read that file and follow its conventions over the defaults above; only when no context file exists do the defaults apply as-is. The warning wording is owned by `swift-ios:project-context`; edit it there.
+If the project-context report opens with a warning, prepend it to your response. When it says a context file has no `## Swift Project Context` section, read that file and follow its conventions over the defaults above; only when no context file exists do the defaults apply as-is. The warning wording is owned by `../../references/project-context.md`; edit it there.
 
 ---
 
@@ -54,7 +57,7 @@ The guide has about 130 rules — more than anyone holds in mind while writing. 
 
 ### Run the linter after writing
 
-Use the project's own tool when it has one. Check `Tooling Paths` in the `swift-ios:project-context` report:
+Use the project's own tool when it has one. Check `Tooling Paths` in the project-context report:
 
 | The project has | Run on the files you created or changed |
 |---|---|
@@ -68,15 +71,18 @@ Don't add this skill's bundled SwiftLint config to a project that lints with swi
 
 Fix every violation on lines you wrote or changed, and run it again until those lines are clean. Leave violations that were already in the file on lines you didn't touch — fixing them turns a focused change into a reformat that reviewers can't read. End your response with the command you ran and its final result. If the tool is not installed, say so in your response and skip this step — do not install tools without asking.
 
-## Reviewing Swift or looking up a rule
+## Reviewing a change
+
+Checking one rule at a time against a finite diff is more reliable than holding ~130 rules in mind. Follow `references/review.md`: pick the mode (after writing: review, fix every `FAIL`, review again, stop after two passes; standalone: report only), run the lint step first, then go through its checklist for every changed file and end with its summary.
+
+## Looking up a rule
 
 The `references/` files are the source of truth; the list above summarizes them.
 
-- **Reviewing a PR or a file for style**: use `swift-ios:style-review`, which checks the change rule by rule against these references.
 - **Auditing a rule family in depth**: read the references for every rule family the change touches — for broad audits, all of them. See [Standard reference sets](#standard-reference-sets).
 - **Quick rule lookup**: use the [Topic index](#topic-index) to jump to the right reference file.
 - **Resolving a code-review disagreement** → see `references/appendix.md` Appendix A. It records every contested rule and why it landed where it did.
-- **New contributor onboarding** → read Foundations below, then skim `references/01-naming.md` and `references/03a-whitespace-and-declarations.md`. Load the rest when applying those rule families.
+- **New contributor onboarding** → read Foundations below, then skim the naming and whitespace references. Load the rest when applying those rule families.
 
 ---
 
@@ -137,7 +143,7 @@ Use these as loading bundles when reviewing Swift, or when a case you are writin
 | New or changed stored/computed properties, classes, structs, enums | Add `05-properties-classes-enums.md` |
 | Documentation, error modeling, optional-vs-sentinel choices | Add `09-documentation-and-practices.md` |
 | UIKit-specific APIs, IBOutlets/IBActions, lint or format tooling | Add `10-uikit-and-tooling.md` |
-| PR review | Use `swift-ios:style-review`; it opens a reference when a case is ambiguous |
+| PR review | `references/review.md`; it opens a reference when a case is ambiguous |
 
 ---
 
@@ -176,7 +182,7 @@ Each reference file is a complete chapter. Cross-references within the guide use
 | Setting up a switch statement | `references/03b-statements-and-literals.md` §4.12 |
 | Reviewing an existing doc comment (new code adds none) | `references/09-documentation-and-practices.md` §14 |
 | Configuring SwiftLint or swift-format | `references/10-uikit-and-tooling.md` §17 |
-| Reviewing a PR | `swift-ios:style-review` |
+| Reviewing a PR | `references/review.md` |
 
 ---
 
@@ -187,13 +193,13 @@ When the user needs to configure SwiftLint or swift-format for a project (not fo
 - `assets/.swiftlint.yml` — fully commented SwiftLint config; references guide §-numbers inline. Generic starter template — copy to your project and customize.
 - `assets/.swift-format` — JSON swift-format config with `lineLength: 100`, 4-space indent, and inline rationale comments. Generic starter template — copy to your project and customize.
 
-Only surface these when the user is configuring tooling — do not paste config contents during a code review. If `swift-ios:project-context` reports existing tooling paths, inspect those project-local configs first and patch them instead of replacing them with the generic assets.
+Only surface these when the user is configuring tooling — do not paste config contents during a code review. If the project-context report lists existing tooling paths, inspect those project-local configs first and patch them instead of replacing them with the generic assets.
 
 ---
 
 ## Sibling skill
 
-For creating new UIKit/SwiftUI components (views, screens, cells), use the `swift-ios:component-builder` skill — it handles architecture, design-to-code translation, and component generation. This skill (`swift-ios:style-guide`) handles style enforcement only.
+For creating new UIKit/SwiftUI components (views, screens, cells), use the `swift-ios:build-component` skill — it handles architecture, design-to-code translation, and component generation. This skill (`swift-ios:style`) handles style only: writing, reviewing, and tooling.
 
 ## When a framework skill also applies
 

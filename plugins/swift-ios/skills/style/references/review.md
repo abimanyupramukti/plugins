@@ -1,19 +1,10 @@
----
-name: style-review
-description: >-
-  Use when reviewing Swift changes for style — a PR, a diff, a file, or code
-  you just generated — including "review this for style", "does this follow
-  our Swift style guide?", checking a change rule by rule, or the review step
-  after swift-ios:component-builder writes code.
----
-
 # Swift Style Review
 
-Checks Swift changes against the style guide one rule at a time. Reviewing is more reliable than remembering: holding ~130 rules while writing fails, but checking one rule against a finite diff works.
+Checks Swift changes against the style rules one at a time. Reviewing is more reliable than remembering: holding ~130 rules while writing fails, but checking one rule against a finite diff works.
 
 **Pick the mode first:**
 
-- **After writing** (your own code, or `swift-ios:component-builder` step 7): review → fix every `FAIL` → review again. Stop after two passes and report anything still failing.
+- **After writing** (your own code, or `swift-ios:build-component`'s review step): review → fix every `FAIL` → review again. Stop after two passes and report anything still failing.
 - **Standalone** ("review this PR / file for style"): report only. Do not edit unless the user asks.
 
 Run the review in the current session. Hand it to a sub-agent only when your context is nearly full, and then pick a smaller, cheaper model if your agent lets you choose — checking a list against a diff doesn't need the largest model.
@@ -21,8 +12,8 @@ Run the review in the current session. Hand it to a sub-agent only when your con
 ## Before checking
 
 1. **Scope**: the Swift files you created or changed, or the files in the diff under review (`git diff --name-only <base>`). Check only those files; in a standalone review of an existing file, flag only lines the change touches unless asked for a full audit.
-2. **Project facts**: reuse the `## Resolved Style` report from `swift-ios:project-context` if it is already in the conversation; otherwise invoke it. You need the type prefix and the design-system pointers.
-3. **Lint first**: run `swift-ios:style-guide`'s SwiftLint step on the same files. This checklist covers what SwiftLint can't check; don't re-report lint findings.
+2. **Project facts**: reuse the `## Resolved Style` report from the project-context resolver if it is already in the conversation; otherwise run it (`../SKILL.md` §Before applying any rule). You need the type prefix and the design-system pointers.
+3. **Lint first**: run the lint step in `../SKILL.md` §Run the linter after writing on the same files. This checklist covers what SwiftLint can't check; don't re-report lint findings.
 
 ## How to check
 
@@ -44,7 +35,7 @@ Go through **every item, for every file**. For each item write one line:
   Two kinds get a different fix, because naming the number keeps a value that shouldn't be fixed:
   - **Font sizes** — `.font(.system(size: 16))`, `UIFont.systemFont(ofSize: 12)`. Fix: a text style (`.body`, `.preferredFont(forTextStyle:)`) or the design-system font, never `Constant.titleFontSize`.
   - **Bar and home-indicator offsets** — `20`, `44`, `64`, `88`, `34`, `49`, `83` used to clear the status bar, navigation bar, tab bar, or home indicator. Fix: constrain to `safeAreaLayoutGuide` (UIKit) or let SwiftUI's safe area apply. A `44` that is a tap-target size or row height is an ordinary constant.
-- **Design system over raw values.** When `project-context` lists design-system colors or fonts, flag `UIColor.systemX` / `Color.gray` / `.font(.system(size:))` / `UIFont.systemFont` that bypass them. Fix: the project's token. (Owned by `swift-ios:component-builder`'s implementation checklist.)
+- **Design system over raw values.** When the project-context report lists design-system colors or fonts, flag `UIColor.systemX` / `Color.gray` / `.font(.system(size:))` / `UIFont.systemFont` that bypass them. Fix: the project's token. (Owned by `swift-ios:build-component`'s implementation checklist.)
 
 ### Memory
 
@@ -81,7 +72,7 @@ Go through **every item, for every file**. For each item write one line:
 
 ### Naming
 
-- **§2.12 Project prefix** on new types when `project-context` reports one.
+- **§2.12 Project prefix** on new types when the project-context report has one.
 - **§2.5 Booleans read as assertions**: `isEnabled`, `hasUnread`, `shouldReload` — not `enabled`, `unread`, `reload`.
 - **§2.3 Clear at the call site**: argument labels make the call read as a phrase; no names that need the declaration to understand.
 
@@ -91,4 +82,4 @@ End with a summary: counts of `FAIL` / `PASS` / `N/A`, then every `FAIL` line. I
 
 ## Source of truth
 
-Each item summarizes a rule in `swift-ios:style-guide`'s `references/` (the § number is its heading there). Read the reference when a case is ambiguous or someone disputes a finding; `references/appendix.md` Appendix A records contested rules. If your agent cannot invoke namespaced sibling skills directly, read the sibling skill directory's `SKILL.md` and follow it inline.
+Each item summarizes a rule in this skill's other reference files (the § number is its heading there; `../SKILL.md` §Topic index says which file). Read the reference when a case is ambiguous or someone disputes a finding; `appendix.md` Appendix A records contested rules.
