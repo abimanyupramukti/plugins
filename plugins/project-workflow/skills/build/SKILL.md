@@ -1,5 +1,5 @@
 ---
-name: build-feature
+name: build
 description: >-
   Use when planning, building or changing a feature, screen or whole project
   with the user — "let's build X", "let's design X", "grill me on this", "write
@@ -49,7 +49,7 @@ Read `references/decisions.md`. In short:
 - Run the interview with a grilling skill when one is installed (otherwise
   in rounds, each question with a recommended answer), through the question
   tool (AskUserQuestion in Claude Code) when there are 2–4 clear options.
-- Grade each fact you look up by `../knowledge/references/evidence.md` and
+- Grade each fact you look up by `../explore/references/evidence.md` and
   cite knowledge IDs when a knowledge base exists.
 - `.context/DECISIONS.md` holds current decisions only (stable IDs, one-row
   edits). `.context/decision-log.md` is the append-only history.
@@ -96,11 +96,11 @@ Before merging or showing anything (the steps are in `references/agent-brief.md`
 3. Look at the side-by-side state screenshots.
 4. Fix a single fully specified edit yourself; send anything larger back to the
    agent as a list.
-5. Once the round's shots are accepted, offer `project-workflow:tidy-context`
+5. Once the round's shots are accepted, offer `project-workflow:tidy`
    for that screen: older rounds' shots and its mockup.
 6. Merge or hand over with the git-workflow skills.
 7. After the merge, switch to the updated base, remove merged worktrees and
-   branches, and offer `project-workflow:tidy-context` for `before/` shots.
+   branches, and offer `project-workflow:tidy` for `before/` shots.
 
 If the user corrects something during review that should never happen again,
-run `project-workflow:enforce-rule`.
+run `project-workflow:enforce`.

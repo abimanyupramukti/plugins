@@ -1,5 +1,5 @@
 ---
-name: enforce-rule
+name: enforce
 description: >-
   Use when the user corrects the same kind of mistake twice, or says "make this
   mandatory", "I don't want to nitpick this again", "ban X in this project",
@@ -58,7 +58,7 @@ Use the cheapest check that reads the source. Examples for each stack are in
 ## 4. Close the loop
 
 - Tell the user: the rule (where), the check (file), and the allowlist, if any.
-- Briefs written by project-workflow:build-feature pick the rule up as a hard rule
+- Briefs written by project-workflow:build pick the rule up as a hard rule
   from `CLAUDE.md`.
 - For design-system rules (tokens, components, one look per state), see
-  `build-feature`'s `references/design-system.md`.
+  `build`'s `references/design-system.md`.

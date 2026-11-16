@@ -20,7 +20,7 @@ small.
   DECISIONS.md            current decisions only (see decisions.md)
   decision-log.md         append-only history of decision changes
   NOTEBOOK.md             an exploration's notebook (project-workflow:explore)
-  knowledge/              the knowledge base (project-workflow:knowledge)
+  knowledge/              the knowledge base (project-workflow:explore)
   plans/                  YYYY-MM-DD-<topic>.md and YYYY-MM-DD-<topic>-brief.md
   shots/<screen>/         latest screenshots of one screen or component
   shots/<screen>/before/  "before" evidence for an open PR
