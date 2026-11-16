@@ -4,11 +4,10 @@ import type { ResolvedSkill } from "./skills.mts";
 
 /** Each skill instruction names the use, then the skill. */
 const SKILL_USES: ReadonlyArray<{ skill: string; use: string }> = [
-  { skill: "git-workflow:conventional-commits", use: "For commit messages and splitting work into commits" },
-  { skill: "git-workflow:commit-rules", use: "For checking this repository's commit conventions" },
-  { skill: "git-workflow:pull-request", use: "For opening or editing pull requests" },
-  { skill: "git-workflow:automerge", use: "When the user asks for work to be merged, not just proposed" },
-  { skill: "git-workflow:branch-sync", use: "When the branch is behind its base" },
+  { skill: "git-workflow:commit", use: "For commit messages, splitting work into commits and this repository's commit conventions" },
+  { skill: "git-workflow:open-pr", use: "For opening or editing pull requests" },
+  { skill: "git-workflow:merge", use: "When the user asks for work to be merged, not just proposed" },
+  { skill: "git-workflow:sync", use: "When the branch is behind its base" },
   { skill: "swift-ios:style-review", use: "When a change touches Swift code, before committing" },
 ];
 

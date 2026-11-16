@@ -54,7 +54,7 @@
     {
       "name": "git-workflow",
       "displayName": "Git Workflow",
-      "description": "Agent-neutral git workflow skills for atomic commits, Conventional Commits v1.0.0 messages, repo commit conventions, safely syncing a branch with its target, opening self-contained pull requests, and merging them when nothing blocks.",
+      "description": "Agent-neutral git workflow skills for atomic commits in the repo's own commit convention, safely syncing a branch with its target, opening self-contained pull requests, and merging them when nothing blocks, plus Claude Code hooks that lint new commits and check new PRs.",
       "path": "./plugins/git-workflow",
       "manifest": "./plugins/git-workflow/plugin.json",
       "category": "Developer Tools",

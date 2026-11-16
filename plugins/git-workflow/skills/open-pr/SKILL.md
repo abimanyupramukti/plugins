@@ -1,5 +1,5 @@
 ---
-name: pull-request
+name: open-pr
 description: >-
   Use when opening a pull request or changing one — "create a PR", "push and
   open a PR", shipping a branch or uncommitted work, running `gh pr create` or
@@ -26,7 +26,7 @@ git branch --show-current
 ```
 
 When it lists changes that belong to this PR, commit them with
-`git-workflow:conventional-commits` (or read `../conventional-commits/SKILL.md`)
+`git-workflow:commit` (or read `../commit/SKILL.md`)
 and follow it in full: one atomic commit per logical change, every commit
 message built the same way. A PR's history is only as consistent as the
 commits it is made of, so the hand-off holds even when the user said "just
@@ -44,7 +44,7 @@ open the PR".
 ## 2. Push against the right base
 
 `<base>` is the branch this one merges into — resolve it the way
-`git-workflow:branch-sync` resolves `<target>` (the PR's `baseRefName`, else
+`git-workflow:sync` resolves `<target>` (the PR's `baseRefName`, else
 the repo default). It is not always `main`, and `gh pr create` without `--base`
 targets the default branch whatever the work was cut from.
 
@@ -60,7 +60,7 @@ git for-each-ref --format='%(refname:short)' refs/remotes/origin \
 
 A tie, or a top hit that is another feature branch, means ask the user.
 
-If the branch is behind `<base>`, catch it up with `git-workflow:branch-sync`
+If the branch is behind `<base>`, catch it up with `git-workflow:sync`
 first. Then push before creating: on an unpushed branch `gh pr create` stops at
 an interactive "where to push?" prompt, which an agent cannot answer.
 
@@ -73,11 +73,10 @@ gh pr create --base <base> ...
 
 When the PR is squash-merged, its title becomes the commit subject on `<base>`,
 and changelog and SemVer tooling read it there. Write it in the convention
-`git-workflow:commit-rules` finds: a Conventional Commits header (from
-`git-workflow:conventional-commits`) with a type and scope the repo accepts
-when it uses them, and the log's own style when it does not. A one-commit
-branch usually takes that commit's subject; a longer one describes the branch
-as a whole.
+`git-workflow:commit` §1 finds: a Conventional Commits header with a type and
+scope the repo accepts when it uses them, and the log's own style when it does
+not. A one-commit branch usually takes that commit's subject; a longer one
+describes the branch as a whole.
 
 ## 4. Assign the author
 
@@ -172,7 +171,7 @@ Branch names follow the repo's branch convention, even when that includes a
 tracker id.
 
 A commit message that needs rewording after it was pushed is a history
-rewrite: run `git-workflow:branch-sync`'s shared-branch check before
+rewrite: run `git-workflow:sync`'s shared-branch check before
 force-pushing.
 
 ## Done when

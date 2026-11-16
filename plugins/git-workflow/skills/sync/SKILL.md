@@ -1,5 +1,5 @@
 ---
-name: branch-sync
+name: sync
 description: >-
   Use when a branch has fallen behind the branch it will merge into — behind by
   N commits, "out-of-date with the base branch", a stale PR, or before opening

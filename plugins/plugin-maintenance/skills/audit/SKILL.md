@@ -92,7 +92,11 @@ the judge on Sonnet rather than the default Haiku: in 2026 runs, Haiku failed
 answers that met every criterion, which turns the delta into noise. Re-check
 that when a new Haiku ships. When a
 chosen skill has no case yet, add one: a self-contained prompt that names no
-skill and pastes its fake data inline, so the case needs no scaffold.
+skill and pastes its fake data inline, so the case needs no scaffold. When
+the skill's job is to find something in a repo (a config, a convention), paste
+only the misleading part and let a `case.yaml` `scaffold_script` build the
+repo; such cases run only with `--scaffold`, so add it for suites from this
+marketplace.
 
 Graders decide what the delta means:
 
