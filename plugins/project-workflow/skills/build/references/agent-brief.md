@@ -139,7 +139,7 @@ Do this yourself, in the main session:
 4. Fix a single fully specified edit yourself; send anything larger back to the
    same agent as a list.
 5. Once the user accepts the round's screenshots, the screen's earlier rounds
-   and its mockup are superseded: offer `project-workflow:tidy-context` for
+   and its mockup are superseded: offer `project-workflow:tidy` for
    that screen (older shots in `shots/<screen>/`, `mockups/<screen>/`, with
    sizes). Every round adds a set of screenshots; left alone, a few dozen
    rounds grow `.context/` to tens of megabytes that agents then read as
@@ -149,7 +149,7 @@ Do this yourself, in the main session:
 7. After the PR merges, clean up in one step: switch the main checkout to the
    updated base, remove the merged worktrees and delete their branches (local
    and remote; context-layout.md, "Worktrees"), and offer
-   `project-workflow:tidy-context` for the `before/` shots and anything left
+   `project-workflow:tidy` for the `before/` shots and anything left
    over.
 8. If the user corrects something the brief should have prevented, run
-   project-workflow:enforce-rule so the next brief carries it.
+   project-workflow:enforce so the next brief carries it.

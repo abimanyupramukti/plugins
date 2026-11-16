@@ -56,7 +56,7 @@ tests to the project.
 
 ## Make it stick
 
-When the user catches a design-system slip, use project-workflow:enforce-rule
+When the user catches a design-system slip, use project-workflow:enforce
 to add a static rule test or lint rule (raw colours outside tokens, classes
 written outside component files, inline styles, state colours overridden
 locally). For Swift style details, defer to `swift-ios:style`.

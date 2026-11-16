@@ -91,6 +91,6 @@ in the same round; if still none, write `Why: not given.`
 ## 4. After recording
 
 - Tell the user which IDs were added, changed or removed (one line each).
-- If a decision is a rule that code must keep, offer project-workflow:enforce-rule
+- If a decision is a rule that code must keep, offer project-workflow:enforce
   to turn it into a CLAUDE.md rule plus a check.
 - Briefs for coding agents cite decisions by ID (agent-brief.md).

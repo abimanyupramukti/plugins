@@ -1,10 +1,10 @@
 ---
-name: tidy-context
+name: tidy
 description: >-
   Use when the user asks to tidy, clean up, reorganize or shrink a project's
   .context/ folder — "tidy .context", "the context folder is a mess", "free up
   space in .context", "move these screenshots where they belong" — or when
-  project-workflow:build-feature offers it at the end of a review round or
+  project-workflow:build offers it at the end of a review round or
   after a merge.
   Inventories it, proposes a move plan and a delete plan with sizes, and
   changes nothing until the user approves.
@@ -12,7 +12,7 @@ description: >-
 
 # Tidy the context folder
 
-The target layout is in `project-workflow:build-feature`'s
+The target layout is in `project-workflow:build`'s
 `references/context-layout.md`. Read it first.
 
 1. **Inventory**: `du -sh .context/*`, the loose files at the top level, and
