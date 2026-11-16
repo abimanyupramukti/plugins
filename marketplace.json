@@ -90,7 +90,7 @@
     {
       "name": "app-store-connect",
       "displayName": "App Store Connect",
-      "description": "Agent-neutral App Store Connect skills for the jobs around a release (set up API access, submit a version to App Review, build for testers with Xcode Cloud, diagnose a failed build, configure workflows, manage TestFlight testers and signing) over shared references, a dry-run-first request helper for writes, and a read-only MCP server.",
+      "description": "Ships iOS apps through App Store Connect: API setup, App Review submissions, Xcode Cloud builds for testers, failed-build diagnosis, workflow changes, TestFlight testers and code signing. Every write shows a dry run first; includes a read-only MCP server for App Store Connect and Xcode Cloud data.",
       "path": "./plugins/app-store-connect",
       "manifest": "./plugins/app-store-connect/plugin.json",
       "category": "Developer Tools",

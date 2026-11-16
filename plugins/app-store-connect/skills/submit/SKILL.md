@@ -1,9 +1,10 @@
 ---
 name: submit
 description: >-
-  Use when the user wants to send an app version to App Review: "submit to the App
-  Store", "create version 2.4", "set the release notes", "attach the build", "add
-  screenshots", "phased release", "cancel the submission".
+  Prepares and submits an App Store version for App Review: version, release
+  notes, build, screenshots, age rating, review details and phased release.
+  Use when the user wants to submit to the App Store, create a version such as
+  2.4, or cancel a submission.
 ---
 
 # Submit a version to App Review

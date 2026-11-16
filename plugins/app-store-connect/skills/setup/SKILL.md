@@ -1,9 +1,10 @@
 ---
 name: setup
 description: >-
-  Use when the user wants to start using the App Store Connect API or this plugin's
-  MCP tools: "set up App Store Connect", "create an API key", "credentials not
-  configured", "sign a JWT", a 401, 403, 429 or CORS error.
+  Gets the user's App Store Connect API key working for this plugin's MCP
+  tools, the asc CLI and their own scripts. Use when starting with the API,
+  creating an API key or signing a JWT, or on "credentials not configured",
+  401, 403, 429 or CORS errors.
 ---
 
 # Set up App Store Connect API access
