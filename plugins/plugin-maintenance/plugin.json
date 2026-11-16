@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "name": "plugin-maintenance",
   "version": "0.3.3",
-  "description": "Agent-neutral skills for keeping your own plugin marketplace current: audit every plugin and skill with a cheap static pass plus an optional with/without-skill comparison (keep / update / slim / retire), and turn lessons from a project session into general skill changes shipped as a PR.",
+  "description": "Keeps the user's own plugin marketplace current as models and agent tools change: audits every plugin and skill (keep, update, slim or retire), and turns lessons from any project session into general skill changes shipped as a PR.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
