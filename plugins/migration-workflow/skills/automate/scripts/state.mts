@@ -1,14 +1,16 @@
-// Turns migration autopilot on and off and records progress for the Stop hook.
-//   node state.mts on --scope item --target "Palette" --plan <link> --log <link> --next "<line>"
-//   node state.mts progress --mark <row # or sha> --next "<line>"
-//   node state.mts hard-stop --reason "<why>"
-//   node state.mts off
-//   node state.mts show
 import { existsSync, rmSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { type AutopilotState, ensureIgnored, readState, type Scope, statePath, writeState } from "./state-file.mts";
+import { type AutomateState, ensureIgnored, readState, type Scope, statePath, writeState } from "./state-file.mts";
 
 const SCOPES: Scope[] = ["slice", "item", "migration"];
+const USAGE = [
+  "usage:",
+  '  state.mts on --scope item --target "Palette" --plan <link> --log <link> --next "<line>"',
+  '  state.mts progress --mark <row # or sha> --next "<line>"',
+  '  state.mts hard-stop --reason "<why>"',
+  "  state.mts off",
+  "  state.mts show",
+].join("\n");
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -28,12 +30,12 @@ const cwd = process.cwd();
 const path = statePath(cwd);
 
 function fail(message: string): never {
-  console.error(`autopilot: ${message}`);
+  console.error(`automate: ${message}`);
   process.exit(1);
 }
 
-function current(): AutopilotState {
-  return readState(path) ?? fail(`autopilot is off (no ${path})`);
+function current(): AutomateState {
+  return readState(path) ?? fail(`automate is off (no ${path})`);
 }
 
 switch (command) {
@@ -43,10 +45,10 @@ switch (command) {
       fail(`--scope must be one of ${SCOPES.join(", ")}`);
     }
     if (!values.plan) {
-      fail("--plan <plan file link> is required; autopilot never charts");
+      fail("--plan <plan file link> is required; automate never charts");
     }
     ensureIgnored(cwd);
-    const state: AutopilotState = {
+    const state: AutomateState = {
       scope,
       target: values.target ?? "",
       planFile: values.plan,
@@ -59,7 +61,7 @@ switch (command) {
       hardStop: null,
     };
     writeState(path, state);
-    console.log(`autopilot on: ${scope} ${state.target}`.trim());
+    console.log(`automate on: ${scope} ${state.target}`.trim());
     break;
   }
   case "progress": {
@@ -80,21 +82,21 @@ switch (command) {
     const state = current();
     state.hardStop = values.reason ?? "hard stop";
     writeState(path, state);
-    console.log(`autopilot hard stop: ${state.hardStop}`);
+    console.log(`automate hard stop: ${state.hardStop}`);
     break;
   }
   case "off": {
     if (existsSync(path)) {
       rmSync(path);
     }
-    console.log("autopilot off");
+    console.log("automate off");
     break;
   }
   case "show": {
     const state = readState(path);
-    console.log(state ? JSON.stringify(state, null, 2) : "autopilot off");
+    console.log(state ? JSON.stringify(state, null, 2) : "automate off");
     break;
   }
   default:
-    fail("usage: state.mts on|progress|hard-stop|off|show [options]");
+    fail(USAGE);
 }

@@ -1,14 +1,14 @@
-// Shared state for migration autopilot: read by the Stop hook, written by state.mts.
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-export const STATE_RELATIVE = ".context/migration-autopilot.json";
+export const STATE_RELATIVE = ".context/migration-automate.json";
+export const LEGACY_STATE_RELATIVE = ".context/migration-autopilot.json";
 export const MAX_IDLE = 3;
 
 export type Scope = "slice" | "item" | "migration";
 
-export interface AutopilotState {
+export interface AutomateState {
   scope: Scope;
   target: string;
   planFile: string;
@@ -27,11 +27,16 @@ export function repoRoot(cwd: string): string {
 }
 
 export function statePath(cwd: string): string {
-  return join(repoRoot(cwd), STATE_RELATIVE);
+  const root = repoRoot(cwd);
+  const path = join(root, STATE_RELATIVE);
+  const legacyPath = join(root, LEGACY_STATE_RELATIVE);
+  if (!existsSync(path) && existsSync(legacyPath)) {
+    renameSync(legacyPath, path);
+  }
+  return path;
 }
 
-/** Returns null when autopilot is off or the file can't be read as a state object. */
-export function readState(path: string): AutopilotState | null {
+export function readState(path: string): AutomateState | null {
   if (!existsSync(path)) {
     return null;
   }
@@ -40,20 +45,19 @@ export function readState(path: string): AutopilotState | null {
     if (typeof parsed !== "object" || parsed === null || !("scope" in parsed)) {
       return null;
     }
-    return parsed as AutopilotState;
+    return parsed as AutomateState;
   } catch {
     return null;
   }
 }
 
-export function writeState(path: string, state: AutopilotState): void {
+export function writeState(path: string, state: AutomateState): void {
   mkdirSync(dirname(path), { recursive: true });
   const temp = `${path}.tmp`;
   writeFileSync(temp, `${JSON.stringify(state, null, 2)}\n`);
   renameSync(temp, path);
 }
 
-/** Keeps the state file out of commits when the repo doesn't already ignore .context/. */
 export function ensureIgnored(cwd: string): void {
   const root = repoRoot(cwd);
   const ignored = spawnSync("git", ["check-ignore", "-q", STATE_RELATIVE], { cwd: root });

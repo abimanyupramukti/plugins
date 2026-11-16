@@ -1,6 +1,4 @@
-// Stop hook: keeps a migration-autopilot session going until its scope is done.
-// Hooks must never break a session, so every path exits 0 and anything unexpected allows the stop.
-import { MAX_IDLE, readState, statePath, writeState } from "../skills/autopilot/scripts/state-file.mts";
+import { MAX_IDLE, readState, statePath, writeState } from "../skills/automate/scripts/state-file.mts";
 
 try {
   const chunks: Buffer[] = [];
@@ -26,14 +24,14 @@ try {
     } else {
       writeState(path, state);
       const scope = `${state.scope} ${state.target}`.trim();
-      const next = state.next || "the step recorded in the Autopilot log";
+      const next = state.next || "the step recorded in the Automation log";
       console.log(JSON.stringify({
         decision: "block",
-        reason: `Migration autopilot is on (scope: ${scope}). Read the migration-workflow:autopilot skill, run its state.mts show, then continue from: ${next}. If the scope is done, run state.mts off; if a hard stop applies, run state.mts hard-stop.`,
+        reason: `Migration automate is on (scope: ${scope}). Read the migration-workflow:automate skill, run its state.mts show, then continue from: ${next}. If the scope is done, run state.mts off; if a hard stop applies, run state.mts hard-stop.`,
       }));
     }
   }
 } catch (error) {
-  console.error(`[migration-workflow] autopilot-stop failed: ${error instanceof Error ? error.message : String(error)}`);
+  console.error(`[migration-workflow] automate-stop failed: ${error instanceof Error ? error.message : String(error)}`);
 }
 process.exit(0);
