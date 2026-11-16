@@ -7,8 +7,8 @@ description: >-
   reference sheets, course maps, PR evidence, decision records and notes. Use
   for "/visualize", "show me the plan", "what's left on this plan?", "make a
   lesson page", "show the PR evidence", after updating a plan's progress, to
-  check its steps or sync it with Linear or Jira, or when any other visual
-  output should share the same look.
+  check its steps or sync it with the team's issue tracker, or when any other
+  visual output should share the same look.
 ---
 
 # Render a plan or a document
@@ -114,7 +114,7 @@ Progress lives next to the plan, never in it: `<plan name>.progress.json`.
 
 ## 5. Board
 
-If `.context/tracking.json` says `linear` or `jira`, mirror progress to the board as described in
+If `.context/tracking.json` names a tracker, mirror progress to its board as described in
 `../../references/tracking.md` §Shape. With no file, or `local`, the progress file is the only record.
 
 ## 6. Documents

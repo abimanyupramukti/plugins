@@ -58,7 +58,9 @@ export interface StepProgress {
   url?: string;
 }
 
-export type Tracker = "local" | "linear" | "jira";
+export const LOCAL_TRACKER = "local";
+
+export type Tracker = string;
 
 export interface PlanBoard {
   tracker: Tracker;
@@ -157,9 +159,10 @@ export async function readTracker(cwd: string): Promise<Tracker> {
   try {
     const value: unknown = JSON.parse(await readFile(join(cwd, TRACKING_FILE), "utf8"));
     const tracker = typeof value === "object" && value !== null && "tracker" in value ? value.tracker : null;
-    return tracker === "linear" || tracker === "jira" ? tracker : "local";
+    const name = typeof tracker === "string" ? tracker.trim() : "";
+    return name === "" || name.toLowerCase() === LOCAL_TRACKER ? LOCAL_TRACKER : name;
   } catch {
-    return "local";
+    return LOCAL_TRACKER;
   }
 }
 

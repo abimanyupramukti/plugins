@@ -1,30 +1,34 @@
 # Tracking on a board
 
-Each project tracks plans in one place. `.context/tracking.json` sets it:
+Each project tracks plans in one place. `.context/tracking.json` names the tracker, plus whatever
+it needs to find the right team or project:
 
 ```json
-{ "tracker": "linear", "team": "ENG", "project": "Plugins" }
+{ "tracker": "Linear", "team": "ENG", "project": "Plugins" }
 ```
 
 ```json
-{ "tracker": "jira", "project": "PLUG" }
+{ "tracker": "GitHub", "repo": "owner/name", "project": 4 }
 ```
 
-No file, or `"tracker": "local"`, means the `.progress.json` next to the plan is the only record.
-Use the connected Linear or Atlassian MCP tools; never call their APIs by hand. If the tools are
-not connected, say so once and keep tracking locally.
+`tracker` is any name; the page and the sync reminder show it as written. No file, or
+`"tracker": "local"`, means the `.progress.json` next to the plan is the only record.
+
+Use the connected MCP tools for that tracker; never call its API by hand. If no tools for it are
+connected, say so once and keep tracking locally.
 
 ## Shape
 
 - One issue per plan, titled with the plan title. Its description is the `Outcome` line, the
   changes for the user and the open questions with their defaults.
 - One sub-issue per step, titled `S<n> <step title>`. Its description is `done-when`, `files` and
-  `check`. Never renumber or reuse step IDs.
+  `check`. Never renumber or reuse step IDs. A tracker without sub-issues gets one issue per step
+  linked to the plan's issue, or a checklist in the plan's issue when it has no links either.
 - Store the IDs and links in the progress file so the page links to them:
 
 ```json
 {
-  "board": { "tracker": "linear", "id": "ENG-120", "url": "https://linear.app/…/ENG-120" },
+  "board": { "tracker": "Linear", "id": "ENG-120", "url": "https://linear.app/…/ENG-120" },
   "steps": { "S1": { "status": "done", "url": "https://linear.app/…/ENG-121" } }
 }
 ```
@@ -34,15 +38,15 @@ for an issue with the same title so a second session doesn't make duplicates.
 
 ## Status
 
-| Progress | Linear | Jira |
-|---|---|---|
-| `todo` | Todo | To Do |
-| `fail` | In Progress, with a comment holding the failing output | In Progress, same comment |
-| `ask` | In Review | In Review, or In Progress with a comment if there is none |
-| `blocked` | Todo, with a comment naming what blocks it | Blocked if it exists, else the same comment |
-| `done` | Done, with a comment holding the proof | Done, same comment |
+Move each issue to the state in the team's workflow closest to its progress; never create states.
 
-Use the closest state the team's workflow has; never create states.
+| Progress | State on the board | In Linear | In Jira |
+|---|---|---|---|
+| `todo` | Not started | Todo | To Do |
+| `fail` | Being worked on, with a comment holding the failing output | In Progress | In Progress |
+| `ask` | Waiting for the user's review | In Review | In Review, or In Progress with a comment if there is none |
+| `blocked` | Not started, with a comment naming what blocks it | Todo | Blocked if it exists, else To Do |
+| `done` | Finished, with a comment holding the proof | Done | Done |
 
 ## Who decides
 

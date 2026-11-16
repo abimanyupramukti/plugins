@@ -522,11 +522,11 @@ $("hBranchK").hidden = !P.branch;
 if (P.branch) mount("hBranch", copyable(P.branch, h("code", null, P.branch)));
 $("hTypeK").hidden = !P.label;
 if (P.label) mount("hType", tag(P.label, labelColor[P.label]));
-const TRACKERS = { linear: "Linear", jira: "Jira" };
-$("hBoardK").hidden = !TRACKERS[P.board.tracker];
-if (TRACKERS[P.board.tracker]) mount("hBoard", P.board.url
-  ? h("a", { class: "ext", href: P.board.url, target: "_blank", rel: "noopener" }, P.board.id || TRACKERS[P.board.tracker])
-  : h("span", { class: "muted" }, TRACKERS[P.board.tracker]));
+const hasBoard = Boolean(P.board.tracker) && P.board.tracker !== "local";
+$("hBoardK").hidden = !hasBoard;
+if (hasBoard) mount("hBoard", P.board.url
+  ? h("a", { class: "ext", href: P.board.url, target: "_blank", rel: "noopener" }, P.board.id || P.board.tracker)
+  : h("span", { class: "muted" }, P.board.tracker));
 mount("hLegend", STACK_ORDER.map(st => [icon(st), h("span", { class: "muted" }, STATUS[st])]));
 
 addEventListener("keydown", e => {
