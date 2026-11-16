@@ -23,8 +23,8 @@ When the choices aren't settled yet:
   gets skimmed or answered half-way. Plain text is for open questions or when
   the tool isn't available.
 - Record the facts you checked with their level and source, graded by
-  `../../knowledge/references/evidence.md`. When the project
-  has a knowledge base (`project-workflow:knowledge`), cite its entry IDs instead
+  `../../explore/references/evidence.md`. When the project
+  has a knowledge base (`project-workflow:explore`), cite its entry IDs instead
   of copying the fact.
 - Before writing, read the existing `DECISIONS.md`, the project's
   `CLAUDE.md`/`AGENTS.md` and its memories, so new decisions don't contradict

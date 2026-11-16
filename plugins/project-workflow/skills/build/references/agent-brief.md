@@ -100,7 +100,7 @@ Evidence rules to include:
   brief**.
 - A research agent, which answers questions instead of changing code, reports
   each finding as a knowledge entry: the claim, its level, its environment and
-  its evidence rows (`../../knowledge/references/entry-format.md`). The brief
+  its evidence rows (`../../explore/references/entry-format.md`). The brief
   names the notebook question IDs it answers.
 
 Launch the agent with a short prompt that points at the brief file:

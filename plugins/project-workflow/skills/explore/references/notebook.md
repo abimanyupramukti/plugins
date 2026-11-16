@@ -2,7 +2,7 @@
 
 The working page of an exploration: what is known, what is open, what might be
 tried, and what the user chose. It replaces `DECISIONS.md` for exploratory
-projects. Claims are graded by `../knowledge/references/evidence.md`.
+projects. Claims are graded by `evidence.md`.
 
 ## Where it lives
 
@@ -47,7 +47,7 @@ updated: 2026-11-14
 - **Known**: one line per finding: ID linked by its block ID, level, and the claim
   in a few words. Text lives in the entry; this line is a pointer. A
   finding with no entry yet is written in full with its level, until
-  `project-workflow:knowledge` records it.
+  the knowledge base records it (`../SKILL.md` §3).
 - **Open questions**: phrased as questions, with stable IDs `Q1`, `Q2`. An answered
   question is removed and its answer becomes a knowledge entry. Briefs cite
   question IDs.

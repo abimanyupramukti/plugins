@@ -49,7 +49,7 @@ Read `references/decisions.md`. In short:
 - Run the interview with a grilling skill when one is installed (otherwise
   in rounds, each question with a recommended answer), through the question
   tool (AskUserQuestion in Claude Code) when there are 2–4 clear options.
-- Grade each fact you look up by `../knowledge/references/evidence.md` and
+- Grade each fact you look up by `../explore/references/evidence.md` and
   cite knowledge IDs when a knowledge base exists.
 - `.context/DECISIONS.md` holds current decisions only (stable IDs, one-row
   edits). `.context/decision-log.md` is the append-only history.
