@@ -1,13 +1,15 @@
 ---
 name: knowledge
 description: >-
-  Use whenever a session learns something about the system or device being
-  worked on — a test result, a command's output, something read in code,
-  firmware or docs, a research agent's report, "turns out", "confirmed",
-  "the log shows", "it didn't work" — and when the user asks to record, look
-  up, verify or health-check what is known. Keeps a per-project knowledge
-  base where every claim has a level and evidence, and makes agents cite
-  claims by ID in chat.
+  Use when the user asks to record, look up, verify or health-check what a
+  project knows — "write this down", "add it to the knowledge base", "what do
+  we know about X", "is that confirmed?" — or when a project that already has a
+  knowledge base or an exploration notebook learns something about its system
+  or device: a test result, something read in code, firmware or docs, a
+  research agent's report, "turns out", "the log shows". Not for ordinary
+  command output in a debugging session without one. Keeps a per-project
+  knowledge base where every claim has a level and evidence, and makes agents
+  cite claims by ID in chat.
 ---
 
 # Knowledge

@@ -39,9 +39,9 @@ The `Method` column of an evidence row:
 | `inferred` | The entries or facts the guess is drawn from. |
 
 A user observation ("the split-screen button disappeared") is evidence. A user
-preference ("Lawnchair looks bad") is not: it goes into a decision's why, or
+preference ("the new launcher looks bad") is not: it goes into a decision's why, or
 nowhere. Replace a judgment word ("safe", "useless", "best") with the observable
-fact behind it ("no split screen with Lawnchair").
+fact behind it ("no split screen with the new launcher").
 
 Outside sources cap the level: a forum post alone stays at `read in docs`.
 
@@ -59,14 +59,14 @@ Outside sources cap the level: a forum post alone stays at `read in docs`.
 
 - "never", "only", "always", "the only path", "must" and "decided" go only on a
   `tested` claim or on a decision the user made. Every other claim uses scoped
-  words: "seen once with DashLine", "the code suggests".
-- A negative result states when and how far it was checked: "the CAN server
-  offered nothing on 2026-11-14", not "CAN: nothing available".
-- In chat, a stated fact cites its entry ID and level: "Senseless upgrade keeps
+  words: "seen once with the stock launcher", "the code suggests".
+- A negative result states when and how far it was checked: "the debug port
+  offered nothing on 2026-11-14", not "debug port: nothing available".
+- In chat, a stated fact cites its entry ID and level: "Quick update keeps
   /data (UP-5, read in code)". A fact with no entry yet is labelled `unrecorded`
   with how it was found.
 - Steps are a numbered list, one action per line, with menu and button names in
-  bold. Write a menu location in running text as a phrase ("**Senseless upgrade**
+  bold. Write a menu location in running text as a phrase ("**Quick update**
   in **Settings**, under **Upgrade**"), with no arrows.
 - Each fact is written in one place; everything else links to it. Nothing that can
   be counted or derived from the doc is stored.

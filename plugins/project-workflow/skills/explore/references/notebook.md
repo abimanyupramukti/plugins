@@ -22,14 +22,14 @@ updated: 2026-11-14
 
 ## Known
 - [[Update paths#^up-3|UP-3]] (tested): a USB stick with update.zip at the root wipes /data.
-- [[Launchers#^ln-2|LN-2]] (seen): split screen did not start with DashLine as home.
+- [[Launchers#^ln-2|LN-2]] (seen): split screen did not start with a third-party launcher as home.
 
 ## Open questions
-- Q1 Does Senseless upgrade keep /data with a full package?
+- Q1 Does Quick update keep /data with a full package?
 - Q2 Does split screen work with any launcher other than the vendor one?
 
 ## Ideas
-- Try split screen with Lawnchair as home.
+- Try split screen with a second third-party launcher as home.
 
 ## Decisions
 ### D4 Stay on the June build for now

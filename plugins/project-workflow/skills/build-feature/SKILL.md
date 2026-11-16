@@ -46,12 +46,11 @@ loads once, and the flow still applies to the fortieth message.
 Interview the user until the choices are settled, then record them.
 Read `references/decisions.md`. In short:
 
-- Use a grilling skill when one is installed. Ask through the question tool
-  (AskUserQuestion in Claude Code) whenever there are 2–4 clear options, with
-  a recommended answer.
-- Look up facts yourself; ask the user only for decisions. Grade each fact by
-  `../knowledge/references/evidence.md` and cite knowledge IDs when a
-  knowledge base exists.
+- Run the interview with a grilling skill when one is installed (otherwise
+  in rounds, each question with a recommended answer), through the question
+  tool (AskUserQuestion in Claude Code) when there are 2–4 clear options.
+- Grade each fact you look up by `../knowledge/references/evidence.md` and
+  cite knowledge IDs when a knowledge base exists.
 - `.context/DECISIONS.md` holds current decisions only (stable IDs, one-row
   edits). `.context/decision-log.md` is the append-only history.
 
@@ -65,8 +64,8 @@ Hand the build to an agent. Read `references/agent-brief.md` and
   reason before launching.
 - Use a worktree only for code that runs, in `.context/worktrees/<branch>`.
   Point the agent at the **main checkout's** `.context/` by absolute path.
-- Launch the agent in the background and end the turn, so the user's messages
-  are not queued while it works.
+- After launching, end the turn with a one-line status instead of waiting on
+  the agent, so the user's messages are not queued while it works.
 - Hard rules come from the project (CLAUDE.md, memories, decisions) and the
   task. If push, deploy or real data is not covered, ask the user.
 - Save the brief to `.context/plans/YYYY-MM-DD-<topic>-brief.md`.

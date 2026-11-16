@@ -1,6 +1,6 @@
 # Token economy
 
-The costliest habits from past migrations, with the cheaper alternative.
+The costliest habits in a migration session, with the cheaper alternative.
 
 | Habit | Cost | Instead |
 |---|---|---|

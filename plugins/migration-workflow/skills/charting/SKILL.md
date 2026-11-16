@@ -36,7 +36,7 @@ Every migration charted here keeps these. They are not up for renegotiation per 
 ## Steps
 
 ### 1. Grill the destination
-Ask through the question tool, not in prose: a decision written as a paragraph gets skimmed or answered half-way. Use `mattpocock-skills:grilling` with `mattpocock-skills:domain-modeling` when available.
+Run it as `mattpocock-skills:grilling` with `mattpocock-skills:domain-modeling` when available: one round at a time, only questions whose prerequisites are settled, a recommended answer on each. Ask each round through the question tool when there is one, since a decision written as a paragraph gets skimmed or answered half-way; fall back to grilling's prose rounds only without a question tool.
 
 Settle each of these:
 - **Destination**: what "done" looks like, in one paragraph.
@@ -67,7 +67,7 @@ Use `references/ticket-templates.md`.
 - **Execution tickets "<Item> Step N <Name>"** for steps 3–6, in the item's milestone. They are not children of the map. Link them with blocks/blocked-by following the blocking pattern in `migration-workflow:item-workflow`.
 - **A Glossary document** for the terms the migration introduces, plus ADR documents for cross-item decisions.
 
-Show the user the full ticket list before creating anything. Rebuilding a tracker because the shape was wrong has cost whole days before.
+Show the user the full ticket list before creating anything, because a tracker built in the wrong shape takes days to rebuild.
 
 ### 4. Write the plan file
 Fill `references/plan-file-template.md` as one tracker document. Keep it **under 6 KB**: every implementation session reads it in full, so every line costs every session. It holds facts and pointers, never progress. Progress lives in each item's living plan comment.

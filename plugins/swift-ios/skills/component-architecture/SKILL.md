@@ -128,6 +128,6 @@ Recommended: [what fits better for this specific component]
 - **`swift-ios:style-guide`** — invoke after architecture decisions; enforces naming, formatting, access control, `[weak self]`, `@MainActor`
 - **`swift-ios:component-builder`** — workflow orchestrator; invokes this skill during codegen
 
-Apple's framework skills (for example `swiftui-specialist` or `uikit-app-modernization`) may load alongside this one. They decide which API to use and how it behaves — correctness, availability, deprecations, performance. This skill decides how the component is structured within the project's conventions. When the two disagree on an API, use the framework skill's choice and fit it into this skill's structure.
+A SwiftUI or UIKit framework skill, if one is installed, may load alongside this one. They decide which API to use and how it behaves — correctness, availability, deprecations, performance. This skill decides how the component is structured within the project's conventions. When the two disagree on an API, use the framework skill's choice and fit it into this skill's structure.
 
 If your agent cannot invoke namespaced sibling skills directly, read the sibling skill directory's `SKILL.md` and follow the relevant section inline.

@@ -27,13 +27,13 @@ Then read the profile the plan names: `../slice/references/profiles/<kind>.md`.
 Each step has a completion criterion. Stop at it.
 
 1. **Audit.** Count every use of the item by API and package, compare source values with code values, and list drift and off-source values. *Done when* the audit document is attached to its ticket and every API the legacy surface exposes appears in it with a count.
-2. **Decide.** Grill each open question with the user through the question tool (`mattpocock-skills:grilling` + `mattpocock-skills:domain-modeling`). *Done when* each decision ticket has a `Decided YYYY-MM-DD.` comment, new terms are in the Glossary, and cross-item decisions are ADRs. On autopilot, see `migration-workflow:autopilot`.
+2. **Decide.** Grill the open questions with the user as `migration-workflow:charting` step 1 does: grilling's rounds and recommended answers, each round asked through the question tool when there is one. *Done when* each decision ticket has a `Decided YYYY-MM-DD.` comment, new terms are in the Glossary, and cross-item decisions are ADRs. On autopilot, see `migration-workflow:autopilot`.
 3. **Owner sync.** Send the owner the rename list (source names → code word order) and the **owner list** (off-source values, each awaiting map / add / drop). See `references/owner-sync.md`. *Done when* the owner has answered and the answers are recorded on the ticket. Until then, off-source values stay exactly where they are. On autopilot, see `migration-workflow:autopilot`.
 4. **Add.** One additive PR puts the new API in the destination module, with value tests against the source. No call site changes in this step. After verify and before shipping, run the review gate below. *Done when* the PR merges with the review results in its Evidence section.
 5. **Migrate.** Sliced into stacked PRs, smallest consumer first, one scope per branch. Each slice runs `migration-workflow:slice`. *Done when* the fixture covers every legacy row and nothing outside the module calls the legacy API except the deferred rows.
 6. **Delete old API.** Remove what the item replaced once nothing calls it. After verify and before shipping, run the review gate below. *Done when* the legacy API is gone, the final sweep (compiler flag or automated check) passes, and the PR merges with the review results in its Evidence section.
 
-**Review gate (steps 4 and 6).** Run the Review step exactly as `migration-workflow:slice` step 8 defines it: style review on the diff, fix every FAIL, at most two passes; then a correctness review. These PRs aren't stacked, so the correctness-review base is `origin/<base branch>`. Re-run both after any change made after the style passes, including correctness fixes. A step-4 PR has shipped with only a style review of a draft, and a later review found a real bug.
+**Review gate (steps 4 and 6).** Run the Review step exactly as `migration-workflow:slice` step 8 defines it: style review on the diff, fix every FAIL, at most two passes; then a correctness review. These PRs aren't stacked, so the correctness-review base is `origin/<base branch>`. Re-run both after any change made after the style passes, including correctness fixes.
 
 **Who does what** (`references/roles.md`). Steps 1, 4 and 6 are mechanical: hand step 1 to `auditor` and steps 4 and 6 to `tier-a-worker`, both on the smallest model, and spot-check what comes back. You run the review gate for steps 4 and 6 yourself, on the combined diff. Steps 2 and 3 stay in the main session, since they need the question tool and the owner. Step 2 runs as `planner` on the largest model; the other steps and record-keeping run as `lead` on a mid-size model.
 
@@ -50,7 +50,7 @@ Each step has a completion criterion. Stop at it.
 They share a PR but never a commit, and Tier B always comes second so it can be reverted alone. Every PR says which tiers it contains. The profile defines what "observable" and "near" mean for its kind. `references/action-legend.md` lists every action (Map, Rename, Snap, Drift, Owner list, Deferred, Delete, Out of scope) with its tier.
 
 ## Scope discipline
-- **One scope per branch.** Propose the smallest single-scope branch first. Wide branches that wire everything or cover several kinds at once have been discarded wholesale.
+- **One scope per branch.** Propose the smallest single-scope branch first. A wide branch that wires everything or covers several kinds at once can't be reviewed or reverted in parts.
 - **Keep the new module standalone** until its first consumer slice wires it in.
 - **Leave dead code and pre-existing bugs alone**, and note them in the PR. Breaks you find on the base branch get their own PR to the base branch.
 - **Leave hand sweeps for last.** Missing imports, prefix cleanups and leftover call sites are done at the end by turning on the compiler flag or check that finds them all (for example, member import visibility), with fixes driven from the error log.

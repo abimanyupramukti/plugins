@@ -55,14 +55,14 @@ If no supported context file is found in the entire walk, produce the fallback r
 2. **`project.yml`** (XcodeGen) — `SWIFT_VERSION: X.Y` under `settings`. XcodeGen generates the `.xcodeproj`, which is often not committed and can be stale, so the spec wins over it. If values disagree, report the highest.
 3. **`*.xcodeproj/project.pbxproj`** — extract `SWIFT_VERSION = X.Y;` lines (skip vendored/generated projects under `Pods/`, `Carthage/`, `.build/`, `DerivedData/`). If multiple targets disagree, report the highest version found and note the disagreement in Discovery Notes.
 4. **`.swift-version`** file at the project root — single line containing the version number (used by swiftenv and some CI configs).
-5. If nothing found → "not detected — recommendations will use Swift 5.5+ as the safe baseline".
+5. If nothing found → "not detected — recommendations will use Swift 5.10+ as the safe baseline (Swift 6 toolchain, language mode 5)".
 
 **Deployment target** — first match wins per platform:
 
 1. **`Package.swift`** `platforms:` array — e.g., `platforms: [.iOS(.v17), .macOS(.v14)]`. Extract iOS, macOS, watchOS, tvOS, visionOS as available.
 2. **`project.yml`** (XcodeGen) — `options: deploymentTarget:` per platform, each target's `platform` with its `deploymentTarget`, and `IPHONEOS_DEPLOYMENT_TARGET`-style settings. Report the minimum per platform.
 3. **`*.xcodeproj/project.pbxproj`** — extract `IPHONEOS_DEPLOYMENT_TARGET`, `MACOSX_DEPLOYMENT_TARGET`, `WATCHOS_DEPLOYMENT_TARGET`, `TVOS_DEPLOYMENT_TARGET`, `XROS_DEPLOYMENT_TARGET` settings (skip vendored/generated projects under `Pods/`, `Carthage/`, `.build/`, `DerivedData/` — a Pod's low deployment floor must not override the app's). If multiple targets disagree, report the **minimum** (the floor the project must support).
-4. If nothing found → "not detected — recommendations will use iOS 15 as the safe baseline".
+4. If nothing found → "not detected — recommendations will use iOS 17 as the safe baseline".
 
 ### Override precedence
 
@@ -120,8 +120,8 @@ Always return a report with exactly these five sections, even if some are empty:
 - Callback style: <value> (or "delegate (default)")
 - ViewModel binding: <value> (or "closure (default)")
 - Subview lifecycle: <value> (or "lazy (default)") *(UIKit only)*
-- Swift version: <value> (source) (or "not detected — safe baseline 5.5+")
-- Deployment target: iOS <value>, macOS <value>, … (or "not detected — safe baseline iOS 15")
+- Swift version: <value> (source) (or "not detected — safe baseline 5.10+")
+- Deployment target: iOS <value>, macOS <value>, … (or "not detected — safe baseline iOS 17")
 - [any other Style keys found]
 
 ## Tooling Paths

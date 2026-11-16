@@ -45,12 +45,12 @@ The guide has about 130 rules — more than anyone holds in mind while writing. 
 6. **MARK sections in this order**, skipping empty ones: Types, Constants, Subviews, Public Callbacks, Public Properties, Private Properties, Initializers, `<Superclass>`, Public Methods, IBAction, Private Methods. §3.4
 7. **Each protocol conformance in its own extension** with a matching `// MARK: - <Protocol>` — not on the type declaration. §3.6
 8. **`@MainActor` on the type** for ViewModels, view controllers, and coordinators; on the method for UI updates from async code. §13.1–13.2
-9. **Exhaustive `switch` over enums** — list every case, no `default:`, so a new case is a compile error. `default:` is fine for non-enumerable input (`Int`, `String`). §11.4
+9. **Exhaustive `switch` over enums** — list every case, no `default:`, so a new case is a compile error. `default:` is fine when the input isn't enumerable (`Int`, `String`) or when many cases share one fallback. §11.4
 10. **`guard` for early exits** — keep the happy path unindented. §11.1–11.2
 11. **Names read clearly at the call site** — `<PREFIX>` on types, booleans as assertions (`isEnabled`, `hasUnread`), no abbreviations (`button`, not `btn`). §2.3, §2.5, §2.12–2.13
 12. **`Optional` for absence** — never `-1`, `Int.max`, or `""` to mean "not found" or "no value". §15.2
 13. **`let` unless the value is mutated.** §5.2
-14. **No dead or commented-out code, and no comments that describe code — doc comments included.** Names, structure and types carry the meaning; only tool directives (`// MARK:`, `// swiftlint:`, a `// TODO:` with a reason) stay. A migration TODO that says why, what replaces it, and any threading concern isn't dead code, and neither is a deprecated wrapper that forwards to its replacement. §3.10, F.3
+14. **No dead or commented-out code, and no comments that describe code — doc comments included.** Names, structure and types carry the meaning, including the reason behind a non-obvious step. Only tool directives stay (`// MARK:`, `// swiftlint:`, a `// TODO:` or `// FIXME:` with a reason); a workaround for an external bug is a `// FIXME:` that names the bug (§15.1). A migration TODO that says why, what replaces it, and any threading concern isn't dead code, and neither is a deprecated wrapper that forwards to its replacement. §3.10, F.3
 
 ### Run the linter after writing
 
@@ -102,11 +102,11 @@ Concise code is a side-effect of careful design, not a goal. Never sacrifice rea
 
 ### F.3 Descriptive code over documentation
 
-Write code that explains itself through naming, structure, and types, with no descriptive or doc comments. When you feel the urge to explain something, change the code: a better name, an extracted function or constant whose name states the constraint, or a type that makes the wrong use impossible. Comments drift from the code they describe; names are checked by the compiler at every call site.
+Write code that explains itself through naming, structure, and types, with no descriptive or doc comments. When you feel the urge to explain *what* the code does, change the code: a better name, an extracted function or constant whose name states the constraint, or a type that makes the wrong use impossible. Comments drift from the code they describe; names are checked by the compiler at every call site. A reason goes into a name too (§15.1).
 
 ### F.4 Code must compile without warnings
 
-Warnings are errors held back by a deadline. Either fix the underlying issue or, if a deprecation is genuinely unavoidable, isolate and comment it.
+Warnings are errors held back by a deadline. Either fix the underlying issue or, if a deprecation is genuinely unavoidable, isolate it behind a well-named wrapper, with a `// FIXME:` that says what removes it.
 
 One kind of warning is intended: when a migration keeps an old method as an `@available(*, deprecated, message:)` wrapper that forwards to its replacement, every caller not yet migrated gets a warning that points it at the new API. Migrate the callers that are in scope; don't delete the wrapper or suppress the warning for the rest.
 
@@ -137,7 +137,7 @@ Use these as loading bundles when reviewing Swift, or when a case you are writin
 | New or changed stored/computed properties, classes, structs, enums | Add `05-properties-classes-enums.md` |
 | Documentation, error modeling, optional-vs-sentinel choices | Add `09-documentation-and-practices.md` |
 | UIKit-specific APIs, IBOutlets/IBActions, lint or format tooling | Add `10-uikit-and-tooling.md` |
-| PR review | Read all files relevant to changed rule families; for broad Swift reviews, read all reference files |
+| PR review | Use `swift-ios:style-review`; it opens a reference when a case is ambiguous |
 
 ---
 
@@ -176,7 +176,7 @@ Each reference file is a complete chapter. Cross-references within the guide use
 | Setting up a switch statement | `references/03b-statements-and-literals.md` §4.12 |
 | Reviewing an existing doc comment (new code adds none) | `references/09-documentation-and-practices.md` §14 |
 | Configuring SwiftLint or swift-format | `references/10-uikit-and-tooling.md` §17 |
-| Reviewing a PR | All files; key red-flag rules: §6.1 (force ops), §9.4 (visibility refactors), §12.2 (`[weak self]`) |
+| Reviewing a PR | `swift-ios:style-review` |
 
 ---
 
@@ -197,4 +197,4 @@ For creating new UIKit/SwiftUI components (views, screens, cells), use the `swif
 
 ## When a framework skill also applies
 
-Apple's framework skills (for example `swiftui-specialist` or `uikit-app-modernization`) may load alongside this one. They decide *which API* to call and *how it behaves* — correctness, availability, deprecations, performance. This skill decides *how the code is written* — naming, MARK order, `Constant`, access control, `[weak self]`. When the two seem to disagree, apply the framework skill's API choice and write it in this skill's style.
+A SwiftUI or UIKit framework skill, if one is installed, may load alongside this one. They decide *which API* to call and *how it behaves* — correctness, availability, deprecations, performance. This skill decides *how the code is written* — naming, MARK order, `Constant`, access control, `[weak self]`. When the two seem to disagree, apply the framework skill's API choice and write it in this skill's style.

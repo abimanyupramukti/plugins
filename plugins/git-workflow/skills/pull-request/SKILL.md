@@ -69,14 +69,15 @@ git push -u origin HEAD
 gh pr create --base <base> ...
 ```
 
-## 3. Title it as a Conventional Commit
+## 3. Title it the way this repo writes commits
 
 When the PR is squash-merged, its title becomes the commit subject on `<base>`,
-and changelog and SemVer tooling read it there. Write the title as a header
-from `git-workflow:conventional-commits`, with the type and scope this repo
-accepts from `git-workflow:commit-rules`. A one-commit branch usually takes
-that commit's header; a longer one takes the type that describes the branch as
-a whole.
+and changelog and SemVer tooling read it there. Write it in the convention
+`git-workflow:commit-rules` finds: a Conventional Commits header (from
+`git-workflow:conventional-commits`) with a type and scope the repo accepts
+when it uses them, and the log's own style when it does not. A one-commit
+branch usually takes that commit's subject; a longer one describes the branch
+as a whole.
 
 ## 4. Assign the author
 
@@ -186,7 +187,8 @@ git status --porcelain
 - `git status --porcelain` is empty, or lists only what the user chose to
   leave out of this PR.
 - `base` is the branch this work merges into.
-- `title` is a Conventional Commits header with a type the repo accepts.
+- `title` follows the repo's commit convention (a type it accepts, when it
+  uses types).
 - `assignees` holds the PR's author, or `@me` when the author is a bot.
 - `labels` is non-empty whenever `gh label list` is, and every entry came from
   it.

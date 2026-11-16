@@ -1,15 +1,16 @@
 ---
 name: build
 description: >-
-  Use when the user wants a QA or test build made and delivered: "run the Release
-  workflow", "build the feature branch", "build this PR", "get a build to testers",
-  "start an Xcode Cloud build", "send it to TestFlight".
+  Use when the user wants a QA or test build made: "run the Release workflow",
+  "build the feature branch", "build this PR", "get a build to testers", "start an
+  Xcode Cloud build", "send it to TestFlight". Giving an existing build to a named
+  group belongs to app-store-connect:manage-testers.
 ---
 
-# Make a build and get it to testers
+# Make a build for testers
 
 Goal: an Xcode Cloud build run started from the right source, followed to the end, and
-the resulting build in the right TestFlight groups with test notes. `asc` means
+the resulting TestFlight build `VALID` and handed over for delivery. `asc` means
 `node <this file's directory>/../../scripts/asc.mts`.
 
 ## Rules
@@ -46,16 +47,15 @@ the resulting build in the right TestFlight groups with test notes. `asc` means
 6. **Find the TestFlight build.** The workflow's TestFlight post-action is not visible
    in the API (`../../references/workflow.md` §9 Not in the API). Find the build with
    `../../references/testflight.md` §Find the build and wait for `VALID`.
-7. **Add test notes.** What to test, per locale, from the user's words:
-   `../../references/testflight.md` §What to test.
-8. **Give the build to groups.** Choose from §Groups, then §Give a build to a group.
-   For an external group, say that external testers need beta app review and follow
-   `../../references/testflight.md` §External beta review, asked separately; testers
-   and groups themselves belong to `app-store-connect:manage-testers`.
+7. **Hand over delivery.** Test notes, groups and external beta review are
+   `app-store-connect:manage-testers` (from its step 5), so the rules for testers'
+   personal data and beta review live in one place. Pass it the app, the build and the
+   groups the user named.
 
 ## Done when
 
-The user has the build run's number and result, the TestFlight build's state, and the
-groups it was given to, or a clear statement of which step is still waiting.
+The user has the build run's number and result and the TestFlight build's state, and
+delivery is handed to `app-store-connect:manage-testers`, or a clear statement of which
+step is still waiting.
 
 For questions outside these steps, start from `../../references/README.md`.

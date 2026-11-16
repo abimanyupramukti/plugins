@@ -34,7 +34,7 @@ and an honest checklist for what the API cannot reach. `asc` means
 2. **Decide what changes.** Start conditions: `../../references/workflow.md` §3. Actions
    and test plans: §4. There are seven start conditions, not three, and omitting a key
    differs from sending `null`.
-3. **Check the toolchain.** Resolve "Xcode 26.6" to an id with `list_xcode_versions`
+3. **Check the toolchain.** Resolve "Xcode 27.2" to an id with `list_xcode_versions`
    (`../../references/toolchain.md` §Xcode and macOS versions) and send a compatible
    macOS version (`../../references/workflow.md` §5). Warn about custom aliases before
    touching versions.

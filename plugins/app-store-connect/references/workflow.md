@@ -204,8 +204,8 @@ no field for them.
         "kind": "SPECIFIC_TEST_PLANS", "testPlanName": "UnitTests",
         "testDestinations": [{
           "kind": "SIMULATOR",
-          "deviceTypeName": "iPhone 16", "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16",
-          "runtimeName": "iOS 18.4", "runtimeIdentifier": "com.apple.CoreSimulator.SimRuntime.iOS-18-4"
+          "deviceTypeName": "iPhone 17 Pro", "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+          "runtimeName": "iOS 27.2", "runtimeIdentifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
         }]
       }
     }

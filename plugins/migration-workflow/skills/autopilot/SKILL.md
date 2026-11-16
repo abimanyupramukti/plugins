@@ -16,6 +16,8 @@ Autopilot runs the existing migration-workflow skills without stopping for the u
 
 The user trades their stops for a reviewable record. That only works if the record is complete, so the one rule autopilot never bends is: **log the row, then act**.
 
+`state` below means `node "<this skill's directory>/scripts/state.mts"`, run from inside the migrating repo: the script finds the repo root from the working directory and keeps its file there.
+
 ## Turning it on
 Trigger: "autopilot on [slice|item|migration] [target]", or invoking this skill.
 
@@ -27,15 +29,15 @@ Trigger: "autopilot on [slice|item|migration] [target]", or invoking this skill.
 3. **Autopilot log.** Find the plan file's `Autopilot log:` link. If it's `none`, create the log document next to the plan file (format in `../item-workflow/references/records.md` § Autopilot log) and put its link in the plan file.
 4. **State file.** Run:
    ```bash
-   node scripts/state.mts on --scope item --target "<item>" --plan "<plan link>" --log "<log link>" --next "<one line>"
+   state on --scope item --target "<item>" --plan "<plan link>" --log "<log link>" --next "<one line>"
    ```
    It writes `.context/migration-autopilot.json` at the repo root, which must be git-ignored (the script adds it to `.git/info/exclude` when it isn't). The Claude Code Stop hook reads it to keep the session going.
 5. Tell the user in two lines: the scope, the log link, and how to stop ("autopilot off").
 
 ## Turning it off
-- **The user says** "autopilot off" or "stop": `node scripts/state.mts off`, then summarize.
+- **The user says** "autopilot off" or "stop": `state off`, then summarize.
 - **Scope done** (below): `off`, then summarize.
-- **Hard stop** (below): `node scripts/state.mts hard-stop --reason "<why>"`, then summarize. The file stays, so the next session sees why it stopped. Next time it's turned on, the stop is cleared.
+- **Hard stop** (below): `state hard-stop --reason "<why>"`, then summarize. The file stays, so the next session sees why it stopped. Next time it's turned on, the stop is cleared.
 
 **Summary**: the number of rows logged and how many are `owner-pending`, the PRs opened, what's blocked and on whom, and the next step. Link the log. Don't paste it.
 
@@ -44,7 +46,7 @@ Run the skill the current step needs, exactly as written: `item-workflow` for st
 
 1. **Log the row** in the Autopilot log (question, options, choice, reason, how to revert).
 2. **Act** on the choice.
-3. **Mark progress**: `node scripts/state.mts progress --mark "<row # or HEAD sha>" --next "<what's next, one line>"`.
+3. **Mark progress**: `state progress --mark "<row # or HEAD sha>" --next "<what's next, one line>"`.
 
 The `--next` line is what the next session continues from after a compaction or a Stop-hook nudge, so make it specific: "slice Settings: run verify (step 7)", not "continue".
 
@@ -80,7 +82,7 @@ Everything else is decided and logged: a failing baseline goes in the PR's notes
 - `migration`: the `item` condition holds for every item in the plan file.
 
 ## Resuming
-A Stop-hook message or a fresh session after compaction: run `node scripts/state.mts show`, read the plan file once, read the last rows of the Autopilot log, then continue from `next`. Don't re-read what the state file and log already say.
+A Stop-hook message or a fresh session after compaction: run `state show`, read the plan file once, read the last rows of the Autopilot log, then continue from `next`. Don't re-read what the state file and log already say.
 
 ## Agents without a Stop hook
 The hook (`hooks/autopilot-stop.mts`) is Claude Code only. Elsewhere, autopilot keeps going only as long as the session does. Each `--next` line is written so that "continue migration autopilot" in a new session picks up the work.

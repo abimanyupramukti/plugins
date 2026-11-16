@@ -4,90 +4,56 @@ description: >-
   Use when writing, amending, or reviewing a git commit message, when staging
   changes and deciding how many commits the work should become, when squashing
   or rebasing, or when a repo derives a CHANGELOG or SemVer bump from its
-  history — including when a commit is rejected by commitlint or a message
-  hook, when the user asks "what should the commit message be?", or when the
-  working tree mixes unrelated changes.
+  history — including when the user asks "what should the commit message
+  be?", or when the working tree mixes unrelated changes. A message rejected
+  by commitlint or a hook goes to git-workflow:commit-rules.
 ---
 
 # Conventional Commits
 
-Applies the [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) specification, plus one working rule this skill enforces on top of the spec: **every commit is atomic**.
-
-Committing is two separate decisions, in this order:
-
-1. **Where does this commit end?** — atomicity. Decided *before* staging.
-2. **How is it described?** — the message format.
-
-Decision 2 cannot repair a failure of decision 1. A commit carries exactly one type, so a bundled commit reports only one of its changes: the rest never reach the CHANGELOG and never move the version. Splitting after the fact means rewriting history; splitting before staging costs seconds.
+Committing is two decisions, in this order: where the commit ends
+(atomicity, decided before staging), then how it is described (the message).
+A good message cannot repair a bundled commit.
 
 ---
 
 ## 1. Atomicity
 
-**One commit = one logical change.** A change is one logical change when it can be described by a single type and a single description without joining clauses.
+**One commit = one logical change**: one type and one description without a
+joining "and". A bundled commit reports only one of its changes, so the rest
+never reach the CHANGELOG or move the version. Split before staging; it costs
+seconds, and splitting afterwards means rewriting history.
 
-**Never bundle unrelated changes into one commit.** This holds regardless of how small the extra change is, how late in the session it is, or whether the user asked for speed.
+Split when any of these holds:
 
-### The split test
+- the description needs "and", a joining comma, or a list;
+- more than one type would fit (`feat` + `fix`, `fix` + `refactor`);
+- reverting it would also revert something you want to keep;
+- a formatting, lint or rename sweep rides along with a behaviour change: the
+  sweep is its own commit.
 
-Apply before staging. **Any** yes means split:
+A preparatory refactor is its own `refactor:` commit, placed before the
+`feat:`/`fix:` that needed it, even when both were written together. Each
+commit builds and passes its tests on its own.
 
-| Question | If yes |
-|---|---|
-| Does the description need "and", a joining comma, or a bullet list? | Split |
-| Would more than one type (`feat` + `fix`, `fix` + `refactor`) apply? | Split |
-| Does it touch unrelated scopes with no dependency between them? | Split — one commit per scope |
-| Would reverting it also revert something you would want to keep? | Split |
-| Is a formatting/lint/rename sweep riding along with a behavior change? | Split — mechanical changes commit separately from behavioral ones |
-
-Each resulting commit must stand on its own: it builds and its tests pass at that commit, not only after the last one in the series.
-
-**Preparatory refactor is its own commit, first.** When a feature or fix required restructuring to make room for it, that is two commits in order: `refactor:` (no behavior change, tests still pass), then `feat:`/`fix:`. This is the common case, not an exception — do not merge them because they were written together.
-
-### Staging discipline
-
-Atomicity is enforced at staging, not at commit time.
+### Staging
 
 ```bash
-git status                 # see the WHOLE working tree first, not just what you touched
+git status                 # the whole working tree, not just what you touched
 git add path/to/file
-git diff --staged          # confirm only the one logical change is staged
+git diff --staged          # only the one logical change is staged
 git commit
 ```
 
 To stage part of a file, write the hunks you want as a patch and apply it to
 the index with `git apply --cached <patch>`: `git add -p` waits for keyboard
-input, which an agent's shell cannot give.
-
-Do not use `git add -A`, `git add .`, or `git commit -a` unless `git status` has already shown that the entire tree is one logical change.
-
-### Rationalizations
-
-| Excuse | Reality |
-|---|---|
-| "It's all part of the same feature" | The feature and the unrelated lint fix you noticed are two commits. Shared session ≠ shared change. |
-| "These changes are tiny" | Size is not the unit. One logical change is the unit. |
-| "Splitting takes too long" | Staging one hunk costs seconds. Bisecting an unsplittable history costs hours. |
-| "The tests only pass with both changes" | Then verify that — run them. If it is true, they are genuinely one change. If you assumed it, split. |
-| "I'll clean it up when I squash" | The merged history is what changelog and version tooling read. Squashing removes boundaries; it does not create them. |
-| "The user is in a hurry" | Speed is the reason to stage precisely, not the reason to skip it. |
-
-### Red flags — stop and re-split
-
-- The description you are drafting contains "and", "also", or a list
-- You ran `git add -A` without reading `git status` first
-- Two types would fit the commit
-- You are writing a body to explain unrelated changes
-- You catch yourself thinking "close enough, it's one PR anyway"
-
----
+input, which an agent's shell cannot give. Use `git add -A`, `git add .` or
+`git commit -a` only when `git status` shows the whole tree is one change.
 
 ## 2. Message format
 
-Follow [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
-`<type>[(scope)][!]: <description>`, then an optional body and footers, each
-after one blank line. Only what the spec leaves open, or what is easy to get
-wrong, is written here.
+Follow [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+Only what the spec leaves open, or what is easy to get wrong, is written here.
 
 - **Type.** The repo decides which types it accepts: resolve them with
   `git-workflow:commit-rules` (or read `../commit-rules/SKILL.md`) before
@@ -145,7 +111,7 @@ gh pr view --json number,state -q '"\(.number) \(.state)"' 2>/dev/null
 ## Quick reference
 
 1. `git status` — read the whole tree
-2. Apply the split test — one logical change per commit
+2. Split — one logical change per commit (§1)
 3. Stage that change only (`git add <path>` / `git apply --cached`), confirm with `git diff --staged`
 4. Type from effect, not from files touched — and from the repo's allowed set (`git-workflow:commit-rules`)
 5. `!` or `BREAKING CHANGE:` footer if a public contract changes (§3)

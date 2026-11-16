@@ -20,20 +20,11 @@ The target layout is in `project-workflow:build-feature`'s
 2. **Move plan**: where each loose or misplaced file goes in the layout,
    named after the screen or topic it shows. Reusable scripts go to
    `scripts/<topic>/`, not `tmp/`.
-3. **Delete plan**, each item with its size:
-   - older versions of a screen whose newer set the user has confirmed;
-   - mockups of screens that are already built (their shots exist in
-     `shots/<screen>/`);
-   - `before/` shots whose PR has merged;
-   - caches, `node_modules`, model downloads that can be fetched again, `tmp/`;
-   - worktrees in `.context/worktrees/` whose branch has merged and whose
-     `git status` is clean, removed with `git worktree remove` (never `rm`,
-     which leaves git's worktree records behind).
-
-   Never in the plan: `DECISIONS.md`, `decision-log.md`, `NOTEBOOK.md`,
-   `knowledge/`, `plans/`, `before/`
-   evidence for an open PR, a worktree with an unmerged branch or unsaved
-   changes, or `research/` unless the user names it.
+3. **Delete plan**, each item with its size. What may go and what never goes
+   is the "Keeping only the latest" section of `context-layout.md`: superseded
+   shot sets, mockups of built screens, `before/` shots of merged PRs, the
+   "also safe to delete" items, and nothing on its "never pruned" list. The
+   rules live there once so the review step and this skill can't drift apart.
 4. **Ask** with the question tool (AskUserQuestion in Claude Code), one option
    per group, before moving or deleting anything.
 5. **Apply**, then fix every reference to a moved path anywhere in `.context`:

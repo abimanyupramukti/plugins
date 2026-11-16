@@ -90,10 +90,17 @@ and delete it. Mockups for screens not built yet stay.
 
 **After a merge.** When the PR for a screen merges, its `before/` shots are no
 longer evidence for anything. Run the steps above for that screen's
-`shots/<screen>/before/` and any mockup still left. Never delete `before/`
-while the PR that shows it is open. Never prune `plans/`,
-`DECISIONS.md`, `decision-log.md`, `NOTEBOOK.md` or `knowledge/`: they are small
-and other files link to them. `research/` outputs are pruned only when the user asks.
+`shots/<screen>/before/` and any mockup still left.
+
+**Also safe to delete**, after asking: caches, `node_modules`, model downloads
+that can be fetched again, `tmp/`, and worktrees whose branch has merged and
+whose `git status` is clean. Remove a worktree with `git worktree remove`, never
+`rm`, which leaves git's worktree records behind.
+
+**Never pruned:** `plans/`, `DECISIONS.md`, `decision-log.md`, `NOTEBOOK.md`
+and `knowledge/` (small, and other files link to them); `before/` shots while
+the PR that shows them is open; a worktree with an unmerged branch or unsaved
+changes. `research/` is pruned only when the user names it.
 
 ## Diagrams and visualizations
 

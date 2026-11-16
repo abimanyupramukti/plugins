@@ -75,27 +75,32 @@ func sum(_ numbers: [Int]) -> Int      // tags would just repeat the summary
 
 # 15. Programming Practices
 
-## 15.1 Comments explain *why*, not *what*
+## 15.1 Names carry the *why*, not comments
 
-Code should be self-documenting via clear naming. Use comments to capture:
-- A non-obvious invariant.
-- A workaround for a specific bug or external constraint.
-- A historical decision that future readers might naively try to reverse.
-
-Default to no comments. Don't restate what the code already says.
+New code gets no prose comments, only tool directives (rule 14 and F.3 in `../SKILL.md`). A reason that would once have been a comment goes into the code:
+- A non-obvious invariant or ordering → a well-named constant, function or type.
+- A workaround for an external bug → a `// FIXME:` that names the bug and what removes the workaround.
+- A decision readers might try to reverse → a name that states it, or the commit message and PR.
 
 ```swift
-// ✅ — explains a hidden constraint
-// We must call reload before adjusting contentOffset; otherwise UIKit clobbers it.
-tableView.reloadData()
+// ✅ — the name carries the constraint
+func reloadKeepingContentOffset() {
+    let offset = tableView.contentOffset
+    tableView.reloadData()
+    tableView.contentOffset = offset
+}
+
+// ✅ — external workaround as a directive
+// FIXME: UIKit resets contentOffset on reloadData (FB12345678); remove when fixed
 tableView.contentOffset = preservedOffset
 
+// ❌ — prose comment
+// We must call reload before adjusting contentOffset; otherwise UIKit clobbers it.
 // ❌ — restates the code
 // Reload the table view
-tableView.reloadData()
 ```
 
-Stale comments are worse than no comments. Update or delete them when the code changes.
+Existing comments that go stale are worse than none: update or delete them when the code changes.
 
 ## 15.2 Use `Optional` to model genuine absence — never sentinel values
 
