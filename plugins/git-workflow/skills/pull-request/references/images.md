@@ -5,6 +5,14 @@ Those URLs follow the repo's access rules, so they work for private repos and
 leak nowhere else. Recent `gh` uploads images there itself with `--attach`;
 older `gh` cannot, and the upload becomes a hand-off to the user.
 
+## Contents
+
+- 1. Render the images
+- 2. Upload with `--attach`
+- 3. Hand-off, when `--attach` is missing
+- Markup
+- Don'ts
+
 ## 1. Render the images
 
 Render them as PNGs into a folder git ignores, named so their order is
