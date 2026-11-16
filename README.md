@@ -10,7 +10,7 @@ GitHub: https://github.com/abimanyupramukti/plugins
 
 | Plugin | Skills | Use for |
 |---|---|---|
-| `swift-ios` | `project-context`, `style-guide`, `style-review`, `component-architecture`, `component-builder` | Swift and iOS style, project conventions, and UIKit/SwiftUI component work |
+| `swift-ios` | `style`, `build-component` | Swift and iOS work. `style` writes and reviews Swift against one rule book (the review checks a change rule by rule) and answers what a project's Swift conventions are; `build-component` builds UIKit/SwiftUI components from a design, screenshot or idea with an architecture that fits the project's conventions. Both read the project's conventions from its `AGENTS.md`/`CLAUDE.md` through a bundled resolver |
 | `git-workflow` | `commit`, `sync`, `open-pr`, `merge` + hooks | Atomic commits whose messages follow the repo's own convention (its commitlint config over its history), catching a branch up to its target without rewriting shared history, opening assigned, labelled, self-contained pull requests, and merging them (then deleting the branch) when no review, check or protection rule blocks it. In Claude Code, hooks lint each new commit with the repo's commitlint and check each new PR's assignee, labels and title; they only report, and Codex doesn't run them |
 | `app-store-connect` | `setup`, `submit`, `build`, `diagnose`, `configure-ci`, `manage-testers`, `manage-signing` + read-only MCP server | The jobs around shipping an app through App Store Connect: getting API access working, sending a version to App Review (release notes, build, media, age rating, review details), making an Xcode Cloud build and delivering it to TestFlight groups, explaining why a build failed, changing or syncing Xcode Cloud workflows without losing settings the API can't see, managing TestFlight testers and beta review, and managing certificates, profiles, bundle IDs and devices. Skills read shared references checked against Apple's docs, and every write goes through a request helper that shows a dry run first |
 | `workspace-harness` | `install` + session hooks | The same workspace rules in every agent session (branch, base branch, these skills, a git-ignored `.context/` folder, no comments that describe code, changes scoped to the request), rejecting edits that add such comments, and saving approved plans to `.context/plans/`. Installs `visuals` with it for plan pages and checks |
@@ -24,12 +24,12 @@ runs each case with and without the plugin and reports the difference;
 `plugin-maintenance:audit` uses them to spot skills the model no longer needs.
 
 Whether skills load on their own depends on the model. Larger models load them from ordinary
-requests: on Opus 5.5, `component-builder` loaded for 10 of 10 component requests and the
+requests: on Opus 5.5, `component-builder` (now `build-component`) loaded for 10 of 10 component requests and the
 git-workflow skills for 14 of 15 commit and branch requests, with no false loads on near-misses.
 Smaller models such as Haiku rarely load skills unprompted — invoke the skill by name there
-(`/swift-ios:component-builder` in Claude Code, `$component-builder` in Codex). Once running,
-`component-builder` directs the model through `project-context`, `component-architecture`, and
-`style-guide` before writing code.
+(`/swift-ios:build-component` in Claude Code, `$build-component` in Codex). Once running,
+`build-component` reads the project's conventions and its architecture guidance and loads
+`style` before writing code.
 
 ## MCP Servers
 
@@ -133,7 +133,7 @@ continuations with no progress. In other agents, autopilot runs only as long as 
 ## Supported Agent Targets
 
 - Codex: installable through the adapter files in `.agents/` and `.codex-plugin/`.
-- Claude Code: installable through the adapter files in `.claude-plugin/`. Skills are auto-discovered from each plugin's `skills/` directory and namespaced as `<plugin-name>:<skill-name>` (e.g. `swift-ios:project-context`).
+- Claude Code: installable through the adapter files in `.claude-plugin/`. Skills are auto-discovered from each plugin's `skills/` directory and namespaced as `<plugin-name>:<skill-name>` (e.g. `swift-ios:style`).
 - Other agents: content-compatible when they can read `SKILL.md` files and bundled resources.
 
 ## Cross-Agent Conventions
@@ -141,7 +141,7 @@ continuations with no progress. In other agents, autopilot runs only as long as 
 - Keep `plugins/<plugin-name>/plugin.json` and skill `SKILL.md` files agent-neutral.
 - Put only adapter-specific metadata and definitions in `.agents/`, `.codex-plugin/`, `.claude-plugin/`, or future agent manifest folders.
 - Use `AGENTS.md` as the canonical shared project context file. `CLAUDE.md` remains supported for backward compatibility.
-- Treat namespaced skill IDs such as `swift-ios:project-context` as canonical references. If an agent cannot invoke namespaced skills directly, read the referenced sibling skill's `SKILL.md` and follow it inline.
+- Treat namespaced skill IDs such as `swift-ios:style` as canonical references. If an agent cannot invoke namespaced skills directly, read the referenced sibling skill's `SKILL.md` and follow it inline.
 
 ## Codex Local Install
 
