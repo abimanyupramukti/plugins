@@ -26,7 +26,6 @@ Model: <model>, <tier> tier, because <reason>.
 - <data: fake/public only? which sample files may be used, which may never be opened>
 - <push / merge / deploy: not allowed unless stated>
 - Every changed line traces to an item below; a style or behaviour change applies only to what its item names.
-- Build the least code that meets this brief, with no unrequested features, options or single-use abstractions.
 - Report anything else worth changing instead of changing it. Remove only what your own change left unused.
 - If an item turns out unclear, stop that item, report the readings, and carry on with the others.
 

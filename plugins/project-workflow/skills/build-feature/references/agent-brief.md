@@ -71,8 +71,6 @@ Scope rules to include:
 - Every changed line traces to an item in the brief. A style or behaviour change
   applies only to what its item names, because a request about one component
   otherwise spreads to all of them.
-- Build the least code that meets the brief, with no unrequested features,
-  options or single-use abstractions.
 - Report anything else worth changing instead of changing it. Remove only what
   your own change left unused.
 - If an item turns out unclear, stop that item and report the readings, then
@@ -99,9 +97,8 @@ Evidence rules to include:
 Launch the agent with a short prompt that points at the brief file:
 `Read <absolute path to brief> and follow it.`
 
-Launch it **in the background** and end the turn with a one-line status. A
-foreground agent holds the turn open, so every message the user sends while it
-runs waits in a queue until it finishes, often for an hour or more. Review when
+End the turn with a one-line status rather than waiting on the agent: while
+the turn is open, every message the user sends waits in a queue. Review when
 its completion notice arrives; a new user message in the meantime can add items
 to the running agent instead of starting a second one on the same files.
 

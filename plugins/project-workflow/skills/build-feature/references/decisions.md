@@ -14,16 +14,14 @@ context-layout.md):
 
 When the choices aren't settled yet:
 
-- If `mattpocock-skills:grilling` (or another grilling skill) is available,
-  load it and run the interview through it. Otherwise: ask in rounds, only the
-  questions whose prerequisites are settled, each with a recommended answer,
-  worded so "yes" accepts it.
-- Ask through the question tool (AskUserQuestion in Claude Code) whenever the
-  question has 2–4 clear options. Use plain text only for open questions or
-  when the tool isn't available.
-- Look up facts yourself (files, hardware, docs, what a library supports). Ask
-  the user only for decisions. Record checked facts with their level and
-  source, graded by `../../knowledge/references/evidence.md`. When the project
+- Run the interview with `mattpocock-skills:grilling` (or another grilling
+  skill) when one is available; it sets how questions are asked.
+- Put each question with 2–4 clear options through the question tool
+  (AskUserQuestion in Claude Code), because a decision written as a paragraph
+  gets skimmed or answered half-way. Plain text is for open questions or when
+  the tool isn't available.
+- Record the facts you checked with their level and source, graded by
+  `../../knowledge/references/evidence.md`. When the project
   has a knowledge base (`project-workflow:knowledge`), cite its entry IDs instead
   of copying the fact.
 - Before writing, read the existing `DECISIONS.md`, the project's
