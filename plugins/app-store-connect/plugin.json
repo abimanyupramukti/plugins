@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "app-store-connect",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Ships iOS apps through App Store Connect: API setup, App Review submissions, Xcode Cloud builds for testers, failed-build diagnosis, workflow changes, TestFlight testers and code signing. Every write shows a dry run first; includes a read-only MCP server for App Store Connect and Xcode Cloud data.",
   "author": {
     "name": "Abimanyu Pramukti"
