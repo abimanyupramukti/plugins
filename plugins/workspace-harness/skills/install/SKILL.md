@@ -3,9 +3,9 @@ name: install
 description: >-
   Installs, updates, checks or removes the workspace harness (the shared
   workspace rules block, .context/ folder and saved plans) for Claude Code,
-  Codex, Conductor or Supacode. Use for "set up the harness", "is the harness
-  working in this session?", "why don't my agents get the workspace block?" or
-  "update the harness".
+  Codex, Conductor or Supacode. Use when setting it up or updating it, or when
+  checking whether it works, for example when agents don't get the workspace
+  block.
 ---
 
 # Install the Workspace Harness
