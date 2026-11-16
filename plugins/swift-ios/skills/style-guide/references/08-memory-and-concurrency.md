@@ -4,6 +4,17 @@
 
 # 12. Memory Management & `self`
 
+## Contents
+
+- 12.1 Omit `self` except where required
+- 12.2 `[weak self]` in every escaping closure
+- 12.3 Non-escaping closures don't need `[weak self]`
+- 12.4 Prefer `weak` over `unowned`
+- 12.5 Lazy value initializers don't create cycles
+- 13.1 `@MainActor` for UI-touching methods
+- 13.2 Prefer `@MainActor` on the type for ViewModels
+- 13.3 Hop to the main actor explicitly for UI updates
+
 ## 12.1 Omit `self` except where required
 
 Drop `self.` whenever the compiler accepts it. Required cases:

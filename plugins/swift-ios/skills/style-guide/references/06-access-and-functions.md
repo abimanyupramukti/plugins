@@ -4,6 +4,22 @@
 
 # 9. Access Control
 
+## Contents
+
+- 9.1 Use the most restrictive level that works
+- 9.2 Apply access modifiers per-member, not on extensions
+- 9.3 Access control as leading specifier
+- 9.4 Don't loosen visibility during refactors
+- 9.5 Information hiding via access control, not naming conventions
+- 10.1 Prefer methods to free functions
+- 10.2 Single-line declarations when they fit
+- 10.3 Default parameter values for common cases
+- 10.4 Avoid overloading on return type only
+- 10.5 Prefer `#fileID` for production APIs
+- 10.6 No semicolons
+- 10.7 Closure expressions
+- 10.8 Label tuple members and closure parameters in API signatures
+
 ## 9.1 Use the most restrictive level that works
 
 - `private` is the default for implementation details.

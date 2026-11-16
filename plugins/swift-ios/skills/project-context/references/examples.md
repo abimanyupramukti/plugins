@@ -4,6 +4,13 @@ Three annotated examples showing what the `## Swift Project Context` section loo
 
 ---
 
+## Contents
+
+- Example 1: 99.co iOS (full context)
+- Example 2: Vanilla UIKit app (minimal context)
+- Example 3: SwiftUI-first app
+- Partial Context Behavior
+
 ## Example 1: 99.co iOS (full context)
 
 A mature production app with a custom prefix, full design system, and strong network/localization conventions.

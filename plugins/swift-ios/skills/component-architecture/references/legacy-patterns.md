@@ -4,6 +4,14 @@ When existing patterns from older UIKit idioms are acceptable to keep, and when 
 
 ---
 
+## Contents
+
+- Storyboards and XIBs
+- `UIViewRepresentable` for Bridging
+- Objective-C Interop
+- Migration Risk Assessment
+- Conflict Detection Signals
+
 ## Storyboards and XIBs
 
 ### When to keep them

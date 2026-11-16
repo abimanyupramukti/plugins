@@ -2,6 +2,17 @@
 
 > The **golden path** principle (§11.1) shapes how Swift code reads at every level. Pair with §11.3 (`defer` for cleanup) — together they're the strongest tools for preventing resource leaks on early-return paths.
 
+## Contents
+
+- 11.1 Golden path — guard for failure conditions
+- 11.2 `guard` else — exit-focused, no business logic
+- 11.3 `defer` for cleanup that must run on early exit
+- 11.4 Switch — exhaust cases, avoid `default`
+- 11.5 Ternary — only for one simple condition
+- 11.6 Prefer `for-in` over C-style `while`
+- 11.7 `for-where` for filter-then-iterate
+- 11.8 Combine cases over `fallthrough`-only cases
+
 ## 11.1 Golden path — guard for failure conditions
 
 Keep the success path at the lowest indentation. Use `guard` to exit early on failure rather than nesting `if`.

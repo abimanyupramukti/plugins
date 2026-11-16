@@ -4,6 +4,16 @@ Write a markdown file, build it with `scripts/visualize.mts`, and the page appea
 as a plan. You never write HTML or CSS. Every piece below is markdown or a fenced block with
 `key: value` lines. A bad block stops the build and names its line.
 
+## Contents
+
+- File layout
+- Frontmatter
+- Inline text
+- Images, GIFs and videos
+- Blocks
+- Kinds
+- Where the page goes
+
 ## File layout
 
 ````markdown

@@ -4,6 +4,24 @@
 
 # 7. Properties
 
+## Contents
+
+- 7.1 Read-only computed properties — omit `get`
+- 7.2 Computed property over zero-argument no-side-effect method
+- 7.3 Computed property over `didSet` for trivial derivations
+- 7.4 Non-O(1) work is a method, not a computed property
+- 7.5 Local variables declared close to first use
+- 8.1 Default to `struct`
+- 8.2 Always mark concrete classes `final`
+- 8.3 Prefer struct memberwise init when public access isn't needed
+- 8.4 Initializer parameter naming
+- 8.5 Initializer call syntax
+- 8.6 Nesting and namespacing
+- 8.7 Pattern matching
+- 8.8 Tuple patterns — unlabeled left-hand side
+- 8.9 No custom operator overloads with non-natural meaning
+- 8.10 Trapping vs. masking arithmetic
+
 ## 7.1 Read-only computed properties — omit `get`
 
 ```swift

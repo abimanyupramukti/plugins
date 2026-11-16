@@ -2,6 +2,26 @@
 
 > Apple's API Design Guidelines provide the naming *philosophy*; this section combines them with concrete formatting and prefix rules. The Foundations section in [`../SKILL.md`](../SKILL.md) — clarity at point of use, clarity over brevity — sits above every rule here.
 
+## Contents
+
+- 2.1 Case conventions
+- 2.2 Language
+- 2.3 Promote clear usage
+- 2.4 Strive for fluent usage
+- 2.5 Booleans — use auxiliary verbs
+- 2.6 Mutating vs. nonmutating pairs
+- 2.7 Factory methods begin with `make`
+- 2.8 Protocol naming
+- 2.9 Generics — descriptive names; single letters only when meaningless
+- 2.10 Delegate methods
+- 2.11 Argument labels
+- 2.12 Project-specific type prefix
+- 2.13 Avoid abbreviations
+- 2.14 No "Optional" in optional names
+- 2.15 Static/class properties returning the declaring type
+- 2.16 Nested types — domain nouns over generic suffixes
+- 2.17 Closure parameters — avoid shadowing; mark unused with `_`
+
 ## 2.1 Case conventions
 
 - `UpperCamelCase` for types and protocols.

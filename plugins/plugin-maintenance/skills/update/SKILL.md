@@ -1,5 +1,5 @@
 ---
-name: plugin-update
+name: update
 description: >-
   Use at the end of (or during) a working session in any project when what was
   learned should flow back into the user's own plugins — "update my plugins
@@ -7,7 +7,7 @@ description: >-
   you that", "capture this session into the plugin", "make the plugin do this
   next time" — or when the user corrected a behaviour that one of their
   installed plugin skills caused or should have prevented. Also applies the
-  changes chosen in a plugin-audit. Proposes general skill changes, then opens
+  changes chosen in a plugin audit. Proposes general skill changes, then opens
   a PR in the plugins repo after approval.
 ---
 
@@ -38,7 +38,10 @@ For each lesson, decide where it belongs:
 
 - **an existing skill** of the user's plugins (list them:
   `ls <repo>/plugins/*/skills/`; read the candidate `SKILL.md`);
-- **a new skill** in an existing plugin, only when no skill covers it;
+- **a new skill** in an existing plugin, only when no skill covers it and the
+  lesson passes `../../references/rules.md` §Skill, reference or hook;
+  otherwise a reference of the skill that uses it, or a hook when a script
+  can decide it. Name a new skill by `../../references/rules.md` §Skill names;
 - **not a plugin change**: a fact about this one project stays in its
   `CLAUDE.md`, memory, `.context/DECISIONS.md`, notebook or knowledge base.
   Say so and skip it.
@@ -68,11 +71,15 @@ In the marketplace repo:
 3. Edit the skills. Keep each `SKILL.md` lean: detail goes in `references/`.
    Explain the why rather than adding all-caps MUSTs.
 4. Bump each touched plugin's version (patch for wording fixes, minor for new
-   behaviour or a new skill) in `plugin.json`, `.claude-plugin/plugin.json`
-   and `.codex-plugin/plugin.json`. The Codex version keeps its
-   `+codex.<timestamp>` suffix, with a fresh timestamp. Update the README row
-   when a skill's coverage changes.
-5. Run `python3 -I <repo>/plugins/plugin-maintenance/skills/plugin-audit/scripts/static_check.py <repo>`
+   behaviour, a new skill or a renamed one) with
+   `python3 -I <repo>/plugins/plugin-maintenance/scripts/sync_manifests.py --bump <plugin>=<patch|minor> <repo>`.
+   The neutral `plugin.json` is the only file to edit by hand; the script copies
+   its shared fields to `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`
+   and the catalogs, and gives the Codex version a fresh `+codex.<timestamp>`.
+   After any other edit to a neutral `plugin.json`, run it without `--bump`.
+   Update the README row when a skill's coverage changes.
+5. Run `python3 -I <repo>/plugins/plugin-maintenance/skills/audit/scripts/static_check.py <repo>`
+   and `python3 -I <repo>/plugins/plugin-maintenance/scripts/sync_manifests.py --check <repo>`,
    and fix any error.
 6. Commit following the repo's convention (check with
    `git-workflow:commit-rules`), with the version bump as its own commit in the same convention.

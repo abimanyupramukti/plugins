@@ -4,6 +4,12 @@ Read this when generating component code. For pure architecture questions (patte
 
 ---
 
+## Contents
+
+- UIKit shell
+- SwiftUI shell
+- Constants organization (UIKit)
+
 ## UIKit shell
 
 ```swift

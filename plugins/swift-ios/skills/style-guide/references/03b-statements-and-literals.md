@@ -3,6 +3,21 @@
 > Continuation of `03a-whitespace-and-declarations.md` covering control-flow statements (switch, guard, enum cases), collection/closure formatting, and literals. Read in tandem with 03a when reviewing formatting holistically.
 
 
+## Contents
+
+- 4.11 Multi-line collection literals
+- 4.12 Switch statements
+- 4.13 Enum cases
+- 4.14 Multi-line `guard` / `if let`
+- 4.15 Empty method bodies — single line
+- 4.16 Closure expressions — let the compiler infer
+- 4.17 Trailing closures
+- 4.18 Multi-line string literals
+- 4.18.1 String literal content
+- 4.19 Numeric literals
+- 4.20 Attributes
+- 4.21 No emoji in source
+
 ## 4.11 Multi-line collection literals
 
 When an array or dictionary literal exceeds the line length, break with each element on its own line. **Trailing comma required** on the last element — this produces cleaner diffs when elements are added or reordered.

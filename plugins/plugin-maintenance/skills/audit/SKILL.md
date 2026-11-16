@@ -1,5 +1,5 @@
 ---
-name: plugin-audit
+name: audit
 description: >-
   Use when checking whether the plugins and skills in the user's plugin
   marketplace repo are still valid, correct and needed — "audit my plugins",
@@ -28,9 +28,14 @@ another. Work on an up-to-date `main` (`git pull --ff-only`).
    It checks the three marketplace catalogs list every plugin, manifests parse,
    names match folders, versions agree across `plugin.json`,
    `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, every skill
-   has frontmatter whose `name` matches its folder, `references/…` paths exist,
-   `plugin:skill` references resolve, and the README has a row per plugin. It
-   lists model IDs to check.
+   has frontmatter whose `name` matches its folder and an eval case in
+   `evals/<skill>/`, `references/…` paths exist, every `references/…md §section`
+   pointer matches a heading in that file, a reference over 100 lines opens with
+   a contents list, `plugin:skill` references resolve, and the README has a row
+   per plugin. It warns on references over 250 lines and lists model IDs to
+   check. Also run `python3 -I <repo>/plugins/plugin-maintenance/scripts/sync_manifests.py --check <repo>`:
+   it fails when an adapter manifest or catalog has drifted from a plugin's
+   neutral `plugin.json`.
 2. Check the formats against **current** docs, not memory: the Claude Code
    plugin and skill reference (in Claude Code, ask the `claude-code-guide`
    agent) and the Codex plugin docs. Note any field that was renamed, added or
@@ -46,6 +51,10 @@ another. Work on an up-to-date `main` (`git pull --ff-only`).
      Also look in the standalone skill folders (`~/.claude/skills/`,
      `~/.agents/skills/`): a skill installed there and as a plugin loads
      twice, and a link left behind by a removed skill is broken;
+   - **off-rule**: a new or changed skill that breaks
+     `../../references/rules.md` §Skill, reference or hook (a skill that is
+     only ever a step of another, or a check a script could run), §Skill names
+     or §References;
    - **heavy**: a `SKILL.md` over ~500 lines, a high token cost in
      `claude plugin details <plugin>@<marketplace>` (always-on cost is paid in
      every session, on-invoke cost each time the skill fires), or rules the
@@ -115,5 +124,5 @@ End with one table:
 
 Verdicts: **keep**, **update**, **slim**, **retire**. Nothing is edited during
 the audit. Once the user picks which changes to make, apply them with
-`plugin-maintenance:plugin-update` (step 4 onwards), which branches, bumps
+`plugin-maintenance:update` (step 4 onwards), which branches, bumps
 versions and opens the PR.
