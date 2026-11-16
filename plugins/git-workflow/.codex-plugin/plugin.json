@@ -1,7 +1,7 @@
 {
   "name": "git-workflow",
   "version": "0.8.1+codex.20261116073849",
-  "description": "Agent-neutral git workflow skills for atomic commits in the repo's own commit convention, safely syncing a branch with its target, opening self-contained pull requests, and merging them when nothing blocks, plus Claude Code hooks that lint new commits and check new PRs.",
+  "description": "Git workflow that follows each repo's own conventions: atomic commits, catching a branch up with its base without rewriting shared history, opening self-contained pull requests, and merging them when nothing blocks. Claude Code hooks lint new commits with commitlint and check new PRs for assignee, labels and title.",
   "author": {
     "name": "Abimanyu Pramukti"
   },

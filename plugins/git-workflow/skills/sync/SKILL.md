@@ -1,10 +1,10 @@
 ---
 name: sync
 description: >-
-  Use when a branch has fallen behind the branch it will merge into — behind by
-  N commits, "out-of-date with the base branch", a stale PR, or before opening
-  one — including choosing between rebase and merge to catch up, and whether
-  catching up is safe on a branch other people already have.
+  Catches a branch up with the branch it will merge into, choosing rebase or
+  merge from who else has the branch. Use when a branch or PR is behind its
+  base or "out-of-date with the base branch", or before opening a PR on a
+  stale branch.
 ---
 
 # Syncing With the Target Branch

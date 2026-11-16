@@ -1,14 +1,11 @@
 ---
 name: commit
 description: >-
-  Use when writing, amending, splitting or squashing git commits — "what
-  should the commit message be?", "how many commits should this be?", "just
-  give me one commit message" — deciding how many commits a working tree that
-  mixes unrelated changes should become and staging each one, choosing a
-  commit type or scope, finding which types a repo's commitlint config allows
-  when git log shows another convention, deciding whether the repo uses
-  Conventional Commits at all, or fixing a message rejected by commitlint, a
-  commit-msg hook or CI lint.
+  Splits work into one logical change per commit and writes each message in
+  the repo's own convention (its commitlint config over its git history). Use
+  when writing, amending, splitting or squashing commits, choosing a type or
+  scope, deciding how many commits a mixed working tree should become, or
+  fixing a message rejected by commitlint, a commit-msg hook or CI.
 ---
 
 # Commit
