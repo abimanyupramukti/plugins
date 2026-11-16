@@ -82,7 +82,7 @@ Code should be self-documenting via clear naming. Use comments to capture:
 - A workaround for a specific bug or external constraint.
 - A historical decision that future readers might naively try to reverse.
 
-Default to no comments. Don't restate what the code already says.
+These are the only comments new code gets (rule 14 and F.3 in `../SKILL.md`): first try a name, constant or type that carries the reason, and write the comment only when none can. Don't restate what the code already says.
 
 ```swift
 // ✅ — explains a hidden constraint
