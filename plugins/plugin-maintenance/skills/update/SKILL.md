@@ -68,11 +68,15 @@ In the marketplace repo:
 3. Edit the skills. Keep each `SKILL.md` lean: detail goes in `references/`.
    Explain the why rather than adding all-caps MUSTs.
 4. Bump each touched plugin's version (patch for wording fixes, minor for new
-   behaviour or a new skill) in `plugin.json`, `.claude-plugin/plugin.json`
-   and `.codex-plugin/plugin.json`. The Codex version keeps its
-   `+codex.<timestamp>` suffix, with a fresh timestamp. Update the README row
-   when a skill's coverage changes.
+   behaviour, a new skill or a renamed one) with
+   `python3 -I <repo>/plugins/plugin-maintenance/scripts/sync_manifests.py --bump <plugin>=<patch|minor> <repo>`.
+   The neutral `plugin.json` is the only file to edit by hand; the script copies
+   its shared fields to `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`
+   and the catalogs, and gives the Codex version a fresh `+codex.<timestamp>`.
+   After any other edit to a neutral `plugin.json`, run it without `--bump`.
+   Update the README row when a skill's coverage changes.
 5. Run `python3 -I <repo>/plugins/plugin-maintenance/skills/audit/scripts/static_check.py <repo>`
+   and `python3 -I <repo>/plugins/plugin-maintenance/scripts/sync_manifests.py --check <repo>`,
    and fix any error.
 6. Commit following the repo's convention (check with
    `git-workflow:commit-rules`), with the version bump as its own commit in the same convention.
