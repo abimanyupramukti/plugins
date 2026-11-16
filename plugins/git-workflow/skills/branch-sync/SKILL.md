@@ -39,7 +39,7 @@ with review comments, or anyone who has told you they pulled it.
 |---|---|---|
 | Never pushed | `git rebase origin/<target>` | Nobody can be holding it |
 | Pushed, you are the only author, no PR reviews | `git rebase origin/<target>` then `git push --force-with-lease` | Only your own remote state is at risk |
-| **Another author's commits, or a PR under review** | `git merge origin/<branch>` if it has commits you lack, then `git merge origin/<target>`, then a plain `git push` | A rewrite strands checkouts you cannot see; taking their pushed work first means the push needs no force |
+| **Another author's commits, or a PR under review** | `git merge origin/<branch>` if it has commits you lack, then `git merge origin/<target>`, then a plain `git push` | A rewrite strands checkouts you cannot see; taking their pushed work first means the push needs no force. A squash-merge at the PR collapses the merge commits anyway |
 | Base was squash-merged or itself rebased | `git rebase --onto origin/<target> <old-base> HEAD` | A plain rebase replays commits that already landed |
 
 ## `--force-with-lease` does not make this safe
@@ -57,24 +57,6 @@ Measured: `git fetch`, rebase, `push --force-with-lease` — the lease matched t
 freshly fetched ref, the push succeeded, and the teammate's pushed commit was
 gone from the remote. The author check above, reading `origin/<branch>`, is what
 catches this.
-
-## Rationalizations
-
-| Excuse | Reality |
-|---|---|
-| "I used `--force-with-lease`, so it's safe" | Lease guards the remote, not their laptop. See above — it succeeds and still strands them. |
-| "Rebase is how you sync a branch" | Rebase is how you sync a branch **you alone hold**. The author check takes two seconds. |
-| "We're demoing in 20 minutes" | Deadline pressure is why the branch is shared. A merge commit costs nothing now; recovering their work costs their afternoon. |
-| "Their commits are still in my rebased history" | Rewritten, with new SHAs. Their local branch now points at commits that are unreachable on the remote. |
-| "I'll tell them to just re-pull" | What they re-pull no longer contains their unpushed work. |
-| "The merge commit is ugly" | Squash-merge at the PR collapses it anyway. Ugly history beats lost work. |
-
-## Red flags — stop and run the author check
-
-- About to `push --force` (or `--force-with-lease`) on a branch you did not create alone
-- Rebasing a branch that already exists on the remote
-- Thinking "it's my branch" without having run the author check after a fresh `git fetch`
-- A PR on this branch already has review comments
 
 ## If you have already rewritten it
 
