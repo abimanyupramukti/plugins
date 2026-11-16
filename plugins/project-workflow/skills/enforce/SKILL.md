@@ -1,13 +1,12 @@
 ---
 name: enforce
 description: >-
-  Use when the user corrects the same kind of mistake twice, or says "make this
-  mandatory", "I don't want to nitpick this again", "ban X in this project",
-  "why did you copy that pattern again", "enforce this" — copied components,
-  one-off styles, raw colours, code comments, a state drawn several ways,
-  forbidden wording — or when a recorded decision is a rule code must keep.
-  Turns the correction into one project rule plus an automatic check (a
-  static test or lint rule), with a single source of truth.
+  Turns a repeated correction into one project rule in CLAUDE.md or AGENTS.md
+  plus an automatic check (a static test or lint rule). Use when the user
+  corrects the same kind of mistake twice (copied components, one-off styles,
+  raw colours, code comments, forbidden wording) or says "make this
+  mandatory", "enforce this" or "ban X", or when a recorded decision is a rule
+  the code must keep.
 ---
 
 # Enforce a rule

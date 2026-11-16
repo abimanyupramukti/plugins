@@ -1,19 +1,13 @@
 ---
 name: explore
 description: >-
-  Use when a project is about finding out what something can do rather than
-  building a settled plan — reverse engineering, a device or firmware, an
-  unfamiliar system, "find out whether", "can it", "we don't know yet",
-  "let's investigate" — or when the user says the docs read like a finished
-  plan. Also use when the user asks to record, look up, verify or health-check
-  what a project knows — "write this down", "add it to the knowledge base",
-  "what do we know about X", "is that confirmed?" — or when a project that
-  already has a knowledge base or notebook learns something about its system:
-  a test result, something read in code, firmware or docs, a research agent's
-  report, "turns out", "the log shows". Not for ordinary command output in a
-  debugging session without one. Runs the exploration as a notebook, keeps a
-  knowledge base where every claim has a level and evidence, and records a
-  decision only when the user makes one.
+  Runs a find-out-what's-possible project as a lab notebook and keeps a
+  knowledge base where every claim has a level and evidence. Use for reverse
+  engineering, firmware, unfamiliar systems, "can it…?", "we don't know yet";
+  when asked to record, look up or verify what a project knows ("add it to the
+  knowledge base", "is that confirmed?"); or when a project with a knowledge
+  base learns something. Not for routine command output in an ordinary
+  debugging session.
 ---
 
 # Explore
