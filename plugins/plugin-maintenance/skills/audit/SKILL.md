@@ -5,8 +5,8 @@ description: >-
   still correct and needed: a cheap static pass on every skill, an optional
   with/without-skill comparison on the skills the user picks, and a keep,
   update, slim or retire verdict for each. Use for "audit my plugins", "which
-  skills can I retire?", after a new model or Claude Code or Codex release, or
-  before a marketplace release.
+  skills can I retire?", after a new model or coding-agent release, or before
+  a marketplace release.
 ---
 
 # Plugin audit
