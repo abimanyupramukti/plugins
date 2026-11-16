@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: commit-config
+description: The agent has to find the commitlint config in the repo; the log uses a type the config rejects.
+context:
+  scaffold_script: fixture.sh
