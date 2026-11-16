@@ -1,5 +1,5 @@
 ---
-name: automerge
+name: merge
 description: >-
   Use only when the user explicitly asks for the work to be merged, not just
   proposed — "automerge", "merge it", "merge the PR", "ship and merge", "commit,
@@ -9,7 +9,7 @@ description: >-
   PR or commit.
 ---
 
-# Automerge: From Changes to a Merged PR
+# Merge: From Changes to a Merged PR
 
 Merging is the one step in this flow that cannot be quietly undone: the
 commits land on the shared base, deploy pipelines and release tooling pick
@@ -17,8 +17,8 @@ them up, and a revert is a new public commit. So this skill merges **only what
 GitHub would let any contributor merge**, and stops with a report everywhere
 else.
 
-Everything up to an open PR is `git-workflow:pull-request` (or
-`../pull-request/SKILL.md`): branch, atomic commits, push, title, assignee,
+Everything up to an open PR is `git-workflow:open-pr` (or
+`../open-pr/SKILL.md`): branch, atomic commits, push, title, assignee,
 labels, template. Follow it in full; this skill adds only the merge and the
 cleanup after it.
 
@@ -28,7 +28,7 @@ A merge request reads as one: "automerge", "merge it", "merge the PR", or this
 skill invoked by name. When it was loaded from anything weaker ("ship this",
 "finish up"), ask once — "Open a PR for `<branch>` and merge it into `<base>`
 when nothing blocks it?" — before step 1. A no means hand the request to
-`git-workflow:pull-request` and stop there.
+`git-workflow:open-pr` and stop there.
 
 ## 1. Get to an open PR
 
@@ -40,12 +40,12 @@ gh pr view --json number,state,baseRefName -q '"\(.number) \(.state) \(.baseRefN
 
 | Where you are | Then |
 |---|---|
-| On the base branch (`main`, `develop`) | `git-workflow:pull-request` creates a branch named for the changes, commits, pushes and opens the PR |
-| On another branch, no PR | Keep the branch; `git-workflow:pull-request` commits, pushes and opens the PR |
-| On a branch with an `OPEN` PR | Commit anything new with `git-workflow:conventional-commits`, skipping its closing "push to update the PR?" question; push, and use that PR |
+| On the base branch (`main`, `develop`) | `git-workflow:open-pr` creates a branch named for the changes, commits, pushes and opens the PR |
+| On another branch, no PR | Keep the branch; `git-workflow:open-pr` commits, pushes and opens the PR |
+| On a branch with an `OPEN` PR | Commit anything new with `git-workflow:commit`, skipping its closing "push to update the PR?" question; push, and use that PR |
 | On a branch whose PR is `MERGED` or `CLOSED` | Stop and ask: new work does not belong on a finished branch |
 
-Go on only once `pull-request`'s "Done when" checks pass. `<n>` is the PR
+Go on only once `open-pr`'s "Done when" checks pass. `<n>` is the PR
 number and `<base>` its `baseRefName` from here on.
 
 ## 2. Pick the merge method the repo uses
@@ -63,7 +63,7 @@ it:
 | `Merge pull request #n from …` | `--merge` |
 | `<PR title> (#n)` | `--squash` |
 | The branch's own commit subjects, no merge commits | `--rebase` |
-| Mixed, or no merged PRs yet | `--squash` if allowed (`pull-request` §3 titles the PR for exactly this), else `--merge`, else `--rebase` |
+| Mixed, or no merged PRs yet | `--squash` if allowed (`open-pr` §3 titles the PR for exactly this), else `--merge`, else `--rebase` |
 
 A `null` setting means this token cannot read it; pick from the history
 alone, and let `gh pr merge` refuse a method the repo forbids.
@@ -83,11 +83,11 @@ before deciding.
 | What it shows | Then |
 |---|---|
 | `CLEAN` or `HAS_HOOKS` | Merge (step 4) |
-| `BEHIND` | Catch up with `git-workflow:branch-sync`, push, read again |
+| `BEHIND` | Catch up with `git-workflow:sync`, push, read again |
 | `BLOCKED` or `UNSTABLE`, and checks still `PENDING` / `QUEUED` / `IN_PROGRESS`, no review needed | Arm auto-merge (step 4) |
 | `BLOCKED` with `review` `REVIEW_REQUIRED` or `CHANGES_REQUESTED` | Stop: a person has to review |
 | A check `FAILURE`, `ERROR`, `TIMED_OUT`, `CANCELLED` or `ACTION_REQUIRED` | Stop: name the failing checks |
-| `DIRTY` (`mergeable` is `CONFLICTING`) | Stop: conflicts with `<base>`; offer `git-workflow:branch-sync` |
+| `DIRTY` (`mergeable` is `CONFLICTING`) | Stop: conflicts with `<base>`; offer `git-workflow:sync` |
 | `DRAFT` or `draft` is `true` | Stop: the author marked it not ready |
 | `BLOCKED` for any other reason | Stop: a ruleset or protection rule this skill cannot see |
 
