@@ -92,7 +92,6 @@ One subscription, one `configure(with:)` call. The view always reacts to the ful
 
 **Breaks down when:**
 - The state struct becomes a dumping ground with 15+ properties — signals the model is too coarse
-- Deployment target is a concern — `Combine` is iOS 13+, though this is rarely a problem now
 
 **Anti-pattern to avoid: fine-grained `@Published` in UIKit**
 

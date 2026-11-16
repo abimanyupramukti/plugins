@@ -137,7 +137,7 @@ Use these as loading bundles when reviewing Swift, or when a case you are writin
 | New or changed stored/computed properties, classes, structs, enums | Add `05-properties-classes-enums.md` |
 | Documentation, error modeling, optional-vs-sentinel choices | Add `09-documentation-and-practices.md` |
 | UIKit-specific APIs, IBOutlets/IBActions, lint or format tooling | Add `10-uikit-and-tooling.md` |
-| PR review | Read all files relevant to changed rule families; for broad Swift reviews, read all reference files |
+| PR review | Use `swift-ios:style-review`; it opens a reference when a case is ambiguous |
 
 ---
 
@@ -176,7 +176,7 @@ Each reference file is a complete chapter. Cross-references within the guide use
 | Setting up a switch statement | `references/03b-statements-and-literals.md` §4.12 |
 | Reviewing an existing doc comment (new code adds none) | `references/09-documentation-and-practices.md` §14 |
 | Configuring SwiftLint or swift-format | `references/10-uikit-and-tooling.md` §17 |
-| Reviewing a PR | All files; key red-flag rules: §6.1 (force ops), §9.4 (visibility refactors), §12.2 (`[weak self]`) |
+| Reviewing a PR | `swift-ios:style-review` |
 
 ---
 

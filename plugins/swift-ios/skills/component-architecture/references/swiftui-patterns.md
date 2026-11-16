@@ -69,7 +69,7 @@ Full pattern details — comparison table (per-property vs whole-object observat
 | View receives an injected VM (parent owns) | plain `let viewModel: VM` — or `@Bindable var viewModel: VM` if you need read-write bindings to its properties | `@ObservedObject var viewModel: VM` |
 | Pass binding to a property to a child | `$viewModel.title` (via `@Bindable` wrapper) | `$viewModel.title` (native) |
 
-**Pick by deployment target**: Read `Deployment target` from `swift-ios:project-context`. iOS 17+ → `@Observable`. iOS 13–16 → `ObservableObject` + `@Published`. Never default to `@Observable` without evidence the target supports it — see `data-binding.md` § Defaults for new code.
+**Pick by deployment target**: Read `Deployment target` from `swift-ios:project-context`. iOS 17+ → `@Observable`. iOS 13–16 → `ObservableObject` + `@Published`. No detected target → follow `data-binding.md` § Defaults (iOS 17 baseline, so `@Observable` unless something points to an older minimum).
 
 ---
 
