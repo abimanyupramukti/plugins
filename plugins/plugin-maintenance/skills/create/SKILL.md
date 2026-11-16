@@ -67,16 +67,24 @@ Done when the static check passes:
 
 The description decides when the skill loads, so test it before shipping.
 
-When the skill-creator skill is installed, run its description optimization:
-it writes about 20 realistic requests, half that should load the skill and half
-near-misses that shouldn't, has the user review them, then rewrites the
-description against them. It runs many model calls, so tell the user the scale
-and get a yes first. Take its best description only after checking it against
-§Descriptions again: an optimizer tends to add trigger phrases that repeat one
-intent.
-
-Without skill-creator, run the eval case once with and without the plugin, as
-`plugin-maintenance:audit` §3 shows, and read both answers.
+1. **Probe.** Write about 6 realistic requests to a JSON file
+   (`[{"query": "...", "should_trigger": true}]`): half that should load the
+   skill, half near-misses that belong to a neighbouring skill. Show them to
+   the user, then run:
+   `python3 -I <this skill>/scripts/trigger_probe.py <SKILL.md> <requests.json>`.
+   It runs each request through `claude -p` one at a time, with writes
+   blocked, and counts a load anywhere in the model's first 3 tool calls. A
+   model that looks at the repo before loading the skill still passes. An
+   `UNSCORED` line is a usage limit or timeout, not a miss: rerun it later.
+2. **Optimize only when the probe fails.** Rewrite the description by hand
+   against §Descriptions and probe again. When two hand rewrites still fail and
+   skill-creator is installed, offer its description optimization, telling the
+   user it runs up to about 300 model calls. Its scripts need Python 3.10 or
+   newer, and it counts only the model's first action, with 10 requests in
+   parallel. So under a usage limit it reports misses that a probe would pass:
+   confirm its winner with the probe. Check that description against
+   §Descriptions too, because an optimizer tends to add trigger phrases that
+   repeat one intent.
 
 Done when the user has seen the trigger results and the final description.
 
