@@ -1,3 +1,16 @@
+const STORAGE_PROBE_KEY = "quiz-storage-probe";
+
+function storageAvailable(storage) {
+  try {
+    storage.setItem(STORAGE_PROBE_KEY, STORAGE_PROBE_KEY);
+    const readBack = storage.getItem(STORAGE_PROBE_KEY) === STORAGE_PROBE_KEY;
+    storage.removeItem(STORAGE_PROBE_KEY);
+    return readBack;
+  } catch {
+    return false;
+  }
+}
+
 function quizStorageKey(documentId) {
   return `quiz-scores:${documentId}`;
 }
@@ -151,6 +164,41 @@ function scoreLine(progress, earlierScores) {
     : `${progress.answered} of ${progress.total} answered.${earlier}`;
 }
 
+const BLOCK_TAG = /<\/?(p|div|pre|br|li|ul|ol|h\d)\b[^>]*>/g;
+
+function plainText(html) {
+  return html
+    .replace(BLOCK_TAG, " ")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function answerMark(question, picked) {
+  if (picked === null) {
+    return "– not answered";
+  }
+  return picked === question.answer ? "✓ right" : "✗ wrong";
+}
+
+function formatQuizResult(page, questions, answers, date) {
+  const progress = quizProgress(questions, answers);
+  const lines = questions.map((question, index) => `${index + 1}. ${answerMark(question, answers[index])}: ${plainText(question.prompt)}`);
+  return [`${page.title} (${page.id})`, `Score: ${progress.correct}/${progress.total} · ${date}`, ...lines].join("\n");
+}
+
+function renderStorageWarning() {
+  return `<div class="cells quiz-storage" data-storage-warning hidden><section class="cell"><div class="body"><div class="callout warn"><span class="tag">Warning</span>` +
+    `<div class="callout-body"><p>This browser blocks saving here, so your answers and scores are lost when you reload or leave the page. ` +
+    `To keep them, copy the page path below and paste it into the address bar of your usual browser.</p>` +
+    `<textarea class="quiz-page-path" readonly rows="2" aria-label="Page path" data-page-path></textarea></div></div></div></section></div>`;
+}
+
 function renderQuestion(question, index, picked) {
   const buttons = question.options
     .map((option) => `<button data-option="${option.key}" class="${optionState(question, picked, option.key)}"${picked === null ? "" : " disabled"}>${option.html}</button>`)
@@ -160,20 +208,63 @@ function renderQuestion(question, index, picked) {
 }
 
 function renderQuiz(block) {
+  const warning = block.offset === 0 ? renderStorageWarning() : "";
   const title = block.title ? `<div class="cells"><section class="cell"><header><h3>${escapeText(block.title)}</h3></header></section></div>` : "";
   const questions = block.questions
     .map((question, index) => `<section class="cell question" data-index="${block.offset + index}">${renderQuestion(question, block.offset + index, null)}</section>`)
     .join("");
   const footer = block.last
-    ? `<div class="cells quiz-end"><div class="cell"><footer><p class="quiz-score"></p><button type="button" class="btn" data-retake hidden>Retake</button></footer></div></div>`
+    ? `<div class="cells quiz-end"><div class="cell"><footer><p class="quiz-score"></p><span class="quiz-actions"><button type="button" class="btn" data-copy-result hidden>Copy result</button><button type="button" class="btn" data-retake hidden>Retake</button></span></footer><textarea class="quiz-result" readonly hidden aria-label="Quiz result"></textarea></div></div>`
     : "";
-  return `${title}<div class="cells quiz-grid" data-quiz>${questions}</div>${footer}`;
+  return `${warning}${title}<div class="cells quiz-grid" data-quiz>${questions}</div>${footer}`;
 }
 
-function hydrateQuiz(root, blocks, documentId, storage, today) {
+function copyThroughSelection(text) {
+  const buffer = document.body.appendChild(document.createElement("textarea"));
+  buffer.className = "quiz-copy-buffer";
+  buffer.value = text;
+  buffer.select();
+  try {
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    buffer.remove();
+  }
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return copyThroughSelection(text);
+  }
+}
+
+function flashLabel(button, text) {
+  const label = button.textContent;
+  button.textContent = text;
+  setTimeout(() => {
+    button.textContent = label;
+  }, COPIED_MS);
+}
+
+function hydrateStorageWarning(root, storage, pageUrl) {
+  const warning = root.querySelector("[data-storage-warning]");
+  const path = warning.querySelector("[data-page-path]");
+  path.value = pageUrl;
+  path.addEventListener("focus", () => path.select());
+  warning.hidden = storageAvailable(storage);
+}
+
+function hydrateQuiz(root, blocks, page, storage, today) {
+  const documentId = page.id;
   const containers = root.querySelectorAll("[data-quiz]");
   const scoreElement = root.querySelector(".quiz-score");
   const retakeButton = root.querySelector("[data-retake]");
+  const copyButton = root.querySelector("[data-copy-result]");
+  const resultField = root.querySelector(".quiz-result");
   const questions = flattenQuestions(blocks);
   let attempt = { answers: readAnswers(storage, documentId, questions), scores: readScores(storage, documentId) };
 
@@ -186,6 +277,8 @@ function hydrateQuiz(root, blocks, documentId, storage, today) {
     });
     scoreElement.textContent = scoreLine(progress, scoresBeforeAttempt(attempt.scores, progress));
     retakeButton.hidden = progress.answered === 0;
+    copyButton.hidden = !progress.done;
+    resultField.hidden ||= !progress.done;
   };
 
   containers.forEach((container) => {
@@ -203,5 +296,16 @@ function hydrateQuiz(root, blocks, documentId, storage, today) {
     attempt = retakeQuiz(storage, documentId, questions, attempt);
     paint();
   });
+  copyButton.addEventListener("click", async () => {
+    const result = formatQuizResult(page, questions, attempt.answers, today);
+    const copied = await copyText(result);
+    resultField.value = result;
+    resultField.hidden = copied;
+    if (!copied) {
+      resultField.select();
+    }
+    flashLabel(copyButton, copied ? "Copied" : "Selected, press ⌘C");
+  });
+  hydrateStorageWarning(root, storage, page.url);
   paint();
 }

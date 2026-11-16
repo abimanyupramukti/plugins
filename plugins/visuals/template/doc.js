@@ -335,7 +335,7 @@ function start() {
 
   const quizzes = data.bands.flatMap((band) => band.cells.flatMap((cell) => cell.blocks)).filter((block) => block.type === "quiz");
   if (quizzes.length > 0) {
-    hydrateQuiz(document, quizzes, data.id, storage, new Date().toISOString().slice(0, 10));
+    hydrateQuiz(document, quizzes, { id: data.id, title: data.title, url: data.pageUrl }, storage, new Date().toISOString().slice(0, 10));
   }
   const viewer = document.body.appendChild(document.createElement("div"));
   viewer.hidden = true;

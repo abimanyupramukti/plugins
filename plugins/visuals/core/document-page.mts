@@ -1,5 +1,6 @@
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 import { assembleDocumentTemplate } from "./assemble.mts";
 import { type AssetReport, createResolvers, documentPagePath, findContextRoot, inlinedSizeWarning, visualsDirOf } from "./assets.mts";
 import { ensureContextDir } from "./context-dir.mts";
@@ -46,6 +47,7 @@ export interface DocumentPage {
   bands: Band[];
   helper: { label: string; items: HelperItem[] }[];
   source: { file: string; path: string };
+  pageUrl: string;
   updatedAt: string;
 }
 
@@ -148,6 +150,7 @@ async function buildDocumentPage(parsed: ParsedDocument, context: BuildContext):
     bands,
     helper: [{ label: "Source file", items: [{ kind: "copy", value: context.sourcePath, shown: file }] }, ...helperFor(parsed, bands, course?.lessons ?? [], inline)],
     source: { file, path: context.sourcePath },
+    pageUrl: pathToFileURL(context.pagePath).href,
     updatedAt: (await stat(context.sourcePath)).mtime.toISOString(),
   };
 }
