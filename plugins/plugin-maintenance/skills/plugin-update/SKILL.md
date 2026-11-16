@@ -75,8 +75,7 @@ In the marketplace repo:
 5. Run `python3 -I <repo>/plugins/plugin-maintenance/skills/plugin-audit/scripts/static_check.py <repo>`
    and fix any error.
 6. Commit following the repo's convention (check with
-   `git-workflow:commit-rules`), with the version bump as its own commit
-   ("Bump <plugin> to <version>").
+   `git-workflow:commit-rules`), with the version bump as its own commit in the same convention.
 
 ## 5. Open the PR, never merge
 
