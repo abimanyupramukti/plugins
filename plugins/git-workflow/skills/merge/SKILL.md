@@ -1,12 +1,11 @@
 ---
 name: merge
 description: >-
-  Use only when the user explicitly asks for the work to be merged, not just
-  proposed — "automerge", "merge it", "merge the PR", "ship and merge", "commit,
-  open a PR and merge" — taking uncommitted work or an open PR all the way to
-  merged: branch, commit, push, PR, merge when nothing blocks it, and delete
-  the branch. Not for "open a PR", "commit this" or "push": those stop at the
-  PR or commit.
+  Takes uncommitted work or an open PR all the way to merged: branch, commit,
+  push, PR, merge with the repo's usual method once no review, check or
+  protection rule blocks it, then delete the branch. Use only when the user
+  explicitly asks for a merge ("merge it", "automerge", "ship and merge");
+  "open a PR", "commit" and "push" stop before it.
 ---
 
 # Merge: From Changes to a Merged PR

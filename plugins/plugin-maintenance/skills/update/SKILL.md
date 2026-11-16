@@ -1,14 +1,12 @@
 ---
 name: update
 description: >-
-  Use at the end of (or during) a working session in any project when what was
-  learned should flow back into the user's own plugins — "update my plugins
-  with what we learned", "add this to the skill", "the skill should have told
-  you that", "capture this session into the plugin", "make the plugin do this
-  next time" — or when the user corrected a behaviour that one of their
-  installed plugin skills caused or should have prevented. Also applies the
-  changes chosen in a plugin audit. Proposes general skill changes, then opens
-  a PR in the plugins repo after approval.
+  Turns lessons from a working session into general changes to the user's own
+  plugin skills, with no project facts, and opens a PR in the marketplace repo
+  after approval. Use when the user says "add this to the skill", "the skill
+  should have told you that" or "capture this session into the plugin", when
+  they correct a behaviour a plugin skill caused or should have prevented, or
+  to apply changes chosen in a plugin audit.
 ---
 
 # Plugin update

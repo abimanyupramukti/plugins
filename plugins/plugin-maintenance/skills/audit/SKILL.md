@@ -1,14 +1,12 @@
 ---
 name: audit
 description: >-
-  Use when checking whether the plugins and skills in the user's plugin
-  marketplace repo are still valid, correct and needed — "audit my plugins",
-  "are my skills still up to date?", "check the plugins after the model
-  update", "which skills can I retire?", "is this skill still needed?", a new
-  model or Claude Code / Codex release came out, or before a release of the
-  marketplace. Runs a cheap static pass on every skill, then asks before the
-  expensive with/without-skill comparison, and ends with keep / update / slim
-  / retire per skill.
+  Checks whether the plugins and skills in the user's marketplace repo are
+  still correct and needed: a cheap static pass on every skill, an optional
+  with/without-skill comparison on the skills the user picks, and a keep,
+  update, slim or retire verdict for each. Use for "audit my plugins", "which
+  skills can I retire?", after a new model or coding-agent release, or before
+  a marketplace release.
 ---
 
 # Plugin audit

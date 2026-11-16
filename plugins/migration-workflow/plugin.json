@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0",
   "name": "migration-workflow",
-  "version": "0.5.0",
-  "description": "Agent-neutral workflow for large codebase migrations (design tokens, UI components, networking services, code style, UIKit to SwiftUI): plan the destination and a plan file, prepare each item (audit, decide, owner sync, add the new API), migrate call sites in small tiered slices shipped as stacked PRs, and keep decisions in one living plan, with an automate mode that logs every automatic decision and a hook that lints migration PRs before they open.",
+  "version": "0.5.1",
+  "description": "Runs large codebase migrations (design tokens, UI components, networking, code style, UIKit to SwiftUI) from one living plan file: chart the plan, prepare each item, move call sites in small tiered slices shipped as stacked PRs, and delete the old API. Includes an automate mode that logs every automatic decision and a hook that lints migration PRs before they open.",
   "author": {
     "name": "Abimanyu Pramukti"
   },

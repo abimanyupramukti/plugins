@@ -1,16 +1,14 @@
 ---
 name: render
 description: >-
-  Use when the user asks to see, visualize or review a plan as a page — "/visualize", "show me
-  the plan", "visualize the automerge plan", "what's left on this plan?" — or after updating a
-  plan's progress, to check a plan's steps, or to sync a plan with its Linear or Jira board. Also
-  use it to turn a markdown document into the same page: a lesson, a reference sheet, a course map,
-  PR evidence with screenshots, a decision record, a research or handoff note — "visualize this
-  document", "make a lesson page", "show the PR evidence". A plan in .context/plans/ becomes one
-  HTML page with its outcome, what needs the user, steps with proof, open questions, what changes
-  for the user and activity; a document becomes one page with its sections, code, quizzes, images
-  and diagrams. Also use it whenever any other visual output (an Artifact, a preview page, a chart)
-  should share the same look.
+  Turns a plan or a markdown document into one page from a fixed template. A
+  plan page shows its outcome, what needs the user, steps with proof, open
+  questions and activity; a document page renders lessons with quizzes,
+  reference sheets, course maps, PR evidence, decision records and notes. Use
+  for "/visualize", "show me the plan", "what's left on this plan?", "make a
+  lesson page", "show the PR evidence", after updating a plan's progress, to
+  check its steps or sync it with Linear or Jira, or when any other visual
+  output should share the same look.
 ---
 
 # Render a plan or a document

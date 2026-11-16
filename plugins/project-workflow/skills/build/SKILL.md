@@ -1,14 +1,12 @@
 ---
 name: build
 description: >-
-  Use when planning, building or changing a feature, screen or whole project
-  with the user — "let's build X", "let's design X", "grill me on this", "write
-  down that we decided…", "change decision N", "brief an agent", "send this to
-  Sonnet", "delegate the build", "build this screen", "review what the agent
-  did" — or when an agent reports back, or a UI change is about to be shown.
-  One flow: decide (grilling + .context/DECISIONS.md), brief a coding agent of
-  any provider, build from the design system, review before merging. Start at
-  whichever phase the request is in.
+  One flow for building a feature, screen or project with the user: decide
+  (grilling, recorded in .context/DECISIONS.md), brief a coding agent of any
+  provider, build UI from the design system, and review before merging,
+  starting at whichever phase the request is in. Use for "let's build X",
+  "grill me on this", "change decision N", "brief an agent", "review what the
+  agent did", when an agent reports back, or before a UI change is shown.
 ---
 
 # Build a feature

@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0",
   "name": "visuals",
-  "version": "0.1.2",
-  "description": "Agent-neutral visual design system: one look for every visual output. Turns plans (with proven progress, plan checks and board sync) and markdown documents (lessons, reference sheets, course maps, PR evidence, decision records, notes) into pages from one fixed template, and ships its design tokens as CSS so any other HTML page matches.",
+  "version": "0.1.3",
+  "description": "One look for every visual output: turns plans (with proven progress, step checks and Linear or Jira sync) and markdown documents into pages from one fixed template, and ships its design tokens as CSS so any other HTML page matches.",
   "author": {
     "name": "Abimanyu Pramukti"
   },

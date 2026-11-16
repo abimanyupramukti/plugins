@@ -1,9 +1,10 @@
 ---
 name: configure-ci
 description: >-
-  Use when the user wants to change, create or copy Xcode Cloud workflows: "change
-  the start condition", "update the Xcode version", "add a test action", "sync
-  workflows across apps", "set an environment variable", "ci_post_clone".
+  Changes, creates or copies Xcode Cloud workflows without losing settings the
+  API cannot see. Use when the user wants a workflow's start condition, Xcode
+  or macOS version, actions or environment variables changed, a ci_post_clone
+  script, or workflows synced across apps.
 ---
 
 # Configure Xcode Cloud workflows

@@ -1,14 +1,11 @@
 ---
 name: automate
 description: >-
-  Use when the user wants a charted migration to keep running without
-  stopping for them — "automate the palette item", "autopilot on", "run the
-  palette item on autopilot", "keep going until the item is done", "don't
-  wait for my OK, just log what you decide", "autopilot off", "stop
-  automating" — or when a Stop hook message says migration automate is on.
-  Replaces every migration-workflow stop (inventory OK, commit, decisions,
-  owner sync, tracker drafts) with a logged automatic choice, within the
-  existing rules, until the chosen scope is done.
+  Runs a charted migration without stopping for the user: each stop (inventory
+  OK, commit, decisions, owner sync, tracker drafts) becomes an automatic
+  choice within the existing rules, logged for review. Use when the user turns
+  this on or off ("autopilot on", "keep going until the item is done",
+  "autopilot off"), or when a Stop hook says migration automate is on.
 ---
 
 # Automating a migration

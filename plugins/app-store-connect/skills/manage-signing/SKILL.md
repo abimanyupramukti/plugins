@@ -1,9 +1,9 @@
 ---
 name: manage-signing
 description: >-
-  Use when the user works on code signing in App Store Connect: "list my
-  certificates", "revoke the distribution certificate", "register a device", "create
-  a bundle ID", "regenerate the provisioning profile", "profile is invalid".
+  Lists, creates and revokes signing assets in App Store Connect, with an
+  explicit yes before each change. Use for certificates, provisioning profiles
+  (including an invalid one), bundle IDs and registered devices.
 ---
 
 # Manage certificates, profiles, bundle IDs and devices

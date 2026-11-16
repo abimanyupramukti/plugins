@@ -1,15 +1,11 @@
 ---
 name: build-component
 description: >-
-  Use when the user wants to create or modify a Swift UIKit or SwiftUI
-  component, view, screen, cell, control, or reusable UI element — from a
-  Figma URL, image, or screenshot, an "implement this design" / "build this
-  screen" / "create a component" request, a rough idea to brainstorm, or an
-  existing UI spec to code-generate — or when choosing or reviewing a
-  component's architecture: view communication (closures vs. delegate vs.
-  Combine vs. enum-closure), data binding (closure-based VM vs. @Published vs.
-  @Observable), a layout system, or component internals (subview lifecycle,
-  Constant enum organization, MARK structure).
+  Builds UIKit or SwiftUI components, views, screens and cells with an
+  architecture that fits the project, from a Figma link, screenshot, rough
+  idea or spec. Use when creating or changing UI in Swift, or when choosing a
+  component's architecture: view communication (closures, delegate, Combine),
+  data binding (@Published, @Observable), layout or internal structure.
 ---
 
 # Build a Swift Component

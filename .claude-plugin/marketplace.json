@@ -8,7 +8,7 @@
     {
       "name": "swift-ios",
       "source": "./plugins/swift-ios",
-      "description": "Agent-neutral Swift and iOS skills: style (writing and reviewing Swift against one rule book, using the project's own conventions) and build-component (UIKit/SwiftUI components with an architecture that fits the project), plus a Claude Code hook that lints each edited Swift file with SwiftLint.",
+      "description": "Swift and iOS skills that follow each project's own conventions: write and review Swift against one rule book, and build UIKit or SwiftUI components with an architecture that fits the project. In agents that run plugin hooks, it also lints each edited Swift file with SwiftLint when the repo has a .swiftlint.yml; the hook never blocks.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -28,7 +28,7 @@
     {
       "name": "git-workflow",
       "source": "./plugins/git-workflow",
-      "description": "Agent-neutral git workflow skills for atomic commits in the repo's own commit convention, safely syncing a branch with its target, opening self-contained pull requests, and merging them when nothing blocks, plus Claude Code hooks that lint new commits and check new PRs.",
+      "description": "Git workflow that follows each repo's own conventions: atomic commits, catching a branch up with its base without rewriting shared history, opening self-contained pull requests, and merging them when nothing blocks. In agents that run plugin hooks, it also reports a commit message the repo's commitlint rejects and a new PR missing its assignee, labels or a valid title; the hooks never block.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -54,7 +54,7 @@
     {
       "name": "app-store-connect",
       "source": "./plugins/app-store-connect",
-      "description": "Agent-neutral App Store Connect skills for the jobs around a release (set up API access, submit a version to App Review, build for testers with Xcode Cloud, diagnose a failed build, configure workflows, manage TestFlight testers and signing) over shared references, a dry-run-first request helper for writes, and a read-only MCP server.",
+      "description": "Ships iOS apps through App Store Connect: API setup, App Review submissions, Xcode Cloud builds for testers, failed-build diagnosis, workflow changes, TestFlight testers and code signing. Every write shows a dry run first; includes a read-only MCP server for App Store Connect and Xcode Cloud data.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -76,7 +76,7 @@
     {
       "name": "migration-workflow",
       "source": "./plugins/migration-workflow",
-      "description": "Agent-neutral workflow for large codebase migrations (design tokens, UI components, networking services, code style, UIKit to SwiftUI): plan the destination and a plan file, prepare each item (audit, decide, owner sync, add the new API), migrate call sites in small tiered slices shipped as stacked PRs, and keep decisions in one living plan, with an automate mode that logs every automatic decision and a hook that lints migration PRs before they open.",
+      "description": "Runs large codebase migrations (design tokens, UI components, networking, code style, UIKit to SwiftUI) from one living plan file: chart the plan, prepare each item, move call sites in small tiered slices shipped as stacked PRs, and delete the old API. Includes an automate mode that logs every automatic decision and a hook that lints migration PRs before they open.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -101,7 +101,7 @@
     {
       "name": "workspace-harness",
       "source": "./plugins/workspace-harness",
-      "description": "Agent-neutral workspace harness: gives every agent session the workspace's branch and base branch, the git-workflow and swift-ios skills and a git-ignored .context/ folder, saves approved plans to .context/plans/; the visuals plugin, installed with it, shows them as pages with proven progress.",
+      "description": "Gives every agent session the same workspace rules: the branch and base branch, which skills to follow, a git-ignored .context/ folder and no comments that describe code. Saves approved plans to .context/plans/ and installs the visuals plugin to show them as pages.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -122,7 +122,7 @@
     {
       "name": "visuals",
       "source": "./plugins/visuals",
-      "description": "Agent-neutral visual design system: one look for every visual output. Turns plans (with proven progress, plan checks and board sync) and markdown documents (lessons, reference sheets, course maps, PR evidence, decision records, notes) into pages from one fixed template, and ships its design tokens as CSS so any other HTML page matches.",
+      "description": "One look for every visual output: turns plans (with proven progress, step checks and Linear or Jira sync) and markdown documents into pages from one fixed template, and ships its design tokens as CSS so any other HTML page matches.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -143,7 +143,7 @@
     {
       "name": "project-workflow",
       "source": "./plugins/project-workflow",
-      "description": "Agent-neutral skills for how personal projects are built: settle choices in a grilling session and keep current decisions plus an append-only log, brief coding agents of any provider with project-derived hard rules and review their work, build UI from a design system first with side-by-side checks, turn repeated corrections into enforced rules, run explorations as a lab notebook, keep a knowledge base where every claim has a level and evidence, and keep a tidy git-ignored .context/ folder.",
+      "description": "How personal projects are built: settle choices with the user and keep a decision log, brief coding agents of any provider and review their work, build UI from the design system, turn repeated corrections into enforced rules, run explorations with an evidence-graded knowledge base, and keep the .context/ folder tidy.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -167,7 +167,7 @@
     {
       "name": "plugin-maintenance",
       "source": "./plugins/plugin-maintenance",
-      "description": "Agent-neutral skills for keeping your own plugin marketplace current: audit every plugin and skill with a cheap static pass plus an optional with/without-skill comparison (keep / update / slim / retire), and turn lessons from a project session into general skill changes shipped as a PR.",
+      "description": "Keeps the user's own plugin marketplace current as models and agent tools change: audits every plugin and skill (keep, update, slim or retire), and turns lessons from any project session into general skill changes shipped as a PR.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
