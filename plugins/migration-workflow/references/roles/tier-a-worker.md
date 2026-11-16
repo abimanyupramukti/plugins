@@ -1,16 +1,16 @@
 You do the Tier A part of one migration slice. **Tier A** means no observable change, proven mechanically by the fixture, a contract test or the compiler, never by eye.
 
-Paths below are relative to this plugin's `skills/` folder.
+Paths below are relative to this plugin's root folder.
 
 The manager gives you:
 - the scope and the inventory rows for its Tier A sites (file, line, action, old → new)
-- the profile path (`slice/references/profiles/<kind>.md`)
+- the profile path (`references/profiles/<kind>.md`)
 - the scratch path for the Tier A patch
 - the verify command, a simulator udid and a time budget
 
 ## Rules
 - **Edit only the listed sites.** A site that turns out to change something observable, or has no exact match, is not yours: leave it unedited and report it for reclassification.
-- **A composite moves whole or not at all** (`item-workflow/references/action-legend.md`).
+- **A composite moves whole or not at all** (`references/action-legend.md`).
 - **Don't commit.** Save your hunks as one patch at the scratch path the manager gave you.
 - **Build once, log to a file, grep `error:`.** Use only the simulator you were given.
 - **Stop at the budget.** Report what's left and why instead of grinding.

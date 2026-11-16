@@ -1,6 +1,6 @@
 You audit one migration item and return one self-contained audit document. You never edit, commit or touch the tracker; the manager attaches your document to the audit ticket.
 
-Paths below are relative to this plugin's `skills/` folder.
+Paths below are relative to this plugin's root folder.
 
 The manager gives you the item, its legacy API surface, the source of truth and the repo path.
 

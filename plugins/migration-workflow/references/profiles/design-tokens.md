@@ -29,7 +29,7 @@ The **migration-map fixture**: rows of (old name, old hex, new name, tier), with
 A palette value table (name, colour, hex) is tested in light and dark. Tier A never needs a screenshot.
 
 ## Near rule
-- **Distance:** CIEDE2000 (ΔE00) against opaque core palette entries (`scripts/de00.py`; `scripts/` paths here are in the slice skill's directory, not the project's).
+- **Distance:** CIEDE2000 (ΔE00) against opaque core palette entries (`scripts/de00.py`; `scripts/` paths here are in the migrate skill's directory, `skills/migrate/scripts/`, not the project's).
 - **Exact match:** Map (A).
 - **ΔE00 ≤ 2.0:** Snap (B).
 - **ΔE00 > 2.0:** owner list.

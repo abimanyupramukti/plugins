@@ -4,13 +4,13 @@ Who runs each part of a migration, and on what size of model. Each agent's adapt
 
 | Role | Runs as | Model size | Used in | Brief |
 |---|---|---|---|---|
-| `planner` | main session | largest | charting, item step 2 (Decide) | the skill itself |
-| `lead` | main session | mid-size | slices, shipping, record-keeping | the skill itself |
-| `auditor` | subagent, read-only | smallest | charting audit fan-out, item step 1 (Audit) | `roles/auditor.md` |
-| `slice-inventory` | subagent, read-only | mid-size | slice step 2 (Inventory) | `roles/slice-inventory.md` |
-| `tier-a-worker` | subagent | smallest | slice Tier A edits, item steps 4 (Add) and 6 (Delete old API) | `roles/tier-a-worker.md` |
-| `tier-b-worker` | subagent | mid-size | slice Tier B edits and evidence | `roles/tier-b-worker.md` |
-| `decider` | subagent, read-only | largest | autopilot's Decide-step and owner-sync choices | `roles/decider.md` |
+| `planner` | main session | largest | `plan` (charting), `prepare` step 2 (Decide) | the skill itself |
+| `lead` | main session | mid-size | `migrate`, `prepare` steps 1, 3 and 4, `plan` (routing and records) | the skill itself |
+| `auditor` | subagent, read-only | smallest | `plan`'s audit fan-out, `prepare` step 1 (Audit) | `roles/auditor.md` |
+| `slice-inventory` | subagent, read-only | mid-size | `migrate` step 2 (Inventory) | `roles/slice-inventory.md` |
+| `tier-a-worker` | subagent | smallest | `migrate` Tier A edits and deleting the old API, `prepare` step 4 (Add) | `roles/tier-a-worker.md` |
+| `tier-b-worker` | subagent | mid-size | `migrate` Tier B edits and evidence | `roles/tier-b-worker.md` |
+| `decider` | subagent, read-only | largest | `automate`'s Decide-step and owner-sync choices | `roles/decider.md` |
 
 ## Spawning a role
 If the installed adapter provides an agent named `migration-workflow:<role>`, use it. Otherwise spawn a subagent on that size of model and give it the role's brief, plus the inputs the brief lists.
