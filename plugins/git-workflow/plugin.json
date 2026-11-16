@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "git-workflow",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Agent-neutral git workflow skills for atomic commits in the repo's own commit convention, safely syncing a branch with its target, opening self-contained pull requests, and merging them when nothing blocks, plus Claude Code hooks that lint new commits and check new PRs.",
   "author": {
     "name": "Abimanyu Pramukti"
