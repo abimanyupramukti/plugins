@@ -82,13 +82,13 @@ In the marketplace repo:
    and `python3 -I <repo>/plugins/plugin-maintenance/scripts/sync_manifests.py --check <repo>`,
    and fix any error.
 6. Commit following the repo's convention (check with
-   `git-workflow:commit-rules`), with the version bump as its own commit in the same convention.
+   `git-workflow:commit`), with the version bump as its own commit in the same convention.
 
 ## 5. Open the PR, never merge
 
-Push and open the PR with `git-workflow:pull-request`: what changed per skill
+Push and open the PR with `git-workflow:open-pr`: what changed per skill
 and the session lesson behind each change (generalized). Don't merge unless the
-user explicitly asks (`git-workflow:automerge`).
+user explicitly asks (`git-workflow:merge`).
 
 Tell the user the PR link and that installed copies update after the PR merges
 and the marketplace is refreshed (`/plugin marketplace update` in Claude Code).

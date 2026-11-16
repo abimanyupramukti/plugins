@@ -10,7 +10,7 @@ description: >-
 
 # Shipping a migration slice
 
-A slice ships as one PR in a **stack**. Each slice's branch is cut from the previous slice's branch, and each PR's base is that previous branch. This skill adds the migration rules on top of `git-workflow:conventional-commits` and `git-workflow:pull-request`. Follow those for the message format and the PR mechanics.
+A slice ships as one PR in a **stack**. Each slice's branch is cut from the previous slice's branch, and each PR's base is that previous branch. This skill adds the migration rules on top of `git-workflow:commit` and `git-workflow:open-pr`. Follow those for the message format and the PR mechanics.
 
 Project specifics come from the **plan file**: branch prefix, PR template sections, mandatory labels, and private-ref patterns. You read it at session start, so derive the script flags from it instead of re-fetching.
 

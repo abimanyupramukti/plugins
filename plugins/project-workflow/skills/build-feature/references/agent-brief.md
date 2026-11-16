@@ -93,7 +93,7 @@ Evidence rules to include:
 - No UI automation tests, end-to-end tests or snapshot tests in the project's
   test suite. Screenshots are for review only and are not committed.
 - Small commits on its branch in the repo's commit convention
-  (`git-workflow:commit-rules`); never push, merge, rebase or
+  (`git-workflow:commit`); never push, merge, rebase or
   deploy unless the brief explicitly says so.
 - Report: commits, test counts before and after, the screenshot folder, what it
   could not check, the assumptions it made, and **every departure from the
@@ -145,7 +145,7 @@ Do this yourself, in the main session:
    rounds grow `.context/` to tens of megabytes that agents then read as
    references.
 6. Only then merge or hand over, using the project's git workflow skills
-   (git-workflow:pull-request, git-workflow:automerge).
+   (git-workflow:open-pr, git-workflow:merge).
 7. After the PR merges, clean up in one step: switch the main checkout to the
    updated base, remove the merged worktrees and delete their branches (local
    and remote; context-layout.md, "Worktrees"), and offer
