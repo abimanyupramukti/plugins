@@ -1,7 +1,7 @@
 {
   "name": "migration-workflow",
   "version": "0.4.5+codex.20261116065637",
-  "description": "Agent-neutral workflow for large codebase migrations (design tokens, UI components, networking services, code style, UIKit to SwiftUI): chart the destination, run each item through six steps, ship small tiered slices as stacked PRs, and keep decisions in one living plan, with a start router and an autopilot mode that logs every automatic decision.",
+  "description": "Agent-neutral workflow for large codebase migrations (design tokens, UI components, networking services, code style, UIKit to SwiftUI): plan the destination and a plan file, prepare each item (audit, decide, owner sync, add the new API), migrate call sites in small tiered slices shipped as stacked PRs, and keep decisions in one living plan, with an automate mode that logs every automatic decision and a hook that lints migration PRs before they open.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -18,13 +18,13 @@
     "migration-map",
     "linear",
     "autopilot",
-    "start"
+    "automate"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Migration Workflow",
-    "shortDescription": "Chart a migration, run items through six steps, ship tiered slices as stacked PRs",
-    "longDescription": "Use Migration Workflow to move a codebase from an old API to a new one without big-bang PRs: chart the destination and its source of truth, audit and decide each item, sync with the owner, add the new API additively, migrate in small slices whose Tier A (no visible change, proven by a fixture) and Tier B (intended change, shown with before/after evidence) commits stay separate, ship them as a stacked PR series, and delete the old API once nothing calls it. A start skill turns a one-sentence request into the right next step, and autopilot keeps a charted migration running without stopping for OKs, logging every automatic choice for review. Kind profiles cover design tokens, UI components, networking, code style and UIKit to SwiftUI. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
+    "shortDescription": "Plan a migration, prepare each item, migrate tiered slices as stacked PRs",
+    "longDescription": "Use Migration Workflow to move a codebase from an old API to a new one without big-bang PRs: plan the destination and its source of truth, audit and decide each item, sync with the owner, add the new API additively, migrate in small slices whose Tier A (no visible change, proven by a fixture) and Tier B (intended change, shown with before/after evidence) commits stay separate, ship them as a stacked PR series, and delete the old API once nothing calls it. The plan skill turns a one-sentence request into a charted plan or the right next step, and automate keeps a charted migration running without stopping for OKs, logging every automatic choice for review. Kind profiles cover design tokens, UI components, networking, code style and UIKit to SwiftUI. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
@@ -32,12 +32,12 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Chart a migration of our networking layer to async/await.",
-      "Start the next slice of the palette migration.",
+      "Plan a migration of our networking layer to async/await.",
+      "Migrate the next slice of the palette migration.",
       "Open the PR for this migration slice.",
       "What's the next step for the typography item?",
       "Start a migration: move our colours to the design system.",
-      "Autopilot on for the typography item."
+      "Automate the typography item."
     ],
     "brandColor": "#5B6CFF",
     "screenshots": []
