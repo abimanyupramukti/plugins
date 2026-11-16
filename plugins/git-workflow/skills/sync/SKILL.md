@@ -2,9 +2,9 @@
 name: sync
 description: >-
   Catches a branch up with the branch it will merge into, choosing rebase or
-  merge from who else has the branch. Use when a branch or PR is behind its
-  base or "out-of-date with the base branch", or before opening a PR on a
-  stale branch.
+  merge from the branch's state: never pushed, pushed by you alone, or shared
+  with others. Use when a branch or PR is behind its base or "out-of-date with
+  the base branch", or before opening a PR on a stale branch.
 ---
 
 # Syncing With the Target Branch
