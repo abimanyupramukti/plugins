@@ -40,6 +40,10 @@ page. Agents fill data; they never write CSS or HTML for a page.
 
 Theme follows the system until the user clicks the toggle, then is remembered (`plan-theme`).
 
+`assets/tokens.css` holds these tokens as CSS custom properties, light and dark, for HTML made
+outside the template. It is generated from the template: after changing a token, run
+`node scripts/build-tokens.mts`; a test fails while the file is stale.
+
 ## Colour means one thing
 
 | Colour | Meaning |

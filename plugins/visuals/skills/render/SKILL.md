@@ -160,3 +160,12 @@ HTML, CSS or a template change for that page. Use the closest block so the page 
 tell the user "needs a <name> composite", with the content it affected and where. Adding the
 composite is a separate plugin change the user approves, following `../../references/extending.md`
 §Files to touch, in order.
+
+## 7. Other HTML output
+
+When you make any other HTML for the user (an Artifact, a preview page, a chart), give it the
+same look: inline `../../assets/tokens.css` in its `<style>` and build on its custom properties
+(`--bg`, `--panel`, `--ink`, `--frame`, the status colours, `--s1`…`--s7`, `--t-body`…) instead
+of choosing new colours, fonts or spacing. Follow `../../references/design.md` §Colour means one
+thing. Light and dark come with the tokens: they follow the system, and `data-theme` on `<html>`
+overrides it.

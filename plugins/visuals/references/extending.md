@@ -85,6 +85,7 @@ Every line must be true before you ship.
 - [ ] Parser: fence name in `BLOCK_TYPES`, `Block` type, `case`, parse function with line errors.
 - [ ] Renderer: function and `BLOCK_RENDERERS` entry.
 - [ ] CSS in `template/components/`, and the entry in `assemble.mts`.
+- [ ] New tokens: `assets/tokens.css` rebuilt with `node scripts/build-tokens.mts`.
 - [ ] Behaviour script and entry, with its logic in pure functions.
 - [ ] `documents/blocks-*.md` section with an example that parses, and its `index.md` row.
 - [ ] Composites row in `design.md`.
