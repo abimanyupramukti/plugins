@@ -28,9 +28,14 @@ another. Work on an up-to-date `main` (`git pull --ff-only`).
    It checks the three marketplace catalogs list every plugin, manifests parse,
    names match folders, versions agree across `plugin.json`,
    `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, every skill
-   has frontmatter whose `name` matches its folder, `references/…` paths exist,
-   `plugin:skill` references resolve, and the README has a row per plugin. It
-   lists model IDs to check.
+   has frontmatter whose `name` matches its folder and an eval case in
+   `evals/<skill>/`, `references/…` paths exist, every `references/…md §section`
+   pointer matches a heading in that file, a reference over 100 lines opens with
+   a contents list, `plugin:skill` references resolve, and the README has a row
+   per plugin. It warns on references over 250 lines and lists model IDs to
+   check. Also run `python3 -I <repo>/plugins/plugin-maintenance/scripts/sync_manifests.py --check <repo>`:
+   it fails when an adapter manifest or catalog has drifted from a plugin's
+   neutral `plugin.json`.
 2. Check the formats against **current** docs, not memory: the Claude Code
    plugin and skill reference (in Claude Code, ask the `claude-code-guide`
    agent) and the Codex plugin docs. Note any field that was renamed, added or
