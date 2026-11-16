@@ -51,8 +51,8 @@ another. Work on an up-to-date `main` (`git pull --ff-only`).
      twice, and a link left behind by a removed skill is broken;
    - **off-rule**: a new or changed skill that breaks
      `../../references/rules.md` §Skill, reference or hook (a skill that is
-     only ever a step of another, or a check a script could run), §Skill names
-     or §References;
+     only ever a step of another, or a check a script could run), §Skill names,
+     §Descriptions or §References;
    - **heavy**: a `SKILL.md` over ~500 lines, a high token cost in
      `claude plugin details <plugin>@<marketplace>` (always-on cost is paid in
      every session, on-invoke cost each time the skill fires), or rules the

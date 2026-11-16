@@ -36,10 +36,9 @@ For each lesson, decide where it belongs:
 
 - **an existing skill** of the user's plugins (list them:
   `ls <repo>/plugins/*/skills/`; read the candidate `SKILL.md`);
-- **a new skill** in an existing plugin, only when no skill covers it and the
-  lesson passes `../../references/rules.md` §Skill, reference or hook;
-  otherwise a reference of the skill that uses it, or a hook when a script
-  can decide it. Name a new skill by `../../references/rules.md` §Skill names;
+- **a new skill or plugin**, only when no skill covers it: make it with
+  `plugin-maintenance:create`, which decides between a skill, a reference and
+  a hook;
 - **not a plugin change**: a fact about this one project stays in its
   `CLAUDE.md`, memory, `.context/DECISIONS.md`, notebook or knowledge base.
   Say so and skip it.
@@ -53,40 +52,17 @@ skills**: no project or app names, people, hosts, IPs, keys, data, file
 paths from the project, or quotes that identify it. Use neutral examples
 ("a family app", "a reader app").
 
+A change to a description follows `../../references/rules.md` §Descriptions.
+
 Propose with the question tool (AskUserQuestion in Claude Code; multi-select),
 one option per change: `<plugin>:<skill>: <the change in one line>`. Put the
 exact wording in the option's description or preview.
 
 ## 4. Apply on a branch
 
-In the marketplace repo:
-
-1. `git status` must be clean (otherwise stop and tell the user). Then
-   `git fetch origin`, and branch from `origin/main` (`main` may be checked
-   out in another worktree, where `git switch main` fails).
-2. Branch: `feat/<plugin>-<topic>` (one branch per update; one PR may touch
-   several plugins).
-3. Edit the skills. Keep each `SKILL.md` lean: detail goes in `references/`.
-   Explain the why rather than adding all-caps MUSTs.
-4. Bump each touched plugin's version (patch for wording fixes, minor for new
-   behaviour, a new skill or a renamed one) with
-   `python3 -I <repo>/plugins/plugin-maintenance/scripts/sync_manifests.py --bump <plugin>=<patch|minor> <repo>`.
-   The neutral `plugin.json` is the only file to edit by hand; the script copies
-   its shared fields to `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`
-   and the catalogs, and gives the Codex version a fresh `+codex.<timestamp>`.
-   After any other edit to a neutral `plugin.json`, run it without `--bump`.
-   Update the README row when a skill's coverage changes.
-5. Run `python3 -I <repo>/plugins/plugin-maintenance/skills/audit/scripts/static_check.py <repo>`
-   and `python3 -I <repo>/plugins/plugin-maintenance/scripts/sync_manifests.py --check <repo>`,
-   and fix any error.
-6. Commit following the repo's convention (check with
-   `git-workflow:commit`), with the version bump as its own commit in the same convention.
+Follow `../../references/shipping.md` §Apply on a branch.
 
 ## 5. Open the PR, never merge
 
-Push and open the PR with `git-workflow:open-pr`: what changed per skill
-and the session lesson behind each change (generalized). Don't merge unless the
-user explicitly asks (`git-workflow:merge`).
-
-Tell the user the PR link and that installed copies update after the PR merges
-and the marketplace is refreshed (`/plugin marketplace update` in Claude Code).
+Follow `../../references/shipping.md` §Open the PR. Describe each change with
+the session lesson behind it, generalized.
