@@ -5,6 +5,14 @@ context the agent gets, so it carries the decisions, the rules and how to prove
 the work. The review afterwards is not optional: an agent's report is a claim,
 not evidence.
 
+## Contents
+
+- 1. Choose the runner and model
+- 2. Isolation
+- 3. Hard rules (dynamic)
+- 4. Write the brief
+- 5. Review before merging or showing
+
 ## 1. Choose the runner and model
 
 Pick a tier for the task, then map it to a model:

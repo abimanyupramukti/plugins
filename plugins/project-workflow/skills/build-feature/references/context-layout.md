@@ -5,6 +5,14 @@ repo: decisions, plans, briefs, evidence and scratch work. It is git-ignored.
 One layout keeps it findable for every session and every agent, and keeps it
 small.
 
+## Contents
+
+- Layout
+- Worktrees
+- Images
+- Keeping only the latest
+- Diagrams and visualizations
+
 ## Layout
 
 ```

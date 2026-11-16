@@ -3,6 +3,14 @@
 The knowledge base is reference: neutral claims, each with its evidence. Steps that
 do something belong in a runbook or how-to note; an entry links to it.
 
+## Contents
+
+- Files
+- Topic note
+- Entry fields
+- Callouts
+- Outside Obsidian
+
 ## Files
 
 ```
