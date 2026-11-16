@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Swift iOS",
     "shortDescription": "Swift and iOS coding skills for UIKit, SwiftUI, style, and component architecture",
-    "longDescription": "Use Swift iOS to write and review Swift against one style rule book, read a project's Swift conventions from its AGENTS.md or CLAUDE.md, and build UIKit or SwiftUI components with an architecture that fits the project. In Claude Code, a hook lints each edited Swift file with SwiftLint when the repo has a .swiftlint.yml. Shared skill files are agent-neutral; install adapters should stay thin.",
+    "longDescription": "Use Swift iOS to write and review Swift against one style rule book, read a project's Swift conventions from its AGENTS.md or CLAUDE.md, and build UIKit or SwiftUI components with an architecture that fits the project. In agents that run plugin hooks, a hook lints each edited Swift file with SwiftLint when the repo has a .swiftlint.yml.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
