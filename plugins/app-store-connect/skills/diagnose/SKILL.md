@@ -2,9 +2,8 @@
 name: diagnose
 description: >-
   Finds the failing action of an Xcode Cloud build, its errors or failing
-  tests, and the likely cause. Use when a build failed or the user asks why:
-  "why did the build fail?", "which tests failed?", "the Release workflow is
-  red", "get the build log".
+  tests, and the likely cause. Use when a build or workflow failed and the
+  user wants to know why, which tests failed, or what the build log says.
 ---
 
 # Explain why an Xcode Cloud build failed
