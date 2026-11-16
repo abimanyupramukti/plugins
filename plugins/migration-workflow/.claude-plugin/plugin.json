@@ -20,14 +20,5 @@
     "linear",
     "autopilot",
     "start"
-  ],
-  "agents": [
-    "./.claude-plugin/agents/planner.md",
-    "./.claude-plugin/agents/lead.md",
-    "./.claude-plugin/agents/auditor.md",
-    "./.claude-plugin/agents/slice-inventory.md",
-    "./.claude-plugin/agents/tier-a-worker.md",
-    "./.claude-plugin/agents/tier-b-worker.md",
-    "./.claude-plugin/agents/decider.md"
   ]
 }
