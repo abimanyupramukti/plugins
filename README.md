@@ -17,7 +17,7 @@ GitHub: https://github.com/abimanyupramukti/plugins
 | `visuals` | `render` + Stop hook | One look for every visual output. `render` turns a plan into one page (what needs you, steps marked done only with proof, open questions with their defaults, what changes for you and files changed outside the plan) and a markdown document into one page in the same look: lessons with quizzes, reference sheets, course maps, PR evidence with image comparisons, decision records and notes, with coloured code and Mermaid diagrams. A `Stop` hook runs each step's check command when the code changed and stops the agent once when a step it marked done fails; progress can mirror to a Linear or Jira board. Its design tokens ship as `assets/tokens.css` so any other HTML page matches |
 | `project-workflow` | `build-feature`, `explore`, `knowledge`, `enforce-rule`, `tidy-context` | How personal projects are built. `build-feature` is one flow that starts at whichever phase a request is in: decide (grilling, `.context/DECISIONS.md` with current decisions only plus an append-only `decision-log.md`), brief a coding agent of any provider (model tier announced, a worktree only for code that runs, hard rules taken from the project, one brief per feedback round, a checkable `Done when` per change), build UI from tokens and components with one look per state, and review before merging. `enforce-rule` turns a repeated correction into one `CLAUDE.md` rule plus a static test or lint rule (never UI tests). `explore` runs a project whose goal is to find out what something can do as a lab notebook (Known, Open questions, Ideas, and decisions only when the user makes one, each marked reversible or not). `knowledge` keeps a per-project knowledge base, captured as findings appear: one claim per entry with a level (tested, seen, read in code or docs, guess, disputed, disproved, superseded), its environment and folded evidence, with no opinions, and agents cite entries by ID in chat. `tidy-context` reorganizes and shrinks `.context/`, on request or when `build-feature` offers it after a review round or a merge. Worktrees live in `.context/worktrees/`, and agents run in the background |
 | `plugin-maintenance` | `audit`, `update` | Keeping these plugins current as models and agent tools change: a static check script (catalogs, manifests, skill names, section pointers, contents lists, eval cases) plus a review against current docs for every skill, an optional with/without-skill comparison on the skills you pick, a keep / update / slim / retire verdict per skill, and turning lessons from any project session into general skill changes (no project facts) with version bumps through `sync_manifests.py`, shipped as a PR that is never merged automatically. `references/rules.md` holds the rules every plugin follows: skill, reference or hook; brief verb-first skill names; section pointers and contents lists |
-| `migration-workflow` | `start`, `charting`, `item-workflow`, `slice`, `shipping`, `autopilot` + Stop hook | Large codebase migrations (design tokens, UI components, networking, code style, UIKit to SwiftUI): turning a one-sentence request into the right next step, charting a destination and plan file, running each item through six steps, Tier A / Tier B slices with fixtures and before/after evidence, stacked PRs that stay accurate across rebases, and an autopilot mode that keeps going without stopping for OKs and logs every automatic choice for review |
+| `migration-workflow` | `plan`, `prepare`, `migrate`, `automate` + PR and Stop hooks | Large codebase migrations (design tokens, UI components, networking, code style, UIKit to SwiftUI): turning a one-sentence request into a charted plan file or the right next step and keeping its records, preparing each item (audit, decide, owner sync, add the new API), migrating Tier A / Tier B slices with fixtures and before/after evidence as stacked PRs that stay accurate across rebases, deleting the old API with a final sweep, a hook that lints migration PRs before they open, and an automate mode that keeps going without stopping for OKs and logs every automatic choice for review |
 
 Every plugin has one eval case per skill in `evals/<skill>/`. `claude plugin eval plugins/<plugin>`
 runs each case with and without the plugin and reports the difference;
@@ -92,30 +92,33 @@ build time by Pele 1.13.0, vendored with its MIT licence in `core/vendor/`. The 
 ## Migration Workflow Roles
 
 `migration-workflow` names seven roles and the model size each runs on
-(`skills/item-workflow/references/roles.md`). The skills only use role names and sizes; each
+(`references/roles.md`). The skills only use role names and sizes; each
 adapter maps them to concrete models.
 
 | Role | Runs as | Size | Claude Code adapter |
 |---|---|---|---|
-| `planner`: charting, item step 2 (Decide) | main session | largest | Opus, `claude --agent migration-workflow:planner` |
-| `lead`: slices, shipping, record-keeping | main session | mid-size | Sonnet, `claude --agent migration-workflow:lead` |
+| `planner`: charting in `plan`, `prepare` step 2 (Decide) | main session | largest | Opus, `claude --agent migration-workflow:planner` |
+| `lead`: `migrate`, the other `prepare` steps, `plan`'s routing and records | main session | mid-size | Sonnet, `claude --agent migration-workflow:lead` |
 | `auditor`: audits | subagent, read-only | smallest | Haiku |
 | `slice-inventory`: assigns each site's tier | subagent, read-only | mid-size | Sonnet |
-| `tier-a-worker`: Tier A edits, item steps 4 and 6 | subagent | smallest | Haiku |
+| `tier-a-worker`: Tier A edits, adding the new API, deleting the old one | subagent | smallest | Haiku |
 | `tier-b-worker`: Tier B edits and evidence | subagent | mid-size | Sonnet |
-| `decider`: autopilot's Decide and owner-sync choices | subagent, read-only | largest | Opus |
+| `decider`: `automate`'s Decide and owner-sync choices | subagent, read-only | largest | Opus |
 
-The shared briefs for the five subagent roles are in `skills/item-workflow/references/roles/`.
-The Claude Code adapter's agents in `.claude-plugin/agents/` add the model and tools and point at
+The shared briefs for the five subagent roles are in `references/roles/`.
+The Claude Code agents in `agents/` add the model and tools and point at
 those briefs. `planner` and `lead` have no prompt of their own, so they keep Claude Code's default
 instructions and only set the model. The aliases always resolve to the latest version of each
 model. Without `--agent`, pick the main session's model yourself.
 
 Codex has no adapter for these yet. It spawns the briefs on whatever model it chooses.
 
-Autopilot's Stop hook (`hooks/autopilot-stop.mts`) is Claude Code only. It keeps the session going while
-`.context/migration-autopilot.json` says autopilot is on, and lets it stop after a hard stop or three
-continuations with no progress. In other agents, autopilot runs only as long as the session does.
+Both hooks are Claude Code only. The Stop hook (`hooks/automate-stop.mts`) keeps the session going while
+`.context/migration-automate.json` says automate is on, and lets it stop after a hard stop or three
+continuations with no progress; in other agents, automate runs only as long as the session does. The
+PreToolUse hook (`hooks/before-pr-create.mts`) runs `pr-lint` on `gh pr create` for a branch that starts
+with the plan file's branch prefix, using its PR deny patterns, and blocks the PR when it fails; elsewhere,
+run `pr-lint` by hand. Its logic is tested with `node --test plugins/migration-workflow/tests/`.
 
 ## Layout
 
@@ -126,7 +129,7 @@ continuations with no progress. In other agents, autopilot runs only as long as 
 - `plugins/<plugin-name>/.codex-plugin/plugin.json` is the Codex plugin adapter.
 - `.claude-plugin/marketplace.json` is the Claude Code marketplace adapter.
 - `plugins/<plugin-name>/.claude-plugin/plugin.json` is the Claude Code plugin adapter.
-- `plugins/<plugin-name>/.claude-plugin/agents/` holds Claude Code agent definitions that map a plugin's neutral roles to models, listed in that adapter's `agents` key.
+- `plugins/<plugin-name>/agents/` holds Claude Code agent definitions that map a plugin's neutral roles to models; Claude Code loads them from this default folder.
 - `plugins/<plugin-name>/references/` holds reference files shared by a plugin's skills; each skill step names the file and section to read.
 - `plugins/<plugin-name>/scripts/` holds scripts that a plugin's skills run.
 

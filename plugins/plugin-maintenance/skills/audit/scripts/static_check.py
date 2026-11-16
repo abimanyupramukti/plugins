@@ -221,9 +221,8 @@ def main(root):
     known_plugins = set(plugin_names)
     known_ids = set(all_skills)
     for name in plugin_names:
-        for agents_dir in ("agents", ".claude-plugin/agents"):
-            for agent in (plugins_dir / name / agents_dir).glob("*.md"):
-                known_ids.add(f"{name}:{agent.stem}")
+        for agent in (plugins_dir / name / "agents").glob("*.md"):
+            known_ids.add(f"{name}:{agent.stem}")
     for key, (skill_md, text) in all_skills.items():
         for plugin, skill in re.findall(r"\b([a-z0-9-]+):([a-z0-9-]+)\b", text):
             if plugin in known_plugins and f"{plugin}:{skill}" not in known_ids:
