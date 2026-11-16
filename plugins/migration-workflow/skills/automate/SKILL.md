@@ -3,9 +3,9 @@ name: automate
 description: >-
   Runs a charted migration without stopping for the user: each stop (inventory
   OK, commit, decisions, owner sync, tracker drafts) becomes an automatic
-  choice within the existing rules, logged for review. Use for "autopilot on",
-  "keep going until the item is done", "don't wait for my OK", "autopilot
-  off", or when a Stop hook says migration automate is on.
+  choice within the existing rules, logged for review. Use when the user turns
+  this on or off ("autopilot on", "keep going until the item is done",
+  "autopilot off"), or when a Stop hook says migration automate is on.
 ---
 
 # Automating a migration
