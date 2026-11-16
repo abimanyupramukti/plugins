@@ -159,7 +159,7 @@ test("json keys and literals stay apart from string values", () => {
 });
 
 test("code.css holds a light and a dark value for every token class and colours it", async () => {
-  const css = await readFile(new URL("../skills/visualize/template/components/code.css", import.meta.url), "utf8");
+  const css = await readFile(new URL("../template/components/code.css", import.meta.url), "utf8");
   const declarations = (selector: string) => {
     const start = css.indexOf(selector);
     assert.notEqual(start, -1, `${selector} is missing`);

@@ -3,7 +3,7 @@ import { basename, dirname, join, relative } from "node:path";
 import { assemblePlanTemplate } from "./assemble.mts";
 import { ensureContextDir } from "./context-dir.mts";
 import { readGitInfo } from "./git-info.mts";
-import { planTitle } from "./plans.mts";
+import { planTitle } from "./plan-title.mts";
 
 export type StepStatus = "done" | "fail" | "ask" | "todo" | "blocked";
 export type ChangeKind = "new" | "same" | "watch" | "stops";

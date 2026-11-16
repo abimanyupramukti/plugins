@@ -11,7 +11,7 @@ import { loadTemplateScripts } from "./load-template-scripts.mts";
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "documents");
 const VAULT_LESSONS = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "vault-lessons");
-const TEMPLATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template");
+const TEMPLATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "template");
 
 interface View {
   title: string;

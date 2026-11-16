@@ -1,6 +1,6 @@
 # Document format
 
-Write a markdown file, build it with `scripts/visualize.mts`, and the page appears in the same look
+Write a markdown file, build it with `scripts/render.mts`, and the page appears in the same look
 as a plan. You never write HTML or CSS. Every piece below is markdown or a fenced block with
 `key: value` lines. A bad block stops the build and names its line.
 
@@ -497,7 +497,7 @@ id: note-why-pele
 title: Why Pele
 date: 2026-11-13
 source: Obsidian 1.15 changelog
-files: [plugins/workspace-harness/core/diagram.mts]
+files: [plugins/visuals/core/diagram.mts]
 ---
 
 ## Findings
@@ -513,4 +513,4 @@ The folder is the course name, or the kind when there is no course, in lowercase
 Without a `.context/` above it, the first folder above holding `.obsidian/` or `.git` gets one.
 Originals sit in `<name>.assets/` next to the page and links to other documents are relative, so
 the whole `visuals/` folder can move as long as each `.assets` folder goes with its page. Pages
-can be deleted and rebuilt: `visualize.mts --all <folder>`.
+can be deleted and rebuilt: `render.mts --all <folder>`.

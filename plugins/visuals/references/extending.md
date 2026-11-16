@@ -3,7 +3,7 @@
 Read this only when the user has approved a plugin change that adds a composite. Building a page
 never needs it: a page uses the blocks in `documents.md`.
 
-All paths below are under `plugins/workspace-harness/`, and `template/` means `skills/visualize/template/`.
+All paths below are under `plugins/visuals/`.
 
 ## Contents
 
@@ -87,7 +87,7 @@ Every line must be true before you ship.
 - [ ] `documents.md` section with an example that parses.
 - [ ] Composites row in `design.md`.
 - [ ] Parser, page and pure-function tests.
-- [ ] `node --test plugins/workspace-harness/tests/` and `claude plugin validate ./plugins/workspace-harness` pass.
+- [ ] `node --test plugins/visuals/tests/` and `claude plugin validate ./plugins/visuals` pass.
 - [ ] The minor version is bumped.
 - [ ] No comments that describe code, no npm dependency, no per-page CSS.
 
@@ -110,6 +110,6 @@ It has no block syntax, so steps 1, 2 and 6 did not apply. Commit `9563a83f`, th
 
 ## Version
 
-A new composite is a new feature: bump the plugin's minor version (`0.12.0` → `0.13.0`) in the
-three `plugin.json` files and the README row, in its own `chore(workspace-harness): bump to …`
-commit, as `44f0df8f` did.
+A new composite is a new feature: bump the plugin's minor version with
+`python3 -I plugins/plugin-maintenance/scripts/sync_manifests.py --bump visuals=minor .`, in its own
+`chore(visuals): bump to …` commit.

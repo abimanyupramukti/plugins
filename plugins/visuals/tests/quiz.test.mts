@@ -158,13 +158,13 @@ test("when storage fails the score still shows", () => {
 });
 
 test("the question grid has two columns and one at 700px", async () => {
-  const css = await readFile(join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template", "components", "quiz.css"), "utf8");
+  const css = await readFile(join(dirname(fileURLToPath(import.meta.url)), "..", "template", "components", "quiz.css"), "utf8");
   assert.match(css, /\.quiz-grid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
   assert.match(css, /@media \(max-width: 700px\) \{\n    \.quiz-grid \{ grid-template-columns: minmax\(0, 1fr\); \}/);
 });
 
 test("a last question with no partner fills the row instead of leaving an empty column", async () => {
-  const css = await readFile(join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template", "components", "quiz.css"), "utf8");
+  const css = await readFile(join(dirname(fileURLToPath(import.meta.url)), "..", "template", "components", "quiz.css"), "utf8");
   assert.match(css, /\.quiz-grid > \.cell:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1; \}/);
 });
 
@@ -264,7 +264,7 @@ test("when storage fails the quiz still works for the session", () => {
 });
 
 test("the quiz footer carries a Retake button that stays hidden until a question is answered", async () => {
-  const quizSource = await readFile(join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template", "quiz.js"), "utf8");
+  const quizSource = await readFile(join(dirname(fileURLToPath(import.meta.url)), "..", "template", "quiz.js"), "utf8");
   assert.match(quizSource, /<button type="button" class="btn" data-retake hidden>Retake<\/button>/);
   assert.match(quizSource, /retakeButton\.hidden = progress\.answered === 0/);
 });

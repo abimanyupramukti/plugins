@@ -1,9 +1,9 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { activePlan } from "../../../core/checks.mts";
-import { writeAllDocuments, writeDocumentPage } from "../../../core/document-page.mts";
-import { readDocumentHeader } from "../../../core/document.mts";
-import { writePlanPage } from "../../../core/visualize.mts";
+import { activePlan } from "../core/checks.mts";
+import { writeAllDocuments, writeDocumentPage } from "../core/document-page.mts";
+import { readDocumentHeader } from "../core/document.mts";
+import { writePlanPage } from "../core/visualize.mts";
 
 const cwd = process.cwd();
 const [first, second] = process.argv.slice(2);
@@ -34,7 +34,7 @@ async function buildOne(target: string): Promise<void> {
 
 async function buildAll(directory: string | undefined): Promise<void> {
   if (!directory) {
-    console.error("Usage: visualize.mts --all <folder>");
+    console.error("Usage: render.mts --all <folder>");
     process.exit(1);
   }
   const { built, failed } = await writeAllDocuments(resolve(cwd, directory));

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const TEMPLATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize", "template");
+const TEMPLATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "template");
 
 const DOCUMENT_STYLES = ["marker", "doc", "code", "diagram", "quiz", "gallery", "evidence", "print"];
 const DOCUMENT_SCRIPTS = ["core.js", "quiz.js", "gallery.js", "viewer.js", "doc.js"];

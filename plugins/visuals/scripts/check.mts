@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
-import { activePlan, claimWording, recordFingerprint, runChecks, workFingerprint } from "../../../core/checks.mts";
-import { writePlanPage } from "../../../core/visualize.mts";
+import { activePlan, claimWording, recordFingerprint, runChecks, workFingerprint } from "../core/checks.mts";
+import { writePlanPage } from "../core/visualize.mts";
 
 const cwd = process.cwd();
 const plan = process.argv[2] ? resolve(cwd, process.argv[2]) : await activePlan(cwd);

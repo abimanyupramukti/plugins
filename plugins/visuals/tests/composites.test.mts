@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 import { assembleDocumentTemplate } from "../core/assemble.mts";
 import { BLOCK_TYPES, parseDocument } from "../core/document.mts";
 
-const VISUALIZE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "visualize");
-const DESIGN = await readFile(join(VISUALIZE_DIR, "references", "design.md"), "utf8");
-const DOCUMENTS = await readFile(join(VISUALIZE_DIR, "references", "documents.md"), "utf8");
+const VISUALS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
+const DESIGN = await readFile(join(VISUALS_DIR, "references", "design.md"), "utf8");
+const DOCUMENTS = await readFile(join(VISUALS_DIR, "references", "documents.md"), "utf8");
 
 const HEADER = "---\nkind: note\nid: n-1\ntitle: A note\n---\n";
 const FENCE_NAME = /`{3,}([a-z][a-z-]*)/g;
@@ -79,10 +79,10 @@ test("every block composite in design.md is a parser block type with a renderer 
 
 test("every stylesheet in template/components is part of the assembled page", async () => {
   const template = await assembleDocumentTemplate();
-  const stylesheets = (await readdir(join(VISUALIZE_DIR, "template", "components"))).filter((name) => name.endsWith(".css"));
+  const stylesheets = (await readdir(join(VISUALS_DIR, "template", "components"))).filter((name) => name.endsWith(".css"));
   const left = [];
   for (const name of stylesheets) {
-    const css = await readFile(join(VISUALIZE_DIR, "template", "components", name), "utf8");
+    const css = await readFile(join(VISUALS_DIR, "template", "components", name), "utf8");
     if (!template.includes(css)) {
       left.push(name);
     }

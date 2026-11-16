@@ -1,5 +1,5 @@
 ---
-name: visualize
+name: render
 description: >-
   Use when the user asks to see, visualize or review a plan as a page — "/visualize", "show me
   the plan", "visualize the automerge plan", "what's left on this plan?" — or after updating a
@@ -9,20 +9,21 @@ description: >-
   document", "make a lesson page", "show the PR evidence". A plan in .context/plans/ becomes one
   HTML page with its outcome, what needs the user, steps with proof, open questions, what changes
   for the user and activity; a document becomes one page with its sections, code, quizzes, images
-  and diagrams.
+  and diagrams. Also use it whenever any other visual output (an Artifact, a preview page, a chart)
+  should share the same look.
 ---
 
-# Visualize a plan or a document
+# Render a plan or a document
 
 One page per plan or document, always in the same look. You fill data; the template does the rest.
-Never write HTML or CSS for the page and never edit the files in `template/` for one page. The
-design rules are in `references/design.md`. A plan follows sections 1 to 5. Any other document
-follows section 6.
+Never write HTML or CSS for the page and never edit the files in `../../template/` for one page.
+The design rules are in `../../references/design.md` §Look. A plan follows sections 1 to 5. Any
+other document follows section 6. Any other HTML you make follows section 7.
 
 ## 1. Build the page
 
 ```bash
-node "<this skill's directory>/scripts/visualize.mts" [plan file]
+node "<this skill's directory>/../../scripts/render.mts" [plan file]
 ```
 
 Run it from the project root. A file with `kind:` in its frontmatter is a document (section 6);
@@ -71,14 +72,14 @@ backticks. Other commands run only when you call `check.mts`.
 ## 3. Checks
 
 ```bash
-node "<this skill's directory>/scripts/check.mts" [plan file]
+node "<this skill's directory>/../../scripts/check.mts" [plan file]
 ```
 
 It runs every step's command, sets `done` or `fail` with the output as proof, lists files changed
 on the branch that no step lists (drift), adds activity and rebuilds the page. Without a file it
 takes the plan whose `.progress.json` changed last.
 
-The harness also runs it on its own when you finish a turn (the `Stop` hook), but only when the
+The plugin's `Stop` hook also runs it on its own when you finish a turn, but only when the
 code or the plan changed since the last check. It stops you once and tells you why when a step
 marked done fails its check, when new drift appears, or when a board needs syncing. Fix it or say
 why, then finish.
@@ -116,12 +117,12 @@ Progress lives next to the plan, never in it: `<plan name>.progress.json`.
 ## 5. Board
 
 If `.context/tracking.json` says `linear` or `jira`, mirror progress to the board as described in
-`references/tracking.md`. With no file, or `local`, the progress file is the only record.
+`../../references/tracking.md` §Shape. With no file, or `local`, the progress file is the only record.
 
 ## 6. Documents
 
 A markdown file with `kind:` in its frontmatter becomes a page in the same look. Write the file
-from `references/documents.md`, which gives the frontmatter and every block with an example. You
+from `../../references/documents.md`, which gives the frontmatter and every block with an example. You
 write markdown and `key: value` blocks only; the template draws code colours, quizzes, image
 viewers, comparison sliders and diagrams.
 
@@ -135,8 +136,8 @@ viewers, comparison sliders and diagrams.
 | `note` | Research or handoff notes with sources and files |
 
 ```bash
-node "<this skill's directory>/scripts/visualize.mts" <document.md>
-node "<this skill's directory>/scripts/visualize.mts" --all <folder>
+node "<this skill's directory>/../../scripts/render.mts" <document.md>
+node "<this skill's directory>/../../scripts/render.mts" --all <folder>
 ```
 
 - The page goes to the nearest `.context/visuals/` above the file, created when missing. Without
@@ -156,4 +157,5 @@ node "<this skill's directory>/scripts/visualize.mts" --all <folder>
 **When the format has a gap.** If a document needs something no block can express, don't write
 HTML, CSS or a template change for that page. Use the closest block so the page still builds, and
 tell the user "needs a <name> composite", with the content it affected and where. Adding the
-composite is a separate plugin change the user approves, following `references/extending.md`.
+composite is a separate plugin change the user approves, following `../../references/extending.md`
+§Files to touch, in order.
