@@ -277,7 +277,7 @@ test("table headers render inline code, emphasis and links on the page", async (
 });
 
 test("inline code in a section or cell heading stays code, while the table of contents shows plain text", async () => {
-  const { view } = await buildSource("---\nkind: note\nid: n-8\ntitle: Headings\n---\n\n## Calling `open(url)`\n\n### What `open(url)` does | `NNAppCall`\n\nText.\n");
+  const { view } = await buildSource("---\nkind: note\nid: n-8\ntitle: Headings\n---\n\n## Calling `open(url)`\n\n### What `open(url)` does | `LSAppCall`\n\nText.\n");
   assert.ok(view.bands.includes("<h2>Calling <code>open(url)</code></h2>"));
   assert.ok(view.bands.includes("<h3>What <code>open(url)</code> does</h3>"));
   assert.ok(view.bands.includes('data-name="Calling open(url)"'));

@@ -178,4 +178,4 @@ The full format specification (with all valid keys, syntax rules, and annotated 
 - A file contains a `## Swift Project Context` section with unusual or partial content you're unsure how to parse.
 - A consumer skill asks you to validate or generate a `## Swift Project Context` block.
 
-Real-world examples (99.co iOS, vanilla UIKit, SwiftUI-first) are in `project-context-examples.md`. Read them when asked to show what the section looks like for a given project type.
+Real-world examples (a listings app, vanilla UIKit, SwiftUI-first) are in `project-context-examples.md`. Read them when asked to show what the section looks like for a given project type.

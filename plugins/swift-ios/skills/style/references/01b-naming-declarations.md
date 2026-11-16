@@ -59,9 +59,9 @@ The prefix applies uniformly to first-party types: classes, structs, enums, prot
 - Standard library types (`Int`, `String`, `Result`).
 - Properties, methods, variables — only types get the prefix.
 
-**No sub-module exception.** Even greenfield SwiftUI sub-modules, internal Swift Packages, and DSL targets use the project's prefix. Visual cost (`NNText` next to `Text`) is real but acceptable; the structural collision protection is uniform across the codebase.
+**No sub-module exception.** Even greenfield SwiftUI sub-modules, internal Swift Packages, and DSL targets use the project's prefix. Visual cost (`LSText` next to `Text`) is real but acceptable; the structural collision protection is uniform across the codebase.
 
-**Prefix applies at declaration time only.** When extending or referring to an existing type, use whatever name that type already has — don't add the prefix retroactively. If the codebase has `User`, extend it as `extension User { }`; if it has `NNUser`, extend it as `extension NNUser { }`.
+**Prefix applies at declaration time only.** When extending or referring to an existing type, use whatever name that type already has — don't add the prefix retroactively. If the codebase has `User`, extend it as `extension User { }`; if it has `LSUser`, extend it as `extension LSUser { }`.
 
 ## 2.13 Avoid abbreviations
 

@@ -13,7 +13,7 @@ links:
 
 ## Every old colour maps to a palette colour, exactly or not
 
-A *palette* is the fixed list of named colours the design team owns (`blue-500`, `gray-900`, …). Migrating means replacing each old colour in the app with one palette name. The project records every replacement as one row of the *migration map*: old name, old hex, new name, tier.[MigrationMap.swift](https://github.com/team99/99-ios/blob/design-system/leftover-cleanup/Packages/NinetyNineDesignSystem/Tests/NinetyNineDesignSystemTests/MigrationMap.swift){cite}
+A *palette* is the fixed list of named colours the design team owns (`blue-500`, `gray-900`, …). Migrating means replacing each old colour in the app with one palette name. The project records every replacement as one row of the *migration map*: old name, old hex, new name, tier.[MigrationMap.swift](https://github.com/example/listings-ios/blob/design-system/leftover-cleanup/Packages/ListingsDesignSystem/Tests/ListingsDesignSystemTests/MigrationMap.swift){cite}
 
 ```compare
 | Tier | Meaning | Evidence in the PR |

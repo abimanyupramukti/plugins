@@ -49,7 +49,7 @@ When both `AGENTS.md` and `CLAUDE.md` exist, `AGENTS.md` wins for duplicate stru
 
 ```markdown
 ### Style
-- Type prefix: `NN`
+- Type prefix: `LS`
 - Line length: 100
 - Indentation: 4 spaces
 ```
@@ -58,7 +58,7 @@ When both `AGENTS.md` and `CLAUDE.md` exist, `AGENTS.md` wins for duplicate stru
 
 | Key | Value format | Generic default | Consumed by |
 |---|---|---|---|
-| `Type prefix` | Backtick-wrapped string, e.g. `` `NN` `` | (none — prefix enforcement disabled) | `swift-ios:style` |
+| `Type prefix` | Backtick-wrapped string, e.g. `` `LS` `` | (none — prefix enforcement disabled) | `swift-ios:style` |
 | `Line length` | Integer, e.g. `100` | `100` | `swift-ios:style` |
 | `Indentation` | `4 spaces`, `2 spaces`, or `1 tab` | `4 spaces` | `swift-ios:style` |
 | `Layout system` | `SnapKit`, `NSLayoutConstraint`, `Auto-Layout DSL`, or free text | `NSLayoutConstraint` | `swift-ios:build-component` |
@@ -105,8 +105,8 @@ The project-context resolver resolves these to absolute paths when reporting.
 
 ```markdown
 ### Codebase
-- Base view controller: `NNBaseViewController` at `Modules/Core/`
-- Base view model: `NNBaseViewModel` at `Modules/Core/`
+- Base view controller: `LSBaseViewController` at `Modules/Core/`
+- Base view model: `LSBaseViewModel` at `Modules/Core/`
 - Design system colors: `Modules/DesignSystem/Sources/Colors.swift`
 - Design system components: `Modules/DesignSystem/Sources/Components/`
 - Helpers / extensions: `Common/Extensions/`
@@ -138,10 +138,10 @@ Paths are relative to the directory containing the context file.
 
 ```markdown
 ### Conventions
-- All view controllers inherit from `NNBaseViewController`.
-- Network calls go through `NNNetworkService` — never URLSession directly.
-- Use `NNDesignSystem.Colors` instead of UIColor literals.
-- Use `NNStrings` for user-facing text (localization).
+- All view controllers inherit from `LSBaseViewController`.
+- Network calls go through `LSNetworkService` — never URLSession directly.
+- Use `LSDesignSystem.Colors` instead of UIColor literals.
+- Use `LSStrings` for user-facing text (localization).
 - `@MainActor` is implied for all `UIViewController` subclasses — no need to annotate each method.
 ```
 
@@ -176,4 +176,4 @@ A project that only needs to declare its type prefix and base class:
 
 ## Full Example (reference)
 
-See `project-context-examples.md` for three annotated real-world examples: 99.co iOS (full context), vanilla UIKit (minimal), and SwiftUI-first.
+See `project-context-examples.md` for three annotated real-world examples: a listings app (full context), vanilla UIKit (minimal), and SwiftUI-first.

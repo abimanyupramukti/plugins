@@ -6,12 +6,12 @@ Three annotated examples showing what the `## Swift Project Context` section loo
 
 ## Contents
 
-- Example 1: 99.co iOS (full context)
+- Example 1: A listings app (full context)
 - Example 2: Vanilla UIKit app (minimal context)
 - Example 3: SwiftUI-first app
 - Partial Context Behavior
 
-## Example 1: 99.co iOS (full context)
+## Example 1: A listings app (full context)
 
 A mature production app with a custom prefix, full design system, and strong network/localization conventions.
 
@@ -19,7 +19,7 @@ A mature production app with a custom prefix, full design system, and strong net
 ## Swift Project Context
 
 ### Style
-- Type prefix: `NN`
+- Type prefix: `LS`
 - Line length: 100
 - Indentation: 4 spaces
 - Layout system: SnapKit
@@ -32,8 +32,8 @@ A mature production app with a custom prefix, full design system, and strong net
 - swift-format config: `tools/.swift-format`
 
 ### Codebase
-- Base view controller: `NNBaseViewController` at `Modules/Core/`
-- Base view model: `NNBaseViewModel` at `Modules/Core/`
+- Base view controller: `LSBaseViewController` at `Modules/Core/`
+- Base view model: `LSBaseViewModel` at `Modules/Core/`
 - Design system colors: `Modules/DesignSystem/Sources/Colors.swift`
 - Design system components: `Modules/DesignSystem/Sources/Components/`
 - Helpers / extensions: `Common/Extensions/`
@@ -41,21 +41,21 @@ A mature production app with a custom prefix, full design system, and strong net
 - Localization strings: `Resources/Localizable.xcstrings`
 
 ### Conventions
-- All view controllers inherit from `NNBaseViewController`.
-- All view models inherit from `NNBaseViewModel`.
-- Network calls go through `NNNetworkService` — never URLSession directly.
-- Use `NNDesignSystem.Colors` instead of UIColor literals.
-- Use `NNDesignSystem.Typography` instead of raw UIFont.
-- Use `NNStrings` for all user-facing text (localization).
+- All view controllers inherit from `LSBaseViewController`.
+- All view models inherit from `LSBaseViewModel`.
+- Network calls go through `LSNetworkService` — never URLSession directly.
+- Use `LSDesignSystem.Colors` instead of UIColor literals.
+- Use `LSDesignSystem.Typography` instead of raw UIFont.
+- Use `LSStrings` for all user-facing text (localization).
 - `@MainActor` is implied for all `UIViewController` subclasses — no need to annotate each method.
-- Feature flags are accessed via `NNFeatureFlags.shared` — never read UserDefaults for flags directly.
+- Feature flags are accessed via `LSFeatureFlags.shared` — never read UserDefaults for flags directly.
 ```
 
 **Resolved context report for this example:**
 
 ```
 ## Resolved Style
-- Type prefix: `NN`
+- Type prefix: `LS`
 - Line length: 100
 - Indentation: 4 spaces
 - Layout system: SnapKit
@@ -70,8 +70,8 @@ A mature production app with a custom prefix, full design system, and strong net
 - swift-format config: /path/to/project/tools/.swift-format
 
 ## Codebase Pointers
-- Base view controller: `NNBaseViewController` at `Modules/Core/`
-- Base view model: `NNBaseViewModel` at `Modules/Core/`
+- Base view controller: `LSBaseViewController` at `Modules/Core/`
+- Base view model: `LSBaseViewModel` at `Modules/Core/`
 - Design system colors: `Modules/DesignSystem/Sources/Colors.swift`
 - Design system components: `Modules/DesignSystem/Sources/Components/`
 - Helpers / extensions: `Common/Extensions/`
@@ -79,19 +79,19 @@ A mature production app with a custom prefix, full design system, and strong net
 - Localization strings: `Resources/Localizable.xcstrings`
 
 ## Project Conventions
-- All view controllers inherit from `NNBaseViewController`.
-- All view models inherit from `NNBaseViewModel`.
-- Network calls go through `NNNetworkService` — never URLSession directly.
-- Use `NNDesignSystem.Colors` instead of UIColor literals.
-- Use `NNDesignSystem.Typography` instead of raw UIFont.
-- Use `NNStrings` for all user-facing text (localization).
+- All view controllers inherit from `LSBaseViewController`.
+- All view models inherit from `LSBaseViewModel`.
+- Network calls go through `LSNetworkService` — never URLSession directly.
+- Use `LSDesignSystem.Colors` instead of UIColor literals.
+- Use `LSDesignSystem.Typography` instead of raw UIFont.
+- Use `LSStrings` for all user-facing text (localization).
 - `@MainActor` is implied for all `UIViewController` subclasses — no need to annotate each method.
-- Feature flags are accessed via `NNFeatureFlags.shared` — never read UserDefaults for flags directly.
+- Feature flags are accessed via `LSFeatureFlags.shared` — never read UserDefaults for flags directly.
 
 ## Discovery Notes
-- Searched from: /Users/dev/projects/99co-ios
-- Stopped at: /Users/dev/projects/99co-ios (git root found)
-- Files read: /Users/dev/projects/99co-ios/AGENTS.md
+- Searched from: /Users/dev/projects/listings-ios
+- Stopped at: /Users/dev/projects/listings-ios (git root found)
+- Files read: /Users/dev/projects/listings-ios/AGENTS.md
 - AGENTS.md context: found and parsed
 - CLAUDE.md context: not found
 - Swift version source: not detected
@@ -121,7 +121,7 @@ A straightforward project — no custom prefix, stock indentation and line lengt
 - All async work must be done off the main actor; update UI only from `@MainActor` code.
 ```
 
-**Key differences from the 99.co example:**
+**Key differences from the listings app example:**
 - No `Type prefix` key → the style guide's prefix enforcement rule is disabled for this project.
 - No `### Tooling` → tooling paths are not specified; the style guide falls back to "not specified."
 - `Line length: 120` overrides the generic default of 100.
