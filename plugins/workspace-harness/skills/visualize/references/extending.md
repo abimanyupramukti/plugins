@@ -5,6 +5,16 @@ never needs it: a page uses the blocks in `documents.md`.
 
 All paths below are under `plugins/workspace-harness/`, and `template/` means `skills/visualize/template/`.
 
+## Contents
+
+- When to add one
+- Design first
+- Files to touch, in order
+- Tests
+- Checklist
+- Worked example: the segmented control
+- Version
+
 ## When to add one
 
 - Add a composite only for a gap: a document needs something the format cannot express and no

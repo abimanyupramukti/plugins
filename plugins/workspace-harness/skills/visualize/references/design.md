@@ -4,6 +4,15 @@ Every page uses the look in `template/` (`core.html` for the shell, `plan.html` 
 plans, `doc.html`, `doc.js` and `components/*.css` for documents). Change the template, never one
 page. Agents fill data; they never write CSS or HTML for a page.
 
+## Contents
+
+- Look
+- Tokens
+- Colour means one thing
+- Components
+- Behaviour
+- Words
+
 ## Look
 
 - Blueprint: a fixed grid behind everything (96px lines plus 16px dots), with solid panels sitting
