@@ -122,9 +122,10 @@ If `.context/tracking.json` says `linear` or `jira`, mirror progress to the boar
 ## 6. Documents
 
 A markdown file with `kind:` in its frontmatter becomes a page in the same look. Write the file
-from `../../references/documents.md`, which gives the frontmatter and every block with an example. You
-write markdown and `key: value` blocks only; the template draws code colours, quizzes, image
-viewers, comparison sliders and diagrams.
+from `../../references/documents/index.md`: it lists the layout topics and every block with the
+file and section that shows its syntax and an example; read only those. You write markdown and
+`key: value` blocks only; the template draws code colours, quizzes, image viewers, comparison
+sliders and diagrams.
 
 | Kind | Use it for |
 |---|---|

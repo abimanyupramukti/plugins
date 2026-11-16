@@ -1,0 +1,113 @@
+# Document kinds
+
+What each `kind:` shows, with a minimal page of each.
+Part of the document format: [index.md](index.md) lists every block and where it is.
+
+## Contents
+
+- Kinds
+- A minimal page of each kind
+
+## Kinds
+
+Each kind has its own hero and helper rail. The blocks listed are the usual ones, not a limit.
+
+| Kind | Hero shows | Helper rail shows | Usual blocks |
+|---|---|---|---|
+| `lesson` | Lesson number, minutes, the win, counts of ideas, steps and questions | Course links, example file, quiz colours | callout, code, terms, compare, steps, predict, quiz, next, mermaid |
+| `reference` | Title and what it covers (the intro), counts | Lessons it serves | terms, code, compare, callout |
+| `index` | Course, mission, lesson counts | Progress and last scores, read in the browser | none: the course map is built from the folder |
+| `evidence` | PR, branch, verdict, claim counts | Build and devices | evidence, gallery, diff-images, code |
+| `decision` | Status, date, the chosen option | Options count, links | options, compare, callout |
+| `note` | Date, source, counts | Sources and files | callout, code, sources, steps |
+
+An `index` is built from the frontmatter of the `lesson` and `reference` documents under its
+folder: number, title, `status`, minutes and, in the browser, the last quiz score. Write only the
+frontmatter and any intro sections; the course map is added first.
+
+Every page also shows and copies the path of its source file.
+
+## A minimal page of each kind
+
+````markdown
+---
+kind: reference
+id: app-intents-anatomy
+title: Anatomy of an intent
+course: App Intents
+links:
+  - "[Lesson 0001](lesson-0001.md)"
+---
+
+The members, the shortcut and the rules on one printable page.
+
+## The members
+
+```terms
+| Member | Job |
+| `static let title` | The name people see |
+```
+````
+
+````markdown
+---
+kind: evidence
+id: pr-42-wrap
+title: Needs card wraps around its number
+pr: https://github.com/example/plugins/pull/42
+branch: feat/needs-card-wrap
+verdict: pass
+devices: [Chrome 140, Safari 26]
+---
+
+## Claims
+
+```evidence
+claim: Long text wraps under the number
+status: done
+```
+
+## rc vs tip
+
+```diff-images
+![rc](rc.png)
+![tip](tip.png)
+```
+````
+
+````markdown
+---
+kind: decision
+id: decision-pele
+title: Render diagrams with Pele
+status: accepted
+date: 2026-11-13
+---
+
+## Options
+
+```options
+option: Vendor Pele
+status: chosen
+reason: Works offline.
+---
+option: Use a CDN
+status: rejected
+reason: Needs the network.
+```
+````
+
+````markdown
+---
+kind: note
+id: note-why-pele
+title: Why Pele
+date: 2026-11-13
+source: Obsidian 1.15 changelog
+files: [plugins/visuals/core/diagram.mts]
+---
+
+## Findings
+
+Pele renders ==Mermaid to SVG== without a DOM.[Pele](https://pele.run){cite}
+````

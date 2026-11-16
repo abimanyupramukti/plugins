@@ -94,7 +94,8 @@ Every composite is built from the primitives and listed here. Nothing else ships
 
 ### Adding a composite
 
-A new composite needs, before it ships: its block syntax (a row in `references/documents.md`),
+A new composite needs, before it ships: its block syntax (a section in a `references/documents/blocks-*.md` file and a row in
+`references/documents/index.md`),
 the primitives it uses, its colour use taken from the meaning table, its behaviour, and a test
 that builds a page with it. No per-page CSS: its styles live in `template/components/`.
 

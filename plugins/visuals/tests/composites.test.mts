@@ -8,7 +8,13 @@ import { BLOCK_TYPES, parseDocument } from "../core/document.mts";
 
 const VISUALS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DESIGN = await readFile(join(VISUALS_DIR, "references", "design.md"), "utf8");
-const DOCUMENTS = await readFile(join(VISUALS_DIR, "references", "documents.md"), "utf8");
+const DOCUMENTS_DIR = join(VISUALS_DIR, "references", "documents");
+const DOCUMENT_FILES = (await readdir(DOCUMENTS_DIR)).filter((name) => name.endsWith(".md")).sort();
+const BLOCK_FILES = DOCUMENT_FILES.filter((name) => name.startsWith("blocks-"));
+const readDocumentsFile = (name: string) => readFile(join(DOCUMENTS_DIR, name), "utf8");
+const DOCUMENTS = (await Promise.all(DOCUMENT_FILES.map(readDocumentsFile))).join("\n");
+const BLOCKS = new Map(await Promise.all(BLOCK_FILES.map(async (name) => [name, await readDocumentsFile(name)] as const)));
+const INDEX = await readDocumentsFile("index.md");
 
 const HEADER = "---\nkind: note\nid: n-1\ntitle: A note\n---\n";
 const FENCE_NAME = /`{3,}([a-z][a-z-]*)/g;
@@ -29,8 +35,11 @@ function compositeRows(design: string): CompositeRow[] {
     });
 }
 
-function blocksSection(documents: string): string {
-  return documents.split("\n## Blocks\n")[1]?.split("\n## Kinds\n")[0] ?? "";
+function sectionHeadings(text: string): string[] {
+  return text
+    .split("\n")
+    .filter((line) => line.startsWith("## ") && line !== "## Contents")
+    .map((line) => line.slice(3));
 }
 
 function markdownExamples(documents: string): string[] {
@@ -61,8 +70,8 @@ function rendererKey(type: string): RegExp {
   return new RegExp(`const BLOCK_RENDERERS = \\{[^}]*\\n  ${type.includes("-") ? `"${type}"` : type}: `);
 }
 
-test("every block composite in design.md has a section in documents.md", () => {
-  const section = blocksSection(DOCUMENTS);
+test("every block composite in design.md has a section in a documents/blocks-*.md file", () => {
+  const section = [...BLOCKS.values()].join("\n");
   const missing = compositeRows(DESIGN)
     .flatMap((row) => row.fences.map((fence) => ({ row: row.name, fence })))
     .filter(({ fence }) => !new RegExp(`^\`{3,}${fence}\\b`, "m").test(section));
@@ -90,7 +99,14 @@ test("every stylesheet in template/components is part of the assembled page", as
   assert.deepEqual(left, []);
 });
 
-test("every markdown example in documents.md builds into a document", () => {
+test("documents/index.md lists every block section with its file", () => {
+  const unlisted = [...BLOCKS].flatMap(([file, text]) =>
+    sectionHeadings(text).filter((heading) => !INDEX.includes(`\`${file}\` §${heading}`)).map((heading) => `${file} §${heading}`),
+  );
+  assert.deepEqual(unlisted, []);
+});
+
+test("every markdown example in the documents references builds into a document", () => {
   const examples = markdownExamples(DOCUMENTS);
   assert.ok(examples.length > 10, `found ${examples.length} examples`);
   for (const example of examples) {
