@@ -15,7 +15,9 @@ context-layout.md):
 When the choices aren't settled yet:
 
 - Run the interview with `mattpocock-skills:grilling` (or another grilling
-  skill) when one is available; it sets how questions are asked.
+  skill) when one is available; it sets how questions are asked. Without one,
+  ask in rounds: only the questions whose prerequisites are settled, each with
+  a recommended answer worded so "yes" accepts it.
 - Put each question with 2–4 clear options through the question tool
   (AskUserQuestion in Claude Code), because a decision written as a paragraph
   gets skimmed or answered half-way. Plain text is for open questions or when
