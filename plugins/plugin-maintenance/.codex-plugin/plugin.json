@@ -20,8 +20,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Plugin Maintenance",
-    "shortDescription": "Audit your plugins and feed session lessons back into their skills",
-    "longDescription": "Agent-neutral skills for keeping your own plugin marketplace current: audit every plugin and skill with a cheap static pass plus an optional with/without-skill comparison (keep / update / slim / retire), and turn lessons from a project session into general skill changes shipped as a PR. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
+    "shortDescription": "Create, audit and update the skills in your own plugin marketplace",
+    "longDescription": "Use Plugin Maintenance to keep your own plugin marketplace current: create a new skill or plugin that follows the marketplace's rules for skills, names and descriptions, with an eval case and a trigger test; audit every plugin and skill with a cheap static pass plus an optional with/without-skill comparison, ending in a keep, update, slim or retire verdict for each; and turn what a working session taught into project-neutral skill changes. Every change is proposed for your approval and shipped as a pull request that is never merged automatically.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
@@ -29,6 +29,7 @@
       "Write"
     ],
     "defaultPrompt": [
+      "Make a skill for the release notes I write every sprint.",
       "Audit my plugins after the model update.",
       "Which of my skills can I retire?",
       "Update my plugins with what we learned in this session."
