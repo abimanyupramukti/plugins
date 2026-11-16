@@ -1,0 +1,40 @@
+{
+  "name": "visuals",
+  "version": "0.1.0+codex.20261116064205",
+  "description": "Agent-neutral visual design system: one look for every visual output. Turns plans (with proven progress, plan checks and board sync) and markdown documents (lessons, reference sheets, course maps, PR evidence, decision records, notes) into pages from one fixed template, and ships its design tokens as CSS so any other HTML page matches.",
+  "author": {
+    "name": "Abimanyu Pramukti"
+  },
+  "repository": "https://github.com/abimanyupramukti/plugins",
+  "license": "UNLICENSED",
+  "keywords": [
+    "visuals",
+    "design-system",
+    "pages",
+    "plans",
+    "documents",
+    "lessons",
+    "evidence"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Visuals",
+    "shortDescription": "One look for every visual output: plan pages with proven progress, lessons, evidence, decisions and notes",
+    "longDescription": "Use Visuals whenever something should be shown as a page. A plan in .context/plans/ becomes one page with its outcome, what needs the user, steps with proof, open questions and activity; a Stop hook runs each step's check and keeps the page current. A markdown file with kind: in its frontmatter becomes a lesson, reference sheet, course map, PR evidence page, decision record or note, with code colours, quizzes, image viewers, comparison sliders and diagrams drawn by the template. The agent writes markdown only, never HTML or CSS, so every page looks the same; other HTML output inlines assets/tokens.css to match. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json; Codex asks you to approve the plugin's hooks with /hooks before they run.",
+    "developerName": "Abimanyu Pramukti",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Show me the plan.",
+      "Visualize this document.",
+      "Make a lesson page from these notes.",
+      "Show the PR evidence with the screenshots."
+    ],
+    "brandColor": "#0F766E",
+    "screenshots": []
+  }
+}

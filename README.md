@@ -13,7 +13,8 @@ GitHub: https://github.com/abimanyupramukti/plugins
 | `swift-ios` | `project-context`, `style-guide`, `style-review`, `component-architecture`, `component-builder` | Swift and iOS style, project conventions, and UIKit/SwiftUI component work |
 | `git-workflow` | `conventional-commits`, `commit-rules`, `branch-sync`, `pull-request`, `automerge` | Atomic commit boundaries, Conventional Commits v1.0.0 messages, resolving a repo's enforced commit types, catching a branch up to its target without rewriting shared history, opening assigned, labelled, self-contained pull requests, and merging them (then deleting the branch) when no review, check or protection rule blocks it |
 | `app-store-connect` | `setup`, `submit`, `build`, `diagnose`, `configure-ci`, `manage-testers`, `manage-signing` + read-only MCP server | The jobs around shipping an app through App Store Connect: getting API access working, sending a version to App Review (release notes, build, media, age rating, review details), making an Xcode Cloud build and delivering it to TestFlight groups, explaining why a build failed, changing or syncing Xcode Cloud workflows without losing settings the API can't see, managing TestFlight testers and beta review, and managing certificates, profiles, bundle IDs and devices. Skills read shared references checked against Apple's docs, and every write goes through a request helper that shows a dry run first |
-| `workspace-harness` | `install`, `visualize` + session hooks | The same workspace rules in every agent session (branch, base branch, these skills, a git-ignored `.context/` folder, no comments that describe code, changes scoped to the request), rejecting edits that add such comments, saving approved plans to `.context/plans/`, and `visualize`, which turns a plan into one page (what needs you, steps marked done only with proof, open questions with their defaults, what changes for you and files changed outside the plan) and a markdown document into one page in the same look: lessons with quizzes, reference sheets, course maps, PR evidence with image comparisons, decision records and notes, with coloured code and Mermaid diagrams. A `Stop` hook runs each step's check command when the code changed and stops the agent once when a step it marked done fails; progress can mirror to a Linear or Jira board |
+| `workspace-harness` | `install` + session hooks | The same workspace rules in every agent session (branch, base branch, these skills, a git-ignored `.context/` folder, no comments that describe code, changes scoped to the request), rejecting edits that add such comments, and saving approved plans to `.context/plans/`. Installs `visuals` with it for plan pages and checks |
+| `visuals` | `render` + Stop hook | One look for every visual output. `render` turns a plan into one page (what needs you, steps marked done only with proof, open questions with their defaults, what changes for you and files changed outside the plan) and a markdown document into one page in the same look: lessons with quizzes, reference sheets, course maps, PR evidence with image comparisons, decision records and notes, with coloured code and Mermaid diagrams. A `Stop` hook runs each step's check command when the code changed and stops the agent once when a step it marked done fails; progress can mirror to a Linear or Jira board. Its design tokens ship as `assets/tokens.css` so any other HTML page matches |
 | `project-workflow` | `build-feature`, `explore`, `knowledge`, `enforce-rule`, `tidy-context` | How personal projects are built. `build-feature` is one flow that starts at whichever phase a request is in: decide (grilling, `.context/DECISIONS.md` with current decisions only plus an append-only `decision-log.md`), brief a coding agent of any provider (model tier announced, a worktree only for code that runs, hard rules taken from the project, one brief per feedback round, a checkable `Done when` per change), build UI from tokens and components with one look per state, and review before merging. `enforce-rule` turns a repeated correction into one `CLAUDE.md` rule plus a static test or lint rule (never UI tests). `explore` runs a project whose goal is to find out what something can do as a lab notebook (Known, Open questions, Ideas, and decisions only when the user makes one, each marked reversible or not). `knowledge` keeps a per-project knowledge base, captured as findings appear: one claim per entry with a level (tested, seen, read in code or docs, guess, disputed, disproved, superseded), its environment and folded evidence, with no opinions, and agents cite entries by ID in chat. `tidy-context` reorganizes and shrinks `.context/`, on request or when `build-feature` offers it after a review round or a merge. Worktrees live in `.context/worktrees/`, and agents run in the background |
 | `plugin-maintenance` | `audit`, `update` | Keeping these plugins current as models and agent tools change: a static check script (catalogs, manifests, skill names, section pointers, contents lists, eval cases) plus a review against current docs for every skill, an optional with/without-skill comparison on the skills you pick, a keep / update / slim / retire verdict per skill, and turning lessons from any project session into general skill changes (no project facts) with version bumps through `sync_manifests.py`, shipped as a PR that is never merged automatically. `references/rules.md` holds the rules every plugin follows: skill, reference or hook; brief verb-first skill names; section pointers and contents lists |
 | `migration-workflow` | `start`, `charting`, `item-workflow`, `slice`, `shipping`, `autopilot` + Stop hook | Large codebase migrations (design tokens, UI components, networking, code style, UIKit to SwiftUI): turning a one-sentence request into the right next step, charting a destination and plan file, running each item through six steps, Tier A / Tier B slices with fixtures and before/after evidence, stacked PRs that stay accurate across rebases, and an autopilot mode that keeps going without stopping for OKs and logs every automatic choice for review |
@@ -64,19 +65,29 @@ inline in `.codex-plugin/plugin.json`, because Codex does not expand `${CLAUDE_P
 The shared logic is in `core/`, plain TypeScript that Node 22.18+ runs directly. `core/apps.mts`
 is the app registry: each app has a detector (an environment variable the app sets), a block
 tag, and optionally a base-branch source and extra instructions. Adding an app means adding an
-entry there. A `Stop` hook (`agent/check-plan.mts`, `core/checks.mts`) runs the `run:` commands of the tracked
-plan's steps when the working tree or plan changed since the last check, records proof and drift in
-the plan's `.progress.json`, and blocks once on a false "done", new drift or a board to sync. The `visualize` skill assembles one page from the parts in `skills/visualize/template/` (`core/assemble.mts`),
-filling it from a plan and its `.progress.json` (`core/visualize.mts`) into `.context/visuals/<plan>.html`, or from a
-markdown file with `kind:` in its frontmatter (`core/document.mts`, `core/document-page.mts`) into
-`.context/visuals/<course or kind>/<name>.html`; `visualize.mts --all <folder>` builds every document under a folder.
-Its look is fixed in `skills/visualize/references/design.md` and the document format is in
-`skills/visualize/references/documents.md`. Code is coloured at build time (`core/highlight.mts`) and Mermaid is
-drawn at build time by Pele 1.13.0, vendored with its MIT licence in `core/vendor/`. The tests run with `node --test plugins/workspace-harness/tests/`.
+entry there. The tests run with `node --test plugins/workspace-harness/tests/`. The harness
+declares `visuals` as a dependency, so plan pages and plan checks come with it.
 
 Install the plugin from this marketplace like the others, then ask the agent to install the
 harness (the `workspace-harness:install` skill). It detects which agents and apps you have and
 installs and checks the right targets.
+
+## Visuals
+
+`visuals` owns the look of every visual output, so pages stay the same whatever they are for.
+A `Stop` hook (`hooks/check-plan.mts`, `core/checks.mts`) runs the `run:` commands of the tracked
+plan's steps when the working tree or plan changed since the last check, records proof and drift in
+the plan's `.progress.json`, and blocks once on a false "done", new drift or a board to sync. The
+`render` skill's `scripts/render.mts` assembles one page from the parts in `template/`
+(`core/assemble.mts`), filling it from a plan and its `.progress.json` (`core/visualize.mts`) into
+`.context/visuals/<plan>.html`, or from a markdown file with `kind:` in its frontmatter
+(`core/document.mts`, `core/document-page.mts`) into `.context/visuals/<course or kind>/<name>.html`;
+`render.mts --all <folder>` builds every document under a folder. Its look is fixed in
+`references/design.md`, and the document format is indexed in `references/documents/index.md`. The
+design tokens are generated into `assets/tokens.css` (`scripts/build-tokens.mts`) for HTML made
+outside the template. Code is coloured at build time (`core/highlight.mts`) and Mermaid is drawn at
+build time by Pele 1.13.0, vendored with its MIT licence in `core/vendor/`. The tests run with
+`node --test plugins/visuals/tests/`.
 
 ## Migration Workflow Roles
 
@@ -143,6 +154,7 @@ codex plugin add git-workflow@abimanyupramukti-plugins
 codex plugin add app-store-connect@abimanyupramukti-plugins
 codex plugin add migration-workflow@abimanyupramukti-plugins
 codex plugin add workspace-harness@abimanyupramukti-plugins
+codex plugin add visuals@abimanyupramukti-plugins
 codex plugin add project-workflow@abimanyupramukti-plugins
 codex plugin add plugin-maintenance@abimanyupramukti-plugins
 ```
@@ -161,6 +173,7 @@ claude plugin install git-workflow@abimanyupramukti-plugins
 claude plugin install app-store-connect@abimanyupramukti-plugins
 claude plugin install migration-workflow@abimanyupramukti-plugins
 claude plugin install workspace-harness@abimanyupramukti-plugins
+claude plugin install visuals@abimanyupramukti-plugins
 claude plugin install project-workflow@abimanyupramukti-plugins
 claude plugin install plugin-maintenance@abimanyupramukti-plugins
 ```
@@ -174,6 +187,7 @@ Or from inside a Claude Code session:
 /plugin install app-store-connect@abimanyupramukti-plugins
 /plugin install migration-workflow@abimanyupramukti-plugins
 /plugin install workspace-harness@abimanyupramukti-plugins
+/plugin install visuals@abimanyupramukti-plugins
 /plugin install project-workflow@abimanyupramukti-plugins
 /plugin install plugin-maintenance@abimanyupramukti-plugins
 ```

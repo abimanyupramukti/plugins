@@ -1,0 +1,46 @@
+# Document format
+
+Write a markdown file, build it with `scripts/render.mts`, and the page appears in the same look
+as a plan. You never write HTML or CSS. Every piece is markdown or a fenced block with
+`key: value` lines. A bad block stops the build and names its line.
+
+Read this index, then only the file and section you need.
+
+## Contents
+
+- Layout and text
+- Blocks
+- Kinds
+
+## Layout and text
+
+| Topic | Where |
+|---|---|
+| Sections (`##`), cells (`###`), labels and `{beside}` | `layout.md` §File layout |
+| Frontmatter fields for each kind | `layout.md` §Frontmatter |
+| Bold, terms, inline code, marks, links, citations | `layout.md` §Inline text |
+| Images, GIFs and videos, and the viewer | `layout.md` §Images, GIFs and videos |
+| Where the built page goes, and rebuilding | `layout.md` §Where the page goes |
+
+## Blocks
+
+| Block | Fence | Where |
+|---|---|---|
+| Code | `` ```<language> `` with `title=` and `mark=` | `blocks-lesson.md` §Code |
+| Quiz | `quiz` | `blocks-lesson.md` §Quiz |
+| Steps and predict | `steps`, `predict` | `blocks-lesson.md` §Steps and predict |
+| Next | `next` | `blocks-lesson.md` §Next |
+| Callout | `callout note`, `callout warn`, `callout win` | `blocks-text.md` §Callout |
+| Details | `details` | `blocks-text.md` §Details |
+| Quote | `quote` | `blocks-text.md` §Quote |
+| Terms and compare | `terms`, `compare` | `blocks-text.md` §Terms and compare |
+| Sources | `sources` | `blocks-text.md` §Sources |
+| Gallery and diff-images | `gallery`, `diff-images` | `blocks-media.md` §Gallery and diff-images |
+| Mermaid | `mermaid` | `blocks-media.md` §Mermaid |
+| Evidence | `evidence` | `blocks-records.md` §Evidence |
+| Options | `options` | `blocks-records.md` §Options |
+
+## Kinds
+
+What each `kind:` shows in its hero and helper rail, and a minimal page of each: `kinds.md` §Kinds
+and §A minimal page of each kind.

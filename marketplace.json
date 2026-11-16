@@ -157,7 +157,7 @@
     {
       "name": "workspace-harness",
       "displayName": "Workspace Harness",
-      "description": "Agent-neutral workspace harness: gives every agent session the workspace's branch and base branch, the git-workflow and swift-ios skills and a git-ignored .context/ folder, saves approved plans and shows a plan as one page with its proven progress.",
+      "description": "Agent-neutral workspace harness: gives every agent session the workspace's branch and base branch, the git-workflow and swift-ios skills and a git-ignored .context/ folder, saves approved plans to .context/plans/; the visuals plugin, installed with it, shows them as pages with proven progress.",
       "path": "./plugins/workspace-harness",
       "manifest": "./plugins/workspace-harness/plugin.json",
       "category": "Developer Tools",
@@ -182,6 +182,37 @@
         "claude": {
           "support": "installable-adapter",
           "manifest": "./plugins/workspace-harness/.claude-plugin/plugin.json"
+        }
+      }
+    },
+    {
+      "name": "visuals",
+      "displayName": "Visuals",
+      "description": "Agent-neutral visual design system: one look for every visual output. Turns plans (with proven progress, plan checks and board sync) and markdown documents (lessons, reference sheets, course maps, PR evidence, decision records, notes) into pages from one fixed template, and ships its design tokens as CSS so any other HTML page matches.",
+      "path": "./plugins/visuals",
+      "manifest": "./plugins/visuals/plugin.json",
+      "category": "Developer Tools",
+      "keywords": [
+        "visuals",
+        "design-system",
+        "pages",
+        "plans",
+        "documents",
+        "lessons",
+        "evidence"
+      ],
+      "capabilities": [
+        "Read",
+        "Write"
+      ],
+      "agentTargets": {
+        "codex": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/visuals/.codex-plugin/plugin.json"
+        },
+        "claude": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/visuals/.claude-plugin/plugin.json"
         }
       }
     },
