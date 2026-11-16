@@ -1,7 +1,7 @@
 {
   "name": "swift-ios",
   "description": "Agent-neutral Swift and iOS skills for style, project context, component architecture, and UIKit/SwiftUI component creation.",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "author": {
     "name": "Abimanyu Pramukti"
   },
