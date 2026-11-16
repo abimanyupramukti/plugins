@@ -4,8 +4,8 @@ description: >-
   Starts an Xcode Cloud build from the right branch, tag or PR, follows it to
   the end and reports the TestFlight build's state. Use when the user wants a
   build for QA or testers: "run the Release workflow", "build this PR", "send
-  it to TestFlight". To give an existing build to a group, use app-store-
-  connect:manage-testers.
+  it to TestFlight". To give an existing build to a group, use
+  app-store-connect:manage-testers.
 ---
 
 # Make a build for testers

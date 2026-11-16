@@ -1,6 +1,6 @@
 {
   "name": "project-workflow",
-  "version": "0.8.1+codex.20261116091743",
+  "version": "0.8.2+codex.20261116095951",
   "description": "How personal projects are built: settle choices with the user and keep a decision log, brief coding agents of any provider and review their work, build UI from the design system, turn repeated corrections into enforced rules, run explorations with an evidence-graded knowledge base, and keep the .context/ folder tidy.",
   "author": {
     "name": "Abimanyu Pramukti"
@@ -23,7 +23,7 @@
   "interface": {
     "displayName": "Project Workflow",
     "shortDescription": "Decision log, agent briefs, design system first, enforced feedback and a tidy .context/ folder",
-    "longDescription": "Agent-neutral skills for how personal projects are built: settle choices in a grilling session and keep current decisions plus an append-only log, brief coding agents of any provider with project-derived hard rules and review their work, build UI from a design system first with side-by-side checks, turn repeated corrections into enforced rules, run explorations as a lab notebook, keep a knowledge base where every claim has a level and evidence, and keep a tidy git-ignored .context/ folder. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
+    "longDescription": "Use Project Workflow for how personal projects are built: settle choices in a grilling session and keep current decisions plus an append-only log, brief coding agents of any provider with project-derived hard rules and review their work, build UI from a design system first with side-by-side checks, turn repeated corrections into enforced rules, run explorations as a lab notebook, keep a knowledge base where every claim has a level and evidence, and keep a tidy git-ignored .context/ folder.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [

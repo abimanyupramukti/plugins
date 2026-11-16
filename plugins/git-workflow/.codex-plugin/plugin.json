@@ -1,6 +1,6 @@
 {
   "name": "git-workflow",
-  "version": "0.8.2+codex.20261116091741",
+  "version": "0.8.3+codex.20261116095951",
   "description": "Git workflow that follows each repo's own conventions: atomic commits, catching a branch up with its base without rewriting shared history, opening self-contained pull requests, and merging them when nothing blocks. In agents that run plugin hooks, it also reports a commit message the repo's commitlint rejects and a new PR missing its assignee, labels or a valid title; the hooks never block.",
   "author": {
     "name": "Abimanyu Pramukti"
@@ -24,8 +24,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Git Workflow",
-    "shortDescription": "Atomic commits, Conventional Commits messages, repo commit rules, safe branch syncing, pull requests, and merging them",
-    "longDescription": "Use Git Workflow to decide commit boundaries before staging, keep every commit atomic, write Conventional Commits v1.0.0 messages, resolve a repo's enforced commit types from its own config rather than its history, catch a branch up to its target without rewriting history other people hold, open pull requests that are assigned, labelled, and free of references reviewers cannot open, and take work all the way to merged when no review, check or protection rule blocks it, then delete the branch. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
+    "shortDescription": "Atomic commits in each repo's own convention, safe branch syncing, pull requests and merging",
+    "longDescription": "Use Git Workflow to decide commit boundaries before staging and keep every commit atomic, write each message in the repo's own convention (its commitlint config when it has one, else its history), catch a branch up with its target without rewriting history other people hold, open pull requests that are assigned, labelled, filled into the repo's template and free of references reviewers cannot open, and merge them with the repo's usual method when no review, check or protection rule blocks it.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
@@ -33,7 +33,7 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Write a Conventional Commits message for my staged changes.",
+      "Write a commit message for my staged changes.",
       "Split my working tree into atomic commits and commit them.",
       "What commit types does this repo actually allow?",
       "My branch is behind main - get it up to date safely.",
