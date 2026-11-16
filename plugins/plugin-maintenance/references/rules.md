@@ -1,7 +1,13 @@
 # Rules for skills, references and hooks
 
-Three rules every plugin in the marketplace follows. `audit` checks new and
-changed skills against them; `update` applies them when it proposes a change.
+The rules every plugin in the marketplace follows. `create` applies them to a
+new plugin or skill, `update` when it proposes a change, and `audit` checks
+new and changed skills against them.
+
+- Skill, reference or hook
+- Skill names
+- Descriptions
+- References
 
 ## Skill, reference or hook
 
@@ -35,6 +41,40 @@ name alone has to say what the skill does. Users also type names as commands,
 and a verb reads as one. Mixed patterns (verbs, nouns, gerunds) make skills
 harder to find and to tell apart. The plugin name is shown in front of every
 skill, so repeating it in the skill name adds length, not meaning.
+
+## Descriptions
+
+A skill's `description` is the trigger: the model reads it to decide whether
+to load the skill. A plugin's `description` and its `interface` fields
+(`shortDescription`, `longDescription`, `defaultPrompt`) are what a person
+reads when choosing the plugin. Aim for clear and accurate; cut repetition,
+never content.
+
+- **What, when, where it ends.** Open a skill description with what the skill
+  does and anything it guarantees ("with an explicit yes before each change").
+  Then say when to use it: one example request per distinct intent, plus the
+  situations where the user does not name the skill. End with the neighbouring
+  skill that takes over, when one shares the trigger.
+- **One trigger per intent.** Quote a request only when it means something the
+  other quotes don't; three ways of saying "the build failed" are one trigger.
+- **True to the body.** Every claim matches the skill's steps or the code.
+  Read them before writing, and update the description when they change.
+- **Categories, not copies.** When the instances live in another file of the
+  repo (profiles, the skills a hook names, an MCP server's tools), name the
+  category and let that file hold the list.
+- **Capabilities, not product names.** Describe a dependency by what it needs:
+  "agents that run plugin hooks", "the team's issue tracker". When the code
+  itself supports only certain products, prefer making it general; until then,
+  name them, so the limit stays visible.
+- **Written for the reader.** Plugin fields say what the plugin does for the
+  person installing it. How the files are shared across agents and adapters
+  belongs in the README. Example prompts are requests a user would type.
+
+Why: descriptions load in every session, so each word costs context and a
+repeated trigger costs the most. A list copied from another file, or a product
+name, goes stale the day that file or product changes, and a description that
+no longer matches the skill loads it for the wrong requests. The static check
+catches a word split across two lines of a description.
 
 ## References
 

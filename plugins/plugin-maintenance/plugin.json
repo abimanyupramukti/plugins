@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0",
   "name": "plugin-maintenance",
-  "version": "0.3.4",
-  "description": "Keeps the user's own plugin marketplace current as models and agent tools change: audits every plugin and skill (keep, update, slim or retire), and turns lessons from any project session into general skill changes shipped as a PR.",
+  "version": "0.4.0",
+  "description": "Keeps the user's own plugin marketplace current as models and agent tools change: creates new skills and plugins by the marketplace's rules, audits every plugin and skill (keep, update, slim or retire), and turns what a working session taught into project-neutral changes to the user's skills. Every change is proposed for approval and shipped as a PR.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -15,13 +15,14 @@
     "maintenance",
     "marketplace",
     "self-improvement",
-    "versioning"
+    "versioning",
+    "authoring"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Plugin Maintenance",
-    "shortDescription": "Audit your plugins and feed session lessons back into their skills",
-    "longDescription": "Agent-neutral skills for keeping your own plugin marketplace current: audit every plugin and skill with a cheap static pass plus an optional with/without-skill comparison (keep / update / slim / retire), and turn lessons from a project session into general skill changes shipped as a PR.",
+    "shortDescription": "Create, audit and update the skills in your own plugin marketplace",
+    "longDescription": "Use Plugin Maintenance to keep your own plugin marketplace current: create a new skill or plugin that follows the marketplace's rules for skills, names and descriptions, with an eval case and a trigger test; audit every plugin and skill with a cheap static pass plus an optional with/without-skill comparison, ending in a keep, update, slim or retire verdict for each; and turn what a working session taught into project-neutral skill changes. Every change is proposed for your approval and shipped as a pull request that is never merged automatically.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
@@ -29,6 +30,7 @@
       "Write"
     ],
     "defaultPrompt": [
+      "Make a skill for the release notes I write every sprint.",
       "Audit my plugins after the model update.",
       "Which of my skills can I retire?",
       "Update my plugins with what we learned in this session."

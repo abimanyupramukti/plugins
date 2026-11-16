@@ -198,6 +198,8 @@ def main(root):
                 report("ERROR", skill_md, "empty description")
             elif len(description) > 1024:
                 report("WARN", skill_md, f"description is {len(description)} chars (limit is often 1024)")
+            for split in re.findall(r"\w+- [a-z]\w*", description):
+                report("ERROR", skill_md, f"description has a word split at a line break: '{split}'")
             lines = text.count("\n")
             if lines > 500:
                 report("WARN", skill_md, f"{lines} lines; move detail into references/")
