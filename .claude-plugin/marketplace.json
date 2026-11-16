@@ -122,7 +122,7 @@
     {
       "name": "visuals",
       "source": "./plugins/visuals",
-      "description": "One look for every visual output: turns plans (with proven progress, step checks and Linear or Jira sync) and markdown documents into pages from one fixed template, and ships its design tokens as CSS so any other HTML page matches.",
+      "description": "One look for every visual output: turns plans (with proven progress, step checks and issue-tracker sync) and markdown documents into pages from one fixed template, and ships its design tokens as CSS so any other HTML page matches.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
