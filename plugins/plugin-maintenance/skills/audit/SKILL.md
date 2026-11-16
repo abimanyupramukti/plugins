@@ -1,5 +1,5 @@
 ---
-name: plugin-audit
+name: audit
 description: >-
   Use when checking whether the plugins and skills in the user's plugin
   marketplace repo are still valid, correct and needed — "audit my plugins",
@@ -115,5 +115,5 @@ End with one table:
 
 Verdicts: **keep**, **update**, **slim**, **retire**. Nothing is edited during
 the audit. Once the user picks which changes to make, apply them with
-`plugin-maintenance:plugin-update` (step 4 onwards), which branches, bumps
+`plugin-maintenance:update` (step 4 onwards), which branches, bumps
 versions and opens the PR.

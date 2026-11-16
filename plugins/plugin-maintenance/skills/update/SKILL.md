@@ -1,5 +1,5 @@
 ---
-name: plugin-update
+name: update
 description: >-
   Use at the end of (or during) a working session in any project when what was
   learned should flow back into the user's own plugins — "update my plugins
@@ -7,7 +7,7 @@ description: >-
   you that", "capture this session into the plugin", "make the plugin do this
   next time" — or when the user corrected a behaviour that one of their
   installed plugin skills caused or should have prevented. Also applies the
-  changes chosen in a plugin-audit. Proposes general skill changes, then opens
+  changes chosen in a plugin audit. Proposes general skill changes, then opens
   a PR in the plugins repo after approval.
 ---
 
@@ -72,7 +72,7 @@ In the marketplace repo:
    and `.codex-plugin/plugin.json`. The Codex version keeps its
    `+codex.<timestamp>` suffix, with a fresh timestamp. Update the README row
    when a skill's coverage changes.
-5. Run `python3 -I <repo>/plugins/plugin-maintenance/skills/plugin-audit/scripts/static_check.py <repo>`
+5. Run `python3 -I <repo>/plugins/plugin-maintenance/skills/audit/scripts/static_check.py <repo>`
    and fix any error.
 6. Commit following the repo's convention (check with
    `git-workflow:commit-rules`), with the version bump as its own commit in the same convention.
