@@ -46,8 +46,10 @@ another. Work on an up-to-date `main` (`git pull --ff-only`).
      Also look in the standalone skill folders (`~/.claude/skills/`,
      `~/.agents/skills/`): a skill installed there and as a plugin loads
      twice, and a link left behind by a removed skill is broken;
-   - **heavy**: a `SKILL.md` over ~500 lines, or rules the model now follows
-     without being told (candidates for slimming).
+   - **heavy**: a `SKILL.md` over ~500 lines, a high token cost in
+     `claude plugin details <plugin>@<marketplace>` (always-on cost is paid in
+     every session, on-invoke cost each time the skill fires), or rules the
+     model now follows without being told (candidates for slimming).
 
 Write the findings to `.context/research/plugin-audit/YYYY-MM-DD.md` in the
 repo (the `.context/` layout of the project-workflow plugin, if installed).
@@ -70,10 +72,16 @@ claude plugin eval plugins/<plugin> --model sonnet --runs 1 --judge-model sonnet
   -j 4 --trust-plugin --no-publish --threshold 0 --json .context/evals/<plugin>.json
 ```
 
+To run only some cases, add `--case <skill>`. It takes one glob, and a
+repeated `--case` keeps only one of them, so run one invocation per case
+(each with its own `--json` path). Pass the flags as separate words: a flag
+list stored in one quoted variable reaches the CLI as a single unknown option.
+
 A cheaper model than the one the user works with is enough to see whether a
 skill still adds something, and one run per case keeps the cost down. Keep
-the judge on Sonnet rather than the default Haiku: Haiku failed answers that
-met every criterion, which turns the delta into noise. When a
+the judge on Sonnet rather than the default Haiku: in 2026 runs, Haiku failed
+answers that met every criterion, which turns the delta into noise. Re-check
+that when a new Haiku ships. When a
 chosen skill has no case yet, add one: a self-contained prompt that names no
 skill and pastes its fake data inline, so the case needs no scaffold.
 
@@ -87,6 +95,9 @@ Graders decide what the delta means:
   graders make every baseline score 0 and hide a model that has caught up.
 - An answer that says it could not read a skill's file was cut short by the
   eval sandbox, not by the skill: rerun that case before scoring it.
+- When a with-skill answer fails a grader it plainly meets, the grader is too
+  literal (for example it says "launches" while the prompt asked for a plan in
+  text). Reword it as the outcome and rerun before scoring.
 - Before a verdict, read the without-skill answers for the cases with a high
   delta. When the baseline got the outcome right and missed only the ritual,
   the skill can be slimmed.
