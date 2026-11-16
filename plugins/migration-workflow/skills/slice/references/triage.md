@@ -1,6 +1,6 @@
 # Triage for unmatched values
 
-For values with no exact or near match in the source. Done in scratch, in this order. Skipping ahead (mocking 160 values before knowing which ones can move) has wasted whole sessions.
+For values with no exact or near match in the source. Done in scratch, in this order, because mocking values before knowing which ones can move spends a session on mocks that get thrown away.
 
 1. **Inventory card per value:** the value, what it is, where it's used (real screen and component, found by grepping callers), how many sites, and the nearest core entries with their distance. Swatch images in scratch are fine here. They never go in the shipped module.
 2. **Role survey:** do similar components already use a source entry for the same role? For example, if separators elsewhere use one neutral, that's the candidate, not the mathematically nearest colour.

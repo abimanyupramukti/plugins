@@ -3,7 +3,7 @@
 The goal is **one compile per round that reports every error**. Not a compile per package, and not a generic build followed by a test build.
 
 ## The verify command
-Use the plan file's verify command. If the project has none yet, start from `scripts/verify.sh`:
+Use the plan file's verify command. If the project has none yet, start from the slice skill's `scripts/verify.sh`. Every `scripts/…` path in this file is in the slice skill's directory (`<slice skill directory>/scripts/`), not the project's; run the commands from inside the repo, since they build it.
 
 ```bash
 scripts/verify.sh --help

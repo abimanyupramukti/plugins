@@ -67,7 +67,7 @@ Use `references/ticket-templates.md`.
 - **Execution tickets "<Item> Step N <Name>"** for steps 3–6, in the item's milestone. They are not children of the map. Link them with blocks/blocked-by following the blocking pattern in `migration-workflow:item-workflow`.
 - **A Glossary document** for the terms the migration introduces, plus ADR documents for cross-item decisions.
 
-Show the user the full ticket list before creating anything. Rebuilding a tracker because the shape was wrong has cost whole days before.
+Show the user the full ticket list before creating anything, because a tracker built in the wrong shape takes days to rebuild.
 
 ### 4. Write the plan file
 Fill `references/plan-file-template.md` as one tracker document. Keep it **under 6 KB**: every implementation session reads it in full, so every line costs every session. It holds facts and pointers, never progress. Progress lives in each item's living plan comment.
