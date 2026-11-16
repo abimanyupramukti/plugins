@@ -9,7 +9,7 @@ How the tracker-agnostic structure maps onto Linear, and the Linear quirks that 
 | Map | Issue labelled `wayfinder:map` |
 | Decision ticket | Child of the map, labelled `wayfinder:audit`, `wayfinder:research` or `wayfinder:grilling` |
 | Execution ticket | Issue in the item's milestone, no `wayfinder:*` label, linked with blocks/blocked-by |
-| Plan file, Glossary, ADRs, audits, owner lists, Autopilot log | Project documents (or documents on the ticket that produced them) |
+| Plan file, Glossary, ADRs, audits, owner lists, Automation log | Project documents (or documents on the ticket that produced them) |
 | Living plan | One comment on the item's Step 5 ticket |
 
 ## Quirks

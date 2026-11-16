@@ -27,7 +27,7 @@ Project deviations from the profile: <bullets, or "none">
 
 ## Owner
 <who answers owner sync> via <channel>. Owner-list document: <link>.
-Autopilot log: <link, or "none" until autopilot first runs>
+Automation log: <link, or "none" until automate first runs>
 
 ## Items
 | Order | Item | Milestone | Living plan comment |
@@ -43,9 +43,9 @@ Autopilot log: <link, or "none" until autopilot first runs>
 - Branch prefix: <prefix>/<slug>
 - PR template: <path>; sections to fill: <list>
 - Labels: mandatory <list>; choose others from the repo's set; never add <review-gate labels>
-- Private-ref patterns (rejected in shared places): <regexes, e.g. tracker issue ids, tracker URLs>
+- PR deny patterns: <each regex in backticks, e.g. `ABC-\d+` `tracker\.example/`> (private refs such as tracker ids and links, rejected in shared places)
 - Never-map targets: <values that are never offered as a replacement, e.g. brand or transit colours>
-- Review skills: <style review, correctness review> (the base comes from `migration-workflow:slice` step 8)
+- Review skills: <style review, correctness review> (the base comes from `migration-workflow:migrate` step 8)
 
 ## Standing rules
 <Project-specific decisions every slice must follow, one line each with a link to its record.>
@@ -61,3 +61,4 @@ Autopilot log: <link, or "none" until autopilot first runs>
 ## Reading it
 - Read it once at the start of a session, then use it from memory.
 - If it's wrong, fix it in place before continuing. A wrong plan file misleads every later session.
+- The **Branch prefix** and **PR deny patterns** lines are read by the PR hook (`migration-workflow:migrate` §Shipping), from the plan file in the repo or its copy at `.context/migration-plan.md`. Keep each pattern in its own backticks, and older plan files' `Private-ref patterns:` line works the same way.
