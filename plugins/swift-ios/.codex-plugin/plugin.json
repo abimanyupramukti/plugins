@@ -1,7 +1,7 @@
 {
   "name": "swift-ios",
-  "version": "0.6.1+codex.20261116063710",
-  "description": "Agent-neutral Swift and iOS skills for style, project context, component architecture, and UIKit/SwiftUI component creation.",
+  "version": "0.7.0+codex.20261116070658",
+  "description": "Agent-neutral Swift and iOS skills: style (writing and reviewing Swift against one rule book, using the project's own conventions) and build-component (UIKit/SwiftUI components with an architecture that fits the project), plus a Claude Code hook that lints each edited Swift file with SwiftLint.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -19,7 +19,7 @@
   "interface": {
     "displayName": "Swift iOS",
     "shortDescription": "Swift and iOS coding skills for UIKit, SwiftUI, style, and component architecture",
-    "longDescription": "Use Swift iOS for project-specific Swift context discovery, style-guide enforcement, iOS component architecture decisions, and UIKit or SwiftUI component creation workflows. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
+    "longDescription": "Use Swift iOS to write and review Swift against one style rule book, read a project's Swift conventions from its AGENTS.md or CLAUDE.md, and build UIKit or SwiftUI components with an architecture that fits the project. This Codex manifest is a thin adapter over the shared agent-neutral plugin content from ../plugin.json.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [

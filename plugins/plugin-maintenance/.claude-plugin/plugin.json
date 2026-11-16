@@ -1,7 +1,7 @@
 {
   "name": "plugin-maintenance",
   "description": "Agent-neutral skills for keeping your own plugin marketplace current: audit every plugin and skill with a cheap static pass plus an optional with/without-skill comparison (keep / update / slim / retire), and turn lessons from a project session into general skill changes shipped as a PR.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "author": {
     "name": "Abimanyu Pramukti"
   },

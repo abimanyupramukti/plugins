@@ -8,7 +8,7 @@ const SKILL_USES: ReadonlyArray<{ skill: string; use: string }> = [
   { skill: "git-workflow:open-pr", use: "For opening or editing pull requests" },
   { skill: "git-workflow:merge", use: "When the user asks for work to be merged, not just proposed" },
   { skill: "git-workflow:sync", use: "When the branch is behind its base" },
-  { skill: "swift-ios:style-review", use: "When a change touches Swift code, before committing" },
+  { skill: "swift-ios:style", use: "When a change touches Swift code, before committing" },
 ];
 
 export const HARNESS_SKILLS: readonly string[] = SKILL_USES.map(({ skill }) => skill);

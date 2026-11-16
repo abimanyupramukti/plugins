@@ -1,4 +1,0 @@
-interface:
-  display_name: "Swift Style Guide"
-  short_description: "Write Swift to the project style"
-  default_prompt: "Use $style-guide to write this Swift code to the project's style rules."

@@ -28,7 +28,7 @@ summary: Why does `ls $IPA` print two errors?
 Bash splits the value at the space, so `ls` receives **two words**:
 
 ```sh
-ls "/Volumes/workspace/99.co Dev.ipa"
+ls "/Volumes/workspace/Listings Dev.ipa"
 ```
 ````
 `````

@@ -124,7 +124,7 @@ End with one table:
 
 | Plugin:skill | Verdict | Why | Proposed change |
 |---|---|---|---|
-| `swift-ios:style-review` | update | names a renamed tool | replace X with Y |
+| `swift-ios:style` | update | names a renamed tool | replace X with Y |
 
 Verdicts: **keep**, **update**, **slim**, **retire**. Nothing is edited during
 the audit. Once the user picks which changes to make, apply them with

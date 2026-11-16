@@ -80,7 +80,7 @@ Hand the build to an agent. Read `references/agent-brief.md` and
 When the work has UI, read `references/design-system.md`: tokens, then typed
 components, then a gallery, then screens. One look per state, interaction
 fixes made once in the shared piece, and a side-by-side check at the target
-sizes. For iOS component code, `swift-ios:component-builder` does the
+sizes. For iOS component code, `swift-ios:build-component` does the
 building; this file adds the cross-screen rules.
 
 Never add UI automation, end-to-end or snapshot tests. Screenshots are for

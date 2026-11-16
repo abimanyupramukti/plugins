@@ -39,14 +39,14 @@ struct OpenShortlistsIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         if let url = DashboardURLType.shortlists.url {
-            NNAppCall.sharedInstance().open(url)
+            LSAppCall.sharedInstance().open(url)
         }
         return .result()
     }
 }
 ```
 
-It goes through the deep link 99 already has: `NNURLInterceptor.DashboardURLType.shortlists` → `<scheme>://shortlists`.
+It goes through the deep link the app already has: `LSURLInterceptor.DashboardURLType.shortlists` → `<scheme>://shortlists`.
 
 ```callout note
 `openAppWhenRun = true` brings 99 to the foreground, which the shortlists screen needs. iOS 26 replaced it with `supportedModes`, but 99 still supports iOS 16, so this is the line that works on every version.[openAppWhenRun](https://developer.apple.com/documentation/appintents/appintent/openappwhenrun){cite} Lesson 0002 covers it properly.
@@ -71,8 +71,8 @@ An intent on its own shows up in the Shortcuts app, but someone has to find it a
 
 ### In 99 | One provider type {beside}
 
-```swift title="NinetyNineShortcuts.swift"
-struct NinetyNineShortcuts: AppShortcutsProvider {
+```swift title="ListingsShortcuts.swift"
+struct ListingsShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: OpenShortlistsIntent(),
@@ -102,7 +102,7 @@ struct NinetyNineShortcuts: AppShortcutsProvider {
 
 ````steps
 - predict: **Predict first:** if you delete the `static let title` line, does it fail *when you compile* or only *when Siri runs it*? Write down your answer.
-- Typecheck the working file. The example file has small stand-ins for `NNAppCall` and `DashboardURLType` so it builds on its own. No output means it compiles.
+- Typecheck the working file. The example file has small stand-ins for `LSAppCall` and `DashboardURLType` so it builds on its own. No output means it compiles.
 
   ```sh
   cd ~/Documents/Obsidian/Learning/App\ Intents/examples

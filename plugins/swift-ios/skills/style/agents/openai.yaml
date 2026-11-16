@@ -1,0 +1,4 @@
+interface:
+  display_name: "Swift Style"
+  short_description: "Write and review Swift to the project style"
+  default_prompt: "Use $style to write or review this Swift code against the project's style rules."
