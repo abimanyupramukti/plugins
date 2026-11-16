@@ -1,13 +1,10 @@
 ---
 name: prepare
 description: >-
-  Use when working an item of a charted migration before its call sites move
-  — auditing the item's uses (step 1, Audit), deciding its open questions
-  with the user (step 2, Decide), sending the owner the rename list and the
-  owner list of off-source values (step 3, Owner sync), or adding the new
-  API, tokens or components to the destination module in one additive PR
-  (step 4, Add) — for design tokens, typography, components, networking,
-  code style or SwiftUI migrations.
+  Gets one item of a charted migration ready before its call sites move: audit
+  its uses, decide its open questions with the user, send the owner the rename
+  list and off-source values, and add the new API, tokens or components in one
+  additive PR. Use when working on any of those four steps.
 ---
 
 # Preparing an item

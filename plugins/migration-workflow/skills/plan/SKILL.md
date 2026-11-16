@@ -1,16 +1,12 @@
 ---
 name: plan
 description: >-
-  Use when starting, charting or continuing a codebase migration that spans
-  many PRs — moving to a design system or new tokens, replacing UI
-  components, swapping a networking layer, adopting a code style, UIKit to
-  SwiftUI, any "replace the old API everywhere" effort — from one sentence
-  ("migrate our networking to async/await", "move the app to the design
-  system", "where do I begin?"), when asked to plan, chart, scope or set up
-  tickets, when asked "what's next for the migration?", or when its records
-  need updating: after a migration PR merges (living plan, slice status,
-  tracker statuses) or when the owner answers the rename or owner list. Owns
-  the plan file.
+  Owns a migration's plan file: charts a new migration from one sentence,
+  routes to the next step, and keeps the records current. Use when starting,
+  scoping or continuing a migration that spans many PRs ("move the app to the
+  design system", "migrate networking to async/await", "what's next for the
+  migration?"), after a migration PR merges, or when the owner answers the
+  rename or owner list.
 ---
 
 # Planning a migration

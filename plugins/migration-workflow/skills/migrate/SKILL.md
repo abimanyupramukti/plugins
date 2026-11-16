@@ -1,14 +1,11 @@
 ---
 name: migrate
 description: >-
-  Use when moving a charted migration's call sites, one PR-sized piece at a
-  time — "migrate the Profile package next", "next slice", moving hex
-  literals, legacy colour/font/spacing APIs or old service calls onto the new
-  design system, component or service — including inventorying and tiering
-  the sites, Tier A fixture proof and Tier B before/after evidence, verifying,
-  committing and opening the stacked PR ("commit" after a slice report, branch
-  names, a PR title with its stack position, restacking), and deleting the
-  old API once nothing calls it (the final sweep).
+  Moves a charted migration's call sites one stacked PR at a time: inventories
+  and tiers the sites, proves Tier A with fixtures and Tier B with
+  before/after evidence, verifies, commits and opens the PR, and finally
+  deletes the old API once nothing calls it. Use for "next slice", "migrate
+  the Profile package", restacking slice PRs, or the final sweep.
 ---
 
 # Migrating call sites
