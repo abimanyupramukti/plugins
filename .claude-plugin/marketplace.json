@@ -76,7 +76,7 @@
     {
       "name": "migration-workflow",
       "source": "./plugins/migration-workflow",
-      "description": "Runs large codebase migrations (design tokens, UI components, networking, code style, UIKit to SwiftUI) from one living plan file: chart the plan, prepare each item, move call sites in small tiered slices shipped as stacked PRs, and delete the old API. Includes an automate mode that logs every automatic decision and a hook that lints migration PRs before they open.",
+      "description": "Runs large codebase migrations that replace an old API everywhere, from one living plan file: chart the plan, prepare each item, move call sites in small tiered slices shipped as stacked PRs, and delete the old API. A built-in profile for each kind of migration sets the source of truth and how each slice is proven. Includes an automate mode that logs every automatic decision and, in agents that run plugin hooks, a check of migration PRs before they open.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
