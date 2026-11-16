@@ -84,7 +84,8 @@ Evidence rules to include:
   script worth rerunning goes in `<main>/.context/scripts/<topic>/`.
 - No UI automation tests, end-to-end tests or snapshot tests in the project's
   test suite. Screenshots are for review only and are not committed.
-- Small Conventional Commits on its branch; never push, merge, rebase or
+- Small commits on its branch in the repo's commit convention
+  (`git-workflow:commit-rules`); never push, merge, rebase or
   deploy unless the brief explicitly says so.
 - Report: commits, test counts before and after, the screenshot folder, what it
   could not check, the assumptions it made, and **every departure from the

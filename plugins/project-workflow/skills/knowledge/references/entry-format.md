@@ -28,14 +28,14 @@ about 30 entries, split it by subject and update the index.
 ```markdown
 ---
 subject: firmware updates
-environment: Allwinner T527, NWD firmware S212851
+environment: <device model>, vendor firmware 4.2
 updated: 2026-11-14
 ---
 # Update paths
 
 ## UP-3 A USB stick with update.zip at the root installs on insert and wipes /data
 - level: tested ^up-3
-- environment: build S212851.20260826
+- environment: build 4.2.0826
 
 > [!danger]- Verify: wipes /data
 > 1. Copy a firmware zip to the root of a USB stick as `update.zip`.
@@ -46,7 +46,7 @@ updated: 2026-11-14
 > [!evidence]- Evidence
 > | Date | Method | Result | Source |
 > |---|---|---|---|
-> | 2026-11-14 09:29 | device | build after insert = S212851.20260624.215450, user data gone | [[Log#2026-11-14]] |
+> | 2026-11-14 09:29 | device | build after insert = 4.2.0624, user data gone | [[Log#2026-11-14]] |
 ```
 
 ## Entry fields
@@ -106,7 +106,7 @@ Where callouts don't render (a `.context/` folder viewed on GitHub), use
 
 | Date | Method | Result | Source |
 |---|---|---|---|
-| 2026-11-14 09:29 | device | build after insert = S212851.20260624.215450 | Log.md, 2026-11-14 |
+| 2026-11-14 09:29 | device | build after insert = 4.2.0624 | Log.md, 2026-11-14 |
 
 </details>
 ```

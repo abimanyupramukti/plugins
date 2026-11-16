@@ -47,7 +47,7 @@ Done when: <a check that can pass or fail>
 - View at most <6> images yourself.
 
 ## Finishing
-- Small Conventional Commits on `<branch>`, each ending with `<trailer>`.
+- Small commits on `<branch>` in the repo's commit convention (<convention>), each ending with `<trailer>`.
 - Do not push, merge, rebase or deploy.
 - Report: commits, test counts before → after, the screenshot folder, what you
   could not check, the assumptions you made, and every departure from this brief.
