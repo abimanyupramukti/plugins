@@ -6,7 +6,7 @@ Read this after the component spec is ready and before writing UIKit or SwiftUI 
 
 `SKILL.md` step 4 sets the order. What to take from each skill:
 
-1. `swift-ios:project-context`
+1. The project-context report (swift-ios `references/project-context.md`)
    - Read `Resolved Style` for type prefix, line length, indentation, layout system, callback style, ViewModel binding, subview lifecycle, Swift version, and deployment target.
    - Read `Codebase Pointers` for design-system colors, fonts, assets, base classes, helpers, and localization.
 2. `swift-ios:component-architecture`

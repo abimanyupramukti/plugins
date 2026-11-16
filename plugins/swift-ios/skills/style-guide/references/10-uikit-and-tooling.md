@@ -22,7 +22,7 @@ button.setTitle("Tap me", for: .normal)
 button.addTarget(self, action: #selector(handleTap), for: .touchUpInside)
 ```
 
-For buttons whose appearance depends on dynamic state (selected, highlighted, disabled, custom flags), use `configurationUpdateHandler` (**iOS 15+**, like `UIButton.Configuration` — check `Deployment target` from `swift-ios:project-context` before recommending it) instead of subclassing or manually toggling properties in setters. The handler is invoked by UIKit whenever a relevant state changes, keeping styling logic in one block:
+For buttons whose appearance depends on dynamic state (selected, highlighted, disabled, custom flags), use `configurationUpdateHandler` (**iOS 15+**, like `UIButton.Configuration` — check `Deployment target` from the project-context report before recommending it) instead of subclassing or manually toggling properties in setters. The handler is invoked by UIKit whenever a relevant state changes, keeping styling logic in one block:
 
 ```swift
 button.configurationUpdateHandler = { button in
@@ -59,7 +59,7 @@ Use `private` unless the action genuinely needs to be exposed.
 
 ## 17.1 SwiftLint
 
-Use the project's SwiftLint config from `swift-ios:project-context` → Tooling Paths. When the project has none, this skill bundles a starter at `assets/.swiftlint.yml`: it enables every built-in rule that maps to a guide rule, configures severities to match the guide's intent (force operators at `error`, formatting violations at `warning`), and adds custom regex rules where built-ins fall short (project type prefix, `-> ()` in closure types, leading-underscore identifiers, abbreviation blacklist, `#filePath` outside tests, etc.).
+Use the project's SwiftLint config from the project-context report → Tooling Paths. When the project has none, this skill bundles a starter at `assets/.swiftlint.yml`: it enables every built-in rule that maps to a guide rule, configures severities to match the guide's intent (force operators at `error`, formatting violations at `warning`), and adds custom regex rules where built-ins fall short (project type prefix, `-> ()` in closure types, leading-underscore identifiers, abbreviation blacklist, `#filePath` outside tests, etc.).
 
 The file's trailing comment block lists every guide section that is intentionally not enforced and why.
 
@@ -69,7 +69,7 @@ Run as a build phase, or `swiftlint lint` / `swiftlint analyze` from CI.
 
 ## 17.2 swift-format
 
-Use the project's swift-format config from `swift-ios:project-context` → Tooling Paths; the bundled starter is `assets/.swift-format`. It pairs with the SwiftLint config — swift-format owns formatting (indentation, line breaks, semicolons-as-separators, no block comments, single-line getters, synthesized initializers) and SwiftLint owns lint-style violations. Running both avoids duplicate diagnostics.
+Use the project's swift-format config from the project-context report → Tooling Paths; the bundled starter is `assets/.swift-format`. It pairs with the SwiftLint config — swift-format owns formatting (indentation, line breaks, semicolons-as-separators, no block comments, single-line getters, synthesized initializers) and SwiftLint owns lint-style violations. Running both avoids duplicate diagnostics.
 
 Run as a build phase via `swift-format lint --configuration .swift-format <paths>` or autofix with `swift-format format -i --configuration .swift-format <paths>`.
 

@@ -11,7 +11,7 @@ Patterns for synchronizing state between a ViewModel and a UIKit/SwiftUI view. R
 
 ## Defaults for new code
 
-If `swift-ios:project-context` doesn't pin a `ViewModel binding` convention, pick by **deployment target + framework**. Read the `Deployment target` line from project-context's Resolved Style — it auto-discovers from `Package.swift` / `*.pbxproj`, so the value reflects what the project actually compiles for.
+If the project-context report doesn't pin a `ViewModel binding` convention, pick by **deployment target + framework**. Read the `Deployment target` line from project-context's Resolved Style — it auto-discovers from `Package.swift` / `*.pbxproj`, so the value reflects what the project actually compiles for.
 
 | Framework | iOS deployment target | Default for new code |
 |---|---|---|

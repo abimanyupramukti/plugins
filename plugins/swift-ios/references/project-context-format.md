@@ -1,6 +1,6 @@
 # Swift Project Context — Canonical Format Specification
 
-This file defines the authoritative format for the `## Swift Project Context` section that project owners add to a supported project context file. Prefer `AGENTS.md` for shared cross-agent context. `CLAUDE.md` is supported for compatibility with existing Claude projects. The `swift-ios:project-context` skill uses this spec to parse, validate, and generate context blocks.
+This file defines the authoritative format for the `## Swift Project Context` section that project owners add to a supported project context file. Prefer `AGENTS.md` for shared cross-agent context. `CLAUDE.md` is supported for compatibility with existing Claude projects. The project-context resolver (`project-context.md`, `scripts/resolve_project_context.py`) uses this spec to parse, validate, and generate context blocks.
 
 ---
 
@@ -58,15 +58,15 @@ When both `AGENTS.md` and `CLAUDE.md` exist, `AGENTS.md` wins for duplicate stru
 
 | Key | Value format | Generic default | Consumed by |
 |---|---|---|---|
-| `Type prefix` | Backtick-wrapped string, e.g. `` `NN` `` | (none — prefix enforcement disabled) | `swift-ios:style-guide` |
-| `Line length` | Integer, e.g. `100` | `100` | `swift-ios:style-guide` |
-| `Indentation` | `4 spaces`, `2 spaces`, or `1 tab` | `4 spaces` | `swift-ios:style-guide` |
-| `Layout system` | `SnapKit`, `NSLayoutConstraint`, `Auto-Layout DSL`, or free text | `NSLayoutConstraint` | `swift-ios:component-architecture` |
-| `Callback style` | `closure`, `delegate`, or `combine` | `delegate` | `swift-ios:component-architecture` |
-| `ViewModel binding` | `closure`, `@Published`, `@Observable`, or `Rx` | `closure` | `swift-ios:component-architecture` |
-| `Subview lifecycle` | `lazy` or `init-time` | `lazy` | `swift-ios:component-architecture` |
-| `Swift version` | Version number, e.g. `5.10` or `6.0` | auto-discovered from `Package.swift` / `*.pbxproj` / `.swift-version` | `swift-ios:component-architecture`, `swift-ios:component-builder` (gate version-specific recommendations) |
-| `Deployment target` | Per-platform, e.g. `iOS 17, macOS 14` | auto-discovered from `Package.swift` `platforms:` / `*.pbxproj` deployment-target settings | `swift-ios:component-architecture`, `swift-ios:component-builder` (gate `@Observable`, `NavigationStack`, etc.) |
+| `Type prefix` | Backtick-wrapped string, e.g. `` `NN` `` | (none — prefix enforcement disabled) | `swift-ios:style` |
+| `Line length` | Integer, e.g. `100` | `100` | `swift-ios:style` |
+| `Indentation` | `4 spaces`, `2 spaces`, or `1 tab` | `4 spaces` | `swift-ios:style` |
+| `Layout system` | `SnapKit`, `NSLayoutConstraint`, `Auto-Layout DSL`, or free text | `NSLayoutConstraint` | `swift-ios:build-component` |
+| `Callback style` | `closure`, `delegate`, or `combine` | `delegate` | `swift-ios:build-component` |
+| `ViewModel binding` | `closure`, `@Published`, `@Observable`, or `Rx` | `closure` | `swift-ios:build-component` |
+| `Subview lifecycle` | `lazy` or `init-time` | `lazy` | `swift-ios:build-component` |
+| `Swift version` | Version number, e.g. `5.10` or `6.0` | auto-discovered from `Package.swift` / `*.pbxproj` / `.swift-version` | `swift-ios:build-component` (gate version-specific recommendations) |
+| `Deployment target` | Per-platform, e.g. `iOS 17, macOS 14` | auto-discovered from `Package.swift` `platforms:` / `*.pbxproj` deployment-target settings | `swift-ios:build-component` (gate `@Observable`, `NavigationStack`, etc.) |
 
 Additional project-specific keys are allowed and will be surfaced verbatim in the context report.
 
@@ -93,7 +93,7 @@ Additional project-specific keys are allowed and will be surfaced verbatim in th
 | `SwiftLint config` | Relative path (backtick-wrapped recommended) |
 | `swift-format config` | Relative path (backtick-wrapped recommended) |
 
-The `swift-ios:project-context` skill resolves these to absolute paths when reporting.
+The project-context resolver resolves these to absolute paths when reporting.
 
 ---
 
@@ -176,4 +176,4 @@ A project that only needs to declare its type prefix and base class:
 
 ## Full Example (reference)
 
-See `examples.md` for three annotated real-world examples: 99.co iOS (full context), vanilla UIKit (minimal), and SwiftUI-first.
+See `project-context-examples.md` for three annotated real-world examples: 99.co iOS (full context), vanilla UIKit (minimal), and SwiftUI-first.

@@ -187,7 +187,7 @@ A newer project built entirely in SwiftUI with async/await concurrency throughou
 **Key notes for this example:**
 - `AQ` prefix is declared and will be enforced.
 - Only SwiftLint is specified (no swift-format) — `.swift-format` config is not used in this project.
-- `ViewModel binding: @Observable` — declares the iOS 17+ `@Observable` macro as the binding pattern. `swift-ios:component-architecture` will use this when generating view models.
+- `ViewModel binding: @Observable` — declares the iOS 17+ `@Observable` macro as the binding pattern. `swift-ios:build-component` will use this when generating view models.
 - `Layout system`, `Callback style`, and `Subview lifecycle` are omitted — these are UIKit-centric concepts. SwiftUI handles layout declaratively and binding via `@Observable`/`@Binding`; there is no meaningful "layout system" or "callback style" choice to declare.
 - `### Conventions` contains SwiftUI-specific rules that override generic UIKit patterns from the style guide (e.g., struct-only views, `@Observable` instead of `ObservableObject`).
 

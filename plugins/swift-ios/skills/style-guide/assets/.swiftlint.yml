@@ -337,7 +337,7 @@ custom_rules:
   # type_prefix_required:            # §2.12 + Appendix A.
   #   CUSTOMIZE: replace `(?!XX)` with your project's prefix (e.g. `(?!AB)` for an AB* prefix).
   #   Remove this rule entirely if the project has no prefix convention.
-  #   Discover the project's prefix via the swift-ios:project-context skill.
+  #   Discover the project's prefix via the swift-ios project-context report (references/project-context.md).
   #   name: "First-party types must use the project prefix"
   #   regex: '^\s*(public\s+|internal\s+|private\s+|fileprivate\s+|open\s+)?(final\s+)?(class|struct|enum|protocol|actor|typealias)\s+(?!XX)[A-Z]\w*'
   #   excluded:

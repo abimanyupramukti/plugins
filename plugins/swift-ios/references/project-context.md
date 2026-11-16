@@ -1,36 +1,34 @@
----
-name: project-context
-description: >-
-  Use when any Swift skill or task needs project-specific Swift configuration
-  — type prefix, line length, indentation, base classes, design-system paths,
-  layout system, callback style, ViewModel binding, Swift version, or
-  deployment target — or when the user asks "what are this project's Swift
-  conventions?", "what's the type prefix here?", or "where's the design
-  system?".
----
-
 # Swift Project Context
 
-This skill discovers and parses project-specific Swift configuration from supported project context files in the current project: `AGENTS.md`, plus `CLAUDE.md` for compatibility with existing Claude projects. It is a pure oracle: it reads and reports; it does not generate code or enforce rules.
+How the swift-ios skills discover and parse a project's Swift configuration from its context files: `AGENTS.md`, plus `CLAUDE.md` for compatibility with existing Claude projects. The resolver reads and reports; it does not generate code or enforce rules. `swift-ios:style` and `swift-ios:build-component` read it before applying any rule, and so does any request for a project's Swift conventions ("what's the type prefix here?", "where's the design system?").
+
+## Contents
+
+- Run the resolver now
+- Cross-Agent Contract
+- Discovery Algorithm
+- Auto-Discovery: Swift Version & Deployment Target
+- Parsing
+- Merging
+- Output Format
+- Fallback
+- Canonical Format Reference
 
 ## Run the resolver now
 
-Loading this skill does not give you the project's conventions — the report does. Before returning to the skill that sent you here, run:
+Reading this file does not give you the project's conventions — the report does. Before applying any rule, run:
 
 ```bash
-python3 <this-skill-dir>/scripts/resolve_project_context.py <project-root>
+python3 <swift-ios-dir>/scripts/resolve_project_context.py <project-root>
 ```
 
-`<this-skill-dir>` is the directory containing this `SKILL.md` (Claude Code shows it as the skill's base directory); `<project-root>` is the current working directory unless the user named another path. Use the printed report — its `## Resolved Style`, `## Codebase Pointers`, and `## Project Conventions` are what callers read. The script implements everything below. If it cannot run, follow the manual procedure in the rest of this file and produce the same report.
+`<swift-ios-dir>` is the swift-ios plugin's root: from a skill, two levels above its `SKILL.md` (`<skill-dir>/../..`). `<project-root>` is the current working directory unless the user named another path. Use the printed report — its `## Resolved Style`, `## Codebase Pointers`, and `## Project Conventions` are what callers read. The script implements everything below. If it cannot run, follow the manual procedure in the rest of this file and produce the same report.
 
 ## Cross-Agent Contract
 
 `AGENTS.md` is the canonical shared project context file for this marketplace. `CLAUDE.md` remains a compatibility input so existing Claude projects keep working.
 
-When another skill says to invoke `swift-ios:project-context`, do one of these:
-
-- If your agent supports direct skill invocation, invoke this skill, then run the resolver as above.
-- If your agent only has file access, read this `SKILL.md` and either run the bundled resolver or follow the manual procedure inline.
+Any agent that can read files and run Python can use it: run the bundled resolver, or follow the manual procedure below inline.
 
 ## Discovery Algorithm
 
@@ -161,7 +159,7 @@ When no `## Swift Project Context` section is found in any discovered context fi
 ```
 Warning: <file> has no `## Swift Project Context` section - the values below are generic defaults, not this project's.
 Read that file and follow its conventions wherever they differ from these defaults (callback style, type prefix, formatter, design system).
-Add a `## Swift Project Context` section to make them machine-readable; see `references/section-format.md`.
+Add a `## Swift Project Context` section to make them machine-readable; see the swift-ios plugin's `references/project-context-format.md`.
 ```
 
 Then actually read that file before any code is written, and treat its rules as overriding the defaults.
@@ -171,13 +169,13 @@ Then actually read that file before any code is written, and treat its rules as 
 ```
 Warning: No project Swift context found - using generic defaults.
 Add a `## Swift Project Context` section to your project's AGENTS.md to customize. CLAUDE.md is also supported for compatibility.
-See `references/section-format.md` for the canonical format.
+See the swift-ios plugin's `references/project-context-format.md` for the canonical format.
 ```
 
 ## Canonical Format Reference
 
-The full format specification (with all valid keys, syntax rules, and annotated examples) is in `references/section-format.md`. Read it when:
+The full format specification (with all valid keys, syntax rules, and annotated examples) is in `project-context-format.md`. Read it when:
 - A file contains a `## Swift Project Context` section with unusual or partial content you're unsure how to parse.
 - A consumer skill asks you to validate or generate a `## Swift Project Context` block.
 
-Real-world examples (99.co iOS, vanilla UIKit, SwiftUI-first) are in `references/examples.md`. Read them when asked to show what the section looks like for a given project type.
+Real-world examples (99.co iOS, vanilla UIKit, SwiftUI-first) are in `project-context-examples.md`. Read them when asked to show what the section looks like for a given project type.

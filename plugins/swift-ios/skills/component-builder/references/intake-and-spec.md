@@ -12,7 +12,7 @@ Use the Figma tool available in the current environment to retrieve design conte
 - Convert URL node IDs from `1-2` to `1:2`.
 - If the URL has no `node-id`, ask for a node-specific URL.
 - Treat generated design code as reference material, not final Swift.
-- Use project design-system pointers from `swift-ios:project-context` for colors, fonts, spacing tokens, icons, and assets instead of raw hex or pixel values copied from Figma.
+- Use project design-system pointers from the project-context report for colors, fonts, spacing tokens, icons, and assets instead of raw hex or pixel values copied from Figma.
 - If no Figma tool is connected and no screenshot is available, ask for a screenshot/export or for Figma tooling to be enabled.
 
 ### Image or Screenshot

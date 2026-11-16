@@ -31,7 +31,7 @@ Four (4) spaces. No tabs.
 
 Maximum **100 characters**. Configure Xcode's page guide and SwiftLint accordingly.
 
-**Migration note.** If the project's current `<LINE_LENGTH>` (from `swift-ios:project-context`) differs from the codebase's historical limit, adopting this guide will produce a reflow diff — many delegate signatures, generic constraints, and chained method calls may need wrapping. Recommend running `swift-format --in-place` (or SwiftLint's `--fix`) on a single isolated commit so reviewers can ignore the mechanical reformat and focus on subsequent semantic changes. Some declarations may require manual restructuring (e.g., breaking long type-inheritance lists across multiple lines, see §4.10).
+**Migration note.** If the project's current `<LINE_LENGTH>` (from the project-context report) differs from the codebase's historical limit, adopting this guide will produce a reflow diff — many delegate signatures, generic constraints, and chained method calls may need wrapping. Recommend running `swift-format --in-place` (or SwiftLint's `--fix`) on a single isolated commit so reviewers can ignore the mechanical reformat and focus on subsequent semantic changes. Some declarations may require manual restructuring (e.g., breaking long type-inheritance lists across multiple lines, see §4.10).
 
 **Exceptions** (still try to break, but allowed if unavoidable):
 - Long URLs in comments.

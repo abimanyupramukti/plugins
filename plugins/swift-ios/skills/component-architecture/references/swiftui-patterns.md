@@ -16,7 +16,7 @@ Architecture patterns specific to SwiftUI components. Read this when designing o
 
 ## Before applying any version-gated pattern
 
-Several patterns below are conditional on the project's iOS deployment target — `@Observable` (iOS 17+), `NavigationStack` / `NavigationSplitView` (iOS 16+; `NavigationView` is soft-deprecated, so the compiler doesn't warn), `#Preview` macro (iOS 17+ / Xcode 15+), `UIButton.Configuration` / `configurationUpdateHandler` (iOS 15+), `registerForTraitChanges` (iOS 17+; below that, override `traitCollectionDidChange(_:)`). **Read `Deployment target` from `swift-ios:project-context`** before recommending any of them. The value is auto-discovered from `Package.swift` / `*.pbxproj`, so it reflects the build floor, not your assumption. When the resolved target is below the requirement, fall back to the older alternative listed in the comparison tables below and do not silently produce code that won't compile.
+Several patterns below are conditional on the project's iOS deployment target — `@Observable` (iOS 17+), `NavigationStack` / `NavigationSplitView` (iOS 16+; `NavigationView` is soft-deprecated, so the compiler doesn't warn), `#Preview` macro (iOS 17+ / Xcode 15+), `UIButton.Configuration` / `configurationUpdateHandler` (iOS 15+), `registerForTraitChanges` (iOS 17+; below that, override `traitCollectionDidChange(_:)`). **Read `Deployment target` from the project-context report** before recommending any of them. The value is auto-discovered from `Package.swift` / `*.pbxproj`, so it reflects the build floor, not your assumption. When the resolved target is below the requirement, fall back to the older alternative listed in the comparison tables below and do not silently produce code that won't compile.
 
 ---
 
@@ -81,7 +81,7 @@ Full pattern details — comparison table (per-property vs whole-object observat
 | View receives an injected VM (parent owns) | plain `let viewModel: VM` — or `@Bindable var viewModel: VM` if you need read-write bindings to its properties | `@ObservedObject var viewModel: VM` |
 | Pass binding to a property to a child | `$viewModel.title` (via `@Bindable` wrapper) | `$viewModel.title` (native) |
 
-**Pick by deployment target**: Read `Deployment target` from `swift-ios:project-context`. iOS 17+ → `@Observable`. iOS 13–16 → `ObservableObject` + `@Published`. No detected target → follow `data-binding.md` § Defaults (iOS 17 baseline, so `@Observable` unless something points to an older minimum).
+**Pick by deployment target**: Read `Deployment target` from the project-context report. iOS 17+ → `@Observable`. iOS 13–16 → `ObservableObject` + `@Published`. No detected target → follow `data-binding.md` § Defaults (iOS 17 baseline, so `@Observable` unless something points to an older minimum).
 
 ---
 

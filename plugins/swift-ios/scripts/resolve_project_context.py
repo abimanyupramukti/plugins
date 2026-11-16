@@ -491,7 +491,7 @@ def render_report(start: Path) -> str:
             [
                 f"Warning: {unparsed} {verb} no `## Swift Project Context` section - the values below are generic defaults, not this project's.",
                 f"Read {noun} and follow {'their' if len(context_paths) > 1 else 'its'} conventions wherever they differ from these defaults (callback style, type prefix, formatter, design system).",
-                "Add a `## Swift Project Context` section to make them machine-readable; see `references/section-format.md`.",
+                "Add a `## Swift Project Context` section to make them machine-readable; see the swift-ios plugin's `references/project-context-format.md`.",
                 "",
             ]
         )
@@ -500,7 +500,7 @@ def render_report(start: Path) -> str:
             [
                 "Warning: No project Swift context found - using generic defaults.",
                 "Add a `## Swift Project Context` section to your project's AGENTS.md to customize. CLAUDE.md is also supported for compatibility.",
-                "See `references/section-format.md` for the canonical format.",
+                "See the swift-ios plugin's `references/project-context-format.md` for the canonical format.",
                 "",
             ]
         )
