@@ -93,7 +93,9 @@
         "stacked-prs",
         "tier-a-tier-b",
         "migration-map",
-        "linear"
+        "linear",
+        "autopilot",
+        "start"
       ]
     },
     {
