@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { applyProgress, buildPlanPage, parsePlan, progressPath, readProgress, renderPage, writePlanPage } from "../core/visualize.mts";
+import { applyProgress, buildPlanPage, parsePlan, progressPath, readProgress, readTracker, renderPage, writePlanPage } from "../core/visualize.mts";
 
 const PLAN = `<!-- approved 2026-10-15T14:02:00.000Z by session abc -->
 
@@ -119,4 +119,24 @@ test("malformed progress fields are dropped and unknown ones kept", async () => 
   assert.deepEqual(progress.activity, [{ at: "10:00", text: "ok" }]);
   assert.equal(progress.flow, undefined);
   assert.deepEqual(progress.board, { tracker: "linear", id: "ENG-1" });
+});
+
+async function repoWithTracking(contents: string | null): Promise<string> {
+  const cwd = await mkdtemp(join(tmpdir(), "tracking-"));
+  if (contents !== null) {
+    await mkdir(join(cwd, ".context"), { recursive: true });
+    await writeFile(join(cwd, ".context", "tracking.json"), contents);
+  }
+  return cwd;
+}
+
+test("readTracker keeps any tracker name as written", async () => {
+  assert.equal(await readTracker(await repoWithTracking(JSON.stringify({ tracker: "GitHub", repo: "o/r" }))), "GitHub");
+  assert.equal(await readTracker(await repoWithTracking(JSON.stringify({ tracker: " linear " }))), "linear");
+});
+
+test("readTracker falls back to local without a usable tracker name", async () => {
+  for (const contents of [null, "{}", "not json", JSON.stringify({ tracker: "" }), JSON.stringify({ tracker: 4 }), JSON.stringify({ tracker: "Local" })]) {
+    assert.equal(await readTracker(await repoWithTracking(contents)), "local", String(contents));
+  }
 });

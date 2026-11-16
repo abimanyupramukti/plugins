@@ -1,6 +1,6 @@
 import { type CheckReport, activePlan, claimWording, recordFingerprint, runChecks, workFingerprint } from "../core/checks.mts";
 import { isReadOnlyCommand } from "../core/safe-command.mts";
-import { readProgress, readTracker, progressPath, writePlanPage } from "../core/visualize.mts";
+import { LOCAL_TRACKER, readProgress, readTracker, progressPath, writePlanPage } from "../core/visualize.mts";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hookCwd, readHookInput, runHook } from "./hook-io.mts";
@@ -41,7 +41,7 @@ function blockReason(report: CheckReport, tracker: string): string | null {
     lines.push(`Files changed that no step lists: ${report.newDrift.join(", ")}. Add them to a step or say why they changed.`);
   }
   const changed = report.outcomes.filter((item) => item.before !== item.after);
-  if (tracker !== "local" && changed.length > 0) {
+  if (tracker !== LOCAL_TRACKER && changed.length > 0) {
     lines.push(`Sync the ${tracker} board: ${changed.map((item) => `${item.id} → ${item.after}`).join(", ")}.`);
   }
   if (lines.length > 0 && report.notAllowed.length > 0) {
