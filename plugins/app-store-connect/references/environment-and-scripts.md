@@ -20,7 +20,8 @@ Sources: `xcode/writing-custom-build-scripts`, `xcode/environment-variable-refer
 The App Store Connect API has no field or endpoint for workflow environment
 variables, shared environment variables, or their secret flag. Apple's OpenAPI spec
 (v4.5.1) has no path or schema property matching variable, secret, or environment
-for Xcode Cloud. Consequences:
+for Xcode Cloud, and the 4.6 release notes add nothing for Xcode Cloud
+`[docs 2026-11-16]`. Consequences:
 
 - You cannot read which variables a workflow uses, not even their names.
 - A workflow created with `POST /v1/ciWorkflows` starts with none.
