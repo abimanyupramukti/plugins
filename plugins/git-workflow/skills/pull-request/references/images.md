@@ -30,7 +30,9 @@ gh pr edit --help | grep -q -- '--attach' && echo attach || echo hand-off
 `hand-off` means skip to section 3.
 
 Write the body with one reference per image, in the place it belongs, as
-`![alt](<path>)` with the path relative to the repo root:
+`![alt](<path>)`. gh resolves the path against the body file's directory,
+falling back to the working directory, so keep `body.md` at the repo root and
+write repo-root paths:
 
 ```markdown
 ![yellow-200 before](./.context/pr-images/01-yellow-200-before.png)
@@ -55,8 +57,8 @@ gh pr edit <n> --body-file body.md --attach ...   # an existing PR
 - One command takes up to 50 files.
 - `gh pr comment` takes `--attach` too, but images that illustrate the change
   go in the description, where reviewers read it.
-- Whether a relative path resolves against the repo root or the body file's
-  folder is not documented. Check it on first use with the read-back below.
+- A body file kept somewhere else (`.context/pr-body.md`) needs paths relative
+  to that folder: `./pr-images/01.png`, not `./.context/pr-images/01.png`.
 
 **Read back.** If some uploads fail, `gh` still updates the PR with the ones
 that succeeded and exits non-zero, so check the body:
