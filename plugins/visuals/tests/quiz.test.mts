@@ -325,7 +325,7 @@ test("Retake clears the picks of every quiz block and keeps the history", () => 
 test("a quiz block shows its title, numbers its questions across the page and carries the score footer only when last", () => {
   const first = quiz.renderQuiz(WARM_UP);
   const last = quiz.renderQuiz(FINAL_CHECK);
-  assert.ok(first.startsWith('<div class="cells"><section class="cell"><header><h3>Warm-up</h3></header></section></div><div class="cells quiz-grid" data-quiz>'));
+  assert.ok(first.includes('</section></div><div class="cells"><section class="cell"><header><h3>Warm-up</h3></header></section></div><div class="cells quiz-grid" data-quiz>'));
   assert.ok(first.includes('data-index="0"') && first.includes("Question 1<"));
   assert.ok(!first.includes("quiz-score") && !first.includes("data-retake"));
   assert.ok(last.startsWith('<div class="cells quiz-grid" data-quiz>'));
