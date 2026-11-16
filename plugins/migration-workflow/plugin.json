@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "migration-workflow",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Runs large codebase migrations (design tokens, UI components, networking, code style, UIKit to SwiftUI) from one living plan file: chart the plan, prepare each item, move call sites in small tiered slices shipped as stacked PRs, and delete the old API. Includes an automate mode that logs every automatic decision and a hook that lints migration PRs before they open.",
   "author": {
     "name": "Abimanyu Pramukti"
