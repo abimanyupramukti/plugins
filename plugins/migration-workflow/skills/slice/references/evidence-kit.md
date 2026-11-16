@@ -27,10 +27,12 @@ When Xcode blocks on its approval prompt or the bridge is flaky, use the headles
 
 ```bash
 xcodebuild -project EvidenceKit.xcodeproj -scheme EvidenceKit -destination "id=$SIM_ID" -derivedDataPath /tmp/ek-dd build -quiet
-xcrun simctl boot "$SIM_ID"; xcrun simctl install "$SIM_ID" /tmp/ek-dd/Build/Products/Debug-iphonesimulator/EvidenceKit.app
+xcrun simctl install "$SIM_ID" /tmp/ek-dd/Build/Products/Debug-iphonesimulator/EvidenceKit.app
 xcrun simctl launch --console-pty "$SIM_ID" local.evidencekit --render /tmp/evidence
 python3 pixdiff.py /tmp/evidence/<name>-row0.png /tmp/evidence/<name>-row1.png
 ```
+
+Boot `$SIM_ID` first the way the host or the user's instructions say (a device panel, a simulator tool they name); plain `xcrun simctl boot "$SIM_ID"` is only the fallback when nothing is set, because a host may need to own the boot to show or slim the device.
 
 It writes `<name>.png` (the captioned pair) and `<name>-row0/1.png` (each row alone, for `pixdiff.py`).
 
