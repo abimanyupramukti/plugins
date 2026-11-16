@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "name": "swift-ios",
   "version": "0.6.1",
-  "description": "Agent-neutral Swift and iOS skills for style, project context, component architecture, and UIKit/SwiftUI component creation.",
+  "description": "Agent-neutral Swift and iOS skills: style (writing and reviewing Swift against one rule book, using the project's own conventions) and build-component (UIKit/SwiftUI components with an architecture that fits the project), plus a Claude Code hook that lints each edited Swift file with SwiftLint.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Swift iOS",
     "shortDescription": "Swift and iOS coding skills for UIKit, SwiftUI, style, and component architecture",
-    "longDescription": "Use Swift iOS for project-specific Swift context discovery, style-guide enforcement, iOS component architecture decisions, and UIKit or SwiftUI component creation workflows. Shared skill files are agent-neutral; install adapters should stay thin.",
+    "longDescription": "Use Swift iOS to write and review Swift against one style rule book, read a project's Swift conventions from its AGENTS.md or CLAUDE.md, and build UIKit or SwiftUI components with an architecture that fits the project. In Claude Code, a hook lints each edited Swift file with SwiftLint when the repo has a .swiftlint.yml. Shared skill files are agent-neutral; install adapters should stay thin.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
