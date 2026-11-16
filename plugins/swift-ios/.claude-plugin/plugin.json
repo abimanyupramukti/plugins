@@ -1,6 +1,6 @@
 {
   "name": "swift-ios",
-  "description": "Agent-neutral Swift and iOS skills: style (writing and reviewing Swift against one rule book, using the project's own conventions) and build-component (UIKit/SwiftUI components with an architecture that fits the project), plus a Claude Code hook that lints each edited Swift file with SwiftLint.",
+  "description": "Swift and iOS skills that follow each project's own conventions: write and review Swift against one rule book, and build UIKit or SwiftUI components with an architecture that fits the project. A Claude Code hook runs SwiftLint on each edited Swift file.",
   "version": "0.7.0",
   "author": {
     "name": "Abimanyu Pramukti"

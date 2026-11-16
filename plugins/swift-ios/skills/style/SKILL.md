@@ -1,14 +1,11 @@
 ---
 name: style
 description: >-
-  Use when writing, reviewing, or refactoring any Swift code — new files, a
-  PR, diff or file reviewed for style ("review this for style", "does this
-  follow our Swift style?"), naming, formatting, choosing between
-  class/struct, deciding on [weak self], force-unwrap/force-cast questions,
-  configuring SwiftLint/swift-format, or asking what a project's Swift
-  conventions are (type prefix, design system, Swift version, deployment
-  target) — including when the user asks "how should I name/organize/format
-  X" without naming the style guide.
+  Writes and reviews Swift against one rule book plus the project's own
+  conventions, checking a diff rule by rule. Use whenever writing, reviewing
+  or refactoring Swift code, and for naming, formatting, class versus struct,
+  [weak self], force unwraps, SwiftLint or swift-format setup, or what a
+  project's Swift conventions are, even when the style guide is not named.
 ---
 
 # Swift Style
