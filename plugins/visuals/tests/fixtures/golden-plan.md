@@ -16,11 +16,11 @@ Type: Plan
 
 ## Steps
 - S1 Lock the page
-  files: plugins/workspace-harness/tests/plan-page-golden.test.mts
-  done-when: `node --test plugins/workspace-harness/tests/` passes
+  files: plugins/visuals/tests/plan-page-golden.test.mts
+  done-when: `node --test plugins/visuals/tests/` passes
   check: auto
 - S2 Split the template
-  files: plugins/workspace-harness/skills/visualize/template/core.html, plugins/workspace-harness/skills/visualize/template/plan.js
+  files: plugins/visuals/template/core.html, plugins/visuals/template/plan.js
   done-when: the golden test still passes
   check: auto
 - S3 Review the page

@@ -6,7 +6,7 @@
     "S3": { "status": "ask", "result": "page built" },
     "S4": { "status": "blocked" }
   },
-  "drift": ["plugins/workspace-harness/core/visualize.mts"],
+  "drift": ["plugins/visuals/core/visualize.mts"],
   "activity": [
     { "at": "00:10", "status": "done", "text": "Step 1 check passed" },
     { "at": "00:20", "status": "fail", "text": "Step 2 check failed", "detail": "template.html still exists" },
