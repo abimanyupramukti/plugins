@@ -50,7 +50,7 @@ The guide has about 130 rules — more than anyone holds in mind while writing. 
 11. **Names read clearly at the call site** — `<PREFIX>` on types, booleans as assertions (`isEnabled`, `hasUnread`), no abbreviations (`button`, not `btn`). §2.3, §2.5, §2.12–2.13
 12. **`Optional` for absence** — never `-1`, `Int.max`, or `""` to mean "not found" or "no value". §15.2
 13. **`let` unless the value is mutated.** §5.2
-14. **No dead or commented-out code, and no comments that describe code — doc comments included.** Names, structure and types carry the meaning. Tool directives (`// MARK:`, `// swiftlint:`, a `// TODO:` with a reason) stay, and so does a short comment that says *why* when no name can: a hidden constraint, a workaround for an external bug, a deprecation reason (§15.1). A migration TODO that says why, what replaces it, and any threading concern isn't dead code, and neither is a deprecated wrapper that forwards to its replacement. §3.10, F.3
+14. **No dead or commented-out code, and no comments that describe code — doc comments included.** Names, structure and types carry the meaning, including the reason behind a non-obvious step. Only tool directives stay (`// MARK:`, `// swiftlint:`, a `// TODO:` or `// FIXME:` with a reason); a workaround for an external bug is a `// FIXME:` that names the bug (§15.1). A migration TODO that says why, what replaces it, and any threading concern isn't dead code, and neither is a deprecated wrapper that forwards to its replacement. §3.10, F.3
 
 ### Run the linter after writing
 
@@ -102,11 +102,11 @@ Concise code is a side-effect of careful design, not a goal. Never sacrifice rea
 
 ### F.3 Descriptive code over documentation
 
-Write code that explains itself through naming, structure, and types, with no descriptive or doc comments. When you feel the urge to explain *what* the code does, change the code: a better name, an extracted function or constant whose name states the constraint, or a type that makes the wrong use impossible. Comments drift from the code they describe; names are checked by the compiler at every call site. A *why* no name can carry (§15.1) is the one comment that stays.
+Write code that explains itself through naming, structure, and types, with no descriptive or doc comments. When you feel the urge to explain *what* the code does, change the code: a better name, an extracted function or constant whose name states the constraint, or a type that makes the wrong use impossible. Comments drift from the code they describe; names are checked by the compiler at every call site. A reason goes into a name too (§15.1).
 
 ### F.4 Code must compile without warnings
 
-Warnings are errors held back by a deadline. Either fix the underlying issue or, if a deprecation is genuinely unavoidable, isolate it with a short comment saying why it stays.
+Warnings are errors held back by a deadline. Either fix the underlying issue or, if a deprecation is genuinely unavoidable, isolate it behind a well-named wrapper, with a `// FIXME:` that says what removes it.
 
 One kind of warning is intended: when a migration keeps an old method as an `@available(*, deprecated, message:)` wrapper that forwards to its replacement, every caller not yet migrated gets a warning that points it at the new API. Migrate the callers that are in scope; don't delete the wrapper or suppress the warning for the rest.
 
