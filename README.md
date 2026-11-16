@@ -143,6 +143,8 @@ codex plugin add git-workflow@abimanyupramukti-plugins
 codex plugin add app-store-connect@abimanyupramukti-plugins
 codex plugin add migration-workflow@abimanyupramukti-plugins
 codex plugin add workspace-harness@abimanyupramukti-plugins
+codex plugin add project-workflow@abimanyupramukti-plugins
+codex plugin add plugin-maintenance@abimanyupramukti-plugins
 ```
 
 After updating plugin contents, reinstall the plugin and start a new Codex thread
@@ -159,6 +161,8 @@ claude plugin install git-workflow@abimanyupramukti-plugins
 claude plugin install app-store-connect@abimanyupramukti-plugins
 claude plugin install migration-workflow@abimanyupramukti-plugins
 claude plugin install workspace-harness@abimanyupramukti-plugins
+claude plugin install project-workflow@abimanyupramukti-plugins
+claude plugin install plugin-maintenance@abimanyupramukti-plugins
 ```
 
 Or from inside a Claude Code session:
@@ -170,6 +174,8 @@ Or from inside a Claude Code session:
 /plugin install app-store-connect@abimanyupramukti-plugins
 /plugin install migration-workflow@abimanyupramukti-plugins
 /plugin install workspace-harness@abimanyupramukti-plugins
+/plugin install project-workflow@abimanyupramukti-plugins
+/plugin install plugin-maintenance@abimanyupramukti-plugins
 ```
 
 Validate the adapters before publishing with `claude plugin validate .` (marketplace)
