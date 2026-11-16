@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "name": "workspace-harness",
   "version": "0.13.2",
-  "description": "Agent-neutral workspace harness: gives every agent session the workspace's branch and base branch, the git-workflow and swift-ios skills and a git-ignored .context/ folder, saves approved plans to .context/plans/; the visuals plugin, installed with it, shows them as pages with proven progress.",
+  "description": "Gives every agent session the same workspace rules: the branch and base branch, which skills to follow, a git-ignored .context/ folder and no comments that describe code. Saves approved plans to .context/plans/ and installs the visuals plugin to show them as pages.",
   "author": {
     "name": "Abimanyu Pramukti"
   },

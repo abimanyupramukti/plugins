@@ -1,11 +1,11 @@
 ---
 name: install
 description: >-
-  Use when installing, updating, checking, or removing the workspace harness — the shared
-  workspace rules block, git-ignored .context/ folder and saved plans from the
-  workspace-harness plugin — for Claude Code, Codex, Conductor or Supacode. Covers "set up the
-  harness", "is the harness working in this session?", "why don't my agents get the workspace
-  block?" and "update/uninstall the harness".
+  Installs, updates, checks or removes the workspace harness (the shared
+  workspace rules block, .context/ folder and saved plans) for Claude Code,
+  Codex, Conductor or Supacode. Use for "set up the harness", "is the harness
+  working in this session?", "why don't my agents get the workspace block?" or
+  "update the harness".
 ---
 
 # Install the Workspace Harness
