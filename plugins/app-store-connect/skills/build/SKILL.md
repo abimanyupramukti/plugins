@@ -21,6 +21,10 @@ the resulting TestFlight build `VALID` and handed over for delivery. `asc` means
   otherwise `asc GET <path>`.
 - Every write goes through `asc`: run it without `--apply`, show the user the dry run,
   and add `--apply` only after a yes.
+- With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
+  `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
+  them under the facts it reads from the request and asks the user to confirm. If they
+  decline, don't send it again; ask what to change.
 - Ask separately before starting a build (it uses compute hours and cannot be
   undone) and before giving a build to an external group (testers may be notified).
 - Take endpoints, fields and enum values from the references. If one is missing, look

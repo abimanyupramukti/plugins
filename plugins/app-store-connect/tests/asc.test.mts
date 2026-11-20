@@ -112,3 +112,17 @@ test('usage errors exit 2 and print usage', async () => {
   assert.equal(calls.length, 0)
   assert.match(printed[0], /usage: node asc\.mts/)
 })
+
+test('reads --summary and --step and shows them in the dry run', () => {
+  const parsed = parseArguments(['DELETE', '/v1/profiles/p1', '--summary', 'Delete the old profile', '--step', '2/3'])
+  assert.equal(parsed.summary, 'Delete the old profile')
+  assert.equal(parsed.step, '2/3')
+  const lines = describeDryRun(parsed, `${API_ORIGIN}/v1/profiles/p1`)
+  assert.ok(lines.includes('step: 2/3'))
+  assert.ok(lines.includes('summary: Delete the old profile'))
+})
+
+test('rejects a --step that is not <n>/<total>', () => {
+  assert.throws(() => parseArguments(['DELETE', '/v1/profiles/p1', '--step', 'two']), UsageError)
+  assert.throws(() => parseArguments(['DELETE', '/v1/profiles/p1', '--summary']), UsageError)
+})

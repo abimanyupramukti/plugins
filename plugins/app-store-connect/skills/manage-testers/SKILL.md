@@ -19,6 +19,10 @@ review handled when a group needs it. `asc` means
 - Every write goes through `asc`: run it without `--apply`, show the user the dry run,
   and add `--apply` only after a yes. Show tester emails in full before adding or
   removing them; they are personal data.
+- With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
+  `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
+  them under the facts it reads from the request and asks the user to confirm. If they
+  decline, don't send it again; ask what to change.
 - Ask separately, naming the consequence, before: deleting a group (testers lose access
   to its builds), deleting a tester (they lose access to every app), submitting a build
   for beta review (it goes to Apple), and expiring a build.
