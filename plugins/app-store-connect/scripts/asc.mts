@@ -4,13 +4,15 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { API_ORIGIN, loadCredentials, readPrivateKey, signToken } from '../mcp/asc.mts'
 
-const USAGE = `usage: node asc.mts <METHOD> <path> [--body <file.json> | --body-json '<json>'] [--apply]
+const USAGE = `usage: node asc.mts <METHOD> <path> [--body <file.json> | --body-json '<json>'] [--summary '<text>'] [--step <n>/<total>] [--apply]
 
 GET sends immediately. Any other method prints a dry run unless --apply is given.
+--summary and --step describe the write for the dry run and the confirmation prompt.
 <path> is /v1/... or a full ${API_ORIGIN}/... URL (for links.next).`
 
 const METHODS = ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'] as const
 const REQUEST_TIMEOUT_MS = 30_000
+const STEP_FORMAT = /^[1-9]\d*\/[1-9]\d*$/
 
 type Method = (typeof METHODS)[number]
 
@@ -18,6 +20,8 @@ export interface ParsedArguments {
   method: Method
   path: string
   body?: unknown
+  summary?: string
+  step?: string
   apply: boolean
 }
 
@@ -34,16 +38,20 @@ export function parseArguments(argv: string[], readFile: (path: string) => strin
   const positional: string[] = []
   let bodyFile: string | undefined
   let bodyJson: string | undefined
+  let summary: string | undefined
+  let step: string | undefined
   let apply = false
 
   for (let index = 0; index < argv.length; index++) {
     const argument = argv[index]
     if (argument === '--apply') apply = true
-    else if (argument === '--body' || argument === '--body-json') {
+    else if (['--body', '--body-json', '--summary', '--step'].includes(argument)) {
       const value = argv[++index]
       if (value === undefined) throw new UsageError(`${argument} needs a value`)
       if (argument === '--body') bodyFile = value
-      else bodyJson = value
+      else if (argument === '--body-json') bodyJson = value
+      else if (argument === '--summary') summary = value
+      else step = value
     } else if (argument.startsWith('--')) throw new UsageError(`unknown option ${argument}`)
     else positional.push(argument)
   }
@@ -53,9 +61,10 @@ export function parseArguments(argv: string[], readFile: (path: string) => strin
   if (!METHODS.includes(method)) throw new UsageError(`unsupported method ${positional[0]}; use ${METHODS.join(', ')}`)
   if (bodyFile !== undefined && bodyJson !== undefined) throw new UsageError('use --body or --body-json, not both')
   if (method === 'GET' && (bodyFile !== undefined || bodyJson !== undefined)) throw new UsageError('GET takes no body')
+  if (step !== undefined && !STEP_FORMAT.test(step)) throw new UsageError('--step takes <n>/<total>, such as 2/3')
 
   const rawBody = bodyFile !== undefined ? readBodyFile(bodyFile, readFile) : bodyJson
-  return { method, path: positional[1], body: rawBody === undefined ? undefined : parseJson(rawBody), apply }
+  return { method, path: positional[1], body: rawBody === undefined ? undefined : parseJson(rawBody), summary, step, apply }
 }
 
 function readBodyFile(path: string, readFile: (path: string) => string): string {
@@ -87,6 +96,8 @@ export function requestUrl(path: string, base: string = process.env.ASC_API_BASE
 
 export function describeDryRun(request: ParsedArguments, url: string): string[] {
   const lines = [`dry run: ${request.method} ${url}`]
+  if (request.step !== undefined) lines.push(`step: ${request.step}`)
+  if (request.summary !== undefined) lines.push(`summary: ${request.summary}`)
   if (request.body !== undefined) lines.push(JSON.stringify(request.body, null, 2))
   lines.push('dry run: add --apply to send')
   return lines
