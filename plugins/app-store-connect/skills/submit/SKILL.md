@@ -18,6 +18,10 @@ information complete, submitted, and its state reported. `asc` means
 - Reads: the plugin's MCP tool `list_apps` for the app id, otherwise `asc GET <path>`.
 - Every write goes through `asc`: run it without `--apply`, show the user the dry run,
   and add `--apply` only after a yes.
+- With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
+  `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
+  them under the facts it reads from the request and asks the user to confirm. If they
+  decline, don't send it again; ask what to change.
 - Ask separately, naming the consequence, before: submitting for review, a manual
   release request (Apple says it cannot be cancelled), deleting a version or an asset.
 - Take endpoints, fields and enum values from the references. If one is missing, look

@@ -19,6 +19,10 @@ and an honest checklist for what the API cannot reach. `asc` means
   `list_xcode_versions`, `list_repositories`), otherwise `asc GET <path>`.
 - Every write goes through `asc`: run it without `--apply`, show the user the dry run
   and a diff against the remote workflow, and add `--apply` only after a yes.
+- With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
+  `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
+  them under the facts it reads from the request and asks the user to confirm. If they
+  decline, don't send it again; ask what to change.
 - Ask separately before a write that replaces an array (`actions`), before changing a
   workflow's Xcode or macOS version, and before any DELETE.
 - The API has no environment variables, secrets or post-actions. Say so and give a
