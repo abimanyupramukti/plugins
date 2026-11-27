@@ -1,0 +1,4 @@
+  .bars { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: var(--s2) var(--s3); align-items: center; }
+  .bar { display: contents; }
+  .bar > i { display: block; height: 12px; min-width: 1px; width: calc(var(--v) / var(--max) * 100%); background: var(--ink); border-radius: var(--r); }
+  .bar > .value { font: var(--t-small); color: var(--ink2); text-align: right; font-variant-numeric: tabular-nums; }

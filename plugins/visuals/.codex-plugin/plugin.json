@@ -1,7 +1,7 @@
 {
   "name": "visuals",
-  "version": "0.2.0+codex.20261116094837",
-  "description": "One look for every visual output: turns plans (with proven progress, step checks and issue-tracker sync) and markdown documents into pages from one fixed template, and ships its design tokens as CSS so any other HTML page matches.",
+  "version": "0.3.0+codex.20261127000010",
+  "description": "One look for every visual output: turns plans (with proven progress, step checks and issue-tracker sync) and markdown documents into pages from one fixed template, and ships its design tokens and core components as CSS, with a catalog to copy them from, so any other HTML page matches.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -21,7 +21,7 @@
   "interface": {
     "displayName": "Visuals",
     "shortDescription": "One look for every visual output: plan pages with proven progress, lessons, evidence, decisions and notes",
-    "longDescription": "Use Visuals whenever something should be shown as a page. A plan in .context/plans/ becomes one page with its outcome, what needs the user, steps with proof, open questions and activity; a Stop hook runs each step's check and keeps the page current. A markdown file with kind: in its frontmatter becomes a lesson, reference sheet, course map, PR evidence page, decision record or note, with code colours, quizzes, image viewers, comparison sliders and diagrams drawn by the template. The agent writes markdown only, never HTML or CSS, so every page looks the same; other HTML output inlines assets/tokens.css to match. In Codex, approve the plugin's hooks with /hooks before they run.",
+    "longDescription": "Use Visuals whenever something should be shown as a page. A plan in .context/plans/ becomes one page with its outcome, what needs the user, steps with proof, open questions and activity; a Stop hook runs each step's check and keeps the page current. A markdown file with kind: in its frontmatter becomes a lesson, reference sheet, course map, PR evidence page, decision record or note, with code colours, quizzes, image viewers, comparison sliders and diagrams drawn by the template. The agent writes markdown only, never HTML or CSS, so every page looks the same; other HTML output inlines assets/tokens.css and assets/components.css and copies components from references/components.md to match. In Codex, approve the plugin's hooks with /hooks before they run.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [

@@ -1,0 +1,8 @@
+  .table-scroll { overflow-x: auto; min-width: 0; }
+  .table { width: 100%; border-collapse: collapse; font: var(--t-body); }
+  .table th { padding: var(--s3) var(--s3) var(--s2); text-align: left; vertical-align: bottom; font: var(--t-label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: var(--bw) solid var(--frame); white-space: nowrap; }
+  .table td { height: var(--row); padding: var(--s2) var(--s3); vertical-align: middle; border-top: var(--bw) solid var(--line); }
+  .table tbody tr:first-child td { border-top: 0; }
+  .table th:first-child, .table td:first-child { padding-left: 0; }
+  .table th:last-child, .table td:last-child { padding-right: 0; }
+  .table .numeric { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

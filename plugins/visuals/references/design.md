@@ -16,8 +16,8 @@ page. Agents fill data; they never write CSS or HTML for a page.
 ## Look
 
 - Blueprint: a fixed grid behind everything (96px lines plus 16px dots), with solid panels sitting
-  on it and one soft shadow under each panel group. No grain or glow; the only gradient is the
-  hatching on unstarted progress bars.
+  on it and one soft shadow under each panel group. No grain or glow; the only gradient is
+  hatching, which means "nothing here yet": unstarted progress bars and placeholder cells.
 - Content sits between two rails, at most 1120px wide. Each section starts with a full-width rule
   and has a `+` where the rule crosses a rail. Panels sit edge to edge and share borders.
 - Left: a mini table of contents with only number, name and count. The active section is tinted
@@ -42,7 +42,8 @@ Theme follows the system until the user clicks the toggle, then is remembered (`
 
 `assets/tokens.css` holds these tokens as CSS custom properties, light and dark, for HTML made
 outside the template. It is generated from the template: after changing a token, run
-`node scripts/build-tokens.mts`; a test fails while the file is stale.
+`node scripts/build-tokens.mts`; a test fails while the file is stale. The same script writes
+the component kit (see Components).
 
 ## Colour means one thing
 
@@ -67,6 +68,13 @@ Six primitives: **label**, **tag** (outlined, uppercase), **button**, **code**, 
 with optional header, body and footer), **row** (one line in a list). Status icons: filled circle
 with a check (done) or cross (failed), a quarter-filled ring (waiting for you), a ring (not
 started), a dashed ring (blocked).
+
+For HTML made outside the template, the primitives ship as a kit: `assets/components.css`
+holds their rules, copied from `template/core.html`, and `references/components.md` lists each
+one with its props, colours and markup, generated from the spec in `core/components.mts`.
+`node scripts/build-tokens.mts` rebuilds both, and `tests/components.test.mts` fails while
+either is stale, a snippet uses an undefined class or a colour outside the meaning table, or the
+status icons differ from `template/plan.js`.
 
 Every composite is built from the primitives and listed here. Nothing else ships.
 
@@ -94,6 +102,11 @@ Every composite is built from the primitives and listed here. Nothing else ships
 | Evidence | ```` ```evidence ```` | row, code, label | status colours | Claim, proof (text, output or image), status icon |
 | Diagram | ```` ```mermaid ```` | label, button | tokens only | Rendered to SVG at build time; light and dark follow the page; its header button, or a click on it, opens the viewer |
 | Viewer | any image, GIF, video or diagram | button, label | tokens only | One full-screen overlay for every asset: the thumbnail shows until the original loads from `<page>.assets/`; images, GIFs, diagrams and the diff-images pair (both captures in one shared view, Fit to the larger) zoom 0.25× to 8× (wheel or pinch), drag pans, `+` `-` zoom, `0` fits; a video plays in the native player; ← and → step through all assets in document order ("3 of 9"), Esc closes and focus returns; a missing original keeps the thumbnail and shows the expected path with copy |
+| Table | none; component kit only (`references/components.md`), ported from OpenUI's Table | cell, label | none of its own; status in a cell is a tag or dot | A real `<table>` in a flush cell body: label-style headers over a frame rule, rows at row height divided by line rules, `numeric` cells right-aligned with tabular figures; scrolls sideways inside `table-scroll` when too wide; no sorting |
+| Key-value list | none; component kit only (`references/components.md`), ported from OpenUI's EntityList | cell, label | none of its own | The document hero's fact rows: a label over a strong value, a line rule above each, stacked in a cell body; for label and value side by side, use Terms without its header row |
+| Placeholder | none; component kit only (`references/components.md`) | cell, label | grey hatching in the frame colour (1.5px lines every 8px), lighter than unstarted progress | A cell that fills an empty slot in Cells: hatched behind an optional centred label on a panel patch, at least three rows tall; no behaviour |
+| Metric | none; component kit only (`references/components.md`) | cell, label | none of its own; a change stays in ink | A label over a value in number type and an optional change line with an arrow (↑ ↓ →); the arrow and words give the direction, never a colour |
+| Bar chart | none; component kit only (`references/components.md`) | label | none of its own (ink bars) | One series as rows of label, ink bar and value, each bar sized as `--v` over the chart's `--max`; static, no axis or hover; several series go in separate charts |
 | Print | none | none | light tokens | No rails or grid, page breaks between sections |
 
 ### Adding a composite
