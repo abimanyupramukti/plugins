@@ -162,8 +162,11 @@ composite is a separate plugin change the user approves, following `../../refere
 ## 7. Other HTML output
 
 When you make any other HTML for the user (an Artifact, a preview page, a chart), give it the
-same look: inline `../../assets/tokens.css` in its `<style>` and build on its custom properties
-(`--bg`, `--panel`, `--ink`, `--frame`, the status colours, `--s1`…`--s7`, `--t-body`…) instead
-of choosing new colours, fonts or spacing. Follow `../../references/design.md` §Colour means one
-thing. Light and dark come with the tokens: they follow the system, and `data-theme` on `<html>`
-overrides it.
+same look: inline `../../assets/tokens.css`, then `../../assets/components.css`, in its `<style>`,
+and build it from the components in `../../references/components.md` (cells, rows, tags,
+buttons, labels, dots, status icons) by copying their markup. Write CSS only for layout (grid,
+flex, widths, gaps with `--s1`…`--s7`), never for colour, type, borders or radius; when no
+component fits, use the tokens (`--bg`, `--panel`, `--ink`, `--frame`, the status colours,
+`--t-body`…) instead of choosing new colours, fonts or spacing. Follow `../../references/design.md`
+§Colour means one thing. Light and dark come with the tokens: they follow the system, and
+`data-theme` on `<html>` overrides it.
