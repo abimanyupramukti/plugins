@@ -36,6 +36,8 @@ component below and copy its markup; write CSS only for layout (grid, flex, widt
 - Table
 - Key-value list
 - Placeholder
+- Metric
+- Bar chart
 
 ## Setup
 
@@ -506,4 +508,40 @@ Colours: grey.
   <section class="cell placeholder"><span class="label">Test report</span></section>
   <section class="cell placeholder"></section>
 </div>
+```
+
+## Metric
+
+One measured value with its label and, optionally, its change. The value and the change stay in ink: a rise is not good or bad by colour, so the arrow and the words carry the direction. For a count of what is done, use Big number.
+
+| Prop | Values | Use |
+|---|---|---|
+| `delta` | `↑`, `↓`, `→` | Optional change line: an arrow, the amount and what it compares with. |
+
+Colours: none of its own (ink and grey).
+
+```html
+<div class="cells" style="--n: 2">
+  <section class="cell"><div class="body"><div class="metric"><span class="label">Crash-free sessions</span><span class="value">99.2%</span><span class="delta">↑ 0.4 pts vs last week</span></div></div></section>
+  <section class="cell"><div class="body"><div class="metric"><span class="label">Build time</span><span class="value">14 min</span><span class="delta">↓ 3 min vs last week</span></div></div></section>
+</div>
+```
+
+## Bar chart
+
+A static chart of one series: a label, an ink bar sized by its value, then the value, one row each. Set the largest value as --max on the chart and each value as --v on its bar. One series only; there is no category palette, so several series go in separate charts.
+
+| Prop | Values | Use |
+|---|---|---|
+| `--max` | – | The largest value, set inline on bars. |
+| `--v` | – | A bar's value, set inline on bar. |
+
+Colours: none of its own (ink and grey).
+
+```html
+<section class="cell"><div class="body"><div class="bars" style="--max: 14">
+  <div class="bar" style="--v: 6"><span class="label">Build</span><i></i><span class="value">6 min</span></div>
+  <div class="bar" style="--v: 14"><span class="label">UI tests</span><i></i><span class="value">14 min</span></div>
+  <div class="bar" style="--v: 2"><span class="label">Lint</span><i></i><span class="value">2 min</span></div>
+</div></div></section>
 ```

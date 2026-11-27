@@ -114,3 +114,23 @@ test("the placeholder cell ships in the kit with grey hatching", async () => {
   assert.ok(placeholder, "the catalog lists Placeholder");
   assert.match(placeholder.markup, /<section class="cell placeholder">/);
 });
+
+test("the metric ships in the kit with its change in ink", async () => {
+  const css = await readFile(COMPONENTS_CSS_PATH, "utf8");
+  assert.match(css, /\.metric \.value \{[^}]*color: var\(--ink\)/);
+  assert.match(css, /\.metric \.delta \{[^}]*color: var\(--ink2\)/);
+  const metric = COMPONENTS.find((component) => component.name === "Metric");
+  assert.ok(metric, "the catalog lists Metric");
+  assert.deepEqual(metric.colours, []);
+  assert.match(metric.markup, /<span class="delta">[↑↓→] /);
+});
+
+test("the bar chart ships in the kit as one ink series sized by --v over --max", async () => {
+  const css = await readFile(COMPONENTS_CSS_PATH, "utf8");
+  assert.match(css, /\.bar > i \{[^}]*width: calc\(var\(--v\) \/ var\(--max\) \* 100%\)[^}]*background: var\(--ink\)/);
+  const chart = COMPONENTS.find((component) => component.name === "Bar chart");
+  assert.ok(chart, "the catalog lists Bar chart");
+  assert.deepEqual(chart.colours, []);
+  assert.match(chart.markup, /<div class="bars" style="--max: \d+">/);
+  assert.match(chart.markup, /<div class="bar" style="--v: \d+">/);
+});

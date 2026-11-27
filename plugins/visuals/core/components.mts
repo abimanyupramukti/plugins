@@ -342,6 +342,32 @@ export const COMPONENTS: readonly ComponentSpec[] = [
   <section class="cell placeholder"></section>
 </div>`,
   },
+  {
+    name: "Metric",
+    description: "One measured value with its label and, optionally, its change. The value and the change stay in ink: a rise is not good or bad by colour, so the arrow and the words carry the direction. For a count of what is done, use Big number.",
+    props: [
+      { name: "delta", description: "Optional change line: an arrow, the amount and what it compares with.", values: ["↑", "↓", "→"] },
+    ],
+    colours: [],
+    markup: `<div class="cells" style="--n: 2">
+  <section class="cell"><div class="body"><div class="metric"><span class="label">Crash-free sessions</span><span class="value">99.2%</span><span class="delta">↑ 0.4 pts vs last week</span></div></div></section>
+  <section class="cell"><div class="body"><div class="metric"><span class="label">Build time</span><span class="value">14 min</span><span class="delta">↓ 3 min vs last week</span></div></div></section>
+</div>`,
+  },
+  {
+    name: "Bar chart",
+    description: "A static chart of one series: a label, an ink bar sized by its value, then the value, one row each. Set the largest value as --max on the chart and each value as --v on its bar. One series only; there is no category palette, so several series go in separate charts.",
+    props: [
+      { name: "--max", description: "The largest value, set inline on bars." },
+      { name: "--v", description: "A bar's value, set inline on bar." },
+    ],
+    colours: [],
+    markup: `<section class="cell"><div class="body"><div class="bars" style="--max: 14">
+  <div class="bar" style="--v: 6"><span class="label">Build</span><i></i><span class="value">6 min</span></div>
+  <div class="bar" style="--v: 14"><span class="label">UI tests</span><i></i><span class="value">14 min</span></div>
+  <div class="bar" style="--v: 2"><span class="label">Lint</span><i></i><span class="value">2 min</span></div>
+</div></div></section>`,
+  },
 ];
 
 export const COMPONENTS_CATALOG_PATH = join(dirname(fileURLToPath(import.meta.url)), "..", "references", "components.md");

@@ -11,8 +11,8 @@ const STYLE_BLOCK = /<style>([\s\S]*?)<\/style>/;
 const FONT_LINK = /<link href="(https:\/\/fonts\.googleapis\.com\/[^"]+)" rel="stylesheet">/;
 const THEME_MEDIA = /^@media \(prefers-color-scheme: dark\)$/;
 const KIT_SELECTOR =
-  /^(?:\.(?:cells|cell|label|muted|tag|btn|row|dot|st|wrap|band|hero|big|callout|callout-body|details|details-body|quote|steps-list|term|cmp|code|ln|tk-[a-z]+|stack|counts|need|table|table-scroll|fact)|main\.wrap|code|html|body|p|\*)(?![\w-])/;
-const KIT_COMPONENT_FILES = ["doc.css", "code.css", "table.css", "placeholder.css"];
+  /^(?:\.(?:cells|cell|label|muted|tag|btn|row|dot|st|wrap|band|hero|big|callout|callout-body|details|details-body|quote|steps-list|term|cmp|code|ln|tk-[a-z]+|stack|counts|need|table|table-scroll|fact|metric|bars|bar)|main\.wrap|code|html|body|p|\*)(?![\w-])/;
+const KIT_COMPONENT_FILES = ["doc.css", "code.css", "table.css", "placeholder.css", "metric.css", "bars.css"];
 
 interface CssRule {
   prelude: string;
