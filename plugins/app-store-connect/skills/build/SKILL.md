@@ -40,6 +40,8 @@ the resulting TestFlight build `VALID` and handed over for delivery. `asc` means
    app. No product means Xcode Cloud is not set up for the app
    (`../../references/toolchain.md` §Apps and products); tell the user and stop.
 2. **Pick or change the workflow.** Reuse one that already builds what the user wants.
+   For a PR, take the app and workflow from the PR's own Xcode Cloud check
+   (`<product> | <workflow>` in `gh pr checks`): a build in another app never shows on it.
    `../../references/workflow.md` §3 Start conditions and §4 Actions say what each can
    do. If the workflow must change, hand over to `app-store-connect:configure-ci`.
 3. **Choose the source.** Branch or tag: `../../references/build-source.md` §Branches

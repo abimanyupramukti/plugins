@@ -1,7 +1,7 @@
 {
   "name": "project-workflow",
   "description": "How personal projects are built: settle choices with the user and keep a decision log, brief coding agents of any provider and review their work, build UI from the design system, turn repeated corrections into enforced rules, run explorations with an evidence-graded knowledge base, and keep the .context/ folder tidy.",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "author": {
     "name": "Abimanyu Pramukti"
   },

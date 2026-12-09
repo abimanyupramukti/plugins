@@ -114,3 +114,5 @@ gh pr view --json number,state -q '"\(.number) \(.state)"' 2>/dev/null
 | The branch already has an `OPEN` PR | Ask instead: "Push to update PR #`<n>`?" |
 | On the default branch, no `origin` remote, or no `gh` | Stay quiet: the commit was the whole job |
 | Committing for `git-workflow:open-pr` or `git-workflow:merge` | Stay quiet: that skill is already shipping it |
+
+After pushing to an open PR, rewrite its title or body with `git-workflow:open-pr` if they no longer match the commits: reviewers read the description, not the log.
