@@ -40,8 +40,9 @@ means `node <this file's directory>/../../scripts/asc.mts`.
    failed, not the code.
 5. **When there are no issues,** the cause is in the logs. Offer the `LOG_BUNDLE`
    artifact (`../../references/build-run.md` §CiArtifact): the download URL expires, the
-   bundle is a zip, and downloading it writes to disk, so ask where. A failing
-   `ci_scripts` step leaves no issue entry; check
+   bundle is a zip, and downloading it writes to disk, so ask where: `~/Downloads` /
+   `A folder you name`, with the question tool when the agent has one; otherwise in one
+   message, and wait. A failing `ci_scripts` step leaves no issue entry; check
    `../../references/environment-and-scripts.md` §5 ci_scripts conventions.
 6. **Run with no actions at all.** It ended seconds after creation and the API has no
    detail (`../../references/build-run.md` §Recipe, last step). Say that and point the

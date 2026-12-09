@@ -33,7 +33,8 @@ connected, say so once and keep tracking locally.
 }
 ```
 
-Create the issues when the plan is approved and you start tracking it. Before creating, search
+Create the issues when the plan is approved (accepted in plan mode, or the user said yes to it)
+and you start tracking it; if neither happened, ask before creating them. Before creating, search
 for an issue with the same title so a second session doesn't make duplicates.
 
 ## Status

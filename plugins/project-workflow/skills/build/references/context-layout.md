@@ -84,7 +84,8 @@ When the user confirms a new mockup or screenshot set for a screen (or its work
 merges), the older files of **that screen** are replaced:
 
 1. List the files that would be deleted, with their total size.
-2. Ask with the question tool (AskUserQuestion in Claude Code) before deleting.
+2. Ask with the question tool (AskUserQuestion in Claude Code) before deleting;
+   otherwise in one short message, and wait.
 3. Delete, and keep the new set.
 
 Until the user confirms a new set, the old one stays untouched.
@@ -115,4 +116,6 @@ changes. `research/` is pruned only when the user names it.
 Put them in `diagrams/<topic>/`, with the source (`.mmd`, `.svg`, `.html`) next
 to the rendered PNG. Same latest-only rule and size limits as mockups. Keep them
 local. Publish (for example as an Artifact) only when the user asks and the
-project's rules allow it; some projects forbid publishing anything.
+project's rules allow it; some projects forbid publishing anything. To show
+one, use the preview tool when the agent has one (`html_preview` in T3 Code),
+which stays local; otherwise `open <path>` on macOS, or give the path.

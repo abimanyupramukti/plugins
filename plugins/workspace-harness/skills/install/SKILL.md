@@ -38,7 +38,9 @@ already installed. Read the result before proposing anything: the user's request
 Show a short table: each available target, whether it's installed, and what you'd do. A target
 that is already installed and running needs nothing. Say so and move on; reinstalling only
 risks breaking a working setup. Then ask which to install, unless the user already named them.
-Recommend:
+With more than one target available, ask with the question tool when the agent has one
+(AskUserQuestion in Claude Code), one option per target; otherwise ask in one short message and
+wait. Recommend:
 
 - **Claude Code** whenever `claude` is available. It also covers Conductor and Supacode.
 - **Codex** only when `codex` is on the PATH. Conductor bundles its own Codex binary, which
@@ -81,7 +83,9 @@ codex plugin add workspace-harness@abimanyupramukti-plugins
 Codex won't run plugin hooks until the user approves them. Tell them to open Codex, run
 `/hooks`, and trust the workspace-harness hooks. Approval is tied to a hash of each hook, so
 every plugin update needs approving again. Check `codex plugin --help` if a subcommand differs;
-Codex's CLI changes often.
+Codex's CLI changes often. Before step 4, ask whether they approved: with the question tool when
+the agent has one (AskUserQuestion in Claude Code), options Approved / Skip the Codex check;
+otherwise list the Codex check as a step for the user, marked not run.
 
 ## 4. Verify each target
 

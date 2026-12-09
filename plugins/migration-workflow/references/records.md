@@ -38,7 +38,7 @@ Map: <fixture path>
 
 The comment is the single source of truth for the item's state:
 - Update the table instead of writing progress paragraphs.
-- Propose the edit to the user before saving it.
+- Propose the edit to the user before saving it, then ask `Save it` / `Change something` with the question tool when the agent has one; otherwise as one numbered message, and wait.
 
 ## Update one-liner
 `Update YYYY-MM-DD: <fact that changed>; earlier comments citing <old> mean the same work.`

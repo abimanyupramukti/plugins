@@ -4,10 +4,13 @@ The rules every plugin in the marketplace follows. `create` applies them to a
 new plugin or skill, `update` when it proposes a change, and `audit` checks
 new and changed skills against them.
 
+## Contents
+
 - Skill, reference or hook
 - Skill names
 - Descriptions
 - References
+- Agent tools
 
 ## Skill, reference or hook
 
@@ -93,3 +96,37 @@ add setup, go stale silently and can miss an exact rule.
 
 The static check (`skills/audit/scripts/static_check.py`) enforces the pointer,
 contents-list and size rules.
+
+## Agent tools
+
+When a step needs one of the jobs below, name the job and use the agent's own
+tool for it when it has one; the step must still work when it has none.
+Write each such step as "with <job> tool when the agent has one (example);
+otherwise <plain fallback>".
+
+| Job | Tool when the agent has one (examples) | Fallback |
+|---|---|---|
+| Ask a closed question (2–4 known answers, a yes/no gate, picking from a list) | the question tool (AskUserQuestion in Claude Code; multi-select for picking several) | ask in one short message, options numbered, and wait |
+| Ask an open question (a reason, a name, a pasted link) | none: plain text | the same |
+| Collect a secret (token, password) | the private secret-input tool, delivered to a file read only inside the command (`request_secret` in T3 Code) | the user saves it to a file; never in chat |
+| Show long text mid-turn (a draft over a screen long) | the show-to-user tool (`send_to_user` in T3 Code) | print it in the reply |
+| Show a page | the preview tool (`html_preview` in T3 Code) | `open <path>` on macOS, or give the path |
+| Wait on work that may outlast a foreground shell (builds, CI, eval runs) | a background command, continuing when its completion notice arrives (in T3 Code, also `t3_background_wait`) | foreground with the longest timeout; if it still can't fit, shrink the job and report what's left |
+| Track a multi-step run | the task list (TaskCreate/TaskUpdate in Claude Code, `update_plan` in Codex), as the agent's own tracking only | follow the step numbers |
+| Delegate | the subagent tool (Agent in Claude Code, `delegate_task` in T3 Code); independent ones in one turn, in the background | do it yourself, one at a time |
+
+- Never wait with a `sleep` or poll loop, or "check back later". A bounded
+  wait of under a minute may run in one command.
+- A subagent has no question tool: it reports a needed decision back instead
+  of asking, and it never runs a step that needs the user's yes.
+- A task list never replaces a record the skill already keeps (plan file,
+  `.progress.json`, living plan); a skill that has one doesn't mirror it.
+- Keep the literal word or phrase a gate or grader keys on ("commit", "wait",
+  "one option per group"); the tool adds a way to answer, not a new rule.
+- Offer a schedule that outlives the session (cloud schedule, PR watch) only
+  for waits of hours or days; session-bound wake-ups die with the session.
+
+Why: a typed "looks good" is ambiguous where a picked option is not; a
+foreground shell kills long jobs mid-run; polling spends turns and context.
+Skills are shared by agents with different tools, so the tool is an example
+and the fallback is the rule that always holds.

@@ -22,7 +22,7 @@ backticks are `scripts/fetch-doc.mts` slugs.
   - 9 Not in the API — Which settings can never be set here?
 - `build-run.md` — Xcode Cloud build runs.
   - Endpoints, attributes, actions, issues, test results, artifacts — What does a run expose?
-  - Recipe: why did the latest build fail? Starting a build — How to diagnose or start one?
+  - Recipe: why did the latest build fail? Starting a build, Following a run — How to diagnose, start or wait for one?
 - `build-source.md` — Repositories, branches, tags, pull requests a build can start from.
 - `toolchain.md` — Products, Xcode and macOS versions, app icons.
   - The object model, Apps and products, Xcode and macOS versions, App icons.
@@ -34,7 +34,7 @@ backticks are `scripts/fetch-doc.mts` slugs.
   - Create, Add items, Submit, Read the state, Cancel or remove, App Review information (contact, demo account).
 - `app-media.md` — Screenshots and previews via the App Asset Library.
   - Model, Read the specifications, Upload, Place the asset, Order placements, Deprecated sets.
-- `age-rating.md` — Age rating declaration: find it, content answers, overrides (Korea), result.
+- `age-rating.md` — Age rating declaration: find it, content answers, asking for the answers, overrides (Korea), result.
 - `testflight.md` — TestFlight.
   - Find the build, Groups, Testers, Give a build to a group, What to test, External beta review.
 - `signing.md` — Certificates, profiles, bundle IDs and capabilities, devices.

@@ -27,9 +27,6 @@ Look back over the conversation for:
 - a workflow repeated several times that a skill could have done in one step;
 - places where an installed skill was wrong, missing a step, or misled you.
 
-Ask the user, with one open question, whether there is anything else they want
-captured.
-
 ## 2. Sort each lesson
 
 For each lesson, decide where it belongs:
@@ -52,11 +49,16 @@ skills**: no project or app names, people, hosts, IPs, keys, data, file
 paths from the project, or quotes that identify it. Use neutral examples
 ("a family app", "a reader app").
 
-A change to a description follows `../../references/rules.md` §Descriptions.
+A change to a description follows `../../references/rules.md` §Descriptions,
+and a step that asks, waits, shows or delegates follows §Agent tools.
 
 Propose with the question tool (AskUserQuestion in Claude Code; multi-select),
 one option per change: `<plugin>:<skill>: <the change in one line>`. Put the
-exact wording in the option's description or preview.
+exact wording in the option's description or preview. Without a question tool,
+list the same `<plugin>:<skill>: <change>` lines numbered, with the wording
+under each, ask which numbers to apply (several may be picked), and wait.
+Either way, also ask whether there is anything else they want captured (the
+question's free-text answer, or one line after the list).
 
 ## 4. Apply on a branch
 

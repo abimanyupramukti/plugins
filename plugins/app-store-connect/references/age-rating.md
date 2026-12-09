@@ -26,6 +26,14 @@ Frequency answers take `NONE`, `INFREQUENT`, `FREQUENT`. `INFREQUENT_OR_MILD` an
 `socialMedia` says the app includes social media features and `socialMediaAgeRestricted`
 that those features are age restricted; both arrived in API 4.4.1.
 
+## Asking for the answers
+
+Every answer is the user's legal declaration, so ask for each one and mark none as
+recommended. Frequency and yes-or-no attributes fit the question tool when the agent has
+one (AskUserQuestion in Claude Code), one question per attribute and at most four per
+call. `kidsAgeBand`, the GRAC number and the URL are free text. Without a question tool,
+list every attribute in one message, numbered, and wait.
+
 ## Overrides
 
 - `ageRatingOverrideV2`: `NONE`, `NINE_PLUS`, `THIRTEEN_PLUS`, `SIXTEEN_PLUS`, `EIGHTEEN_PLUS`,

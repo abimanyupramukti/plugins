@@ -90,8 +90,10 @@ datasheet. Every entry has an evidence callout.
 ### Danger: three confirmations
 
 Before running any `[!danger]` check, ask the user three separate times through
-the question tool (AskUserQuestion in Claude Code). Any answer other than yes
-stops it.
+the question tool when the agent has one (AskUserQuestion in Claude Code);
+otherwise in three separate messages, waiting for each answer. Any answer other
+than yes stops it. A subagent never runs a `[!danger]` check: it reports the
+check back instead.
 
 1. **Run it?** State what will be destroyed.
 2. **Backup checked?** Name the backup, its date, and whether its restore is tested.

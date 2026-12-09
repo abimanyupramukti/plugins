@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "plugin-maintenance",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Keeps the user's own plugin marketplace current as models and agent tools change: creates new skills and plugins by the marketplace's rules, audits every plugin and skill (keep, update, slim or retire), and turns what a working session taught into project-neutral changes to the user's skills. Every change is proposed for approval and shipped as a PR.",
   "author": {
     "name": "Abimanyu Pramukti"
