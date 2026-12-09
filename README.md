@@ -57,7 +57,8 @@ inline in `.codex-plugin/plugin.json`, because Codex does not expand `${CLAUDE_P
 In Claude Code, a `PreToolUse` hook (`hooks/before-asc-apply.mts`) asks you to confirm every
 non-GET `scripts/asc.mts` call with `--apply`. The prompt starts with facts the hook reads from
 the request: the step (`--step 2/3`), the action in plain words ("Change Xcode Cloud workflow
-abc"), and the body fields it touches, with any list it replaces marked. The agent's own
+abc"), and each body field it touches with the value sent (long values cut short), with any list it
+replaces marked. The agent's own
 `--summary` comes last, labelled "Claude says". When the hook can't read the command it asks
 anyway, and in `claude -p` that write is denied. Its logic is tested with
 `node --test plugins/app-store-connect/tests/`.
