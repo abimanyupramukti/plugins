@@ -21,6 +21,8 @@ Show one table, a row per write, in the order you will send them:
 - Under the table, one line per consequence the user can't undo or that reaches other
   people (an invitation email, a build sent to Apple, testers losing access).
 
+Ask for the yes with the question tool when the agent has one (AskUserQuestion in Claude
+Code: `Send it` / `Change something`); otherwise in one short message, and wait.
 Send each write with `--apply` only after the user's yes to that table. A yes covers
 the table it was given for, nothing else.
 

@@ -67,3 +67,19 @@ with `GET /v1/appStoreVersions/{id}/appStoreReviewDetail`; create with
 `contactEmail`, `contactPhone`, `demoAccountRequired` (bool), `demoAccountName`,
 `demoAccountPassword`, `notes`. Never put a real demo password in a file the agent writes
 into the repository; pass it in the request body only.
+
+The demo password never goes through the chat. Collect it with the secret-input tool when
+the agent has one, delivered to a file (`request_secret` in T3 Code); otherwise ask the
+user to save it to a file outside the repository. Build the body from that file inside
+the command:
+
+```sh
+jq -n --rawfile pw <secret file> --arg id <detail id> \
+  '{data: {type: "appStoreReviewDetails", id: $id, attributes: {demoAccountPassword: ($pw | rtrimstr("\n"))}}}' > <body file>
+```
+
+In the review table, show the password as `<from file>`, then send the real one with
+`--body <body file> --apply`. The response, and
+any later read of the detail, echoes the password, so pipe it through
+`grep -v '"demoAccountPassword"'`. Delete the secret file and the body file once the
+write is sent.

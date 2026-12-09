@@ -23,8 +23,11 @@ and an honest checklist for what the API cannot reach. `asc` means
   `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
   them under the facts it reads from the request and asks the user to confirm. If they
   decline, don't send it again; ask what to change.
-- Ask separately before a write that replaces an array (`actions`), before changing a
-  workflow's Xcode or macOS version, and before any DELETE.
+- Ask separately before a write that replaces an array (`actions` left out are lost),
+  before changing a workflow's Xcode or macOS version (the build environment changes),
+  and before any DELETE (it cannot be undone).
+  Put the consequence in the question, with the question tool when the agent has one
+  (AskUserQuestion in Claude Code); otherwise in a message of its own, and wait.
 - The API has no environment variables, secrets or post-actions. Say so and give a
   checklist; never write a secret value into a file or a request.
 - Take endpoints, fields and enum values from the references. If one is missing, look
@@ -57,7 +60,8 @@ and an honest checklist for what the API cannot reach. `asc` means
    variables: §2. Secrets: §3.
 8. **Sync many apps.** `list_ci_products`, then read each app's workflow (step 1). Diff
    each against the template, show a table of differences per app, and write app by app
-   after approval. The bootstrap-secret pattern for variables is
+   after approval, one task per app in the task list when the agent has one (otherwise
+   follow the table). The bootstrap-secret pattern for variables is
    `../../references/environment-and-scripts.md` §4.
 9. **Verify.** After `--apply`, read the workflow again and compare with what you sent
    (`../../references/workflow.md` §7, last step). Report anything the server kept
