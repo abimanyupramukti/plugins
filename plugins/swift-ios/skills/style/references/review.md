@@ -7,7 +7,7 @@ Checks Swift changes against the style rules one at a time. Reviewing is more re
 - **After writing** (your own code, or `swift-ios:build-component`'s review step): review → fix every `FAIL` → review again. Stop after two passes and report anything still failing.
 - **Standalone** ("review this PR / file for style"): report only. Do not edit unless the user asks.
 
-Run the review in the current session. Hand it to a sub-agent only when your context is nearly full, and then pick a smaller, cheaper model if your agent lets you choose — checking a list against a diff doesn't need the largest model.
+Run the review in the current session. Hand it to a sub-agent only when your context is nearly full (Agent in Claude Code), and then pick a smaller, cheaper model if your agent lets you choose — checking a list against a diff doesn't need the largest model. Give it the file list, the `## Resolved Style` report, the mode and this file's path, since it starts with none of your context. Without a subagent tool, run it yourself.
 
 ## Before checking
 
