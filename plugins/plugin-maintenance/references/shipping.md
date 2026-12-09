@@ -7,9 +7,11 @@ checks, and a PR that is never merged automatically.
 
 In the marketplace repo:
 
-1. `git status` must be clean (otherwise stop and tell the user). Then
-   `git fetch origin`, and branch from `origin/main` (`main` may be checked
-   out in another worktree, where `git switch main` fails).
+1. `git fetch origin`, then work on a clean tree branched from `origin/main`
+   (`main` may be checked out in another worktree, where `git switch main`
+   fails). When `git status` is not clean, add a new worktree from
+   `origin/main` and work there, or stop and tell the user; never stash, since
+   the changes belong to the user's other work.
 2. Branch: `feat/<plugin>-<topic>` (one branch per change; one PR may touch
    several plugins).
 3. Make the changes. Keep each `SKILL.md` lean: detail goes in `references/`.

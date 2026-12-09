@@ -36,8 +36,8 @@ another. Work on an up-to-date `main` (`git pull --ff-only`).
    neutral `plugin.json`.
 2. Check the formats against **current** docs, not memory: the Claude Code
    plugin and skill reference (in Claude Code, ask the `claude-code-guide`
-   agent) and the Codex plugin docs. Note any field that was renamed, added or
-   deprecated.
+   agent; elsewhere fetch the docs pages) and the Codex plugin docs. Note any
+   field that was renamed, added or deprecated.
 3. Read each `SKILL.md` and flag:
    - **stale**: old model IDs, tools or flags that no longer exist or were
      renamed, outdated version numbers or measurements (e.g. README trigger
@@ -52,7 +52,7 @@ another. Work on an up-to-date `main` (`git pull --ff-only`).
    - **off-rule**: a new or changed skill that breaks
      `../../references/rules.md` §Skill, reference or hook (a skill that is
      only ever a step of another, or a check a script could run), §Skill names,
-     §Descriptions or §References;
+     §Descriptions, §References or §Agent tools;
    - **heavy**: a `SKILL.md` over ~500 lines, a high token cost in
      `claude plugin details <plugin>@<marketplace>` (always-on cost is paid in
      every session, on-invoke cost each time the skill fires), or rules the
@@ -65,8 +65,8 @@ repo (the `.context/` layout of the project-workflow plugin, if installed).
 
 Show a short summary of the flagged skills and ask with the question tool
 (AskUserQuestion in Claude Code; multi-select) which ones get the usefulness
-pass. Suggest the flagged ones; default to none if the user is near a usage
-limit.
+pass; otherwise list them numbered in one message and wait. Suggest the
+flagged ones; default to none if the user is near a usage limit.
 
 ## 3. Usefulness pass (only the chosen skills)
 
@@ -78,6 +78,11 @@ runs every case with the plugin and again without it and reports the delta:
 claude plugin eval plugins/<plugin> --model sonnet --runs 1 --judge-model sonnet \
   -j 4 --trust-plugin --no-publish --threshold 0 --json .context/evals/<plugin>.json
 ```
+
+Run it as a background command when the agent has one and continue on its
+completion notice, since a suite can outlast a foreground shell; never poll
+with `sleep`. Without one, run it in the foreground with the longest timeout,
+one case at a time if it doesn't fit.
 
 To run only some cases, add `--case <skill>`. It takes one glob, and a
 repeated `--case` keeps only one of them, so run one invocation per case
@@ -125,6 +130,8 @@ End with one table:
 | `swift-ios:style` | update | names a renamed tool | replace X with Y |
 
 Verdicts: **keep**, **update**, **slim**, **retire**. Nothing is edited during
-the audit. Once the user picks which changes to make, apply them with
-`plugin-maintenance:update` (step 4 onwards), which branches, bumps
+the audit. After the table, ask which update, slim and retire rows to make,
+with the question tool when the agent has one (multi-select, one option per
+row); otherwise as a numbered list in one message, and wait. Apply the picked
+ones with `plugin-maintenance:update` (step 4 onwards), which branches, bumps
 versions and opens the PR.

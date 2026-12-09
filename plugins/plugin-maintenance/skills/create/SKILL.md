@@ -36,7 +36,8 @@ Settle three things, and state them to the user in one short message:
   hand the change to `plugin-maintenance:update`.
 
 Ask with the question tool (AskUserQuestion in Claude Code) when the type or the
-plugin is a real choice. Done when the user has agreed to the type, the plugin
+plugin is a real choice; otherwise ask in one short message with the options
+numbered, and wait. Done when the user has agreed to the type, the plugin
 and the boundary with the neighbour.
 
 ## 2. Write it
@@ -45,6 +46,9 @@ and the boundary with the neighbour.
 2. **Body.** Steps in order, each ending on a completion criterion the agent can
    check; reference detail goes in `references/` behind a section pointer
    (`../../references/rules.md` §References). Explain the why of each rule.
+   A step that asks, waits on a long run, shows a page or delegates follows
+   `../../references/rules.md` §Agent tools: the tool as an example, the
+   fallback in full.
 3. **Description** by `../../references/rules.md` §Descriptions. Check every
    claim against the body you just wrote.
 4. **A new plugin** also needs, besides `skills/`:
@@ -72,19 +76,23 @@ The description decides when the skill loads, so test it before shipping.
    skill, half near-misses that belong to a neighbouring skill. Show them to
    the user, then run:
    `python3 -I <this skill>/scripts/trigger_probe.py <SKILL.md> <requests.json>`.
+   Run it as a background command when the agent has one and continue on its
+   completion notice (it can take about 18 minutes); otherwise in the
+   foreground with the longest timeout.
    It runs each request through `claude -p` one at a time, with writes
    blocked, and counts a load anywhere in the model's first 3 tool calls. A
    model that looks at the repo before loading the skill still passes. An
    `UNSCORED` line is a usage limit or timeout, not a miss: rerun it later.
 2. **Optimize only when the probe fails.** Rewrite the description by hand
    against §Descriptions and probe again. When two hand rewrites still fail and
-   skill-creator is installed, offer its description optimization, telling the
-   user it runs up to about 300 model calls. Its scripts need Python 3.10 or
-   newer, and it counts only the model's first action, with 10 requests in
-   parallel. So under a usage limit it reports misses that a probe would pass:
-   confirm its winner with the probe. Check that description against
-   §Descriptions too, because an optimizer tends to add trigger phrases that
-   repeat one intent.
+   skill-creator is installed, offer its description optimization: ask with
+   the question tool when the agent has one (Run it / Skip), naming the cost of
+   up to about 300 model calls in the question; otherwise ask in one message
+   and wait. Its scripts need Python 3.10 or newer, and it counts only the
+   model's first action, with 10 requests in parallel. So under a usage limit
+   it reports misses that a probe would pass: confirm its winner with the
+   probe. Check that description against §Descriptions too, because an
+   optimizer tends to add trigger phrases that repeat one intent.
 
 Done when the user has seen the trigger results and the final description.
 
