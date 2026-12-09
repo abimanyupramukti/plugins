@@ -4,7 +4,7 @@ A slice ships as one PR in a **stack**. Each slice's branch is cut from the prev
 
 Project specifics come from the **plan file**: branch prefix, PR template sections, mandatory labels, and PR deny patterns. You read it at session start, so derive the script flags from it instead of re-fetching.
 
-Commit only after the user says "commit" for this slice. A plan or an earlier "go ahead" is not a commit instruction. The one exception is `migration-workflow:automate`, which commits, pushes and opens the PR itself and logs that it did.
+Commit only after the user says "commit" for this slice. Picking `Commit and ship this slice` at the step 10 stop counts as "commit" for this slice only. A plan or an earlier "go ahead" is not a commit instruction. The one exception is `migration-workflow:automate`, which commits, pushes and opens the PR itself and logs that it did.
 
 **No review, no commit.** Before the first commit or the PR, for a slice and for item steps 4 and 6 alike, the Review step (`migration-workflow:migrate` step 8) must have run on the final diff, and its results go in the PR body's Evidence section. If it hasn't run, or the diff changed since, run it first. Automate is bound by this too.
 

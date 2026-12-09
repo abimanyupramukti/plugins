@@ -13,7 +13,7 @@ Who runs each part of a migration, and on what size of model. Each agent's adapt
 | `decider` | subagent, read-only | largest | `automate`'s Decide-step and owner-sync choices | `roles/decider.md` |
 
 ## Spawning a role
-If the installed adapter provides an agent named `migration-workflow:<role>`, use it. Otherwise spawn a subagent on that size of model and give it the role's brief, plus the inputs the brief lists.
+Spawn it with the subagent tool (Agent in Claude Code, `delegate_task` in T3 Code). If the installed adapter provides an agent named `migration-workflow:<role>`, use it as the type. Otherwise spawn a subagent on that size of model and give it the role's brief, plus the inputs the brief lists. Launch independent ones in one turn, in the background, and wait for their reports instead of polling. With no subagent tool, run the brief yourself, one at a time.
 
 `decider` can be a subagent on the largest model because it never asks the user anything: it weighs options and returns one choice.
 

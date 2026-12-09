@@ -25,10 +25,12 @@ Before starting, read the plan file, the item's living plan comment and the prof
 State an estimate for the slice before step 3, for example "inventory 10 min, edits 15, verify 5". Give every build-fix loop a budget, and when a loop passes it, stop and report what's left and why instead of grinding: an unbounded loop turns a 5-minute round into hours. Report wall-clock time at each stop.
 
 ## The loop
+Track these steps in the task list when the agent has one, as your own tracking only; otherwise follow the step numbers.
+
 1. **Branch.** `references/shipping.md` §Branch: fetch, confirm the parent's origin tip, create with `--no-track`, run `stack-preflight`.
 2. **Inventory** (read-only). Cover every legacy API the profile lists in this scope. For each site, record the action and tier from the fixture (`../../references/action-legend.md`), real screen or feature names found by grepping callers, whether it's never shown (with evidence: no callers, every caller overrides it, server-driven), and whether a fixture row exists. Save the full table to scratch and show the user a condensed one.
 
-   **STOP: wait for OK.** When automating, see `migration-workflow:automate`.
+   **STOP: wait for OK.** Ask `OK, go on` / `Reclassify sites` / `Stop here` with the question tool when the agent has one; otherwise as one numbered message, and wait. When automating, see `migration-workflow:automate`.
 3. **Baseline.** Run the verify command on the untouched branch, so failures that were already there are known.
 4. **Patches.** Keep one cumulative patch per future commit in scratch: Tier A; Tier B (only if any sites exist); mechanical follow-up the profile names, such as replacing a soft-deprecated API. Commit them later with `git apply --cached`, so a file holding several commits' hunks splits cleanly.
 5. **Evidence** (Tier B only), per `references/evidence-kit.md`: one before/after per changed value, from a scratch mock of the most descriptive real component. Never-visible and server-driven sites get a PR note instead of a mock.
@@ -43,7 +45,7 @@ State an estimate for the slice before step 3, for example "inventory 10 min, ed
 9. **Owner list.** Add the off-source and deferred values to the item's owner list (`../../references/owner-sync.md`). Point to existing rows instead of repeating them.
 10. **Report:** inventory counts, patches, verify results with time taken, review results, open questions, wall-clock time.
 
-    **STOP: wait for "commit".** Then ship it (§Shipping). When automating, see `migration-workflow:automate`.
+    **STOP: wait for "commit".** Ask `Commit and ship this slice` / `Change something first` / `Stop here` with the question tool when the agent has one; otherwise as one numbered message, and wait. Then ship it (§Shipping). When automating, see `migration-workflow:automate`.
 
 ## Unmatched values
 When a value has no exact or near source match, triage it in scratch, never in the shipped module (`references/triage.md`). Ask before adding anything to the destination: present all candidates in one batch, each with the proposed folder, name, nearest entry and distance. When automating, see `migration-workflow:automate`: it never adds.
@@ -58,7 +60,7 @@ When a value has no exact or near source match, triage it in scratch, never in t
 Once the fixture covers every legacy row and nothing outside the module calls the legacy API except deferred rows, one PR removes what the item replaced. Turn on the final-sweep flag or check the plan names and drive the fixes from its error log (`references/verify.md` §Final sweep loop), handing the edits to `tier-a-worker`. Deferred values the owner hasn't answered block this step. After verify, run the review gate (step 8) against `origin/<base branch>`, since this PR isn't stacked. *Done when* the legacy API is gone, the final sweep passes, and the PR merges with the review results in its Evidence section.
 
 ## Shipping
-Commit only after the user says "commit" for this slice; a plan or an earlier "go ahead" is not a commit instruction. Branch, commits, the stacked PR, its title and body, `pr-lint` and restacking are in `references/shipping.md`; read it before the first commit. **No review, no commit:** the Review step must have run on the final diff.
+Commit only after the user says "commit" for this slice; picking `Commit and ship this slice` counts as "commit" for this slice only. A plan or an earlier "go ahead" is not a commit instruction. Branch, commits, the stacked PR, its title and body, `pr-lint` and restacking are in `references/shipping.md`; read it before the first commit. **No review, no commit:** the Review step must have run on the final diff.
 
 ## Token economy
 Read `references/token-economy.md` once per session. In short: downscale images before reading them, read each render once, read the fixture instead of the tracker copy, and filter build logs down to the errors.

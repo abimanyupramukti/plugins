@@ -20,7 +20,7 @@ The user trades their stops for a reviewable record. That only works if the reco
 Trigger: "automate [slice|item|migration] [target]", "autopilot on …", or invoking this skill.
 
 1. **Require a plan file.** Automate never charts, because the destination and source of truth are the user's call. With no plan file, stop and point to `migration-workflow:plan`.
-2. **Scope.** If the user didn't give one, ask once and default to `item`:
+2. **Scope.** If the user didn't give one, ask once and default to `item`, with the question tool when the agent has one (`item` first); otherwise in one numbered message, and wait:
    - `slice`: finish the slice in progress, or the next one, up to its open PR
    - `item`: run the item's remaining steps through deleting the old API
    - `migration`: every item in the plan file, in order
@@ -52,7 +52,7 @@ The `--next` line is what the next session continues from after a compaction or 
 | Stop | Automate does | Decided by |
 |---|---|---|
 | `migrate` step 2: wait for OK on the inventory | Accept it. Sites the inventory couldn't classify become deferred rows in the PR notes instead of guesses. | session |
-| `migrate` step 10 / shipping: wait for "commit" | Commit the patches in shipping order, run `stack-preflight` and `pr-lint`, push, open the stacked PR. Log the PR number. | session |
+| `migrate` step 10 / shipping: wait for "commit" (or `Commit and ship this slice`) | Commit the patches in shipping order, run `stack-preflight` and `pr-lint`, push, open the stacked PR. Log the PR number. | session |
 | Propose a living-plan, map or tracker edit | Save it, and log that it was saved. | session |
 | Show the ticket list or draft before creating | Create it, and log what was created. | session |
 | `prepare` step 2: Decide (grilling) | Write the question and its options, choose the one most faithful to the source of truth and the profile's rules, then write the normal `Decided YYYY-MM-DD.` record, Glossary entry or ADR. | `decider` |
