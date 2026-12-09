@@ -25,8 +25,10 @@ cleanup after it.
 
 A merge request reads as one: "automerge", "merge it", "merge the PR", or this
 skill invoked by name. When it was loaded from anything weaker ("ship this",
-"finish up"), ask once — "Open a PR for `<branch>` and merge it into `<base>`
-when nothing blocks it?" — before step 1. A no means hand the request to
+"finish up"), ask once before step 1 — "Open a PR for `<branch>` and merge it
+into `<base>` when nothing blocks it?" — with the question tool when the agent
+has one (AskUserQuestion in Claude Code: `Open and merge` / `Only open a PR`);
+otherwise in one message, and wait. A no means hand the request to
 `git-workflow:open-pr` and stop there.
 
 ## 1. Get to an open PR
@@ -42,7 +44,7 @@ gh pr view --json number,state,baseRefName -q '"\(.number) \(.state) \(.baseRefN
 | On the base branch (`main`, `develop`) | `git-workflow:open-pr` creates a branch named for the changes, commits, pushes and opens the PR |
 | On another branch, no PR | Keep the branch; `git-workflow:open-pr` commits, pushes and opens the PR |
 | On a branch with an `OPEN` PR | Commit anything new with `git-workflow:commit`, skipping its closing "push to update the PR?" question; push, and use that PR |
-| On a branch whose PR is `MERGED` or `CLOSED` | Stop and ask: new work does not belong on a finished branch |
+| On a branch whose PR is `MERGED` or `CLOSED` | Stop and ask: new work does not belong on a finished branch (question tool when the agent has one: `New branch and PR` / `Stop here`; otherwise one message, and wait) |
 
 Go on only once `open-pr`'s "Done when" checks pass. `<n>` is the PR
 number and `<base>` its `baseRefName` from here on.
@@ -77,7 +79,8 @@ gh pr view <n> --json mergeStateStatus,mergeable,reviewDecision,isDraft,statusCh
 
 GitHub computes `mergeStateStatus` in the background, so right after a push it
 is often `UNKNOWN`. Re-read it every few seconds, up to about half a minute,
-before deciding.
+in one bounded loop (in the background when the agent can run one) before
+deciding.
 
 | What it shows | Then |
 |---|---|
@@ -92,7 +95,8 @@ before deciding.
 
 `UNSTABLE` with every check finished means a check that is not required
 failed. GitHub allows the merge, but a red check is still a signal: stop and
-let the user decide.
+let the user decide, with the question tool when the agent has one (`Merge
+anyway` / `Leave it open`); otherwise ask in one message, and wait.
 
 **Never unblock it yourself.** No `gh pr merge --admin`, no
 `gh pr ready`, no dismissing reviews or approving your own PR, no editing
@@ -119,7 +123,7 @@ from under the app that made it. So:
 | Ready, one worktree | `gh pr merge <n> --<method> --delete-branch` |
 | Ready, several worktrees | `gh pr merge <n> --<method>`, then `git push origin --delete <branch>` unless `deleteOnMerge` is `true` |
 | Checks pending, `auto` is `true` | `gh pr merge <n> --<method> --auto` |
-| Checks pending, `auto` is not `true` | `gh pr checks <n> --watch --required`, then back to step 3 |
+| Checks pending, `auto` is not `true` | `gh pr checks <n> --watch --required` as a background command when the agent has one, continuing on its completion notice; otherwise in the foreground with the longest timeout. Never your own `sleep` loop. Then back to step 3 |
 
 A base that uses a merge queue needs no method: `gh pr merge <n>` adds the PR
 to the queue, or arms auto-merge until the checks pass. Treat that like
@@ -134,7 +138,9 @@ from the main checkout and delete the local branch.
 Auto-merge merges later, after this session may have ended, so nothing local
 is cleaned up by it. The remote branch goes with the merge only when
 `deleteOnMerge` is `true`; otherwise tell the user it stays until they delete
-it (`git push origin --delete <branch>`).
+it (`git push origin --delete <branch>`). When the agent can watch a PR past
+the session (a PR watch), offer to watch the auto-merge; otherwise the report
+says to check the PR later.
 
 ## 5. Report
 

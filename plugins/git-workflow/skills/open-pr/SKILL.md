@@ -36,8 +36,9 @@ open the PR".
   branch first, named by the repo's branch convention, so the commits land on
   it and the base stays untouched.
 - Changes that do not belong to this PR stay uncommitted: list them for the
-  user and let them decide. Scratch files and unrelated edits ride along only
-  on their say-so.
+  user and let them decide, with a multi-select question when the agent has
+  one (AskUserQuestion in Claude Code), otherwise as a numbered list, and wait.
+  Scratch files and unrelated edits ride along only on their say-so.
 - Skip that skill's closing "open a PR?" question; you are already opening
   one.
 
@@ -58,7 +59,9 @@ git for-each-ref --format='%(refname:short)' refs/remotes/origin \
   | while read b; do echo "$(git rev-list --count "$b"..HEAD) $b"; done | sort -n | head -3
 ```
 
-A tie, or a top hit that is another feature branch, means ask the user.
+A tie, or a top hit that is another feature branch, means ask the user: with
+the question tool when the agent has one, one option per candidate (up to 3)
+with its commit count; otherwise list them numbered in one message, and wait.
 
 If the branch is behind `<base>`, catch it up with `git-workflow:sync`
 first. Then push before creating: on an unpushed branch `gh pr create` stops at
