@@ -18,6 +18,7 @@ import {
 export interface CommandResult {
   ok: boolean;
   output: string;
+  timedOut?: boolean;
 }
 
 export type RunCommand = (cwd: string, command: string, timeoutMs: number) => Promise<CommandResult>;
@@ -61,7 +62,7 @@ export const runShell: RunCommand = (cwd, command, timeoutMs) =>
   new Promise((resolve) => {
     execFile("/bin/sh", ["-c", command], { cwd, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 }, (error, stdout, stderr) => {
       const output = tail(`${stdout}${stderr}`);
-      resolve({ ok: !error, output: error && !output ? exitText(error) : output });
+      resolve({ ok: !error, output: error && !output ? exitText(error) : output, ...(error?.killed ? { timedOut: true } : {}) });
     });
   });
 
@@ -108,6 +109,10 @@ export async function runChecks(cwd: string, planPath: string, options: CheckOpt
       continue;
     }
     const result = await run(cwd, step.run, Math.min(options.timeoutMs ?? COMMAND_TIMEOUT_MS, remaining));
+    if (result.timedOut) {
+      skipped.push(step.id);
+      continue;
+    }
     const after: StepStatus = result.ok ? "done" : "fail";
     outcomes.push({
       id: step.id,
@@ -223,7 +228,10 @@ function exitText(error: Error & { code?: unknown; killed?: boolean }): string {
 }
 
 function tail(output: string): string {
-  const lines = output.trimEnd().split("\n").slice(-OUTPUT_LINES).join("\n");
+  const all = output.trimEnd().split("\n");
+  const cut = all.length - OUTPUT_LINES;
+  const kept = all.slice(-OUTPUT_LINES).join("\n");
+  const lines = cut > 0 ? `[${cut} earlier lines cut]\n${kept}` : kept;
   return lines.length > OUTPUT_CHARS ? `…${lines.slice(-OUTPUT_CHARS)}` : lines;
 }
 

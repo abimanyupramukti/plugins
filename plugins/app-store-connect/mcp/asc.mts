@@ -16,7 +16,7 @@ export const KEYS_DIR = join(CONFIG_DIR, 'private_keys')
 const TOKEN_LIFETIME_SECONDS = 1200
 const REFRESH_MARGIN_SECONDS = 60
 const REQUEST_TIMEOUT_MS = 30_000
-const MAX_PAGES = 50
+export const MAX_PAGES = 50
 
 export interface Credentials {
   issuerId?: string
@@ -52,6 +52,7 @@ export interface Ref {
 export interface Document {
   data: Resource[]
   included: Resource[]
+  truncated?: boolean
 }
 
 // Where Apple's altool looks for AuthKey_<KEY_ID>.p8, in its order.
@@ -173,7 +174,7 @@ export class AscClient {
     const seen = new Set<string>()
     let next: string | undefined = path
     while (next && !seen.has(next)) {
-      if (seen.size === MAX_PAGES) break
+      if (seen.size === MAX_PAGES) return { data, included, truncated: true }
       seen.add(next)
       const body = await this.get(next)
       data.push(...((body.data as Resource[] | undefined) ?? []))

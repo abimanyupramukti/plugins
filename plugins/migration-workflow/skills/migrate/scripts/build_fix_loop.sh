@@ -29,10 +29,12 @@ start=$(date +%s)
 for round in {1..$max_rounds}; do
     log="${logs:A}/fix-round-$round.log"
     eval "$BUILD_CMD" > "$log" 2>&1
+    build_status=$?
     n=$(grep -cE '^/.+:[0-9]+:[0-9]+: error:' "$log")
     spent=$(( ($(date +%s) - start) / 60 ))
     echo "round $round: $n error line(s), ${spent} min spent"
-    (( n == 0 )) && { echo "clean"; exit 0; }
+    (( n == 0 && build_status == 0 )) && { echo "clean"; exit 0; }
+    (( n == 0 )) && { echo "build failed (exit $build_status) with no file:line error to fix; see $log"; exit 4; }
     if (( spent >= budget_min )); then
         echo "budget of ${budget_min} min spent; remaining errors:"
         grep -E '^/.+:[0-9]+:[0-9]+: error:' "$log" | sed -E 's/^.*error: //' | sort | uniq -c | sort -rn | head -15

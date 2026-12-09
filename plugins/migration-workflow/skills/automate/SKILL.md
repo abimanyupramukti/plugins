@@ -71,6 +71,7 @@ The `--next` line is what the next session continues from after a compaction or 
 Automate stops only when going on would mean grinding:
 - a build-fix loop has gone over its time budget twice in this slice
 - a subagent stalled, moved up one size, and stalled again (`../../references/roles.md` §Stalls)
+- the Stop hook continued the session 3 times in a row with no new `state.mts progress --mark`, so give each mark a new value
 
 Everything else is decided and logged: a failing baseline goes in the PR's notes, an unclear site is deferred, a CI formatter bot gets folded in as shipping says.
 
