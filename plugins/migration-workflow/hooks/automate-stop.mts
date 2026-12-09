@@ -27,7 +27,7 @@ try {
       const next = state.next || "the step recorded in the Automation log";
       console.log(JSON.stringify({
         decision: "block",
-        reason: `Migration automate is on (scope: ${scope}). Read the migration-workflow:automate skill, run its state.mts show, then continue from: ${next}. If the scope is done, run state.mts off; if a hard stop applies, run state.mts hard-stop.`,
+        reason: `Migration automate is on (scope: ${scope}). Read the migration-workflow:automate skill, run its state.mts show, then continue from: ${next}. If the scope is done, run state.mts off; if a hard stop applies, run state.mts hard-stop. Continuations in a row with no recorded progress: ${state.idle} of ${MAX_IDLE}; at ${MAX_IDLE} this hook stops blocking and automation ends with a hard stop.`,
       }));
     }
   }
