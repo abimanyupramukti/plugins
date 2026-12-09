@@ -69,7 +69,7 @@ Run as a build phase, or `swiftlint lint` / `swiftlint analyze` from CI.
 
 ## 17.2 swift-format
 
-Use the project's swift-format config from the project-context report → Tooling Paths; the bundled starter is `assets/.swift-format`. It pairs with the SwiftLint config — swift-format owns formatting (indentation, line breaks, semicolons-as-separators, no block comments, single-line getters, synthesized initializers) and SwiftLint owns lint-style violations. Running both avoids duplicate diagnostics.
+Use the project's swift-format config from the project-context report → Tooling Paths; the bundled starter is `assets/.swift-format`. It pairs with the SwiftLint config — swift-format owns formatting (indentation, line breaks, semicolons-as-separators, no block comments, single-line getters, synthesized initializers) and SwiftLint owns lint-style violations. Running both avoids duplicate diagnostics. Where both tools have a rule for the same thing, keep swift-format's (Apple's own tool) and turn the SwiftLint rule off.
 
 Run as a build phase via `swift-format lint --configuration .swift-format <paths>` or autofix with `swift-format format -i --configuration .swift-format <paths>`.
 
