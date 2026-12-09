@@ -29,8 +29,10 @@ Pick a tier for the task, then map it to a model:
 - If nothing is recorded, ask with the question tool (AskUserQuestion in Claude
   Code), suggesting a default (Claude: Haiku / Sonnet / Opus), and offer to
   save the answer to the project's `CLAUDE.md`.
-- **Before launching, tell the user in one line:** runner, model, reason.
-  For example: `Sonnet via Agent tool, standard tier: feature round for D56.`
+- **Before launching, tell the user in one line:** how many agents, runner,
+  model, and why that many. The user expects wide fan-out, so name what caps
+  the count (shared files, one device, machine load).
+  For example: `3 Sonnet agents via Agent tool, standard tier: one per package for D56; more would edit the same manager file.`
 
 ## 2. Isolation
 

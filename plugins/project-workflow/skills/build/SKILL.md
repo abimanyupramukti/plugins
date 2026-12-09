@@ -51,6 +51,9 @@ Read `references/decisions.md`. In short:
   cite knowledge IDs when a knowledge base exists.
 - `.context/DECISIONS.md` holds current decisions only (stable IDs, one-row
   edits). `.context/decision-log.md` is the append-only history.
+- When a sibling thread builds the same feature on another platform, keep the
+  behaviour the same on both: send each decision change to that thread, and
+  report a difference as a gap to close, not as an option.
 
 ## 2. Brief
 
