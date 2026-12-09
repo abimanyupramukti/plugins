@@ -62,10 +62,14 @@ Hand the build to an agent. Read `references/agent-brief.md` and
   reason before launching.
 - Use a worktree only for code that runs, in `.context/worktrees/<branch>`.
   Point the agent at the **main checkout's** `.context/` by absolute path.
-- After launching, end the turn with a one-line status instead of waiting on
-  the agent, so the user's messages are not queued while it works.
+- Launch in the background: with the subagent tool when the agent has one,
+  otherwise the project's runner as a background shell command. Then end the
+  turn with a one-line status instead of waiting on the agent, so the user's
+  messages are not queued while it works.
 - Hard rules come from the project (CLAUDE.md, memories, decisions) and the
-  task. If push, deploy or real data is not covered, ask the user.
+  task. If push, deploy or real data is not covered, ask the user: allowed or
+  not allowed, with the question tool when the agent has one, otherwise in
+  one short message, and wait.
 - Save the brief to `.context/plans/YYYY-MM-DD-<topic>-brief.md`.
 - Settle any item with more than one reading before launching: an agent
   cannot ask mid-run.

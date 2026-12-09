@@ -23,7 +23,10 @@ The target layout is in `project-workflow:build`'s
    "also safe to delete" items, and nothing on its "never pruned" list. The
    rules live there once so the review step and this skill can't drift apart.
 4. **Ask** with the question tool (AskUserQuestion in Claude Code), one option
-   per group, before moving or deleting anything.
+   per group, before moving or deleting anything; without one, list the groups
+   numbered with sizes and wait for the user's picks. With the tool, use one
+   multi-select question per plan (move, delete), each option a group with its
+   size, split into more questions past four groups.
 5. **Apply**, then fix every reference to a moved path anywhere in `.context`:
    the decision files, `NOTEBOOK.md`, `knowledge/` and `plans/`, and also scripts (`.mjs`, `.js`, `.py`,
    `.sh`, `package.json`), which hard-code their input and output folders and

@@ -53,8 +53,9 @@ Repeat for each open question:
    (§3) with its level and evidence. Replace the Known line with the entry link
    and remove the answered question.
 4. **Maybe decide.** If the result gives the user a real choice, ask it through the
-   question tool with options and a recommendation. Record only what the user
-   chooses, with `reversible`, `rests on` and, for irreversible steps, `bar`.
+   question tool when the agent has one, with options and a recommendation;
+   otherwise in one short message, options numbered, and wait. Record only what
+   the user chooses, with `reversible`, `rests on` and, for irreversible steps, `bar`.
 
 Ideas are written down as they come up and stay uncommitted until a question or
 a decision picks one up.
@@ -106,7 +107,9 @@ app or dependency version), run the report in `references/health-check.md`.
 ## 4. Research agents
 
 When a question needs reading at scale (decompiled code, firmware, forums), brief
-a research agent with `project-workflow:build`'s `references/agent-brief.md`.
+a research agent as in `../build/references/agent-brief.md` §4. Write the brief.
+Launch it as a background, read-only subagent; without a subagent tool, do the
+reading yourself.
 The brief names the `Q` IDs to answer and asks for each finding back as an entry:
 claim, level, environment and evidence rows. Capture the report in the knowledge
 base (§3) before telling the user what it found.

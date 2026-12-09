@@ -38,8 +38,9 @@ Pick a tier for the task, then map it to a model:
   commit that is live or the base branch, created in
   `.context/worktrees/<branch-slug>` (context-layout.md, "Worktrees"). Record the base commit in the brief.
   A worktree only contains committed work: if the task depends on uncommitted
-  changes (a new rule, a check), get them committed first (ask the user) so
-  the agent starts from them.
+  changes (a new rule, a check), get them committed first so the agent starts
+  from them. Ask the user with the question tool when the agent has one;
+  otherwise in one short message, and wait.
 - **Research, probes, mockups** → no worktree; a folder in
   `.context/research/<topic>/` or `.context/mockups/<screen>/`.
 - A worktree has no `.context/` (it's git-ignored). The brief gives the
@@ -59,8 +60,8 @@ Build the "Hard rules" section from two layers. Nothing is built in.
    whether real data, production or paid external APIs are within reach.
 
 If neither layer settles pushing, merging, deploying or real data, ask the user
-(question tool) instead of assuming, and offer to save the answer to the
-project's `CLAUDE.md`.
+(question tool when the agent has one; otherwise one short message, and wait)
+instead of assuming, and offer to save the answer to the project's `CLAUDE.md`.
 
 ## 4. Write the brief
 
@@ -70,7 +71,9 @@ project: what to read first, what to change, how to check it, how to finish.
 For style, follow `mattpocock-skills:writing-for-agents` when available.
 
 Before writing, settle every item with more than one reading, using the question
-tool. An agent cannot ask mid-run, so a silent guess only surfaces in review.
+tool when the agent has one (AskUserQuestion in Claude Code); otherwise list the
+readings numbered in one short message, and wait. An agent cannot ask mid-run,
+so a silent guess only surfaces in review.
 Rewrite vague items ("make it work", "looks better") as a result that can be
 observed, and give each change a `Done when` line that can pass or fail.
 
@@ -103,8 +106,12 @@ Evidence rules to include:
   its evidence rows (`../../explore/references/entry-format.md`). The brief
   names the notebook question IDs it answers.
 
-Launch the agent with a short prompt that points at the brief file:
+Launch the agent with the subagent tool when the agent has one (Agent in
+Claude Code, `delegate_task` in T3 Code), on the tier's model and in the
+background, with a short prompt that points at the brief file:
 `Read <absolute path to brief> and follow it.`
+Otherwise start the project's runner (`codex exec`, `claude -p`) with that
+prompt as a background shell command, and tell the user the command.
 
 End the turn with a one-line status rather than waiting on the agent: while
 the turn is open, every message the user sends waits in a queue. Review when
@@ -118,8 +125,10 @@ builds and retries, so the main context stays small for the whole project.
 
 1. Collect the round's items into one brief, and record any that change a
    decision in `DECISIONS.md` first.
-2. Items touching separate files can go to parallel agents. Work that needs one
-   shared device, port or install step runs one agent at a time.
+2. Items touching separate files can go to parallel agents: launch them in one
+   turn, in the background, one brief each, and review each on its completion
+   notice. Work that needs one shared device, port or install step runs one
+   agent at a time. Without a subagent tool, run them in sequence.
 3. Review the result (section 5) before showing it, then wait for the next round.
 
 The main session makes only a single edit the user has fully specified, such as
