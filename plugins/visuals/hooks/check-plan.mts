@@ -48,7 +48,7 @@ function blockReason(report: CheckReport, tracker: string): string | null {
     lines.push(`Step ${outcome.id.replace(/\D/g, "")} (${outcome.id}) was ${claimWording(outcome)} but its check fails: \`${outcome.command}\`\n${outcome.output}`);
   }
   if (report.skipped.length > 0) {
-    lines.push(`Not checked in time: ${report.skipped.join(", ")}. Run \`${CHECK_COMMAND}\` to check them.`);
+    lines.push(`Not checked in time: ${report.skipped.join(", ")}. Run \`${CHECK_COMMAND}\` to check them, as a background command if your agent has one.`);
   }
   if (report.newDrift.length > 0) {
     lines.push(`Files changed that no step lists: ${report.newDrift.join(", ")}. Add them to a step or say why they changed.`);
