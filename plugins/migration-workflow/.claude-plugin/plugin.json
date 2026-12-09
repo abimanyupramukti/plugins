@@ -1,7 +1,7 @@
 {
   "name": "migration-workflow",
   "description": "Runs large codebase migrations that replace an old API everywhere, from one living plan file: chart the plan, prepare each item, move call sites in small tiered slices shipped as stacked PRs, and delete the old API. A built-in profile for each kind of migration sets the source of truth and how each slice is proven. Includes an automate mode that logs every automatic decision and, in agents that run plugin hooks, a check of migration PRs before they open.",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "author": {
     "name": "Abimanyu Pramukti"
   },
