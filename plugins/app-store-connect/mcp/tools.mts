@@ -1,7 +1,7 @@
 // Read-only Xcode Cloud tools. Each returns compact JSON: JSON:API wrappers
 // removed, related objects resolved inline, empty values dropped.
 
-import { AscClient, AscError, query, refs, type Resource } from './asc.mts'
+import { AscClient, AscError, MAX_PAGES, query, refs, type Document, type Resource } from './asc.mts'
 
 type Args = Record<string, unknown>
 
@@ -65,6 +65,16 @@ const related = (resource: Resource, name: string, included: Resource[]) =>
   find(included, refs(resource.relationships?.[name]?.data)[0])
 
 const attr = (resource: Resource | undefined, name: string) => resource?.attributes?.[name]
+
+const cutNote = (documents: Document[], hint: string) =>
+  documents.some((document) => document.truncated)
+    ? `List cut at the ${MAX_PAGES}-page limit; App Store Connect has more. ${hint}`
+    : undefined
+
+const withCutNote = <T>(items: T[], documents: Document[], hint: string) => {
+  const note = cutNote(documents, hint)
+  return note ? { note, items } : items
+}
 
 async function productIdFor(client: AscClient, args: Args): Promise<string> {
   const productId = string(args, 'product_id')
@@ -196,7 +206,7 @@ export const tools: Tool[] = [
               throw error
             })
           : await client.getAll(`/v1/apps?${query(plain)}`)
-      return document.data
+      const apps = document.data
         .filter((app) => !bundleId || attr(app, 'bundleId') === bundleId)
         .map((app) => {
           const asset = attr(related(app, 'appStoreIcon', document.included), 'iconAsset') as { templateUrl?: string } | undefined
@@ -208,6 +218,7 @@ export const tools: Tool[] = [
           }
         })
         .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+      return withCutNote(apps, [document], 'Pass bundle_id to look up one app.')
     },
   },
   {
@@ -219,7 +230,7 @@ export const tools: Tool[] = [
       const document = await client.getAll(
         `/v1/ciProducts?${query({ include: 'app', 'fields[ciProducts]': 'name,productType,app', 'fields[apps]': 'name,bundleId', limit: 200 })}`,
       )
-      return document.data
+      const products = document.data
         .map((product) => {
           const app = related(product, 'app', document.included)
           return {
@@ -232,6 +243,7 @@ export const tools: Tool[] = [
           }
         })
         .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+      return withCutNote(products, [document], 'This tool has no filter; pass bundle_id straight to list_workflows instead.')
     },
   },
   {
@@ -250,6 +262,7 @@ export const tools: Tool[] = [
       const document = await client.getAll(`/v1/ciProducts/${segment(productId)}/workflows?${query({ ...WORKFLOW_INCLUDE, limit: 200 })}`)
       return {
         productId,
+        note: cutNote([document], 'This tool has no filter.'),
         workflows: document.data
           .map((workflow) => {
             const a = workflow.attributes ?? {}
@@ -312,7 +325,7 @@ export const tools: Tool[] = [
           'fields[ciMacOsVersions]': 'version,name',
         })}`,
       )
-      return document.data
+      const versions = document.data
         .map((xcode) => ({
           id: xcode.id,
           name: String(attr(xcode, 'name') ?? ''),
@@ -324,6 +337,7 @@ export const tools: Tool[] = [
           testDestinations: attr(xcode, 'testDestinations'),
         }))
         .sort(newestToolchainFirst)
+      return withCutNote(versions, [document], 'This tool has no filter.')
     },
   },
   {
@@ -344,8 +358,10 @@ export const tools: Tool[] = [
         'fields[scmGitReferences]': 'name',
         limit: 200,
       })
+      const documents: Document[] = []
       const listing = async (kind: 'primary' | 'additional') => {
         const document = await client.getAll(`/v1/ciProducts/${segment(productId)}/${kind}Repositories?${params}`)
+        documents.push(document)
         return document.data.map((repository) => ({
           id: repository.id,
           kind,
@@ -355,7 +371,8 @@ export const tools: Tool[] = [
           lastAccessed: attr(repository, 'lastAccessedDate'),
         }))
       }
-      return { productId, repositories: [...(await listing('primary')), ...(await listing('additional'))] }
+      const repositories = [...(await listing('primary')), ...(await listing('additional'))]
+      return { productId, note: cutNote(documents, 'This tool has no filter.'), repositories }
     },
   },
   {
@@ -377,12 +394,13 @@ export const tools: Tool[] = [
       const document = await client.getAll(
         `/v1/scmRepositories/${segment(repositoryId)}/gitReferences?${query({ 'fields[scmGitReferences]': 'name,kind,isDeleted', limit: 200 })}`,
       )
-      return document.data
+      const references = document.data
         .filter((reference) => attr(reference, 'isDeleted') !== true)
         .filter((reference) => !kind || attr(reference, 'kind') === kind)
         .filter((reference) => !needle || String(attr(reference, 'name')).toLowerCase().includes(needle))
         .map((reference) => ({ id: reference.id, name: attr(reference, 'name'), kind: attr(reference, 'kind') }))
         .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+      return withCutNote(references, [document], 'kind and name_contains filter only the pages fetched, so a branch or tag beyond them is missing.')
     },
   },
   {
@@ -493,6 +511,7 @@ export const tools: Tool[] = [
             status: a.completionStatus ?? a.executionProgress,
             requiredToPass: a.isRequiredToPass,
             issueCounts: a.issueCounts,
+            note: cutNote([issues, tests, artifacts], 'issueCounts has the full totals; issues, tests or artifacts past the limit are not shown.'),
             errors: shown('ERROR'),
             testFailureIssues: shown('TEST_FAILURE'),
             warnings: includeWarnings ? [...shown('WARNING'), ...shown('ANALYZER_WARNING')] : undefined,
@@ -516,7 +535,7 @@ export const tools: Tool[] = [
             : undefined
       return {
         ...buildRunSummary(run.data, run.included),
-        note,
+        note: [note, cutNote([actions], 'Later actions are not shown.')].filter(Boolean).join(' '),
         actions: details,
       }
     },
