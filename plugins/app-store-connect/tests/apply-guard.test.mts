@@ -76,8 +76,31 @@ test('lists touched fields and marks replaced lists', () => {
       relationships: { xcodeVersion: { data: { type: 'ciXcodeVersions', id: 'x' } } },
     },
   }
-  assert.deepEqual(fields('PATCH', body), ['attributes.actions (replaces the whole list)', 'attributes.isEnabled', 'relationships.xcodeVersion'])
-  assert.deepEqual(fields('POST', body), ['attributes.actions', 'attributes.isEnabled', 'relationships.xcodeVersion'])
+  assert.deepEqual(fields('PATCH', body), ['attributes.actions = [] (replaces the whole list)', 'attributes.isEnabled = true', 'relationships.xcodeVersion = x'])
+  assert.deepEqual(fields('POST', body), ['attributes.actions = []', 'attributes.isEnabled = true', 'relationships.xcodeVersion = x'])
+})
+
+test('shows the values a write sends, so the reviewer sees who and what', () => {
+  const body = {
+    data: {
+      attributes: { email: 'tester@example.com', roles: ['DEVELOPER', 'MARKETING'], allAppsVisible: false, settings: { a: 1 } },
+      relationships: { visibleApps: { data: [{ type: 'apps', id: '1' }, { type: 'apps', id: '2' }] }, build: { data: null } },
+    },
+  }
+  assert.deepEqual(fields('POST', body), [
+    'attributes.email = tester@example.com',
+    'attributes.roles = DEVELOPER, MARKETING',
+    'attributes.allAppsVisible = false',
+    'attributes.settings',
+    'relationships.visibleApps = 2 items (1, 2)',
+    'relationships.build = none',
+  ])
+})
+
+test('cuts a long value short', () => {
+  const [field] = fields('PATCH', { data: { attributes: { whatsNew: 'x'.repeat(200) } } })
+  assert.equal(field.length, 'attributes.whatsNew = '.length + 80)
+  assert.ok(field.endsWith('…'))
 })
 
 test('counts linked items in a relationship body', () => {
@@ -98,7 +121,8 @@ test('the prompt puts the facts first and the summary last, labelled', () => {
     [
       'App Store Connect write — step 2 of 3',
       'Change Xcode Cloud workflow abc',
-      'Fields: attributes.actions (replaces the whole list)',
+      'Fields:',
+      '  attributes.actions = [] (replaces the whole list)',
       'Claude says: Drop the archive action',
     ].join('\n'),
   )
@@ -127,7 +151,7 @@ test('the hook reads a body file relative to the session directory', () => {
   const result = runHook(hookInput(`${HELPER} PATCH /v1/betaGroups/g1 --body body.json --apply`, dir))
   const output = JSON.parse(result.stdout).hookSpecificOutput
   assert.equal(output.permissionDecision, 'ask')
-  assert.equal(output.permissionDecisionReason, 'App Store Connect write\nChange TestFlight group g1\nFields: attributes.name')
+  assert.equal(output.permissionDecisionReason, 'App Store Connect write\nChange TestFlight group g1\nFields:\n  attributes.name = QA')
 })
 
 test('the hook stays silent for other commands', () => {

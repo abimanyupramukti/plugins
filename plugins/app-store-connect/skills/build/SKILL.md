@@ -19,8 +19,8 @@ the resulting TestFlight build `VALID` and handed over for delivery. `asc` means
 - Reads: the plugin's MCP tools (`list_ci_products`, `list_workflows`, `get_workflow`,
   `list_repositories`, `list_git_references`, `list_build_runs`, `get_build_run`),
   otherwise `asc GET <path>`.
-- Every write goes through `asc`: run it without `--apply`, show the user the dry run,
-  and add `--apply` only after a yes.
+- Before any write, show the review table and wait for a yes:
+  `../../references/writes.md` §Review before a write.
 - With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
   `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
   them under the facts it reads from the request and asks the user to confirm. If they
@@ -43,7 +43,7 @@ the resulting TestFlight build `VALID` and handed over for delivery. `asc` means
 3. **Choose the source.** Branch or tag: `../../references/build-source.md` §Branches
    and tags with `list_git_references`. Pull request: §Pull requests. A build can only
    start from the workflow's own repository (§Repositories).
-4. **Start the run.** `../../references/build-run.md` §Starting a build. Dry run, ask,
+4. **Start the run.** `../../references/build-run.md` §Starting a build. Review, ask,
    then `--apply`; keep the new build run's id.
 5. **Follow it.** `get_build_run` for `executionProgress` and `completionStatus`
    (`../../references/build-run.md` §CiBuildRun attributes). Poll no faster than once

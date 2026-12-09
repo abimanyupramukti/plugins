@@ -40,4 +40,4 @@ that those features are age restricted; both arrived in API 4.4.1.
 calculates from the answers (`TerritoryAgeRating`).
 
 Do not guess the answers. They are the developer's legal declaration about the app: ask
-the user for each one and show the dry run of the PATCH before sending it.
+the user for each one and show the review table for the PATCH before sending it (`writes.md`).

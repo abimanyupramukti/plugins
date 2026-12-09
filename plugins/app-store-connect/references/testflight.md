@@ -35,6 +35,19 @@ tester's ability to test all apps. `DELETE /v1/apps/{id}/relationships/betaTeste
 named testers from all groups and builds of one app. Individual build access is
 `POST` / `DELETE /v1/builds/{id}/relationships/individualTesters`.
 
+One create takes one group: a `betaGroups` relationship with more than one item returns
+409 `ENTITY_ERROR.RELATIONSHIP.INVALID`. To put a person in groups of several apps, send a
+create per app with that app's group. Adding the existing tester id to an internal group
+of another app through the relationships path fails with 409 `STATE_ERROR` ("Tester(s)
+cannot be assigned"); a create by email with that group works and links the same person.
+
+An internal group takes only App Store Connect users. If `GET /v1/users?filter[username]=<email>`
+finds no one, the person needs a user account first: `POST /v1/userInvitations` (needs an
+Admin key; required `email`, `firstName`, `lastName`, `roles`; `allAppsVisible: false` with a
+`visibleApps` relationship limits the apps they see). Add them to the group after they
+accept, when the same `GET` finds them; they may have changed their name on accepting, so
+read it from there. Otherwise only an external group can take them.
+
 ## Give a build to a group
 
 `POST /v1/betaGroups/{id}/relationships/builds` with `{"data":[{"type":"builds","id":"…"}]}`;

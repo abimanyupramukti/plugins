@@ -15,8 +15,8 @@ profiles that work for the intended certificates and devices. `asc` means
 ## Rules
 
 - There is no MCP tool for signing; read with `asc GET <path>`.
-- Every write goes through `asc`: run it without `--apply`, show the user the dry run,
-  and add `--apply` only after a yes.
+- Before any write, show the review table and wait for a yes:
+  `../../references/writes.md` §Review before a write.
 - With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
   `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
   them under the facts it reads from the request and asks the user to confirm. If they
@@ -48,7 +48,7 @@ profiles that work for the intended certificates and devices. `asc` means
 5. **Register a device.** Ask for the name, platform and UDID:
    `../../references/signing.md` §Devices. There is no delete; disable instead.
 6. **Create or refresh a profile.** `../../references/signing.md` §Profiles. List its
-   certificates and devices in the dry run so the user sees exactly what it will
+   certificates and devices in the review table so the user sees exactly what it will
    contain. To fix an invalid profile, replace it as that section describes.
 7. **Revoke or delete.** Before revoking a certificate, list the profiles that use it and
    show them, then ask separately. The same for a profile or bundle ID that an app still

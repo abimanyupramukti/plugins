@@ -1,6 +1,8 @@
 import { type CheckReport, activePlan, claimWording, recordFingerprint, runChecks, workFingerprint } from "../core/checks.mts";
 import { isReadOnlyCommand } from "../core/safe-command.mts";
+import { sessionWorkedOnPlan } from "../core/session-plan.mts";
 import { LOCAL_TRACKER, readProgress, readTracker, progressPath, writePlanPage } from "../core/visualize.mts";
+import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hookCwd, readHookInput, runHook } from "./hook-io.mts";
@@ -12,7 +14,7 @@ await runHook("check-plan", async () => {
   const input = await readHookInput();
   const cwd = hookCwd(input);
   const plan = await activePlan(cwd);
-  if (!plan) {
+  if (!plan || !(await isThisSessionsPlan(input.transcript_path, plan))) {
     return;
   }
   const fingerprint = await workFingerprint(cwd, plan);
@@ -28,6 +30,17 @@ await runHook("check-plan", async () => {
     process.stdout.write(JSON.stringify({ decision: "block", reason }));
   }
 });
+
+async function isThisSessionsPlan(transcriptPath: unknown, plan: string): Promise<boolean> {
+  if (typeof transcriptPath !== "string" || !transcriptPath) {
+    return true;
+  }
+  try {
+    return sessionWorkedOnPlan(await readFile(transcriptPath, "utf8"), plan);
+  } catch {
+    return true;
+  }
+}
 
 function blockReason(report: CheckReport, tracker: string): string | null {
   const lines: string[] = [];

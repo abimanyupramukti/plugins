@@ -1,6 +1,6 @@
 {
   "name": "app-store-connect",
-  "version": "0.3.0+codex.20261120035430",
+  "version": "0.4.0+codex.20261209043525",
   "description": "Ships iOS apps through App Store Connect: API setup, App Review submissions, Xcode Cloud builds for testers, failed-build diagnosis, workflow changes, TestFlight testers and code signing. Every write shows a dry run first, and in Claude Code a hook asks you to confirm it before it is sent; includes a read-only MCP server for App Store Connect and Xcode Cloud data.",
   "author": {
     "name": "Abimanyu Pramukti"

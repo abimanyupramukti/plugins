@@ -16,8 +16,8 @@ information complete, submitted, and its state reported. `asc` means
 ## Rules
 
 - Reads: the plugin's MCP tool `list_apps` for the app id, otherwise `asc GET <path>`.
-- Every write goes through `asc`: run it without `--apply`, show the user the dry run,
-  and add `--apply` only after a yes.
+- Before any write, show the review table and wait for a yes:
+  `../../references/writes.md` §Review before a write.
 - With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
   `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
   them under the facts it reads from the request and asks the user to confirm. If they
@@ -33,8 +33,8 @@ information complete, submitted, and its state reported. `asc` means
 
 1. **Find the app and version.** `list_apps` with the bundle ID. Read the versions:
    `../../references/app-store-version.md` §Find or create the version. Only a version
-   in `PREPARE_FOR_SUBMISSION` is safe to edit (§States). Create one if none fits, as a
-   dry run first.
+   in `PREPARE_FOR_SUBMISSION` is safe to edit (§States). Create one if none fits, after
+   the review.
 2. **Set the text.** Release notes, promotional text and description per locale:
    `../../references/app-store-version.md` §Localizations. Read what exists, then
    PATCH or POST each locale.
@@ -56,7 +56,7 @@ information complete, submitted, and its state reported. `asc` means
    detail and media placements, and list every gap as a checklist. Stop while any gap is
    open.
 9. **Create the submission.** `../../references/review-submission.md` §Create the
-   submission, then §Add items with the version. Dry run each write.
+   submission, then §Add items with the version. Review each write.
 10. **Submit.** Hard to undo. State the version, build, locales and release type, ask
     separately, then follow `../../references/review-submission.md` §Submit.
 11. **Report the state.** `../../references/review-submission.md` §Read the state,

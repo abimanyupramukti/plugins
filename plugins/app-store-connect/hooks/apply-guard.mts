@@ -11,6 +11,7 @@ const HELPER = /asc\.mts['"]?(?=\s|$)/g
 const SHELL_BREAKS = new Set([';', '&', '|', '\n'])
 const READ_METHOD = 'GET'
 const SHOWN_IDS = 3
+const SHOWN_VALUE_LENGTH = 80
 
 const RESOURCE_LABELS: Record<string, string> = {
   ageRatingDeclarations: 'age rating declaration',
@@ -136,13 +137,34 @@ export function fields(method: string, body: unknown): string[] {
   if (typeof data !== 'object' || data === null) return []
   const resource = data as { attributes?: Record<string, unknown>; relationships?: Record<string, unknown> }
   const replacesList = (value: unknown) => method === 'PATCH' && Array.isArray(value)
+  const field = (name: string, value: unknown, shown: string | null) =>
+    `${name}${shown === null ? '' : ` = ${shown}`}${replacesList(value) ? ' (replaces the whole list)' : ''}`
   return [
-    ...Object.entries(resource.attributes ?? {}).map(([key, value]) => `attributes.${key}${replacesList(value) ? ' (replaces the whole list)' : ''}`),
+    ...Object.entries(resource.attributes ?? {}).map(([key, value]) => field(`attributes.${key}`, value, shownValue(value))),
     ...Object.entries(resource.relationships ?? {}).map(([key, value]) => {
       const linked = (value as { data?: unknown } | undefined)?.data
-      return `relationships.${key}${replacesList(linked) ? ' (replaces the whole list)' : ''}`
+      return field(`relationships.${key}`, linked, shownLink(linked))
     }),
   ]
+}
+
+function shownValue(value: unknown): string | null {
+  if (Array.isArray(value)) return value.every(isScalar) ? (value.length === 0 ? '[]' : clipped(value.join(', '))) : null
+  return isScalar(value) ? clipped(String(value)) : null
+}
+
+function shownLink(linked: unknown): string | null {
+  if (Array.isArray(linked)) return linkedItems(linked)
+  if (typeof linked !== 'object' || linked === null) return linked === null ? 'none' : null
+  return String((linked as { id?: unknown }).id ?? '?')
+}
+
+function isScalar(value: unknown): value is string | number | boolean {
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+}
+
+function clipped(text: string): string {
+  return text.length > SHOWN_VALUE_LENGTH ? `${text.slice(0, SHOWN_VALUE_LENGTH - 1)}…` : text
 }
 
 function linkedItems(items: readonly unknown[]): string {
@@ -159,7 +181,7 @@ export function promptText(write: AppliedWrite, readBodyFile: (path: string) => 
   const body = write.bodyFile === undefined ? write.body : bodyText == null ? undefined : parsedJson(bodyText)
   const touched = fields(write.method, body)
   if (write.bodyFile !== undefined && body === undefined) lines.push(`Fields: could not read the body file ${write.bodyFile}`)
-  else if (touched.length > 0) lines.push(`Fields: ${touched.join(', ')}`)
+  else if (touched.length > 0) lines.push('Fields:', ...touched.map((item) => `  ${item}`))
   if (write.summary !== undefined) lines.push(`Claude says: ${write.summary}`)
   return lines.join('\n')
 }

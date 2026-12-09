@@ -16,8 +16,8 @@ review handled when a group needs it. `asc` means
 ## Rules
 
 - Reads: the plugin's MCP tool `list_apps` for the app id, otherwise `asc GET <path>`.
-- Every write goes through `asc`: run it without `--apply`, show the user the dry run,
-  and add `--apply` only after a yes. Show tester emails in full before adding or
+- Before any write, show the review table and wait for a yes:
+  `../../references/writes.md` §Review before a write. Show tester emails in full before adding or
   removing them; they are personal data.
 - With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
   `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
@@ -41,7 +41,7 @@ review handled when a group needs it. `asc` means
 3. **Create or change a group.** §Groups lists the settings: public link, feedback,
    access to all builds. Internal or external is set at creation and cannot be patched.
 4. **Add or remove testers.** `../../references/testflight.md` §Testers. Ask for the
-   emails if the user did not give them, show the list, then dry run. Removing from a
+   emails if the user did not give them, show the list, then the review table. Removing from a
    group is different from deleting the tester; confirm which one is meant.
 5. **Give a build to a group.** `../../references/testflight.md` §Give a build to a
    group.
