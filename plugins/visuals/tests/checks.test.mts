@@ -99,6 +99,25 @@ test("steps past the time budget are skipped and keep their status", async () =>
   assert.equal(progress.steps?.S1?.status, "done");
 });
 
+test("a check that times out is skipped, not reported as a false claim", async () => {
+  const { cwd, plan } = await setup({ steps: { S1: { status: "done" } } });
+  const report = await runChecks(cwd, plan, {
+    run: async () => ({ ok: false, output: "partial", timedOut: true }),
+    listChanged: async () => [],
+  });
+  assert.deepEqual(report.outcomes, []);
+  assert.deepEqual(report.skipped, ["S1", "S2"]);
+  const progress = JSON.parse(await readFile(progressPath(plan), "utf8")) as PlanProgress;
+  assert.equal(progress.steps?.S1?.status, "done");
+});
+
+test("the shell runner marks a killed command as timed out and says how many lines it cut", async () => {
+  const result = await runShell(tmpdir(), "for i in $(seq 1 30); do echo line$i; done; sleep 5", 500);
+  assert.equal(result.timedOut, true);
+  assert.equal(result.ok, false);
+  assert.match(result.output, /^\[10 earlier lines cut\]\nline11\n/);
+});
+
 test("commands the allow check refuses are not run and keep their status", async () => {
   const { cwd, plan } = await setup({ steps: { S2: { status: "done" } } });
   const ran: string[] = [];
