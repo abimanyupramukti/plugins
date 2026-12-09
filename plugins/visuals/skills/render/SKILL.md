@@ -77,8 +77,9 @@ It runs every step's command, sets `done` or `fail` with the output as proof, li
 on the branch that no step lists (drift), adds activity and rebuilds the page. Without a file it
 takes the plan whose `.progress.json` changed last.
 
-The plugin's `Stop` hook also runs it on its own when you finish a turn, but only when the
-code or the plan changed since the last check. It stops you once and tells you why when a step
+The plugin's `Stop` hook also runs it on its own when you finish a turn, but only for a plan
+this session wrote (its `.md` or `.progress.json`) or checked, and only when the code or the
+plan changed since the last check. A plan another session left in the same checkout stays quiet. It stops you once and tells you why when a step
 marked done fails its check, when new drift appears, or when a board needs syncing. Fix it or say
 why, then finish.
 
