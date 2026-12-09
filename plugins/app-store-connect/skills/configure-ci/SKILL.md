@@ -17,8 +17,8 @@ and an honest checklist for what the API cannot reach. `asc` means
 
 - Reads: the plugin's MCP tools (`list_ci_products`, `list_workflows`, `get_workflow`,
   `list_xcode_versions`, `list_repositories`), otherwise `asc GET <path>`.
-- Every write goes through `asc`: run it without `--apply`, show the user the dry run
-  and a diff against the remote workflow, and add `--apply` only after a yes.
+- Before any write, show the review table with a diff against the remote workflow and
+  wait for a yes: `../../references/writes.md` §Review before a write.
 - With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
   `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
   them under the facts it reads from the request and asks the user to confirm. If they
@@ -44,7 +44,7 @@ and an honest checklist for what the API cannot reach. `asc` means
    macOS version (`../../references/workflow.md` §5). Warn about custom aliases before
    touching versions.
 4. **Build the body from the remote state,** overlaying only the requested change, and
-   show the diff. Send it as a dry run with `asc PATCH /v1/ciWorkflows/{id}`.
+   show the diff. Send it with `asc PATCH /v1/ciWorkflows/{id}` after the review.
 5. **Create a new workflow** only when none fits: §6 Creating a workflow, with the
    repository from `../../references/build-source.md` §Repositories. A new workflow
    starts with no variables and no post-actions.
