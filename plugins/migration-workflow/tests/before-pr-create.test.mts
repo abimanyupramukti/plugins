@@ -21,8 +21,13 @@ function git(...args: string[]): void {
 }
 
 function runHook(command: string): string {
-  const input = JSON.stringify({ tool_name: "Bash", tool_input: { command }, cwd: repo });
-  const result = spawnSync("node", [HOOK], { input, encoding: "utf8" });
+  return runHookOn("Bash", { command });
+}
+
+function runHookOn(tool_name: string, tool_input: Record<string, unknown>): string {
+  const input = JSON.stringify({ tool_name, tool_input, cwd: repo });
+  const env = { ...process.env, PATH: `${join(repo, "bin")}:${process.env.PATH}` };
+  const result = spawnSync("node", [HOOK], { input, encoding: "utf8", env });
   assert.equal(result.status, 0, result.stderr);
   return result.stdout;
 }
@@ -34,6 +39,9 @@ before(() => {
   writeFileSync(join(repo, "docs", "palette-plan.md"), PLAN);
   writeFileSync(join(repo, "good.md"), GOOD_BODY);
   writeFileSync(join(repo, "leaky.md"), `${GOOD_BODY}Fixes ABC-123.\n`);
+  mkdirSync(join(repo, "bin"));
+  const openPr = { title: "fix(palette): move the settings colours (#1)", body: GOOD_BODY, headRefName: "design-system/palette-settings" };
+  writeFileSync(join(repo, "bin", "gh"), `#!/bin/sh\ncat <<'PR'\n${JSON.stringify(openPr)}\nPR\n`, { mode: 0o755 });
   git("switch", "-q", "-c", "design-system/palette-settings");
 });
 
@@ -62,4 +70,25 @@ test("stays quiet when the command can't be read", () => {
   assert.equal(runHook('gh pr create --title x --body "$(cat leaky.md)"'), "");
   assert.equal(runHook("gh pr create --fill"), "");
   assert.equal(runHook("git status"), "");
+});
+
+const T3_CREATE = "mcp__t3-code__pull_request_create";
+const T3_UPDATE = "mcp__t3-code__pull_request_update";
+const GOOD_TITLE = "fix(palette): move the settings colours (#1)";
+const LEAKY_BODY = `${GOOD_BODY}Fixes ABC-123.\n`;
+
+test("blocks a leaky migration PR opened with the T3 tool", () => {
+  assert.match(runHookOn(T3_CREATE, { title: GOOD_TITLE, body: LEAKY_BODY }), /ABC-123/);
+});
+
+test("lets a clean migration PR opened with the T3 tool through", () => {
+  assert.equal(runHookOn(T3_CREATE, { title: GOOD_TITLE, body: GOOD_BODY }), "");
+});
+
+test("blocks a T3 update that changes only the body", () => {
+  assert.match(runHookOn(T3_UPDATE, { number: 7, body: LEAKY_BODY }), /ABC-123/);
+});
+
+test("ignores a T3 update that changes no text", () => {
+  assert.equal(runHookOn(T3_UPDATE, { number: 7, addLabels: ["bug"] }), "");
 });

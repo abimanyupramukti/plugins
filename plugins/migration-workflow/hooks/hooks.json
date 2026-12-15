@@ -11,6 +11,16 @@
             "timeout": 30
           }
         ]
+      },
+      {
+        "matcher": "mcp__t3-code__pull_request_(create|update)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/before-pr-create.mts\"",
+            "timeout": 30
+          }
+        ]
       }
     ],
     "Stop": [
