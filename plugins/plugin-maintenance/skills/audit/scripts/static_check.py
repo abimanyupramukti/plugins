@@ -20,7 +20,7 @@ NUMBERED = re.compile(r"^(\d+(?:\.\d+)*)")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 HEADING_NUMBER = re.compile(r"^§?\s?(\d+(?:\.\d+)*)\.?(?:\s|$)")
 AGENT_TOOL_RULE = re.compile(
-    r"\b(?:AskUserQuestion|TaskCreate|TaskUpdate|update_plan|run_in_background|delegate_task|schedule_task"
+    r"\b(?-i:AskUserQuestion|TaskCreate|TaskUpdate|update_plan|run_in_background|delegate_task|schedule_task"
     r"|t3_background_wait|request_secret|send_to_user|html_preview|pull_request_(?:create|update))\b"
     r"|\b(?:question|subagent|preview|secret-input|show-to-user)\s+tool\b"
     r"|\b(?:when|if)\s+the\s+agent\s+(?:has|can\s+run)\s+(?:one|a)\b"

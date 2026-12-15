@@ -31,6 +31,7 @@ class AgentUsageTest(unittest.TestCase):
 
     def test_passes_steps_that_say_only_what_to_do(self):
         self.assertEqual(self.problems("Ask `Merge` / `Stop`, and wait. Hand it to the fast tier."), [])
+        self.assertEqual(self.problems("`startReason` is `PULL_REQUEST_UPDATE`."), [])
 
     def test_allows_only_the_model_line_of_an_agent_file(self):
         self.assertEqual(self.problems("---\nname: a\nmodel: haiku\n---\nEdit.", "agents/a.md"), [])
