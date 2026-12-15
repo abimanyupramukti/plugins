@@ -13,6 +13,7 @@ const ENV_ASSIGNMENTS = String.raw`(?:\w+=\S*\s+)*`;
 const GIT_OPTIONS = String.raw`(?:\s+-[cC]\s+\S+)*`;
 const COMMIT_SEGMENT = new RegExp(String.raw`^\s*${ENV_ASSIGNMENTS}git${GIT_OPTIONS}\s+commit(?:\s|$)`);
 const PR_CREATE_SEGMENT = new RegExp(String.raw`^\s*${ENV_ASSIGNMENTS}gh\s+pr\s+create(?:\s|$)`);
+const T3_PR_WRITE = /^mcp__t3-code__pull_request_(?:create|update)$/;
 const CONVENTIONAL_HEADER = /^[a-z]+(?:\([^()\s][^()]*\))?!?: \S/;
 const GENERATED_SUBJECT = /^(?:Merge |Revert ")/;
 
@@ -37,6 +38,26 @@ export function bashCommand(input: Record<string, unknown>): string | null {
   }
   const command = (toolInput as Record<string, unknown>).command;
   return typeof command === "string" ? command : null;
+}
+
+export interface PrTarget {
+  selector: string[];
+}
+
+export function createdOrEditedPr(input: Record<string, unknown>): PrTarget | null {
+  const command = bashCommand(input);
+  if (command !== null) {
+    return isPrCreateCommand(command) ? { selector: [] } : null;
+  }
+  if (typeof input.tool_name !== "string" || !T3_PR_WRITE.test(input.tool_name)) {
+    return null;
+  }
+  const toolInput = (input.tool_input ?? {}) as Record<string, unknown>;
+  if (typeof toolInput.repository === "string" || typeof toolInput.environmentId === "string") {
+    return null;
+  }
+  const selector = toolInput.number ?? toolInput.head;
+  return { selector: selector === undefined ? [] : [String(selector)] };
 }
 
 function commandSegments(command: string): string[] {
