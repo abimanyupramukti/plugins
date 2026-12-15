@@ -15,22 +15,18 @@ A **slice** is one stacked PR: one scope (a package, a feature, or one legacy AP
 Before starting, read the plan file, the item's living plan comment and the profile (`../../references/profiles/<kind>.md`), each once. With no plan file there's nothing to migrate against: use `migration-workflow:plan` first. The step this belongs to, and what blocks it, is in `../../references/item-steps.md`.
 
 ## Orchestration
-- **You are the manager**, the `lead` role on a mid-size model: you decide, talk to the user and write PR text. Detail subagents on cheaper models do the inventory, edits, builds, evidence and owner-list file (`../../references/roles.md`).
-- **Route by step and tier.** The inventory goes to `slice-inventory` (mid-size, read-only), since its tiers route everything after it. After the inventory OK, Tier A sites go to `tier-a-worker` (smallest) and Tier B sites, edits plus evidence, to `tier-b-worker` (mid-size). Run Tier B after Tier A, since its patch sits on top.
-- **Spot-check every subagent claim** with grep, the diff or a file read before relaying it, because whatever you relay ends up in the PR body.
-- **Run independent subagents in parallel**, for example evidence and the owner-list file. Builds need **one simulator per agent**: parallel builds on one simulator produce spurious failures.
-- **A subagent that stalls twice moves up one model size**, once, with the same brief (`../../references/roles.md` §Stalls). If that stalls too, or it was already mid-size, take it over. Don't relaunch a third time.
+- **You are the manager**, the `lead` role on the standard tier: you decide, talk to the user and write PR text. Detail subagents do the inventory, edits, builds, evidence and owner-list file (`../../references/roles.md`).
+- **Route by step and tier.** The inventory goes to `slice-inventory` (standard, read-only), since its tiers route everything after it. After the inventory OK, Tier A sites go to `tier-a-worker` (fast) and Tier B sites, edits plus evidence, to `tier-b-worker` (standard). Run Tier B after Tier A, since its patch sits on top.
+- **Evidence and the owner-list file can run in parallel.** Builds need **one simulator per agent**: parallel builds on one simulator produce spurious failures.
 
 ## Time budget
 State an estimate for the slice before step 3, for example "inventory 10 min, edits 15, verify 5". Give every build-fix loop a budget, and when a loop passes it, stop and report what's left and why instead of grinding: an unbounded loop turns a 5-minute round into hours. Report wall-clock time at each stop.
 
 ## The loop
-Track these steps in the task list when the agent has one, as your own tracking only; otherwise follow the step numbers.
-
 1. **Branch.** `references/shipping.md` §Branch: fetch, confirm the parent's origin tip, create with `--no-track`, run `stack-preflight`.
 2. **Inventory** (read-only). Cover every legacy API the profile lists in this scope. For each site, record the action and tier from the fixture (`../../references/action-legend.md`), real screen or feature names found by grepping callers, whether it's never shown (with evidence: no callers, every caller overrides it, server-driven), and whether a fixture row exists. Save the full table to scratch and show the user a condensed one.
 
-   **STOP: wait for OK.** Ask `OK, go on` / `Reclassify sites` / `Stop here` with the question tool when the agent has one; otherwise as one numbered message, and wait. When automating, see `migration-workflow:automate`.
+   **STOP: wait for OK.** Ask `OK, go on` / `Reclassify sites` / `Stop here`, and wait. When automating, see `migration-workflow:automate`.
 3. **Baseline.** Run the verify command on the untouched branch, so failures that were already there are known.
 4. **Patches.** Keep one cumulative patch per future commit in scratch: Tier A; Tier B (only if any sites exist); mechanical follow-up the profile names, such as replacing a soft-deprecated API. Commit them later with `git apply --cached`, so a file holding several commits' hunks splits cleanly.
 5. **Evidence** (Tier B only), per `references/evidence-kit.md`: one before/after per changed value, from a scratch mock of the most descriptive real component. Never-visible and server-driven sites get a PR note instead of a mock.
@@ -45,7 +41,7 @@ Track these steps in the task list when the agent has one, as your own tracking 
 9. **Owner list.** Add the off-source and deferred values to the item's owner list (`../../references/owner-sync.md`). Point to existing rows instead of repeating them.
 10. **Report:** inventory counts, patches, verify results with time taken, review results, open questions, wall-clock time.
 
-    **STOP: wait for "commit".** Ask `Commit and ship this slice` / `Change something first` / `Stop here` with the question tool when the agent has one; otherwise as one numbered message, and wait. Then ship it (§Shipping). When automating, see `migration-workflow:automate`.
+    **STOP: wait for "commit".** Ask `Commit and ship this slice` / `Change something first` / `Stop here`, and wait. Then ship it (§Shipping). When automating, see `migration-workflow:automate`.
 
 ## Unmatched values
 When a value has no exact or near source match, triage it in scratch, never in the shipped module (`references/triage.md`). Ask before adding anything to the destination: present all candidates in one batch, each with the proposed folder, name, nearest entry and distance. When automating, see `migration-workflow:automate`: it never adds.

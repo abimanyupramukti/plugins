@@ -11,7 +11,7 @@ A migration is a list of **items**: one foundation area each, such as palette, t
 | 5 Migrate | `migration-workflow:migrate` | `lead` + workers | the fixture covers every legacy row and nothing outside the module calls the legacy API except deferred rows |
 | 6 Delete old API | `migration-workflow:migrate` | `tier-a-worker` | the legacy API is gone and the final sweep passes |
 
-Each skill holds the full completion criteria for its steps. Roles and model sizes are in `roles.md`.
+Each skill holds the full completion criteria for its steps. Roles and their tiers are in `roles.md`.
 
 ## Blocking pattern
 - Step 3 is blocked by the item's grilling tickets.

@@ -16,7 +16,7 @@ A value with no exact or near source match is **unmatched**: mark it for triage,
 
 ## Rules
 - Write only the table at the scratch path. Never edit source.
-- Bash is for read-only commands only. Quote glob arguments in zsh.
+- Run read-only commands only. Quote glob arguments in zsh.
 
 ## Return
 - the scratch path of the full table

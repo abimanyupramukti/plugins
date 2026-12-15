@@ -20,7 +20,7 @@ The user trades their stops for a reviewable record. That only works if the reco
 Trigger: "automate [slice|item|migration] [target]", "autopilot on …", or invoking this skill.
 
 1. **Require a plan file.** Automate never charts, because the destination and source of truth are the user's call. With no plan file, stop and point to `migration-workflow:plan`.
-2. **Scope.** If the user didn't give one, ask once and default to `item`, with the question tool when the agent has one (`item` first); otherwise in one numbered message, and wait:
+2. **Scope.** If the user didn't give one, ask once, with `item` first as the default, and wait:
    - `slice`: finish the slice in progress, or the next one, up to its open PR
    - `item`: run the item's remaining steps through deleting the old API
    - `migration`: every item in the plan file, in order
@@ -58,7 +58,7 @@ The `--next` line is what the next session continues from after a compaction or 
 | `prepare` step 2: Decide (grilling) | Write the question and its options, choose the one most faithful to the source of truth and the profile's rules, then write the normal `Decided YYYY-MM-DD.` record, Glossary entry or ADR. | `decider` |
 | `prepare` step 3: Owner sync | Prepare the rename list and owner list as `../../references/owner-sync.md` says. Answer each off-source value as the owner would, with **map** or **drop** only: map within the profile's near rule; drop when the value is never shown or a near entry covers its use; otherwise **defer** (leave it exactly where it is). Mark every answer `owner-pending`. | `decider` |
 | Ask before adding to the destination | **Defer** the value and log it. Automate never adds a token, colour, API or catalog entry. | session |
-| Budget blown twice, or a subagent still stalled after moving up one size | **Hard stop.** | — |
+| Budget blown twice, or a subagent still stalled after moving up one tier | **Hard stop.** | — |
 | Merge | Never. PRs stay open for the team's review. | — |
 
 **Why never "add".** An add creates a value the source of truth doesn't have, so the code starts defining its own truth (`migration-workflow:plan` §The red line, rule 1). Map and drop follow the source, and the owner still sees each one as a Tier B change in its PR. A deferred value blocks only its own deletion, so the rest of the item keeps moving.
@@ -70,7 +70,7 @@ The `--next` line is what the next session continues from after a compaction or 
 ## Hard stops
 Automate stops only when going on would mean grinding:
 - a build-fix loop has gone over its time budget twice in this slice
-- a subagent stalled, moved up one size, and stalled again (`../../references/roles.md` §Stalls)
+- a subagent stalled, moved up one tier, and stalled again
 - the Stop hook continued the session 3 times in a row with no new `state.mts progress --mark`, so give each mark a new value
 
 Everything else is decided and logged: a failing baseline goes in the PR's notes, an unclear site is deferred, a CI formatter bot gets folded in as shipping says.
