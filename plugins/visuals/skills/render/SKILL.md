@@ -28,9 +28,8 @@ node "<this skill's directory>/../../scripts/render.mts" [plan file]
 Run it from the project root. A file with `kind:` in its frontmatter is a document (section 6);
 any other file is a plan. Without a file it takes the tracked plan (the one whose
 `.progress.json` changed last), else the newest plan in `.context/plans/`. It
-prints the path of the page, `.context/visuals/<plan name>.html`. Show it to the user with the
-preview tool when the agent has one (`html_preview` in T3 Code); otherwise open it (`open <path>`
-on macOS) or give the path. Say in one line what needs them, if anything.
+prints the path of the page, `.context/visuals/<plan name>.html`. Show it to the
+user. Say in one line what needs them, if anything.
 
 ## 2. The plan file
 
@@ -77,9 +76,7 @@ node "<this skill's directory>/../../scripts/check.mts" [plan file]
 
 It runs every step's command, sets `done` or `fail` with the output as proof, lists files changed
 on the branch that no step lists (drift), adds activity and rebuilds the page. Without a file it
-takes the plan whose `.progress.json` changed last. A slow run can outlast a foreground shell, so
-run it as a background command when the agent has one and continue on its completion notice;
-otherwise run it in the foreground with the longest timeout.
+takes the plan whose `.progress.json` changed last.
 
 The plugin's `Stop` hook also runs it on its own when you finish a turn, but only for a plan
 this session wrote (its `.md` or `.progress.json`) or checked, and only when the code or the
@@ -109,10 +106,8 @@ Progress lives next to the plan, never in it: `<plan name>.progress.json`.
 
 - `status`: `done`, `fail`, `ask` (waiting for the user), `todo`, `blocked`. Missing means `todo`.
 - `check.mts` sets `done` or `fail` for steps with a command, and finds drift. You write progress
-  for the rest: for `check: manual`, set `ask` and wait for the user's OK. Ask with the question
-  tool when the agent has one (AskUserQuestion in Claude Code): the step's `done-when` as the
-  question, options Approve / Not yet; otherwise ask in one short message and wait. Set `done`
-  only on a yes.
+  for the rest: for `check: manual`, set `ask` and wait for the user's OK, asking with the step's
+  `done-when` as the question and options Approve / Not yet. Set `done` only on a yes.
 - If you believe a step is done but did not prove it, keep its status and set `claim: true`.
 - `why`: a few words shown beside the step in the list.
 - `flow` is optional: add it only when the plan has a decision with several outcomes.
@@ -159,9 +154,8 @@ node "<this skill's directory>/../../scripts/render.mts" --all <folder>
 - Pages inline thumbnails; the originals sit in `<name>.assets/` next to each page. Links to other
   `.md` documents point at their built pages, so the `visuals/` folder keeps working when it
   moves with its `.assets` folders. Pages are regenerable: rebuild with `--all`.
-- Show the page with the preview tool when the agent has one (`html_preview` in T3 Code);
-  otherwise `open <path>` on macOS, or give the path. A `lesson` with a quiz always opens in the
-  system browser (`open <path>`), where picks are saved. Say what is in it in one line.
+- Show the page to the user. A `lesson` with a quiz always opens in the system browser
+  (`open <path>`), where picks are saved. Say what is in it in one line.
 
 **When the format has a gap.** If a document needs something no block can express, don't write
 HTML, CSS or a template change for that page. Use the closest block so the page still builds, and
