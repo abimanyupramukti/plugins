@@ -31,12 +31,11 @@ before writing the first claim of a session.
 
 Signals of an exploration: no code repo, hardware or firmware, reverse
 engineering, and phrasing such as "find out", "can it", "we don't know". With
-those signals, propose the mode once through the question tool (AskUserQuestion
-in Claude Code): **explore** (notebook) or **build** (`project-workflow:build`
-with `DECISIONS.md`). Record the answer as `mode:` in the notebook frontmatter
-(`mode: explore (unconfirmed)` when the question tool isn't available, as in a
-subagent) and ask again only when the signals change, for example when the user starts
-asking for a feature to be built.
+those signals, propose the mode once: **explore** (notebook) or **build**
+(`project-workflow:build` with `DECISIONS.md`). Record the answer as `mode:` in
+the notebook frontmatter (`mode: explore (unconfirmed)` when the user can't be
+asked, as in a subagent) and ask again only when the signals change, for example
+when the user starts asking for a feature to be built.
 
 A request only to record or look up what a project knows needs no mode: go to
 §3.
@@ -52,10 +51,9 @@ Repeat for each open question:
 3. **Record.** Write the result to the Log, then capture it in the knowledge base
    (§3) with its level and evidence. Replace the Known line with the entry link
    and remove the answered question.
-4. **Maybe decide.** If the result gives the user a real choice, ask it through the
-   question tool when the agent has one, with options and a recommendation;
-   otherwise in one short message, options numbered, and wait. Record only what
-   the user chooses, with `reversible`, `rests on` and, for irreversible steps, `bar`.
+4. **Maybe decide.** If the result gives the user a real choice, ask it, with
+   options and a recommendation, and wait. Record only what the user chooses, with
+   `reversible`, `rests on` and, for irreversible steps, `bar`.
 
 Ideas are written down as they come up and stay uncommitted until a question or
 a decision picks one up.
@@ -108,8 +106,7 @@ app or dependency version), run the report in `references/health-check.md`.
 
 When a question needs reading at scale (decompiled code, firmware, forums), brief
 a research agent as in `../build/references/agent-brief.md` §4. Write the brief.
-Launch it as a background, read-only subagent; without a subagent tool, do the
-reading yourself.
+Launch it as a read-only agent.
 The brief names the `Q` IDs to answer and asks for each finding back as an entry:
 claim, level, environment and evidence rows. Capture the report in the knowledge
 base (§3) before telling the user what it found.

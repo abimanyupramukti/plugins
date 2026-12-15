@@ -49,9 +49,7 @@ Before any UI change reaches the user:
 2. Save at review size to `.context/shots/<screen>/` (context-layout.md).
 3. Compare: same row heights, gaps, button sizes, same look for the same state.
    Fix mismatches in the shared piece, then re-shoot.
-4. Show the user the side-by-side sheet, not a single screen: in the preview
-   tool when the agent has one (`html_preview` in T3 Code), otherwise
-   `open <path>` on macOS, or give the path.
+4. Show the user the side-by-side sheet, not a single screen.
 
 Screenshots are for review. Never add UI automation, end-to-end or snapshot
 tests to the project.
