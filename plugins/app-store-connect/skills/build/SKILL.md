@@ -36,7 +36,10 @@ the resulting TestFlight build `VALID` and handed over for delivery. `asc` means
 
 ## Steps
 
-1. **Find the product and workflow.** `list_ci_products`, then `list_workflows` for the
+1. **Find the product and workflow.** For a PR, step 2 finds the app. Otherwise use the
+   app the user named, or read `PRODUCT_BUNDLE_IDENTIFIER` from the repo's Xcode project.
+   With neither, or when the request isn't clearly a branch, tag, PR or workflow, ask which
+   app and source: a guess builds the wrong app. Then `list_ci_products`, and `list_workflows` for the
    app. No product means Xcode Cloud is not set up for the app
    (`../../references/toolchain.md` §Apps and products); tell the user and stop.
 2. **Pick or change the workflow.** Reuse one that already builds what the user wants.
