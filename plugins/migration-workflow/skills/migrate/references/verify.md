@@ -19,6 +19,7 @@ What the script does:
 
 ## Rules
 - **Pin one simulator by udid.** Check `xcrun simctl list devices available` and `xcrun simctl runtime list` first: a runtime can be restricted to certain device types and fail in confusing ways. Give each parallel build agent its own simulator.
+- **Use the machine's build queue** when the user's instructions name one: run the verify script or build loop through it, so parallel sessions don't compete for memory.
 - **Build from the repo root** when building packages, if any package folder has a stale resolved pin.
 - **Know the baseline first.** Record failures that were already there on the untouched branch, and list them in the PR's notes instead of chasing them.
 - **No extra builds.** Don't add second-app or per-package builds the plan doesn't ask for. Each one costs minutes per slice.
