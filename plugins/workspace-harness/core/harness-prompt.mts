@@ -50,7 +50,7 @@ function gitInstructions({ branch, isWorktree, isPlaceholderBranch, remote, base
   return [
     branchInstruction({ branch, isWorktree, isPlaceholderBranch, baseRef, appName: app.workspaceLabel ? appName(app) : null }),
     `Compare your changes against the base branch with \`git diff ${baseRef}...HEAD\`.`,
-    `Open pull requests against the base branch with \`gh pr create --base ${base}\`.`,
+    `Open pull requests against the base branch, ${base}.`,
     "Do not rename the current branch unless the user asks.",
   ];
 }
