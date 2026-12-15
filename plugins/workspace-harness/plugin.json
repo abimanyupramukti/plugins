@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "Workspace Harness",
     "shortDescription": "Shared workspace rules, a git-ignored .context/ folder and saved plans for every agent session",
-    "longDescription": "Use Workspace Harness to give every agent session the same workspace rules, including sessions started by apps that run a coding agent: a session-start hook adds a block naming the workspace, branch and base branch with the matching git diff and gh pr create commands, points at the skill to follow for each kind of change, and sets up a .context/ folder that git ignores for notes, plans, screenshots and handoff files. Approved plans are saved to .context/plans/ in agents that have a plan approval step. The install skill detects your agents and apps and installs the right targets.",
+    "longDescription": "Use Workspace Harness to give every agent session the same workspace rules, including sessions started by apps that run a coding agent: a session-start hook adds a block naming the workspace, branch and base branch with the matching git diff command, points at the skill to follow for each kind of change, and sets up a .context/ folder that git ignores for notes, plans, screenshots and handoff files. Approved plans are saved to .context/plans/ in agents that have a plan approval step. The install skill detects your agents and apps and installs the right targets.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
