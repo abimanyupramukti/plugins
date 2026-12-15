@@ -132,10 +132,8 @@ hours; confirm with the user first.
 
 ## Following a run
 
-A run takes minutes to over an hour, longer than a foreground shell may live. Read it no
-faster than once a minute (`requests.md` §Rate limits). When the agent can run a
-background command, run one loop that ends on the final state or on an error, and carry
-on when its completion notice arrives:
+A run takes minutes to over an hour. Read it no faster than once a minute (`requests.md`
+§Rate limits). Wait for it with one loop that ends on the final state or on an error:
 
 ```sh
 for _ in $(seq 120); do
@@ -147,6 +145,4 @@ done
 
 If the 120 reads end with no final state, start the loop again. For the TestFlight build,
 read `/v1/builds/<id>` and match `'"processingState": "(VALID|FAILED|INVALID)"'`
-instead. Without background commands, read it with `get_build_run` (or
-`GET /v1/builds/<id>`) once per turn, no faster than once a minute, and tell the user the
-state each time. Never wait with a sleep in the foreground.
+instead.

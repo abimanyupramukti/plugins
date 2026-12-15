@@ -18,10 +18,8 @@ When the choices aren't settled yet:
   skill) when one is available; it sets how questions are asked. Without one,
   ask in rounds: only the questions whose prerequisites are settled, each with
   a recommended answer worded so "yes" accepts it.
-- Put each question with 2–4 clear options through the question tool
-  (AskUserQuestion in Claude Code), because a decision written as a paragraph
-  gets skimmed or answered half-way. Plain text is for open questions or when
-  the tool isn't available.
+- Give each closed question 2–4 clear options, because a decision written as a
+  paragraph gets skimmed or answered half-way.
 - Record the facts you checked with their level and source, graded by
   `../../explore/references/evidence.md`. When the project
   has a knowledge base (`project-workflow:explore`), cite its entry IDs instead

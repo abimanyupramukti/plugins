@@ -45,8 +45,7 @@ Interview the user until the choices are settled, then record them.
 Read `references/decisions.md`. In short:
 
 - Run the interview with a grilling skill when one is installed (otherwise
-  in rounds, each question with a recommended answer), through the question
-  tool (AskUserQuestion in Claude Code) when there are 2–4 clear options.
+  in rounds, each question with a recommended answer).
 - Grade each fact you look up by `../explore/references/evidence.md` and
   cite knowledge IDs when a knowledge base exists.
 - `.context/DECISIONS.md` holds current decisions only (stable IDs, one-row
@@ -60,19 +59,16 @@ Read `references/decisions.md`. In short:
 Hand the build to an agent. Read `references/agent-brief.md` and
 `references/brief-template.md`. In short:
 
-- Pick a tier (fast / standard / strong), map it to a model from the
-  project's rules (any provider), and tell the user the runner, model and
-  reason before launching.
+- Pick a tier (fast / standard / strong). Models the project's rules name (any
+  provider) and their bans win. Tell the user the runner, model and reason
+  before launching.
 - Use a worktree only for code that runs, in `.context/worktrees/<branch>`.
   Point the agent at the **main checkout's** `.context/` by absolute path.
-- Launch in the background: with the subagent tool when the agent has one,
-  otherwise the project's runner as a background shell command. Then end the
-  turn with a one-line status instead of waiting on the agent, so the user's
-  messages are not queued while it works.
+- Launch the agent and keep the conversation free while it works, so the user
+  can add to the round.
 - Hard rules come from the project (CLAUDE.md, memories, decisions) and the
-  task. If push, deploy or real data is not covered, ask the user: allowed or
-  not allowed, with the question tool when the agent has one, otherwise in
-  one short message, and wait.
+  task. If push, deploy or real data is not covered, ask the user (allowed or
+  not allowed), and wait.
 - Save the brief to `.context/plans/YYYY-MM-DD-<topic>-brief.md`.
 - Settle any item with more than one reading before launching: an agent
   cannot ask mid-run.

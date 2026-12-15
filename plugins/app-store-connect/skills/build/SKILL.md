@@ -27,8 +27,7 @@ the resulting TestFlight build `VALID` and handed over for delivery. `asc` means
   decline, don't send it again; ask what to change.
 - Ask separately before starting a build (it uses compute hours and cannot be
   undone) and before giving a build to an external group (testers may be notified).
-  Put the consequence in the question, with the question tool when the agent has one
-  (AskUserQuestion in Claude Code); otherwise in a message of its own, and wait.
+  Put the consequence in the question, and wait.
 - Take endpoints, fields and enum values from the references. If one is missing, look
   it up with `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
 - Name the app, workflow and source back to the user before the first write, so a
@@ -54,9 +53,8 @@ the resulting TestFlight build `VALID` and handed over for delivery. `asc` means
    then `--apply`; keep the new build run's id.
 5. **Follow it.** `executionProgress` and `completionStatus`
    (`../../references/build-run.md` §CiBuildRun attributes), read no faster than once
-   a minute (`../../references/requests.md` §Rate limits): one loop in the background when
-   the agent can run one, otherwise `get_build_run` once per turn
-   (`../../references/build-run.md` §Following a run). If it fails, hand over to
+   a minute (`../../references/requests.md` §Rate limits), as in
+   `../../references/build-run.md` §Following a run. If it fails, hand over to
    `app-store-connect:diagnose`.
 6. **Find the TestFlight build.** The workflow's TestFlight post-action is not visible
    in the API (`../../references/workflow.md` §9 Not in the API). Find the build with

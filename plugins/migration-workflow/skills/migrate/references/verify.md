@@ -38,6 +38,6 @@ scripts/build_fix_loop.sh --budget-min 30 -- python3 scripts/strip_type_prefix.p
 ```
 
 - It builds, counts errors, runs the fixer on the log, and repeats until it reaches zero errors, the round limit, or the time budget.
-- Run the loop, and any long verify run, as a background command when the agent has one and continue when its completion notice arrives; never sleep or poll. Otherwise run it in the foreground with the longest timeout, lowering `--budget-min` to fit the shell's limit, and report what's left.
+- Let the loop, and any long verify run, finish. When a shell time limit would cut it off, lower `--budget-min` to fit, and report what's left.
 - When the budget runs out it stops and reports. Don't restart it blindly: look at what's left (often type-checker timeouts that need a hand fix).
 - Turn the flag on in the build settings (e.g. `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY`, `.enableUpcomingFeature(...)` in packages), never through `OTHER_SWIFT_FLAGS`, which leaks into third-party packages.

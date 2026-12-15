@@ -19,6 +19,19 @@ SECTION_START = re.compile(r"^`?\s*§")
 NUMBERED = re.compile(r"^(\d+(?:\.\d+)*)")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 HEADING_NUMBER = re.compile(r"^§?\s?(\d+(?:\.\d+)*)\.?(?:\s|$)")
+AGENT_TOOL_RULE = re.compile(
+    r"\b(?-i:AskUserQuestion|TaskCreate|TaskUpdate|update_plan|run_in_background|delegate_task|schedule_task"
+    r"|t3_background_wait|request_secret|send_to_user|html_preview|pull_request_(?:create|update))\b"
+    r"|\b(?:question|subagent|preview|secret-input|show-to-user)\s+tool\b"
+    r"|\b(?:when|if)\s+the\s+agent\s+(?:has|can\s+run)\s+(?:one|a)\b"
+    r"|\bbackground\s+(?:shell\s+)?command|\bcompletion\s+notice|\blongest\s+timeout",
+    re.I,
+)
+MODEL_NAME = re.compile(r"\b(?:haiku|sonnet|opus)\b", re.I)
+MODEL_LINE = re.compile(r"^model:.*$", re.M)
+USAGE_RULES = Path.home() / ".config" / "agents" / "agent-usage" / "usage.md"
+TIER_ROW = re.compile(r"^\|\s*(fast|standard|strong)\s*\|[^|]*`claude-([a-z]+)-", re.M)
+ROLE_ROW = re.compile(r"^\|\s*`([\w-]+)`\s*\|[^|]*\|\s*(fast|standard|strong)\s*\|", re.M)
 NAME_END = re.compile(r"[.,;:()|]|\s[—–-]\s|\s(?:and|or)\s*$")
 
 
@@ -133,6 +146,29 @@ def check_section_pointers(source, plugin_dir, root):
                     report("ERROR", source.relative_to(root), f"points at {match.group(1)} §{section[:40]}, which matches no heading there")
 
 
+def check_agent_usage(path, root):
+    text = path.read_text()
+    if path.parent.name == "agents":
+        text = MODEL_LINE.sub("", text)
+    for pattern, problem in ((AGENT_TOOL_RULE, "says how to use an agent tool"), (MODEL_NAME, "names a model")):
+        for match in pattern.finditer(text):
+            line = text.count("\n", 0, match.start()) + 1
+            found = " ".join(match.group(0).split())
+            report("ERROR", f"{path.relative_to(root)}:{line}", f"{problem} ('{found}'); say what to do and leave how to the agent-usage rules")
+
+
+def check_role_models(plugin_dir, root):
+    roles = plugin_dir / "references" / "roles.md"
+    if not roles.is_file() or not USAGE_RULES.is_file():
+        return
+    model_of_tier = dict(TIER_ROW.findall(USAGE_RULES.read_text()))
+    for role, tier in ROLE_ROW.findall(roles.read_text()):
+        agent = plugin_dir / "agents" / f"{role}.md"
+        model = re.search(r"^model:\s*(\S+)", agent.read_text(), re.M) if agent.is_file() else None
+        if model and tier in model_of_tier and model.group(1) != model_of_tier[tier]:
+            report("ERROR", agent.relative_to(root), f"model is {model.group(1)}, but the {tier} tier is {model_of_tier[tier]}")
+
+
 def check_reference_size(path, root):
     lines = path.read_text().splitlines()
     if len(lines) > CONTENTS_REQUIRED_OVER and not any(
@@ -211,12 +247,14 @@ def main(root):
 
     for name in plugin_names:
         base = plugins_dir / name
+        check_role_models(base, root)
         sources = sorted(
             path for path in base.rglob("*.md")
-            if not ({"evals", "node_modules", "apps"} & set(path.relative_to(base).parts))
+            if not ({"evals", "tests", "node_modules", "apps"} & set(path.relative_to(base).parts))
         )
         for source in sources:
             check_section_pointers(source, base, root)
+            check_agent_usage(source, root)
             if "references" in source.relative_to(base).parts:
                 check_reference_size(source, root)
 
@@ -229,8 +267,6 @@ def main(root):
         for plugin, skill in re.findall(r"\b([a-z0-9-]+):([a-z0-9-]+)\b", text):
             if plugin in known_plugins and f"{plugin}:{skill}" not in known_ids:
                 report("ERROR", skill_md, f"refers to {plugin}:{skill}, which does not exist")
-        for model in re.findall(r"\bclaude-[a-z]+-\d[\w.-]*", text):
-            report("INFO", skill_md, f"names model id {model}; check it is current")
 
     for level, where, message in findings:
         print(f"{level:5}  {where}  {message}")

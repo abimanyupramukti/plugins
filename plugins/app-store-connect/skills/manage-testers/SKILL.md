@@ -26,8 +26,7 @@ review handled when a group needs it. `asc` means
 - Ask separately, naming the consequence, before: deleting a group (testers lose access
   to its builds), deleting a tester (they lose access to every app), submitting a build
   for beta review (it goes to Apple), and expiring a build.
-  Put the consequence in the question, with the question tool when the agent has one
-  (AskUserQuestion in Claude Code); otherwise in a message of its own, and wait.
+  Put the consequence in the question, and wait.
 - Take endpoints, fields and enum values from the references. If one is missing, look
   it up with `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
 - Name the app and group back to the user before the first write. Group names repeat
@@ -39,16 +38,14 @@ review handled when a group needs it. `asc` means
    `../../references/testflight.md` §Find the build. Use a `VALID`, unexpired build.
 2. **Read the groups.** List them and tell internal from external:
    `../../references/testflight.md` §Groups. Reuse a group before creating one, and if the
-   user names a group that does not exist, ask before creating it: `Create <name>` /
-   `Use another group`, with the question tool when the agent has one; otherwise in one
-   message, and wait.
+   user names a group that does not exist, ask before creating it (`Create <name>` /
+   `Use another group`), and wait.
 3. **Create or change a group.** §Groups lists the settings: public link, feedback,
    access to all builds. Internal or external is set at creation and cannot be patched.
 4. **Add or remove testers.** `../../references/testflight.md` §Testers. Ask for the
    emails if the user did not give them, show the list, then the review table. Removing from a
-   group is different from deleting the tester; confirm which one is meant:
-   `Remove from <group>` / `Delete the tester (every app)`, with the question tool when the
-   agent has one; otherwise in one message, and wait.
+   group is different from deleting the tester; confirm which one is meant
+   (`Remove from <group>` / `Delete the tester (every app)`), and wait.
 5. **Give a build to a group.** `../../references/testflight.md` §Give a build to a
    group.
 6. **Write test notes.** What to test, per locale, from the user's words:
@@ -57,8 +54,8 @@ review handled when a group needs it. `asc` means
    localizations for the missing description, then follow
    `../../references/testflight.md` §External beta review. Ask separately before
    submitting, and read the state afterwards. Beta review can take a day: offer a check
-   that outlives the session (a cloud schedule) when the agent has one; otherwise tell
-   the user to ask for the state again later.
+   that outlives the session when something can run one; otherwise tell the user to ask
+   for the state again later.
 8. **Remove access.** Deleting a group or a tester, or expiring a build, only after the
    separate yes (§Groups, §Testers, §Find the build).
 9. **Report.** Group names, tester counts, which build each group has, and each build's

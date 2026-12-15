@@ -19,8 +19,7 @@ and let the user pick; a wrong delete costs far more than a smaller cleanup.
 ## 1. Measure
 
 Run `df -h /` for the starting free space. Then `du -sh` every candidate
-that exists, as one background command when the agent has one (a full scan
-can take minutes); otherwise in the foreground with the longest timeout:
+that exists, in one command (a full scan can take minutes):
 
 | Group | Where |
 |---|---|
@@ -61,11 +60,9 @@ When the user has already told you to delete what is safe, that consent
 covers the groups that rebuild: delete those without asking again, and ask
 only about the rest. Otherwise ask about every group.
 
-Ask with the question tool when the agent has one (AskUserQuestion in Claude
-Code, multi-select, one option per group); otherwise list the groups numbered
-in one message and wait. Agent history goes only after the user says what
-they wanted from it has been saved. A subagent has no question tool: it
-returns the table and stops.
+Ask with one option per group (several may be picked), and wait. Agent history
+goes only after the user says what they wanted from it has been saved. A
+subagent returns the table and stops.
 
 Done when every group is either covered by the user's consent or picked (or declined) by the user.
 

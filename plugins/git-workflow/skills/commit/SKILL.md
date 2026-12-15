@@ -95,9 +95,8 @@ failure; amend the message before pushing.
 ## 6. After the last commit: offer the PR
 
 Once every logical change of the work is committed, ask once whether to open
-a pull request: with the question tool when the agent has one (AskUserQuestion
-in Claude Code: `Open a PR`, or `Push to update PR #<n>` when one is open, and
-`Not now`); otherwise ask the table's question in one message, and wait. A yes goes to
+a pull request, with the table's question and two options: `Open a PR`, or
+`Push to update PR #<n>` when one is open, and `Not now`. A yes goes to
 `git-workflow:open-pr` (or `../open-pr/SKILL.md`); push nothing before the
 answer.
 

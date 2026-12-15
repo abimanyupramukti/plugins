@@ -13,7 +13,7 @@ The manager gives you the item, its legacy API surface, the source of truth and 
 Every API the legacy surface exposes appears with a count, even when the count is zero. Approximate counts are fine at charting time; say which counts are approximate.
 
 ## Rules
-- Bash is for read-only commands only (`grep`, `rg`, `find`, `wc`, `git log`). Quote glob arguments in zsh.
+- Run read-only commands only (`grep`, `rg`, `find`, `wc`, `git log`). Quote glob arguments in zsh.
 - Write nothing to the repo.
 
 ## Return
