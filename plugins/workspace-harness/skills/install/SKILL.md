@@ -14,7 +14,7 @@ The harness has **targets**, and each one runs where it can:
 
 | Target | Installs | Gives you |
 |---|---|---|
-| Claude Code | `workspace-harness@abimanyupramukti-plugins` via `claude plugin` | `SessionStart` hook: the `<workspace_harness>` block and `.context/` setup in every session, and approved plans saved to `.context/plans/`. Hooks that move closed questions to the question tool, deny foreground polling and workflow agents with no model, and remind long sessions to keep a task list |
+| Claude Code | `workspace-harness@abimanyupramukti-plugins` via `claude plugin` | `SessionStart` hook: the `<workspace_harness>` block and `.context/` setup in every session, and approved plans saved to `.context/plans/`. Hooks that move closed questions out of prose into selectable options, deny foreground polling and workflow agents with no model, and remind long sessions to keep a task list |
 | Codex | the same plugin via `codex plugin` | The same `SessionStart` hook. No plan saving, because Codex has no plan approval tool. The question, polling, task and workflow hooks are written for Claude Code's tools and untested in Codex |
 
 Conductor and Supacode run Claude Code or Codex underneath, so they get the harness from the
@@ -38,9 +38,7 @@ already installed. Read the result before proposing anything: the user's request
 Show a short table: each available target, whether it's installed, and what you'd do. A target
 that is already installed and running needs nothing. Say so and move on; reinstalling only
 risks breaking a working setup. Then ask which to install, unless the user already named them.
-With more than one target available, ask with the question tool when the agent has one
-(AskUserQuestion in Claude Code), one option per target; otherwise ask in one short message and
-wait. Recommend:
+With more than one target available, give one option per target, and wait. Recommend:
 
 - **Claude Code** whenever `claude` is available. It also covers Conductor and Supacode.
 - **Codex** only when `codex` is on the PATH. Conductor bundles its own Codex binary, which
@@ -83,9 +81,9 @@ codex plugin add workspace-harness@abimanyupramukti-plugins
 Codex won't run plugin hooks until the user approves them. Tell them to open Codex, run
 `/hooks`, and trust the workspace-harness hooks. Approval is tied to a hash of each hook, so
 every plugin update needs approving again. Check `codex plugin --help` if a subcommand differs;
-Codex's CLI changes often. Before step 4, ask whether they approved: with the question tool when
-the agent has one (AskUserQuestion in Claude Code), options Approved / Skip the Codex check;
-otherwise list the Codex check as a step for the user, marked not run.
+Codex's CLI changes often. Before step 4, ask whether they approved (Approved / Skip the Codex
+check), and wait. On a skip, or when they can't be asked, list the Codex check as a step for the
+user, marked not run.
 
 ## 4. Verify each target
 
@@ -101,6 +99,13 @@ claimed install that never happened leaves them with a broken setup they think w
 | Claude Code | `git check-ignore -v .context/x` in that repo | Reports `.git/info/exclude` |
 | Codex | New session after `/hooks` approval: ask it to quote `<workspace_harness>` | Same block |
 | Conductor | New chat in a Conductor workspace: ask for `<workspace_harness>` | The block says "a Conductor workspace" |
+| Every target | New session: ask it to name the headings of its "Agent usage" instructions | It names them, so the user's agent-usage rules are loaded |
+
+The skills in this marketplace carry no tool fallbacks of their own; the user's agent-usage
+rules supply them. When `~/.config/agents/check-load.sh` exists, run it too: it prints nothing when
+those rules load, and names each problem otherwise (an out-of-date generated file is fixed by
+`~/.config/agents/build.sh`). When a session can't name the headings, or the script reports a
+problem, say so plainly.
 
 If Conductor shows no block, Conductor may not be loading user plugins in its agent sessions.
 Tell the user plainly rather than retrying installs; the other targets are unaffected.
