@@ -24,8 +24,7 @@ profiles that work for the intended certificates and devices. `asc` means
 - Ask separately, naming the consequence, before: revoking a certificate (profiles
   that contain it stop working), deleting a profile, deleting a bundle ID, and
   disabling a device.
-  Put the consequence in the question, with the question tool when the agent has one
-  (AskUserQuestion in Claude Code); otherwise in a message of its own, and wait.
+  Put the consequence in the question, and wait.
 - Never print or save key material in the chat. Certificate and profile content is
   written to a file the user names. The private key for a certificate stays on the
   user's machine; the user supplies the signing request.

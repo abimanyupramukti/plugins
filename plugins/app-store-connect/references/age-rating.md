@@ -28,11 +28,9 @@ that those features are age restricted; both arrived in API 4.4.1.
 
 ## Asking for the answers
 
-Every answer is the user's legal declaration, so ask for each one and mark none as
-recommended. Frequency and yes-or-no attributes fit the question tool when the agent has
-one (AskUserQuestion in Claude Code), one question per attribute and at most four per
-call. `kidsAgeBand`, the GRAC number and the URL are free text. Without a question tool,
-list every attribute in one message, numbered, and wait.
+Every answer is the user's legal declaration, so ask for each one, mark none as
+recommended, and wait. Frequency and yes-or-no attributes are closed questions, one per
+attribute. `kidsAgeBand`, the GRAC number and the URL are free text.
 
 ## Overrides
 
