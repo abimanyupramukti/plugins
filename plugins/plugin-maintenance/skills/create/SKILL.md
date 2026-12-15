@@ -77,10 +77,10 @@ The description decides when the skill loads, so test it before shipping.
    the user, then run:
    `python3 -I <this skill>/scripts/trigger_probe.py <SKILL.md> <requests.json>`.
    Run it as a background command when the agent has one and continue on its
-   completion notice (it can take about 18 minutes); otherwise in the
+   completion notice (it can take several minutes); otherwise in the
    foreground with the longest timeout.
-   It runs each request through `claude -p` one at a time, with writes
-   blocked, and counts a load anywhere in the model's first 3 tool calls. A
+   It runs the requests through `claude -p`, four at a time (`--jobs`), with
+   writes blocked, and counts a load anywhere in the model's first 3 tool calls. A
    model that looks at the repo before loading the skill still passes. An
    `UNSCORED` line is a usage limit or timeout, not a miss: rerun it later.
 2. **Optimize only when the probe fails.** Rewrite the description by hand
