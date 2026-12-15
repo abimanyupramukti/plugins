@@ -30,15 +30,21 @@ another. Work on an up-to-date `main` (`git pull --ff-only`).
    `evals/<skill>/`, `references/…` paths exist, every `references/…md §section`
    pointer matches a heading in that file, a reference over 100 lines opens with
    a contents list, `plugin:skill` references resolve, and the README has a row
-   per plugin. It warns on references over 250 lines and lists model IDs to
-   check. Also run `python3 -I <repo>/plugins/plugin-maintenance/scripts/sync_manifests.py --check <repo>`:
+   per plugin, no skill names an agent tool or a model, and each role's `model:`
+   matches its tier. It warns on references over 250 lines. Also run `python3 -I <repo>/plugins/plugin-maintenance/scripts/sync_manifests.py --check <repo>`:
    it fails when an adapter manifest or catalog has drifted from a plugin's
    neutral `plugin.json`.
 2. Check the formats against **current** docs, not memory: the Claude Code
    plugin and skill reference (in Claude Code, ask the `claude-code-guide`
    agent; elsewhere fetch the docs pages) and the Codex plugin docs. Note any
    field that was renamed, added or deprecated.
-3. Read each `SKILL.md` and flag:
+3. Check the user's own agent-usage rules (`~/.config/agents/agent-usage/usage.md`)
+   the same way, since every skill relies on them: each model ID is still
+   offered, each tool named still exists under that name, and the settings of
+   each coding agent hold no entry for a retired model and no missing effort
+   default for a current one. Report what is stale; changing those files is the
+   user's call.
+4. Read each `SKILL.md` and flag:
    - **stale**: old model IDs, tools or flags that no longer exist or were
      renamed, outdated version numbers or measurements (e.g. README trigger
      rates measured on an older model);
@@ -52,7 +58,7 @@ another. Work on an up-to-date `main` (`git pull --ff-only`).
    - **off-rule**: a new or changed skill that breaks
      `../../references/rules.md` §Skill, reference or hook (a skill that is
      only ever a step of another, or a check a script could run), §Skill names,
-     §Descriptions, §References or §Agent tools;
+     §Descriptions, §References or §Agent usage;
    - **heavy**: a `SKILL.md` over ~500 lines, a high token cost in
      `claude plugin details <plugin>@<marketplace>` (always-on cost is paid in
      every session, on-invoke cost each time the skill fires), or rules the
@@ -63,10 +69,8 @@ repo (the `.context/` layout of the project-workflow plugin, if installed).
 
 ## 2. Ask before the usefulness pass
 
-Show a short summary of the flagged skills and ask with the question tool
-(AskUserQuestion in Claude Code; multi-select) which ones get the usefulness
-pass; otherwise list them numbered in one message and wait. Suggest the
-flagged ones; default to none if the user is near a usage limit.
+Show a short summary of the flagged skills, ask which ones get the usefulness
+pass (several may be picked), and wait. Suggest the flagged ones; default to none if the user is near a usage limit.
 
 ## 3. Usefulness pass (only the chosen skills)
 
@@ -75,14 +79,13 @@ Each plugin keeps one case per skill in `plugins/<plugin>/evals/<skill>/`
 runs every case with the plugin and again without it and reports the delta:
 
 ```bash
-claude plugin eval plugins/<plugin> --model sonnet --runs 1 --judge-model sonnet \
+claude plugin eval plugins/<plugin> --model <standard> --runs 1 --judge-model <standard> \
   -j 4 --trust-plugin --no-publish --threshold 0 --json .context/evals/<plugin>.json
 ```
 
-Run it as a background command when the agent has one and continue on its
-completion notice, since a suite can outlast a foreground shell; never poll
-with `sleep`. Without one, run it in the foreground with the longest timeout,
-one case at a time if it doesn't fit.
+`<standard>` is the standard tier's model. A suite can take longer than a
+foreground shell allows. An eval run doesn't load the user's own instructions,
+so a criterion about which agent tool was used can't pass here.
 
 To run only some cases, add `--case <skill>`. It takes one glob, and a
 repeated `--case` keeps only one of them, so run one invocation per case
@@ -91,9 +94,9 @@ list stored in one quoted variable reaches the CLI as a single unknown option.
 
 A cheaper model than the one the user works with is enough to see whether a
 skill still adds something, and one run per case keeps the cost down. Keep
-the judge on Sonnet rather than the default Haiku: in 2026 runs, Haiku failed
-answers that met every criterion, which turns the delta into noise. Re-check
-that when a new Haiku ships. When a
+the judge on the standard tier rather than the CLI's default, the fast tier: in
+2026 runs it failed answers that met every criterion, which turns the delta
+into noise. Re-check that when a new fast model ships. When a
 chosen skill has no case yet, add one: a self-contained prompt that names no
 skill and pastes its fake data inline, so the case needs no scaffold. When
 the skill's job is to find something in a repo (a config, a convention), paste
@@ -130,8 +133,7 @@ End with one table:
 | `swift-ios:style` | update | names a renamed tool | replace X with Y |
 
 Verdicts: **keep**, **update**, **slim**, **retire**. Nothing is edited during
-the audit. After the table, ask which update, slim and retire rows to make,
-with the question tool when the agent has one (multi-select, one option per
-row); otherwise as a numbered list in one message, and wait. Apply the picked
+the audit. After the table, ask which update, slim and retire rows to make
+(one option per row, several may be picked), and wait. Apply the picked
 ones with `plugin-maintenance:update` (step 4 onwards), which branches, bumps
 versions and opens the PR.

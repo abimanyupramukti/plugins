@@ -53,15 +53,11 @@ paths from the project, or quotes that identify it. Use neutral examples
 ("a family app", "a reader app").
 
 A change to a description follows `../../references/rules.md` §Descriptions,
-and a step that asks, waits, shows or delegates follows §Agent tools.
+and a step that asks, waits, shows or delegates follows §Agent usage.
 
-Propose with the question tool (AskUserQuestion in Claude Code; multi-select),
-one option per change: `<plugin>:<skill>: <the change in one line>`. Put the
-exact wording in the option's description or preview. Without a question tool,
-list the same `<plugin>:<skill>: <change>` lines numbered, with the wording
-under each, ask which numbers to apply (several may be picked), and wait.
-Either way, also ask whether there is anything else they want captured (the
-question's free-text answer, or one line after the list).
+Ask which changes to apply (several may be picked), one option per change:
+`<plugin>:<skill>: <the change in one line>`, with the exact wording shown under
+it, and wait. Also ask whether there is anything else they want captured.
 
 ## 4. Apply on a branch
 
