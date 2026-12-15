@@ -1,17 +1,21 @@
 import { readdir, readFile } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { hookCwd, readHookInput, run, runHook, runOrThrow } from "./hook-io.mts";
+import { type HookInput, hookCwd, readHookInput, run, runHook, runOrThrow } from "./hook-io.mts";
 import {
   bashCommand,
+  changesPrText,
   denyOutput,
+  fillFromPr,
   findPrCreate,
   isMigrationBranch,
   isPlanFileText,
   parsePrCreateArgs,
   planLintRules,
   prLintArgs,
+  type PrCreateArgs,
   splitShellCommands,
+  t3PrWrite,
 } from "./pr-lint-rules.mts";
 
 const PR_LINT = fileURLToPath(new URL("../skills/migrate/scripts/pr-lint.py", import.meta.url));
@@ -25,17 +29,8 @@ const LINT_FAILED = 1;
 
 await runHook("before-pr-create", async () => {
   const input = await readHookInput();
-  const command = bashCommand(input);
-  if (!command || !command.includes("gh") || !command.includes("create")) {
-    return;
-  }
-  const commands = splitShellCommands(command);
-  const prArgs = commands ? findPrCreate(commands) : null;
-  if (!prArgs) {
-    return;
-  }
-  const args = parsePrCreateArgs(prArgs);
-  if (args.fill || args.title === null || (args.body === null && args.bodyFile === null)) {
+  const args = shellPrArgs(input) ?? (await t3PrArgs(input));
+  if (!args || args.fill || args.title === null || (args.body === null && args.bodyFile === null)) {
     return;
   }
   const cwd = hookCwd(input);
@@ -57,6 +52,29 @@ await runHook("before-pr-create", async () => {
     process.stdout.write(denyOutput(lint.output));
   }
 });
+
+function shellPrArgs(input: HookInput): PrCreateArgs | null {
+  const command = bashCommand(input);
+  if (!command || !command.includes("gh") || !command.includes("create")) {
+    return null;
+  }
+  const commands = splitShellCommands(command);
+  const prArgs = commands ? findPrCreate(commands) : null;
+  return prArgs ? parsePrCreateArgs(prArgs) : null;
+}
+
+async function t3PrArgs(input: HookInput): Promise<PrCreateArgs | null> {
+  const write = t3PrWrite(input);
+  if (!write || !changesPrText(write.args)) {
+    return null;
+  }
+  if (!write.isUpdate) {
+    return write.args;
+  }
+  const selector = write.number === null ? [] : [String(write.number)];
+  const pr = await runOrThrow("gh", ["pr", "view", ...selector, "--json", "title,body,headRefName"], hookCwd(input));
+  return fillFromPr(write.args, pr);
+}
 
 async function planTexts(root: string): Promise<string[]> {
   const files = new Set<string>([join(root, PLAN_COPY)]);

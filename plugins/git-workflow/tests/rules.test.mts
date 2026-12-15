@@ -6,6 +6,7 @@ import {
   contextOutput,
   isCommitCommand,
   isConventionalHeader,
+  createdOrEditedPr,
   isPrCreateCommand,
   packageJsonHasCommitlint,
   parseLabelCount,
@@ -116,4 +117,13 @@ test("reports become PostToolUse context", () => {
   assert.equal(parsed.hookSpecificOutput.hookEventName, "PostToolUse");
   assert.match(parsed.hookSpecificOutput.additionalContext, /abc1234/);
   assert.match(parsed.hookSpecificOutput.additionalContext, /git commit --amend/);
+});
+
+test("createdOrEditedPr reads both gh and the T3 pull request tools", () => {
+  assert.deepEqual(createdOrEditedPr({ tool_name: "Bash", tool_input: { command: "gh pr create --fill" } }), { selector: [] });
+  assert.equal(createdOrEditedPr({ tool_name: "Bash", tool_input: { command: "gh pr view" } }), null);
+  assert.deepEqual(createdOrEditedPr({ tool_name: "mcp__t3-code__pull_request_create", tool_input: { title: "x", head: "feat/a" } }), { selector: ["feat/a"] });
+  assert.deepEqual(createdOrEditedPr({ tool_name: "mcp__t3-code__pull_request_update", tool_input: { number: 7 } }), { selector: ["7"] });
+  assert.equal(createdOrEditedPr({ tool_name: "mcp__t3-code__pull_request_update", tool_input: { number: 7, repository: "a/b" } }), null);
+  assert.equal(createdOrEditedPr({ tool_name: "mcp__t3-code__pull_request_read", tool_input: { number: 7 } }), null);
 });

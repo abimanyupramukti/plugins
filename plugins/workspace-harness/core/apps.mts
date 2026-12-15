@@ -31,6 +31,14 @@ const conductor: HarnessApp = {
   extraInstructions: [],
 };
 
+const t3Code: HarnessApp = {
+  id: "t3-code",
+  workspaceLabel: "a T3 Code workspace",
+  blockTag: "workspace_harness",
+  detect: (env) => Boolean(env.T3CODE_THREAD_ID),
+  extraInstructions: ["This session runs in T3 Code: where the agent-usage rules list a T3 Code tool, use it."],
+};
+
 const terminal: HarnessApp = {
   id: "terminal",
   workspaceLabel: null,
@@ -40,7 +48,7 @@ const terminal: HarnessApp = {
 };
 
 /** Checked in order; `terminal` matches anything and stays last. */
-export const HARNESS_APPS: readonly HarnessApp[] = [conductor, terminal];
+export const HARNESS_APPS: readonly HarnessApp[] = [conductor, t3Code, terminal];
 
 export const BLOCK_TAGS: readonly string[] = [...new Set(HARNESS_APPS.map((app) => app.blockTag))];
 

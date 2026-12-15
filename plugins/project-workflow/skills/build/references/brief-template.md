@@ -20,6 +20,9 @@ Model: <model>, <tier> tier, because <reason>.
 - <files and why each matters>
 - <project rules file: CLAUDE.md / AGENTS.md>
 
+## Known environment
+- <what an agent would otherwise lose time finding out: ports in use, tools that are missing or restricted, slow steps and how long they take, checks that already fail on the base>
+
 ## Hard rules
 - <project layer: rules from CLAUDE.md, memories, decisions>
 - <task layer: branch/worktree only, throwaway port and data folder, files not to touch>

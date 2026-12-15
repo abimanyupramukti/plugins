@@ -11,6 +11,13 @@ export interface PlanLintRules {
   deny: string[];
 }
 
+export interface T3PrWrite {
+  isUpdate: boolean;
+  number: number | null;
+  args: PrCreateArgs;
+}
+
+const T3_PR_WRITE = /^mcp__t3-code__pull_request_(create|update)$/;
 const PLAN_TITLE = /^#\s+Migration plan:/;
 const DENY_LINE = /^\s*(?:[-*]\s+)?(?:PR deny patterns|Private-ref patterns)\b[^:\n]*:(.*)$/i;
 const PREFIX_LINE = /^\s*(?:[-*]\s+)?Branch prefix\s*:(.*)$/i;
@@ -26,6 +33,33 @@ export function bashCommand(input: Record<string, unknown>): string | null {
   }
   const command = (toolInput as Record<string, unknown>).command;
   return typeof command === "string" ? command : null;
+}
+
+export function t3PrWrite(input: Record<string, unknown>): T3PrWrite | null {
+  const kind = typeof input.tool_name === "string" ? T3_PR_WRITE.exec(input.tool_name)?.[1] : undefined;
+  const toolInput = input.tool_input;
+  if (!kind || typeof toolInput !== "object" || toolInput === null) {
+    return null;
+  }
+  const fields = toolInput as Record<string, unknown>;
+  if (typeof fields.repository === "string" || typeof fields.environmentId === "string") {
+    return null;
+  }
+  const text = (key: string) => (typeof fields[key] === "string" ? (fields[key] as string) : null);
+  return {
+    isUpdate: kind === "update",
+    number: typeof fields.number === "number" ? fields.number : null,
+    args: { title: text("title"), body: text("body"), bodyFile: null, head: text("head"), fill: false },
+  };
+}
+
+export function changesPrText({ title, body }: PrCreateArgs): boolean {
+  return title !== null || body !== null;
+}
+
+export function fillFromPr(args: PrCreateArgs, prJson: string): PrCreateArgs {
+  const pr = JSON.parse(prJson) as { title: string; body: string; headRefName: string };
+  return { ...args, title: args.title ?? pr.title, body: args.body ?? pr.body, head: pr.headRefName };
 }
 
 export function splitShellCommands(command: string): string[][] | null {
@@ -220,7 +254,7 @@ export function denyOutput(lintOutput: string): string {
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
       permissionDecision: "deny",
-      permissionDecisionReason: `pr-lint (migration-workflow) blocked this PR: fix the title or body and run gh pr create again.\n${lintOutput.trim()}`,
+      permissionDecisionReason: `pr-lint (migration-workflow) blocked this PR: fix the title or body and try again.\n${lintOutput.trim()}`,
     },
   });
 }

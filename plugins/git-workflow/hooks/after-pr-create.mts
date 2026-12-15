@@ -2,10 +2,9 @@ import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { hookCwd, readHookInput, run, runHook, runOrThrow } from "./hook-io.mts";
 import {
-  bashCommand,
   COMMITLINT_CONFIG_FILES,
   contextOutput,
-  isPrCreateCommand,
+  createdOrEditedPr,
   parseLabelCount,
   parsePullRequest,
   pullRequestProblems,
@@ -17,12 +16,12 @@ const HISTORY_DEPTH = "30";
 
 await runHook("after-pr-create", async () => {
   const input = await readHookInput();
-  const command = bashCommand(input);
-  if (!command || !isPrCreateCommand(command)) {
+  const target = createdOrEditedPr(input);
+  if (!target) {
     return;
   }
   const cwd = hookCwd(input);
-  const pullRequest = parsePullRequest(await runOrThrow("gh", ["pr", "view", "--json", "number,title,assignees,labels,baseRefName"], cwd));
+  const pullRequest = parsePullRequest(await runOrThrow("gh", ["pr", "view", ...target.selector, "--json", "number,title,assignees,labels,baseRefName"], cwd));
   if (!pullRequest) {
     return;
   }

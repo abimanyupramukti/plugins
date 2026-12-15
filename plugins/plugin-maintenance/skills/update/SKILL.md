@@ -29,16 +29,19 @@ Look back over the conversation for:
 
 ## 2. Sort each lesson
 
-For each lesson, decide where it belongs:
+Each lesson goes to exactly one place, so two copies can't drift apart:
 
 - **an existing skill** of the user's plugins (list them:
   `ls <repo>/plugins/*/skills/`; read the candidate `SKILL.md`);
 - **a new skill or plugin**, only when no skill covers it: make it with
   `plugin-maintenance:create`, which decides between a skill, a reference and
   a hook;
-- **not a plugin change**: a fact about this one project stays in its
-  `CLAUDE.md`, memory, `.context/DECISIONS.md`, notebook or knowledge base.
-  Say so and skip it.
+- **a rule for one project**: hand it to `project-workflow:enforce`, which
+  writes the rule and its check;
+- **how the agent writes or works everywhere**: the user's global instruction
+  files, changed only the way those files say;
+- **not a rule**: a fact about this one project stays in its `CLAUDE.md`,
+  memory, `.context/DECISIONS.md`, notebook or knowledge base. Say so and skip it.
 
 Only the user's own marketplace plugins are edited, never third-party ones.
 

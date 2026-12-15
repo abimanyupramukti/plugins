@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
@@ -81,7 +82,7 @@ def loaded(actions: list, name: str, within: int) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Run each request through claude -p, one at a time, and report "
+        description="Run each request through claude -p and report "
         "whether the model loads the skill within its first few tool calls."
     )
     parser.add_argument("skill_md", type=Path)
@@ -89,6 +90,7 @@ def main() -> int:
     parser.add_argument("--model", default="")
     parser.add_argument("--within", type=int, default=3, help="tool calls that count")
     parser.add_argument("--timeout", type=int, default=180, help="seconds per request")
+    parser.add_argument("--jobs", type=int, default=4, help="requests to run at once")
     arguments = parser.parse_args()
 
     description = read_description(arguments.skill_md)
@@ -99,10 +101,14 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as scratch:
         project = Path(scratch)
         write_probe_command(project, name, description)
-        for request in requests:
-            actions = first_actions(
+        def probe(request: dict) -> list:
+            return first_actions(
                 request["query"], project, arguments.model, arguments.within, arguments.timeout
             )
+
+        with ThreadPoolExecutor(max_workers=arguments.jobs) as pool:
+            results = list(pool.map(probe, requests))
+        for request, actions in zip(requests, results):
             problems = [action for action in actions if action[0] in ("error", "timeout")]
             tool_calls = len(actions) - len(problems)
             if problems and tool_calls < arguments.within and not loaded(actions, name, arguments.within):

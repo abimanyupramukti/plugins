@@ -37,7 +37,9 @@ information complete, submitted, and its state reported. `asc` means
 
 ## Steps
 
-1. **Find the app and version.** `list_apps` with the bundle ID. Read the versions:
+1. **Find the app and version.** Use the app the user named, or read
+   `PRODUCT_BUNDLE_IDENTIFIER` from the repo's Xcode project. With neither, ask which app.
+   `list_apps` with that bundle ID, and name the app back before the first write. Read the versions:
    `../../references/app-store-version.md` §Find or create the version. Only a version
    in `PREPARE_FOR_SUBMISSION` is safe to edit (§States). Create one if none fits, after
    the review.
