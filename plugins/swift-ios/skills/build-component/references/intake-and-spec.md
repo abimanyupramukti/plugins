@@ -49,7 +49,7 @@ Ask one focused round of questions, then synthesize a spec. Cover only what affe
 - Framework: UIKit or SwiftUI when project context and target folder do not make it clear.
 - Location: shared design-system component or feature-local view.
 
-With the question tool when the agent has one (AskUserQuestion in Claude Code), ask Framework and Location as choices and States as a multi-select, and Purpose, Anatomy and Public API as free text; otherwise ask the whole round in one message, and wait.
+Ask Framework and Location as choices, States as a multi-select, and Purpose, Anatomy and Public API as free text, and wait.
 
 Avoid blocking on purely cosmetic preferences unless they affect data, accessibility, or architecture.
 

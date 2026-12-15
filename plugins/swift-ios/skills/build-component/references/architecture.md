@@ -122,7 +122,7 @@ Recommended: [what fits better for this specific component]
 → Say "[option A]" or "[option B]" to choose, or continue to apply convention.
 ```
 
-Show the block as written, closing line included. Then, for each `🚫` conflict, ask one question with the question tool when the agent has one (AskUserQuestion in Claude Code: option A / option B); otherwise the closing line is the question, and wait for the answer.
+Show the block as written, closing line included. Then, for each `🚫` conflict, ask one question (option A / option B), and wait for the answer.
 
 ## Related guidance
 
