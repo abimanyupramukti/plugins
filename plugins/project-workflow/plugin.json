@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "project-workflow",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "How personal projects are built: settle choices with the user and keep a decision log, brief coding agents of any provider and review their work, build UI from the design system, turn repeated corrections into enforced rules, run explorations with an evidence-graded knowledge base, and keep the .context/ folder tidy.",
   "author": {
     "name": "Abimanyu Pramukti"
