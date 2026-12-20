@@ -29,6 +29,16 @@
   a.cite { font: 500 10.5px var(--mono); letter-spacing: .04em; text-decoration: none; vertical-align: super; margin-left: 2px; }
   a.cite:hover { text-decoration: underline; }
 
+  .tip { position: relative; border-bottom: var(--bw) dotted var(--muted); cursor: help; }
+  .tip dfn { font-style: normal; font-weight: 640; color: var(--ink); }
+  .tip:focus-visible { outline: var(--bw) solid var(--blue); outline-offset: 2px; }
+  .tip-text { position: absolute; left: 0; bottom: calc(100% + var(--s2)); z-index: 20; width: max-content; max-width: min(280px, 80vw);
+    padding: var(--s2) var(--s3); background: var(--panel); color: var(--ink); border: var(--bw) solid var(--frame); border-radius: var(--r);
+    box-shadow: var(--shadow); font: var(--t-small); text-transform: none; letter-spacing: 0; white-space: normal;
+    visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .12s; }
+  .tip:hover > .tip-text, .tip:focus > .tip-text { visibility: visible; opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .tip-text { transition: none; } }
+
   .term { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--s3); }
   .term .row { grid-template-columns: subgrid; grid-column: 1 / -1; }
   .term .head, .cmp .head { padding: var(--s2) 0; min-height: 0; }

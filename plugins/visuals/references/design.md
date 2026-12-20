@@ -96,6 +96,7 @@ Every composite is built from the primitives and listed here. Nothing else ships
 | Steps | ```` ````steps ```` | row, code | predict step in ochre | Numbered try-it list; the first step may start with `predict:` |
 | Predict | ```` ```predict ```` | cell, button, label | blue | Hides the answer until clicked |
 | Terms and compare | ```` ```terms ````, ```` ```compare ```` | row, label | `yes` green, `no` grey | Pipe tables; compare cells can start with `yes:` or `no:` |
+| Term tip | `[term]{meaning}` | label | ink and grey only; dotted grey underline | The term in bold ink; its meaning in a small panel above it on hover, keyboard focus or tap; printed in brackets after the term |
 | Cite and sources | `[Label](url){cite}`, ```` ```sources ```` | label | blue | Small `[Label]` links, collected into a Sources list |
 | Next | ```` ```next ```` | row, label | none | Read next, Keep, Then, Stuck rows |
 | Options | ```` ```options ```` | row, tag | chosen green, rejected grey | Decision options with their reasons |

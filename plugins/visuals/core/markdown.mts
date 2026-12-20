@@ -39,7 +39,8 @@ export class DocumentError extends Error {
 
 const URL = String.raw`((?:[^()\s]|\([^()\s]*\))+)`;
 const CODE_SPAN = String.raw`(?<!\x60)(\x60+)(?!\x60)([\s\S]+?)(?<!\x60)\1(?!\x60)`;
-const SPAN = new RegExp(String.raw`${CODE_SPAN}|!\[([^\]]*)\]\(${URL}\)|\[([^\]]+)\]\(${URL}\)(\{cite\})?`, "g");
+const TERM_TIP = String.raw`\[([^\]]+)\]\{([^{}]+)\}`;
+const SPAN = new RegExp(String.raw`${CODE_SPAN}|!\[([^\]]*)\]\(${URL}\)|\[([^\]]+)\]\(${URL}\)(\{cite\})?|${TERM_TIP}`, "g");
 const CODE_SPANS = new RegExp(CODE_SPAN, "g");
 const LIST_ITEM = /^\s{0,3}([-*]|\d+[.)])\s+(.*)$/;
 const STASH_OPEN = "\u0001";
@@ -50,12 +51,15 @@ export function renderInline(text: string, context: InlineContext, line: number)
   const stash: string[] = [];
   const keep = (html: string) => `${STASH_OPEN}${stash.push(html) - 1}${STASH_CLOSE}`;
   try {
-    const stashed = text.replace(SPAN, (_match, run?: string, code?: string, alt?: string, source?: string, label?: string, url?: string, cite?: string) => {
+    const stashed = text.replace(SPAN, (_match, run?: string, code?: string, alt?: string, source?: string, label?: string, url?: string, cite?: string, term?: string, meaning?: string) => {
       if (code !== undefined) {
         return keep(`<code>${escapeHtml(codeContent(run ?? "", code))}</code>`);
       }
       if (source !== undefined) {
         return keep(assetTileHtml(context.resolvers.image(source), alt ?? ""));
+      }
+      if (term !== undefined) {
+        return keep(renderTermTip(term, meaning ?? "", context, line));
       }
       return keep(renderLink(label ?? "", url ?? "", cite !== undefined, context, line));
     });
@@ -118,7 +122,7 @@ export function renderProse(lines: SourceLine[], context: InlineContext): string
 export function plainText(markdown: string): string {
   const code: string[] = [];
   const stashed = markdown.replace(CODE_SPANS, (_match, run: string, content: string) => `${STASH_OPEN}${code.push(codeContent(run, content)) - 1}${STASH_CLOSE}`);
-  const stripped = stashed.replace(/!?\[([^\]]*)\]\([^)]*\)(\{cite\})?/g, "$1").replace(/\*\*|==|(?<![*\w])\*|\*(?![*\w])/g, "");
+  const stripped = stashed.replace(/!?\[([^\]]*)\]\([^)]*\)(\{cite\})?/g, "$1").replace(new RegExp(TERM_TIP, "g"), "$1").replace(/\*\*|==|(?<![*\w])\*|\*(?![*\w])/g, "");
   return stripped.replace(STASH_REFERENCE, (_match, index: string) => code[Number(index)] ?? "").trim();
 }
 
@@ -150,4 +154,11 @@ function renderLink(label: string, url: string, cite: boolean, context: InlineCo
     return `<a class="cite" ${attributes}>[${escapeHtml(label)}]</a>`;
   }
   return `<a ${attributes}>${renderInline(label, context, line)}</a>`;
+}
+
+function renderTermTip(term: string, meaning: string, context: InlineContext, line: number): string {
+  if (meaning.trim() === "" || meaning.trim() === "cite") {
+    throw new DocumentError(`term "${term}" needs its meaning: [${term}]{plain words}; a citation is [${term}](url){cite}`, line);
+  }
+  return `<span class="tip" tabindex="0"><dfn>${renderInline(term, context, line)}</dfn><span class="tip-text" role="tooltip">${renderInline(meaning.trim(), context, line)}</span></span>`;
 }
