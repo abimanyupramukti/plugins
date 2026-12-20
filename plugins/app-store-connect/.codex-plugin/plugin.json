@@ -1,6 +1,6 @@
 {
   "name": "app-store-connect",
-  "version": "0.6.3+codex.20261220045318",
+  "version": "0.6.4+codex.20261220084711",
   "description": "Ships iOS apps through App Store Connect: API setup, App Review, Xcode Cloud builds, diagnosis, workflows, TestFlight and signing. Every write shows a dry run and, in agents that run plugin hooks, a confirmation prompt; a read-only MCP server reads app and Xcode Cloud data.",
   "author": {
     "name": "Abimanyu Pramukti"

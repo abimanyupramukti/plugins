@@ -1,6 +1,6 @@
 {
   "name": "swift-ios",
-  "version": "0.8.4+codex.20261220045318",
+  "version": "0.8.5+codex.20261220084711",
   "description": "Writes and reviews Swift against one rule book and each project's own conventions, and builds UIKit or SwiftUI components with an architecture that fits the project. In agents that run plugin hooks, it lints each edited Swift file with the repo's SwiftLint config, without blocking.",
   "author": {
     "name": "Abimanyu Pramukti"
@@ -17,7 +17,7 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Swift and iOS",
+    "displayName": "Swift iOS",
     "shortDescription": "Write and review Swift to the project's conventions and build UIKit or SwiftUI components that fit its architecture",
     "longDescription": "Write and review Swift against one style rule book, read a project's Swift conventions from its AGENTS.md or CLAUDE.md, and build UIKit or SwiftUI components with an architecture that fits the project. In agents that run plugin hooks, a hook lints each edited Swift file with SwiftLint when the repo has a .swiftlint.yml.",
     "developerName": "Abimanyu Pramukti",
