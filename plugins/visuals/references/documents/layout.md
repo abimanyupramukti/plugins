@@ -38,7 +38,7 @@ Prose and blocks go here.
 - Text before the first `## ` is the intro: prose and code blocks only (other blocks go inside a
   section). Prose alone shows under the title in the hero; with a code block, or when `win`
   (lesson) or `mission` (index) in the frontmatter takes the hero, the intro becomes the page's
-  first section, "Introduction", in source order.
+  first section, "Introduction", at full panel width, in source order.
 - `# ` headings are ignored: the title comes from the frontmatter. Deeper headings are an error.
 - `<!-- comments -->` are dropped.
 
