@@ -237,7 +237,7 @@ test("each shape draws one clickable group per part, with its looks, edges and m
 
   const flow = explain.sceneSvg({ id: null, title: "F", shape: "flow", context: null, size: null, draw: null, parts: ["a", "b", "c"].map((id) => ({ id, name: id.toUpperCase(), note: "n", detail: null, look: null, draw: null, mark: null, deeper: null })) });
   assert.equal((flow.match(/class="xp-edge" data-to="/g) ?? []).length, 2);
-  assert.match(flow, /text-anchor="middle" data-fit="144">A<\/text>/);
+  assert.match(flow, /text-anchor="middle" data-fit="72">A<\/text>/);
 
   const [free] = scenes(FREE);
   assert.ok(free);
@@ -400,9 +400,11 @@ test("every shape gives each part name room for its estimated width, however lon
   }
 });
 
-test("short names keep the default sizes", () => {
-  const flow = explain.sceneSvg(sceneWithNames("flow", ["A", "B"], "pixels"));
-  assert.match(flow, /<rect class="xp-face" x="20" y="40" width="168"/);
+test("each flow box hugs its own name, down to a minimum width, and the nest keeps its size for short names", () => {
+  const flow = explain.sceneSvg(sceneWithNames("flow", ["A", "Fragment shader"], "pixels"));
+  const widths = [...flow.matchAll(/<rect class="xp-face" x="([\d.]+)" y="40" width="([\d.]+)"/g)].map((match) => ({ x: Number(match[1]), width: Number(match[2]) }));
+  assert.deepEqual(widths, [{ x: 20, width: 96 }, { x: 172, width: 52 + 15 * 9 + 12 }]);
+  assert.match(flow, new RegExp(`viewBox="0 0 ${172 + 52 + 15 * 9 + 12 + 20} 132"`));
   const nest = explain.sceneSvg(sceneWithNames("nest", ["A", "B"], null));
   assert.match(nest, /viewBox="0 0 420 312"/);
 });

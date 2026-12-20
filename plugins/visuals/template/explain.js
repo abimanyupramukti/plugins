@@ -5,7 +5,7 @@ const EXPLAIN_MAX_SCALE = 1.5;
 const EXPLAIN_MIN_SCALE = 0.75;
 const EXPLAIN_VISIBLE_SHARE = 0.5;
 const LAYER = { width: 240, rise: 72, depth: 9, gap: 84, top: 40, cx: 150, labelX: 300, viewWidth: 620 };
-const FLOW = { width: 168, height: 52, gap: 56, top: 40 };
+const FLOW = { minWidth: 96, height: 52, gap: 56, top: 40 };
 const NEST = { x: 64, y: 48, width: 340, height: 250, pad: 34, view: [420, 312], edge: 4 };
 const NAME_CHAR_WIDTH = 9;
 const NAME_PAD = 12;
@@ -188,13 +188,12 @@ function layersSvg(scene) {
 }
 
 function flowSvg(scene) {
-  const { height, gap, top } = FLOW;
+  const { minWidth, height, gap, top } = FLOW;
   const nameInset = (part) => (hasMotif(part) ? FLOW_MOTIF_INSET : NAME_PAD);
-  const width = Math.max(FLOW.width, ...scene.parts.map((part) => nameInset(part) + nameWidth(part.name) + NAME_PAD));
-  const count = scene.parts.length;
+  const mid = top + height / 2;
+  let x = 20;
   const body = scene.parts.map((part, index) => {
-    const x = 20 + index * (width + gap);
-    const mid = top + height / 2;
+    const width = Math.max(minWidth, nameInset(part) + nameWidth(part.name) + NAME_PAD);
     const edge = index === 0 ? "" : svgTag("g", { class: "xp-edge", "data-to": part.id },
       svgTag("line", { x1: x - gap + 4, y1: mid, x2: x - 8, y2: mid }) +
       svgTag("path", { class: "xp-head", d: `M${x - 2},${mid} l-8,-4 v8 z` }) +
@@ -204,9 +203,10 @@ function flowSvg(scene) {
       (hasMotif(part)
         ? nameText(x + FLOW_MOTIF_INSET, mid + 5, part.name, "start", width - FLOW_MOTIF_INSET - NAME_PAD)
         : nameText(x + width / 2, mid + 5, part.name, "middle", width - NAME_PAD * 2));
+    x += width + gap;
     return edge + svgTag("g", { class: "xp-part", "data-part": part.id }, node);
   });
-  return { viewBox: `0 0 ${20 + count * (width + gap) - gap + 20} ${top + height + top}`, body: body.join("") };
+  return { viewBox: `0 0 ${x - gap + 20} ${top + height + top}`, body: body.join("") };
 }
 
 function dimensionSvg(x1, y1, x2, y2, label, at) {
