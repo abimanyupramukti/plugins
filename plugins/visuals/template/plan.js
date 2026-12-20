@@ -135,7 +135,7 @@ function actions(key, options, answer) {
 const NEEDS_BY_STATUS = {
   fail: s => ({ c: "var(--rust)", k: `${stepName(s.id)} failed`, n: "✕", sub: s.result ? rich(s.result) : null,
     acts: [["Fix it", `${s.id} "${s.title}" failed. Find the cause, fix it and run its check again.`], ["Re-run check", `${s.id} "${s.title}" failed. Run its check again without changing anything.`]] }),
-  ask: s => ({ c: "var(--ochre)", k: `${stepName(s.id)} needs your OK`, n: "OK?", sub: s.result ? rich(s.result) : "Waiting for you to confirm",
+  ask: s => ({ c: "var(--ochre)", k: `${stepName(s.id)} needs approval`, n: "OK?", sub: s.result ? rich(s.result) : "Waiting for you to confirm",
     acts: [["Approve", `${s.id} "${s.title}" is approved.`], ["Not yet", `${s.id} "${s.title}" is not approved yet. Ask me what is missing.`]] }),
 };
 const needs = [
