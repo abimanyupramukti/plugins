@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "name": "visuals",
   "version": "0.5.0",
-  "description": "One look for every visual output: turns plans (with proven progress, step checks and issue-tracker sync) and markdown documents into pages from one fixed template, and ships its design tokens and core components as CSS, with a catalog to copy them from, so any other HTML page matches.",
+  "description": "Turns plans and markdown documents into pages from one fixed template: plans with proven progress, lessons with quizzes and animated explainers, references, PR evidence, decisions and notes. Its design tokens and components ship as CSS, so any other HTML page matches.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -21,8 +21,8 @@
   "hooks": "./hooks/hooks.json",
   "interface": {
     "displayName": "Visuals",
-    "shortDescription": "One look for every visual output: plan pages with proven progress, lessons, evidence, decisions and notes",
-    "longDescription": "Use Visuals whenever something should be shown as a page. A plan in .context/plans/ becomes one page with its outcome, what needs the user, steps with proof, open questions and activity; a Stop hook runs each step's check and keeps the page current. A markdown file with kind: in its frontmatter becomes a lesson, reference sheet, course map, PR evidence page, decision record or note, with code colours, quizzes, image viewers, comparison sliders and diagrams drawn by the template. The agent writes markdown only, never HTML or CSS, so every page looks the same; other HTML output inlines assets/tokens.css and assets/components.css and copies components from references/components.md to match.",
+    "shortDescription": "Pages in one look: plans with proven progress, lessons with explainers, evidence, decisions and notes",
+    "longDescription": "Use Visuals whenever something should be shown as a page. A plan in .context/plans/ becomes one page with its outcome, what needs the user, steps with proof, open questions and activity; a Stop hook runs each step's check and keeps the page current. A markdown file with kind: in its frontmatter becomes a lesson, reference sheet, course map, PR evidence page, decision record or note, with code colours, quizzes, animated explainers that open part by part, image viewers, comparison sliders and diagrams drawn by the template. The agent writes markdown only, never HTML or CSS, so every page looks the same; other HTML output inlines assets/tokens.css and assets/components.css and copies components from references/components.md to match.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [

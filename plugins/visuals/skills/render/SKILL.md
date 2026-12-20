@@ -3,13 +3,14 @@ name: render
 description: >-
   Turns a plan or a markdown document into one page from a fixed template: a
   plan page shows its outcome, what needs the user, steps with proof, open
-  questions and activity; a document page renders lessons with quizzes,
-  reference sheets, course maps, PR evidence, decision records and notes. Use
-  for "/visualize", "show me the plan", "what's left on this plan?", "make a
-  lesson page", "I'm new to this, help me learn it", "show the PR evidence",
-  after updating a plan's progress, to check a plan's steps or sync it with the
-  team's issue tracker, or when any other visual output should share the
-  same look.
+  questions and activity; a document page renders lessons with quizzes and
+  animated explainers that open part by part, reference sheets, course maps, PR
+  evidence, decision records and notes. Use for "/visualize", "show me the
+  plan", "what's left on this plan?", "make a lesson page", "I'm new to this,
+  help me learn it", "explain how this works, visually", "show the PR
+  evidence", after updating a plan's progress, to check a plan's steps or sync
+  it with the team's issue tracker, or when any other visual output should
+  share the same look.
 ---
 
 # Render a plan or a document
