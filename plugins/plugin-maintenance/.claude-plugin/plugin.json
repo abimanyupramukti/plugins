@@ -1,7 +1,7 @@
 {
   "name": "plugin-maintenance",
-  "description": "Keeps the user's own plugin marketplace current as models and agent tools change: creates new skills and plugins by the marketplace's rules, audits every plugin and skill (keep, update, slim or retire), and turns what a working session taught into project-neutral changes to the user's skills. Every change needs approval and ships as a PR.",
-  "version": "0.7.1",
+  "description": "Keeps your plugin marketplace current: creates skills and plugins by its rules, audits each skill for a keep, update, slim or retire verdict, and turns session lessons into project-neutral changes. Every change waits for your approval and ships as a PR, never merged automatically.",
+  "version": "0.7.2",
   "author": {
     "name": "Abimanyu Pramukti"
   },

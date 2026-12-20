@@ -4,9 +4,9 @@ description: >-
   Finds what fills the disk on a development Mac (build caches, simulators and
   device support, traces and test results, agent worktrees and session
   history, local snapshots), proposes a delete plan with sizes, and deletes
-  nothing until the user approves each group. Use for "free some storage",
-  "disk is full" or "what can I delete?", or when a build, trace or install
-  stops on low disk space. For one project's .context/ folder, use
+  only what the user has approved. Use for "free some storage",
+  "disk is full", "what can I delete?", or when a build, trace or install
+  stops on low disk space. Tidying one project's .context/ folder is
   project-workflow:tidy.
 ---
 

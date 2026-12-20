@@ -3,10 +3,11 @@ name: build-component
 description: >-
   Builds UIKit or SwiftUI components, views, screens and cells from a Figma
   link, screenshot, rough idea or spec, with an architecture that fits the
-  project. Use when creating or changing UI in Swift, or when choosing a
-  component's architecture: view communication (closures, delegate, Combine),
-  data binding (@Published, @Observable), layout or internal structure. For
-  naming, formatting and code review, swift-ios:style takes over.
+  project, reusing what the codebase already has and checking the result with
+  swift-ios:style. Use when creating or changing UI in Swift, or when choosing
+  a component's architecture: view communication (closures, delegate,
+  Combine), data binding (@Published, @Observable), layout or internal
+  structure. For Swift style alone, use swift-ios:style.
 ---
 
 # Build a Swift Component

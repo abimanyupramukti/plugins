@@ -8,7 +8,7 @@
     {
       "name": "swift-ios",
       "source": "./plugins/swift-ios",
-      "description": "Swift and iOS skills that follow each project's own conventions: write and review Swift against one rule book, and build UIKit or SwiftUI components with an architecture that fits the project. In agents that run plugin hooks, it also lints each edited Swift file with SwiftLint when the repo has a .swiftlint.yml; the hook never blocks.",
+      "description": "Writes and reviews Swift against one rule book and each project's own conventions, and builds UIKit or SwiftUI components with an architecture that fits the project. In agents that run plugin hooks, it lints each edited Swift file with the repo's SwiftLint config, without blocking.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -28,7 +28,7 @@
     {
       "name": "git-workflow",
       "source": "./plugins/git-workflow",
-      "description": "Git workflow that follows each repo's own conventions: atomic commits, catching a branch up with its base without rewriting shared history, opening self-contained pull requests, and merging them when nothing blocks. In agents that run plugin hooks, it also reports a commit message the repo's commitlint rejects and a new PR missing its assignee, labels or a valid title; the hooks never block.",
+      "description": "Turns changes into atomic commits in each repo's convention, syncs branches without rewriting shared history, and opens self-contained pull requests. Merges only when unblocked; in agents that run plugin hooks, it reports commitlint-rejected messages and new PRs missing an assignee, labels or valid title.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -54,7 +54,7 @@
     {
       "name": "app-store-connect",
       "source": "./plugins/app-store-connect",
-      "description": "Ships iOS apps through App Store Connect: API setup, App Review submissions, Xcode Cloud builds for testers, failed-build diagnosis, workflow changes, TestFlight testers and code signing. Every write shows a dry run first, and in Claude Code a hook asks for confirmation before it is sent; includes a read-only MCP server for App Store Connect and Xcode Cloud data.",
+      "description": "Ships iOS apps through App Store Connect: API setup, App Review, Xcode Cloud builds, diagnosis, workflows, TestFlight and signing. Every write shows a dry run and, in agents that run plugin hooks, a confirmation prompt; a read-only MCP server reads app and Xcode Cloud data.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -76,7 +76,7 @@
     {
       "name": "migration-workflow",
       "source": "./plugins/migration-workflow",
-      "description": "Runs large codebase migrations that replace an old API everywhere, from one living plan file: chart the plan, prepare each item, move call sites in small tiered slices shipped as stacked PRs, and delete the old API. A built-in profile for each kind of migration sets the source of truth and how each slice is proven. Includes an automate mode that logs every automatic decision and, in agents that run plugin hooks, a check of migration PRs before they open.",
+      "description": "Runs a codebase migration from one living plan file: ships tiered slices as stacked PRs, then deletes the old API. Profiles set how each kind is proven, automate mode logs its choices, and agents that run plugin hooks check migration PRs before they open.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -101,7 +101,7 @@
     {
       "name": "workspace-harness",
       "source": "./plugins/workspace-harness",
-      "description": "Gives every agent session the same workspace rules: the branch and base branch, which skills to follow, a git-ignored .context/ folder and no comments that describe code. Saves approved plans to .context/plans/ and installs the visuals plugin to show them as pages.",
+      "description": "Gives every agent session the same workspace rules: the branch, base branch, which skills to follow, a git-ignored .context/ folder and no code-describing comments. In agents that run plugin hooks, it saves approved plans; it also installs the visuals plugin to show them as pages.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -122,7 +122,7 @@
     {
       "name": "visuals",
       "source": "./plugins/visuals",
-      "description": "One look for every visual output: turns plans (with proven progress, step checks and issue-tracker sync) and markdown documents into pages from one fixed template, and ships its design tokens and core components as CSS, with a catalog to copy them from, so any other HTML page matches.",
+      "description": "Turns plans and markdown documents into pages from one fixed template: plans with proven progress, lessons with quizzes and animated explainers, references, PR evidence, decisions and notes. Its design tokens and components ship as CSS, so any other HTML page matches.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -143,7 +143,7 @@
     {
       "name": "project-workflow",
       "source": "./plugins/project-workflow",
-      "description": "How personal projects are built: settle choices with the user and keep a decision log, brief coding agents of any provider and review their work, build UI from the design system, turn repeated corrections into enforced rules, run explorations with an evidence-graded knowledge base, and keep the .context/ folder tidy.",
+      "description": "Takes a project from idea to merge: settles choices in a decision log, briefs and reviews coding agents of any provider, and builds UI from the design system. It turns repeated corrections into enforced rules, runs evidence-graded explorations, and tidies .context/ only on your approval.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -167,7 +167,7 @@
     {
       "name": "plugin-maintenance",
       "source": "./plugins/plugin-maintenance",
-      "description": "Keeps the user's own plugin marketplace current as models and agent tools change: creates new skills and plugins by the marketplace's rules, audits every plugin and skill (keep, update, slim or retire), and turns what a working session taught into project-neutral changes to the user's skills. Every change needs approval and ships as a PR.",
+      "description": "Keeps your plugin marketplace current: creates skills and plugins by its rules, audits each skill for a keep, update, slim or retire verdict, and turns session lessons into project-neutral changes. Every change waits for your approval and ships as a PR, never merged automatically.",
       "author": {
         "name": "Abimanyu Pramukti"
       },

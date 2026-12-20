@@ -2,10 +2,10 @@
 name: configure-ci
 description: >-
   Changes, creates or copies Xcode Cloud workflows without losing settings the
-  API cannot see, with a checklist for what the API cannot reach. Use when the
-  user wants a workflow's start condition, Xcode or macOS version, actions or
-  environment variables changed, a ci_post_clone script, or workflows synced
-  across apps. To start a build, use app-store-connect:build.
+  API cannot see. Use when the user wants a workflow's start condition, Xcode
+  or macOS version or actions changed, workflows synced across apps, a
+  ci_post_clone script, or help with environment variables, secrets or
+  post-actions, which come back as a checklist.
 ---
 
 # Configure Xcode Cloud workflows

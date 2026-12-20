@@ -3,10 +3,10 @@ name: migrate
 description: >-
   Moves a charted migration's call sites one stacked PR at a time: inventories
   and tiers the sites, proves Tier A with fixtures and Tier B with
-  before/after evidence, verifies, commits and opens the PR, then deletes the
-  old API once nothing calls it. Use for "next slice", "migrate the Profile
-  package", restacking slice PRs, or the final sweep. Charting and preparing
-  an item are migration-workflow:plan and migration-workflow:prepare.
+  before/after evidence, verifies, reviews, commits and opens the PR, and
+  finally deletes the old API once nothing calls it. Use for "next slice",
+  "commit this slice", restacking slice PRs, or the final sweep; the new API
+  must exist first (prepare).
 ---
 
 # Migrating call sites

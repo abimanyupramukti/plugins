@@ -1,12 +1,14 @@
 ---
 name: open-pr
 description: >-
-  Opens or edits a pull request against the right base, with a title in the
-  repo's commit style, a self-contained description filled into the repo's PR
-  template, the author assigned and labels set. Use for "create a PR", gh pr
-  create or gh pr edit, writing or rewriting a PR title or description
-  (including when another skill supplies a body format), adding screenshots or
-  before/after images, or fixing a PR without an assignee or labels.
+  Commits and pushes the work, then opens or edits a pull request against the
+  right base, with a title in the repo's commit style, a self-contained
+  description filled into the repo's PR template, the author assigned and
+  labels set. Use for "create a PR", gh pr create or gh pr edit, writing or
+  rewriting a PR title or description (including when another skill supplies a
+  body format), adding screenshots or before/after images, or fixing a PR
+  without an assignee or labels. A request to merge goes to
+  git-workflow:merge.
 ---
 
 # Opening a Pull Request

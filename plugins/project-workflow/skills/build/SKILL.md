@@ -1,14 +1,14 @@
 ---
 name: build
 description: >-
-  Builds a feature, screen or project with the user in one flow: decide
+  One flow for building a feature, screen or project with the user: decide
   (grilling, recorded in .context/DECISIONS.md), brief a coding agent of any
   provider, build UI from the design system, and review before merging,
-  starting at whichever phase the request is in. Use when the user says "let's
-  build X", "grill me on this", "change decision N", "brief an agent" or
-  "review what the agent did", when an agent reports back, or before a UI
-  change is shown. For finding out what is possible, project-workflow:explore
-  takes over.
+  starting at whichever phase the request is in. Use for "let's build X",
+  "grill me on this", "change decision N", "brief an agent", "review what the
+  agent did", feedback on something built or shown, when an agent reports
+  back, or before a UI change is shown. To find out what is possible first,
+  use project-workflow:explore.
 ---
 
 # Build a feature

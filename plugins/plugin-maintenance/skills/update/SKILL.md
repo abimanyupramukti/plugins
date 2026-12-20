@@ -7,7 +7,8 @@ description: >-
   should have told you that" or "capture this session into the plugin", when
   they correct a behaviour a plugin skill caused or should have prevented, or
   to apply changes chosen in a plugin audit. New skills go to
-  plugin-maintenance:create.
+  plugin-maintenance:create, and rules for one project to
+  project-workflow:enforce.
 ---
 
 # Plugin update

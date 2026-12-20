@@ -1,11 +1,12 @@
 ---
 name: prepare
 description: >-
-  Gets one item of a charted migration ready before its call sites move: audits
-  its uses, decides its open questions with the user, sends the owner the rename
-  list and off-source values, and adds the new API, tokens or components in one
-  additive PR. Use when working on an item's audit, decide, owner sync or add
-  step. To move call sites or delete the old API, use migration-workflow:migrate.
+  Gets one item of a charted migration ready before its call sites move: audit
+  its uses, decide its open questions with the user, send the owner the rename
+  list and off-source values, and add the new API, tokens or components in one
+  additive PR. Use for "audit the typography item", "decide its open
+  questions", "send the owner list" or "add the new tokens"; moving call sites
+  is migrate.
 ---
 
 # Preparing an item
