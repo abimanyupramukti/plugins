@@ -35,9 +35,9 @@
   .cmp .yes { color: var(--green); }
   .cmp .no { color: var(--muted); }
 
-  .callout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3); align-items: start; padding: var(--s3) var(--s4);
+  .callout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); align-items: start; padding: var(--s3) var(--s4);
     border: var(--bw) dashed var(--frame); border-radius: var(--r); color: var(--ink2); font: var(--t-small); }
-  .callout .tag { --c: var(--grey); }
+  .callout .tag { --c: var(--grey); justify-self: start; }
   .callout.warn { border-color: var(--ochre); }
   .callout.warn .tag { --c: var(--ochre); }
   .callout.win { border-color: var(--green); }
