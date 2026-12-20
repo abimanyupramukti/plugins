@@ -2,10 +2,12 @@
 name: style
 description: >-
   Writes and reviews Swift against one rule book plus the project's own
-  conventions, checking a diff rule by rule. Use whenever writing, reviewing
-  or refactoring Swift code, and for naming, formatting, class versus struct,
-  [weak self], force unwraps, SwiftLint or swift-format setup, or what a
-  project's Swift conventions are, even when the style guide is not named.
+  conventions, linting what it writes and checking a diff rule by rule. Use
+  whenever writing, reviewing or refactoring Swift code, and for naming,
+  formatting, class versus struct, [weak self], force unwraps, SwiftLint or
+  swift-format setup, or what a project's Swift conventions are, even when the
+  style guide is not named. To build a new component, use
+  swift-ios:build-component.
 ---
 
 # Swift Style
