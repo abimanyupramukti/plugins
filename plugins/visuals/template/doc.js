@@ -325,6 +325,34 @@ function hydrateReveals(root) {
   });
 }
 
+const TIP_GUTTER = 16;
+
+function tipShift(left, right, viewportWidth) {
+  const intoView = Math.min(0, viewportWidth - TIP_GUTTER - right);
+  return Math.max(intoView, TIP_GUTTER - left);
+}
+
+function placeTip(tip) {
+  const text = tip.querySelector(".tip-text");
+  if (!text) {
+    return;
+  }
+  text.style.setProperty("--tip-shift", "0px");
+  const { left, right } = text.getBoundingClientRect();
+  text.style.setProperty("--tip-shift", `${tipShift(left, right, document.documentElement.clientWidth)}px`);
+}
+
+function hydrateTips(root) {
+  const place = (event) => {
+    const tip = event.target.closest?.(".tip");
+    if (tip) {
+      placeTip(tip);
+    }
+  };
+  root.addEventListener("pointerover", place);
+  root.addEventListener("focusin", place);
+}
+
 function hydratePrintDetails(root) {
   let reopened = [];
   window.addEventListener("beforeprint", () => {
@@ -378,6 +406,7 @@ function start() {
   hydrateExplain(document);
   hydrateCopy(document);
   hydrateReveals(document);
+  hydrateTips(document);
   hydrateJumps(document);
   hydratePrintDetails(document);
   hydrateScores(document, storage);

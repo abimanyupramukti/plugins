@@ -40,7 +40,7 @@
   .tip { position: relative; border-bottom: var(--bw) dotted var(--muted); cursor: help; }
   .tip dfn { font-style: normal; font-weight: 640; color: var(--ink); }
   .tip:focus-visible { outline: var(--bw) solid var(--blue); outline-offset: 2px; }
-  .tip-text { position: absolute; left: 0; bottom: calc(100% + var(--s2)); z-index: 20; width: max-content; max-width: min(280px, 80vw);
+  .tip-text { position: absolute; left: 0; bottom: calc(100% + var(--s2)); z-index: 20; translate: var(--tip-shift, 0px) 0; width: max-content; max-width: min(280px, 80vw);
     padding: var(--s2) var(--s3); background: var(--panel); color: var(--ink); border: var(--bw) solid var(--frame); border-radius: var(--r);
     box-shadow: var(--shadow); font: var(--t-small); text-transform: none; letter-spacing: 0; white-space: normal;
     visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .12s; }

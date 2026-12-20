@@ -23,10 +23,11 @@ interface View {
   toc: string;
 }
 
-const { renderDocument, BLOCK_RENDERERS } = await loadTemplateScripts<{
+const { renderDocument, BLOCK_RENDERERS, tipShift } = await loadTemplateScripts<{
   renderDocument: (data: unknown) => View;
   BLOCK_RENDERERS: Record<string, unknown>;
-}>(["core.js", "quiz.js", "gallery.js", "explain.js", "doc.js"], ["renderDocument", "BLOCK_RENDERERS"]);
+  tipShift: (left: number, right: number, viewportWidth: number) => number;
+}>(["core.js", "quiz.js", "gallery.js", "explain.js", "doc.js"], ["renderDocument", "BLOCK_RENDERERS", "tipShift"]);
 
 async function workspace(): Promise<string> {
   const root = await realpath(await mkdtemp(join(tmpdir(), "doc-page-")));
@@ -376,4 +377,11 @@ test("copies of three vault lessons build with their links, quizzes, code and a 
   const design = await questions("0001-tier-a-tier-b-and-delta-e.md");
   assert.ok(design.questions >= 1);
   assert.equal(count(design.view.bands, /class="quiz-score"/g), 1);
+});
+
+test("a tooltip that would run past the viewport edge shifts back inside a 16px gutter", () => {
+  assert.equal(tipShift(40, 300, 390), 0);
+  assert.equal(tipShift(230, 510, 390), -136);
+  assert.equal(tipShift(4, 200, 390), 12);
+  assert.equal(tipShift(10, 500, 390), 6);
 });
