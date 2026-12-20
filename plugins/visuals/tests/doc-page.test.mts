@@ -26,7 +26,7 @@ interface View {
 const { renderDocument, BLOCK_RENDERERS } = await loadTemplateScripts<{
   renderDocument: (data: unknown) => View;
   BLOCK_RENDERERS: Record<string, unknown>;
-}>(["core.js", "quiz.js", "gallery.js", "doc.js"], ["renderDocument", "BLOCK_RENDERERS"]);
+}>(["core.js", "quiz.js", "gallery.js", "explain.js", "doc.js"], ["renderDocument", "BLOCK_RENDERERS"]);
 
 async function workspace(): Promise<string> {
   const root = await realpath(await mkdtemp(join(tmpdir(), "doc-page-")));

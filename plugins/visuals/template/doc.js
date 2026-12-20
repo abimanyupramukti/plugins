@@ -165,6 +165,7 @@ const BLOCK_RENDERERS = {
   course: renderCourseBlock,
   details: renderDetailsBlock,
   quote: renderQuoteBlock,
+  explain: renderExplainBlock,
 };
 
 function renderBlocks(blocks) {
@@ -343,6 +344,7 @@ function start() {
   const viewer = document.body.appendChild(document.createElement("div"));
   viewer.hidden = true;
   hydrateViewer(document, viewer);
+  hydrateExplain(document);
   hydrateCopy(document);
   hydrateReveals(document);
   hydratePrintDetails(document);

@@ -14,7 +14,7 @@ Each kind has its own hero and helper rail. The blocks listed are the usual ones
 
 | Kind | Hero shows | Helper rail shows | Usual blocks |
 |---|---|---|---|
-| `lesson` | Lesson number, minutes, the win, counts of ideas, steps and questions | Course links, example file, quiz colours | callout, code, terms, compare, steps, predict, quiz, next, mermaid |
+| `lesson` | Lesson number, minutes, the win, counts of ideas, steps and questions | Course links, example file, quiz colours | explain, callout, code, terms, compare, steps, predict, quiz, next, mermaid |
 | `reference` | Title and what it covers (the intro), counts | Lessons it serves | terms, code, compare, callout |
 | `index` | Course, mission, lesson counts | Progress and last scores, read in the browser | none: the course map is built from the folder |
 | `evidence` | PR, branch, verdict, claim counts | Build and devices | evidence, gallery, diff-images, code |

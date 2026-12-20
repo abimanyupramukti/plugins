@@ -1,4 +1,15 @@
 import { DiagramError, renderDiagram } from "./diagram.mts";
+import {
+  DrawError,
+  EXPLAIN_LOOKS,
+  EXPLAIN_MARKS,
+  EXPLAIN_PART_COUNTS,
+  EXPLAIN_SHAPES,
+  type ExplainMarkKind,
+  type ExplainShape,
+  FREE_SIZE_LIMIT,
+  checkDrawing,
+} from "./explain-svg.mts";
 import { SHELL_LANGUAGES, highlightCode, parseLineRanges } from "./highlight.mts";
 import {
   DocumentError,
@@ -20,7 +31,7 @@ export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
 export const BLOCK_TYPES = [
   "prose", "code", "mermaid", "quiz", "gallery", "diff-images", "callout", "steps", "predict", "terms", "compare", "sources", "next",
-  "options", "evidence", "course", "details", "quote",
+  "options", "evidence", "course", "details", "quote", "explain",
 ] as const;
 
 export type EvidenceStatus = "done" | "fail" | "ask" | "todo" | "blocked";
@@ -53,6 +64,32 @@ export interface CourseItem {
   href: string;
 }
 
+export interface ExplainMark {
+  kind: ExplainMarkKind;
+  labels: string[];
+}
+
+export interface ExplainPart {
+  id: string;
+  name: string;
+  note: string;
+  detail: string | null;
+  look: string | null;
+  draw: string | null;
+  mark: ExplainMark | null;
+  deeper: ExplainScene | null;
+}
+
+export interface ExplainScene {
+  id: string | null;
+  title: string;
+  shape: ExplainShape;
+  context: string | null;
+  size: { width: number; height: number } | null;
+  draw: string | null;
+  parts: ExplainPart[];
+}
+
 export type Block =
   | { type: "prose"; html: string }
   | { type: "code"; language: string; title: string | null; shell: boolean; html: string; raw: string }
@@ -71,7 +108,8 @@ export type Block =
   | { type: "evidence"; rows: { claim: string; status: EvidenceStatus; proof: string | null; output: string | null; image: GalleryImage | null }[] }
   | { type: "course"; groups: { title: string; items: CourseItem[] }[] }
   | { type: "details"; summary: string; blocks: Block[] }
-  | { type: "quote"; html: string; source: string | null };
+  | { type: "quote"; html: string; source: string | null }
+  | { type: "explain"; scene: ExplainScene };
 
 export interface Cell {
   title: string | null;
@@ -117,6 +155,7 @@ interface ParseContext extends InlineContext {
   warnings: string[];
   sourcesBlocks: Extract<Block, { type: "sources" }>[];
   quizBlocks: Extract<Block, { type: "quiz" }>[];
+  explainScenes: { scene: ExplainScene; line: number; links: { part: ExplainPart; id: string; line: number }[] }[];
 }
 
 interface Field {
@@ -144,6 +183,10 @@ const DECISION_STATUSES: readonly string[] = ["proposed", "accepted", "rejected"
 const COURSE_STATUSES: readonly string[] = ["ready", "planned"];
 const BLOCK_VALUE = "|";
 const CODE_OPTION = /(\w+)=(?:"([^"]*)"|(\S+))/g;
+const EXPLAIN_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const EXPLAIN_SIZE = /^(\d+)\s*x\s*(\d+)$/;
+const EXPLAIN_NOTE_WORDS = 16;
+const EXPLAIN_DETAIL_WORDS = 60;
 
 export function readDocumentHeader(text: string): DocumentHeader | null {
   const lines = toLines(text);
@@ -175,8 +218,10 @@ export function parseDocument(text: string, resolvers: Resolvers = IDENTITY_RESO
   }
   const lines = toLines(text);
   const bodyStart = lines.findIndex((line, index) => index > 0 && line.text.trim() === "---") + 1;
-  const context: ParseContext = { resolvers, sources: [], warnings: [], sourcesBlocks: [], quizBlocks: [] };
-  const { lede, intro, bands } = parseBody(lines.slice(bodyStart), context);
+  const context: ParseContext = { resolvers, sources: [], warnings: [], sourcesBlocks: [], quizBlocks: [], explainScenes: [] };
+  const body = parseBody(lines.slice(bodyStart), context);
+  const nested = linkExplainScenes(context.explainScenes);
+  const { lede, intro, bands } = withoutNestedScenes(body, nested);
   const sources = uniqueSources(context.sources);
   for (const block of context.sourcesBlocks) {
     block.sources = sources;
@@ -429,8 +474,8 @@ function nestedBlocks(lines: SourceLine[], context: ParseContext): Block[] {
       continue;
     }
     const block = blockFromFence(item, context);
-    if (block.type === "quiz" || block.type === "steps" || block.type === "callout") {
-      throw new DocumentError(`a ${block.type} block cannot sit inside another block`, item.line);
+    if (block.type === "quiz" || block.type === "steps" || block.type === "callout" || block.type === "explain") {
+      throw new DocumentError(`${/^[aeiou]/.test(block.type) ? "an" : "a"} ${block.type} block cannot sit inside another block`, item.line);
     }
     blocks.push(block);
   }
@@ -479,6 +524,8 @@ function blockFromFence(item: Extract<Item, { kind: "fence" }>, context: ParseCo
       return detailsBlock(item, context);
     case "quote":
       return quoteBlock(item, context);
+    case "explain":
+      return explainBlock(item, context);
     default:
       return codeBlock(item, type, rest);
   }
@@ -878,4 +925,242 @@ function uniqueSources(sources: CiteSource[]): CiteSource[] {
     const key = `${source.label}\u0000${source.url}`;
     return seen.has(key) ? false : (seen.add(key), true);
   });
+}
+
+function explainBlock(item: Extract<Item, { kind: "fence" }>, context: ParseContext): Block {
+  const [header, ...partRecords] = parseRecords(item.body);
+  if (!header) {
+    throw new DocumentError("the explain block is empty; start it with title: and shape:", item.line);
+  }
+  rejectUnknownKeys(header, (key) => ["id", "title", "shape", "context", "size", "draw"].includes(key), "the explain block's first record");
+  const shape = requiredText(header, "shape", "the explain block");
+  if (!(EXPLAIN_SHAPES as readonly string[]).includes(shape)) {
+    throw new DocumentError(`explain shape must be ${EXPLAIN_SHAPES.join(", ")}, found "${shape}"`, field(header, "shape")?.line ?? header.line);
+  }
+  const scene: ExplainScene = {
+    id: explainId(header, "id"),
+    title: plainText(requiredText(header, "title", "the explain block")),
+    shape: shape as ExplainShape,
+    context: optionalText(header, "context"),
+    size: null,
+    draw: null,
+    parts: [],
+  };
+  if (scene.context !== null && scene.shape !== "nest") {
+    throw new DocumentError("context: names the outer box of a nest; other shapes have none", field(header, "context")?.line ?? header.line);
+  }
+  const links: { part: ExplainPart; id: string; line: number }[] = [];
+  scene.parts = partRecords.map((record, index) => explainPart(record, index, scene.shape, links, context));
+  const counts = EXPLAIN_PART_COUNTS[scene.shape];
+  if (scene.parts.length < counts.min || scene.parts.length > counts.max) {
+    throw new DocumentError(`a ${scene.shape} explain block holds ${counts.min} to ${counts.max} parts, found ${scene.parts.length}`, item.line);
+  }
+  const duplicate = scene.parts.find((part, index) => scene.parts.findIndex((other) => other.id === part.id) !== index);
+  if (duplicate) {
+    const first = scene.parts.find((part) => part.id === duplicate.id);
+    throw new DocumentError(first?.name === duplicate.name ? `two parts are named "${duplicate.name}"` : `parts "${first?.name}" and "${duplicate.name}" both get the id "${duplicate.id}"; rename one`, item.line);
+  }
+  const offsetFirst = scene.parts[0]?.mark?.kind === "offset";
+  if (offsetFirst && scene.context === null) {
+    throw new DocumentError("the first part's offset is measured from the outer box; name it with context:", item.line);
+  }
+  if (scene.shape === "free") {
+    freeDrawing(header, scene);
+  } else {
+    const stray = field(header, "draw") ?? field(header, "size");
+    if (stray) {
+      throw new DocumentError(`${stray.key}: belongs to shape: free; a ${scene.shape} scene is drawn for you`, stray.line);
+    }
+  }
+  context.explainScenes.push({ scene, line: item.line, links });
+  return { type: "explain", scene };
+}
+
+function explainId(record: FieldRecord, key: string): string | null {
+  const value = optionalText(record, key);
+  if (value !== null && !EXPLAIN_ID.test(value)) {
+    throw new DocumentError(`${key} "${value}" must be lowercase words joined by -, such as inside-uiview`, field(record, key)?.line ?? record.line);
+  }
+  return value;
+}
+
+function explainPart(record: FieldRecord, index: number, shape: ExplainShape, links: { part: ExplainPart; id: string; line: number }[], context: ParseContext): ExplainPart {
+  const owner = `explain part ${index + 1}`;
+  rejectUnknownKeys(record, (key) => ["part", "note", "detail", "look", "draw", "mark", "deeper"].includes(key), owner);
+  const name = plainText(requiredText(record, "part", owner));
+  const note = requiredText(record, "note", owner);
+  const words = plainText(note).split(/\s+/).filter(Boolean).length;
+  if (words > EXPLAIN_NOTE_WORDS) {
+    throw new DocumentError(`${owner} note has ${words} words; keep it to ${EXPLAIN_NOTE_WORDS} and put the rest in detail:`, field(record, "note")?.line ?? record.line);
+  }
+  const detailField = field(record, "detail");
+  const detail = detailField ? quizValue(detailField, `${owner} detail`, context) : null;
+  if (detailField && sourceWords(detailField) > EXPLAIN_DETAIL_WORDS) {
+    context.warnings.push(`${owner} (${name}) detail is longer than ${EXPLAIN_DETAIL_WORDS} words; split it with deeper:`);
+  }
+  const look = optionalText(record, "look");
+  if (look !== null && !(EXPLAIN_LOOKS as readonly string[]).includes(look)) {
+    throw new DocumentError(`look "${look}" is not one of ${EXPLAIN_LOOKS.join(", ")}; draw your own with draw: |`, field(record, "look")?.line ?? record.line);
+  }
+  const drawField = field(record, "draw");
+  if (drawField && look !== null) {
+    throw new DocumentError(`${owner} has both look: and draw:; keep one`, drawField.line);
+  }
+  const ownPicture = drawField ?? field(record, "look");
+  if (ownPicture && shape === "free") {
+    throw new DocumentError("in a free scene, draw the part inside the scene's draw: with data-part", ownPicture.line);
+  }
+  const part: ExplainPart = {
+    id: slugify(name) || `part-${index + 1}`,
+    name,
+    note: renderInline(note, context, field(record, "note")?.line ?? record.line),
+    detail,
+    look,
+    draw: drawField ? motifDrawing(drawField) : null,
+    mark: explainMark(record, shape),
+    deeper: null,
+  };
+  const deeper = explainId(record, "deeper");
+  if (deeper !== null) {
+    links.push({ part, id: deeper, line: field(record, "deeper")?.line ?? record.line });
+  }
+  return part;
+}
+
+function sourceWords(source: Field): number {
+  const lines = isBlockValue(source) ? source.lines.slice(1) : source.lines;
+  return plainText(lines.filter((line) => !FENCE.test(line)).join(" ")).split(/\s+/).filter(Boolean).length;
+}
+
+function explainMark(record: FieldRecord, shape: ExplainShape): ExplainMark | null {
+  const value = optionalText(record, "mark");
+  if (value === null) {
+    return null;
+  }
+  const line = field(record, "mark")?.line ?? record.line;
+  if (shape !== "nest") {
+    throw new DocumentError("mark: belongs to a nest part", line);
+  }
+  const [kind = "", ...labels] = value.split(/\s+/);
+  if (!(EXPLAIN_MARKS as readonly string[]).includes(kind)) {
+    throw new DocumentError(`mark must be ${EXPLAIN_MARKS.join(", ")}, found "${kind}"`, line);
+  }
+  const allowed = { offset: 2, origin: 1, children: 0 }[kind as ExplainMarkKind];
+  if (labels.length !== 0 && labels.length !== allowed) {
+    throw new DocumentError(allowed === 0 ? "mark: children takes no labels" : `mark: ${kind} takes ${allowed === 2 ? "two labels, as offset x y" : "one label, as origin 0,0"}`, line);
+  }
+  const defaults = { offset: ["x", "y"], origin: ["0,0"], children: [] }[kind as ExplainMarkKind];
+  return { kind: kind as ExplainMarkKind, labels: labels.length > 0 ? labels : defaults };
+}
+
+function drawingBody(source: Field): string {
+  if (!isBlockValue(source)) {
+    throw new DocumentError("draw: takes SVG on the lines below it; write draw: | and indent the SVG by two spaces", source.line);
+  }
+  return source.lines.slice(1).join("\n");
+}
+
+function motifDrawing(source: Field): string {
+  try {
+    const report = checkDrawing(drawingBody(source));
+    if (report.parts.size > 0 || report.hints.size > 0) {
+      throw new DrawError("data-part and data-hint belong to a free scene, not a part's drawing", 0);
+    }
+    return report.svg;
+  } catch (error) {
+    throw drawingError(error, source);
+  }
+}
+
+function freeDrawing(header: FieldRecord, scene: ExplainScene): void {
+  const sizeText = requiredText(header, "size", "a free explain block");
+  const size = EXPLAIN_SIZE.exec(sizeText);
+  const width = Number(size?.[1]);
+  const height = Number(size?.[2]);
+  if (!size || width < 1 || height < 1 || width > FREE_SIZE_LIMIT.width || height > FREE_SIZE_LIMIT.height) {
+    throw new DocumentError(`size must be WIDTHxHEIGHT up to ${FREE_SIZE_LIMIT.width}x${FREE_SIZE_LIMIT.height}, found "${sizeText}"`, field(header, "size")?.line ?? header.line);
+  }
+  const source = field(header, "draw");
+  if (!source) {
+    throw new DocumentError("a free explain block has no draw:", header.line);
+  }
+  try {
+    const report = checkDrawing(drawingBody(source));
+    const ids = new Set(scene.parts.map((part) => part.id));
+    const missing = scene.parts.find((part) => !report.parts.has(part.id));
+    if (missing) {
+      throw new DrawError(`no element has data-part="${missing.id}" for the part "${missing.name}"`, 0);
+    }
+    const unknown = [...report.parts, ...report.hints].find((id) => !ids.has(id));
+    if (unknown !== undefined) {
+      throw new DrawError(`"${unknown}" is not a part; parts are ${[...ids].join(", ")}`, 0);
+    }
+    scene.size = { width, height };
+    scene.draw = report.svg;
+  } catch (error) {
+    throw drawingError(error, source);
+  }
+}
+
+function drawingError(error: unknown, source: Field): unknown {
+  return error instanceof DrawError ? new DocumentError(`draw: ${error.message}`, source.line + 1 + error.offset) : error;
+}
+
+function linkExplainScenes(entries: ParseContext["explainScenes"]): Set<ExplainScene> {
+  const byId = new Map<string, ExplainScene>();
+  for (const entry of entries) {
+    if (entry.scene.id === null) {
+      continue;
+    }
+    if (byId.has(entry.scene.id)) {
+      throw new DocumentError(`two explain blocks have id "${entry.scene.id}"`, entry.line);
+    }
+    byId.set(entry.scene.id, entry.scene);
+  }
+  const linksOf = new Map(entries.map((entry) => [entry.scene, entry.links]));
+  const openedBy = new Map<ExplainScene, ExplainPart>();
+  for (const entry of entries) {
+    for (const link of entry.links) {
+      const target = byId.get(link.id);
+      if (!target) {
+        throw new DocumentError(`deeper: "${link.id}" names no explain block; give the deeper block id: ${link.id}`, link.line);
+      }
+      const opener = openedBy.get(target);
+      if (opener) {
+        throw new DocumentError(`deeper: "${link.id}" is already opened by part ${opener.name}; give each part its own deeper scene`, link.line);
+      }
+      if (target === entry.scene || reaches(target, entry.scene, linksOf, byId, new Set())) {
+        throw new DocumentError(`deeper: "${link.id}" leads back to this block`, link.line);
+      }
+      openedBy.set(target, link.part);
+      link.part.deeper = target;
+    }
+  }
+  return new Set(openedBy.keys());
+}
+
+function reaches(from: ExplainScene, goal: ExplainScene, linksOf: Map<ExplainScene, { id: string }[]>, byId: Map<string, ExplainScene>, visited: Set<ExplainScene>): boolean {
+  if (visited.has(from)) {
+    return false;
+  }
+  visited.add(from);
+  return (linksOf.get(from) ?? []).some((link) => {
+    const next = byId.get(link.id);
+    return next === goal || (next !== undefined && reaches(next, goal, linksOf, byId, visited));
+  });
+}
+
+function withoutNestedScenes<Body extends { intro: Block[]; bands: Band[] }>(body: Body, nested: Set<ExplainScene>): Body {
+  const kept = (block: Block) => block.type !== "explain" || !nested.has(block.scene);
+  return {
+    ...body,
+    intro: body.intro.filter(kept),
+    bands: body.bands
+      .map((band) => ({
+        band,
+        cells: band.cells.map((cell) => ({ ...cell, blocks: cell.blocks.filter(kept) })).filter((cell) => cell.blocks.length > 0 || cell.title !== null),
+      }))
+      .filter(({ band, cells }) => cells.length > 0 || band.cells.length === 0)
+      .map(({ band, cells }) => ({ ...band, cells })),
+  };
 }

@@ -150,6 +150,10 @@ node "<this skill's directory>/../../scripts/render.mts" --all <folder>
   `../../references/documents/icon.md`: an image the user supplies, saved as `icon.png` beside it,
   or an original `icon:` grid you draw by that file's rules. Show the user a drawn one before
   keeping it.
+- When a lesson introduces a new topic, open with an `explain` block
+  (`../../references/documents/blocks-explain.md`): the topic's own shape at first sight, one
+  short note per part, and the rest behind a click or a deeper scene. Follow that file's rules
+  for a good scene.
 - A bad block stops the build and names its line. Fix the markdown and build again; never patch
   the page.
 - Warnings do not stop the build: quiz options with different word counts hint at the answer,

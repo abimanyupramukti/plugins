@@ -38,6 +38,12 @@ Read this index, then only the file and section you need.
 | Sources | `sources` | `blocks-text.md` §Sources |
 | Gallery and diff-images | `gallery`, `diff-images` | `blocks-media.md` §Gallery and diff-images |
 | Mermaid | `mermaid` | `blocks-media.md` §Mermaid |
+| Explain, an animated picture of a new topic with parts to open | `explain` | `blocks-explain.md` §Explain |
+| Explain shapes: layers, nest, flow, free, and nest marks | `explain` | `blocks-explain.md` §Shapes |
+| Explain looks: the built-in picture of each part's job | `explain` | `blocks-explain.md` §Looks |
+| Explain going deeper into a part | `explain` | `blocks-explain.md` §Going deeper |
+| Explain drawings of your own, in checked SVG | `explain` | `blocks-explain.md` §Drawing your own |
+| Rules for a good explain scene | `explain` | `blocks-explain.md` §Rules for a good scene |
 | Evidence | `evidence` | `blocks-records.md` §Evidence |
 | Options | `options` | `blocks-records.md` §Options |
 
