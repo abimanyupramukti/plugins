@@ -92,7 +92,7 @@ export async function writeDocumentPage(sourcePath: string): Promise<BuiltDocume
   const report: AssetReport = { warnings: [], inlinedBytes: 0 };
   const resolvers = createResolvers(sourcePath, pagePath, { report });
   try {
-    const parsed = parseDocument(text, resolvers);
+    const parsed = parseDocument(text, resolvers, sourcePath);
     if (!parsed) {
       throw notADocument(sourcePath);
     }

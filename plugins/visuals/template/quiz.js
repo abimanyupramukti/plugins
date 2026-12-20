@@ -219,29 +219,6 @@ function renderQuiz(block) {
   return `${warning}${title}<div class="cells quiz-grid" data-quiz>${questions}</div>${footer}`;
 }
 
-function copyThroughSelection(text) {
-  const buffer = document.body.appendChild(document.createElement("textarea"));
-  buffer.className = "quiz-copy-buffer";
-  buffer.value = text;
-  buffer.select();
-  try {
-    return document.execCommand("copy");
-  } catch {
-    return false;
-  } finally {
-    buffer.remove();
-  }
-}
-
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return copyThroughSelection(text);
-  }
-}
-
 function flashLabel(button, text) {
   const label = button.textContent;
   button.textContent = text;

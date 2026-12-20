@@ -95,8 +95,12 @@ function renderSourcesBlock(block) {
   return `<ol class="sources-list">${items}</ol>`;
 }
 
+function promptHtml(row) {
+  return `<div class="prompt"><span>${row.html}</span><button class="btn icon" data-copy="${escapeText(row.prompt)}" title="Copy prompt" aria-label="Copy prompt: ${escapeText(row.label)}">${PROMPT_ICON}</button></div>`;
+}
+
 function renderNextBlock(block) {
-  const rows = block.rows.map((row) => `<div class="row"><span class="label">${escapeText(row.label)}</span><span>${row.html}</span></div>`).join("");
+  const rows = block.rows.map((row) => `<div class="row"><span class="label">${escapeText(row.label)}</span>${row.prompt ? promptHtml(row) : `<span>${row.html}</span>`}</div>`).join("");
   return `<div class="next">${rows}</div>`;
 }
 

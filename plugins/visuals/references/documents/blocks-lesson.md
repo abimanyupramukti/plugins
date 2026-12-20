@@ -167,12 +167,16 @@ answer: The type does not conform to `AppIntent`.
 
 ## Next
 
-One `Label: text` row per line. The labels are yours (Read next, Keep, Then, Stuck?).
+One `Label: text` row per line. The labels are yours (Read next, Keep, Then, Stuck?). Start the text
+with `prompt:` when the row is something to ask an agent: it gets a brain icon that copies
+the lesson's title and file path, then the text. Write the real question or task, never "Ask your
+teacher".
 
 ````markdown
 ```next
 Read next: [Creating your first app intent](https://developer.apple.com/documentation/appintents/creating-your-first-app-intent)
 Keep: [Anatomy of an intent](reference-anatomy.md)
-Stuck?: Ask your teacher (Claude).
+Then: prompt: Compare App Intents with Android AppFunctions in one table.
+Stuck?: prompt: Why does Siri know this intent before the app was ever opened?
 ```
 ````

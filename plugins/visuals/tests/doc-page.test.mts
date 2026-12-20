@@ -201,7 +201,7 @@ test("the note page collects its cites into sources and files", async () => {
 test("every block type has a renderer, and the print layout hides the rails", async () => {
   assert.deepEqual(Object.keys(BLOCK_RENDERERS).sort(), [...BLOCK_TYPES].sort());
   const template = await assembleDocumentTemplate();
-  assert.match(template, /@media print \{[\s\S]*aside\.side, aside\.help, nav\.top, \.lightbox, \.copy, \.reveal \{ display: none; \}/);
+  assert.match(template, /@media print \{[\s\S]*aside\.side, aside\.help, nav\.top, \.lightbox, \.copy, \.prompt \.btn, \.reveal \{ display: none; \}/);
   assert.match(template, /\.band \{ break-before: page; \}/);
 });
 
@@ -332,6 +332,14 @@ async function buildLesson(frontmatter: string, body: string) {
 }
 
 const STEPS = "## Steps\n\n```steps\n- Run it.\n```\n";
+
+test("a next row written as prompt: copies the lesson, its file and the question", async () => {
+  const { view, source } = await buildLesson("", `${STEPS}\n## Next\n\n\`\`\`next\nThen: Lesson 2\nStuck?: prompt: Why does \`copy()\` **share** storage?\n\`\`\`\n`);
+  assert.equal(count(view.bands, /<button class="btn icon" data-copy=/g), 1);
+  assert.ok(view.bands.includes(`data-copy="I'm reading &quot;Made &quot;here&quot;&quot; (${source}).\n\nWhy does copy() share storage?"`));
+  assert.ok(view.bands.includes("<code>copy()</code> <strong>share</strong> storage?"));
+  await assert.rejects(buildLesson("", "## Next\n\n```next\nStuck?: prompt:\n```\n"), /line \d+: next row "Stuck\?" has an empty prompt/);
+});
 
 test("an important callout has its own plum colour", async () => {
   const { view } = await buildLesson("", `${STEPS}\n\`\`\`callout important\nUse iOS 18.\n\`\`\`\n`);
