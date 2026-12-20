@@ -57,6 +57,7 @@ Prose and blocks go here.
 | `example` | lesson | An example file path, shown and copyable in the helper |
 | `links` | lesson, reference, decision, note | List of markdown links: `"[Course map](index.md)"`. Links to `.md` files point at their built pages |
 | `mission` | index | One sentence for the course |
+| `icon` | index | The course's pixel icon, 12 to 48 rows of cells; see `icon.md` |
 | `pr`, `branch`, `verdict`, `build`, `devices` | evidence | PR URL, branch, `pass`, `fail` or `mixed`, build or version, list of devices |
 | `status`, `date` | decision | `proposed`, `accepted`, `rejected` or `superseded`; the date |
 | `date`, `source`, `files` | note | Date, where it came from, list of file paths |

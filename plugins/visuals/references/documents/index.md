@@ -21,6 +21,7 @@ Read this index, then only the file and section you need.
 | Bold, terms, inline code, marks, links, citations | `layout.md` §Inline text |
 | Images, GIFs and videos, and the viewer | `layout.md` §Images, GIFs and videos |
 | Where the built page goes, and rebuilding | `layout.md` §Where the page goes |
+| The course icon in the sidebar (`icon.png` or an `icon:` grid), and how to draw one | `icon.md` |
 
 ## Blocks
 

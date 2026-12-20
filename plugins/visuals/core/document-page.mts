@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { assembleDocumentTemplate } from "./assemble.mts";
 import { type AssetReport, createResolvers, documentPagePath, findContextRoot, inlinedSizeWarning, visualsDirOf } from "./assets.mts";
 import { ensureContextDir } from "./context-dir.mts";
+import { IconError, readCourseIcon } from "./course-icon.mts";
 import {
   type Band,
   type Block,
@@ -43,6 +44,7 @@ export interface DocumentPage {
   id: string;
   title: string;
   mark: string;
+  icon: string | null;
   crumb: { path: string; name: string };
   hero: HeroData;
   bands: Band[];
@@ -101,6 +103,9 @@ export async function writeDocumentPage(sourcePath: string): Promise<BuiltDocume
     await writeFile(pagePath, html, "utf8");
     return { source: sourcePath, path: pagePath, warnings: [...parsed.warnings, ...report.warnings, inlinedSizeWarning(report.inlinedBytes)].filter((warning): warning is string => warning !== null) };
   } catch (error) {
+    if (error instanceof IconError) {
+      throw new Error(`${sourcePath} could not draw its course icon: ${error.message}`);
+    }
     throw error instanceof DocumentError ? new Error(`${sourcePath} ${error.message}`) : error;
   }
 }
@@ -146,6 +151,7 @@ async function buildDocumentPage(parsed: ParsedDocument, context: BuildContext):
     id: parsed.id,
     title: parsed.title,
     mark: parsed.course ?? kindLabel,
+    icon: parsed.course === null ? null : await readCourseIcon(context.sourcePath, context.root),
     crumb: { path: `${parsed.course ?? kindLabel} / `, name: parsed.kind === "lesson" ? lessonLabel(parsed.number) : parsed.title },
     hero: heroFor(parsed, bands, course?.lessons ?? [], inline),
     bands,

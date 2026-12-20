@@ -23,7 +23,8 @@ Each kind has its own hero and helper rail. The blocks listed are the usual ones
 
 An `index` is built from the frontmatter of the `lesson` and `reference` documents under its
 folder: number, title, `status`, minutes and, in the browser, the last quiz score. Write only the
-frontmatter and any intro sections; the course map is added first.
+frontmatter and any intro sections; the course map is added first. Give the course its pixel icon
+there too: the user's `icon.png` beside it, or an `icon:` grid you draw ([icon.md](icon.md)).
 
 Every page also shows and copies the path of its source file.
 

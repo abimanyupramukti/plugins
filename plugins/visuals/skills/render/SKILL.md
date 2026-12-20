@@ -146,6 +146,10 @@ node "<this skill's directory>/../../scripts/render.mts" --all <folder>
   a `.context/` above it, the nearest folder holding `.obsidian/` or `.git` gets one. Documents
   land in `visuals/<course or kind>/<name>.html`. `--all` builds every document under a folder
   and lists the ones that fail.
+- When you write a course's `index.md`, give it a pixel icon per
+  `../../references/documents/icon.md`: an image the user supplies, saved as `icon.png` beside it,
+  or an original `icon:` grid you draw by that file's rules. Show the user a drawn one before
+  keeping it.
 - A bad block stops the build and names its line. Fix the markdown and build again; never patch
   the page.
 - Warnings do not stop the build: quiz options with different word counts hint at the answer,

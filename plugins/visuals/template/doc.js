@@ -324,6 +324,9 @@ function start() {
   const view = renderDocument(data);
   const storage = browserStorage();
   document.title = view.title;
+  if (data.icon) {
+    document.querySelector(".mark i").outerHTML = data.icon;
+  }
   document.querySelector(".mark").append(view.mark);
   const crumb = document.getElementById("crumb");
   crumb.innerHTML = view.crumb;
