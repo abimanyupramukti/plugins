@@ -607,7 +607,9 @@
   .xp-svg :where(text) { fill: var(--ink); stroke: none; font: var(--t-small); }
 
   .xp-svg [data-part] { cursor: pointer; outline: none; transition: opacity var(--t) var(--ease), transform 700ms var(--ease); }
-  .xp-svg [data-part].on { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 70%, transparent)) drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 55%, transparent)); }
+  .xp-svg [data-part].dim { opacity: .38; }
+  .xp-svg [data-part].seen { opacity: .62; }
+  .xp-svg [data-part].on { opacity: 1; }
   .xp-svg [data-hint] { opacity: 0; transition: opacity var(--t) var(--ease); pointer-events: none; }
   .xp-svg [data-hint].on { opacity: 1; }
 
@@ -2205,6 +2207,8 @@ function hydrateExplainOne(element) {
     stage.querySelectorAll("[data-part]").forEach((node) => {
       const at = scene().parts.findIndex((part) => part.id === node.dataset.part);
       node.classList.toggle("on", at === index);
+      node.classList.toggle("seen", at < index);
+      node.classList.toggle("dim", index >= 0 && at !== index);
     });
     stage.querySelectorAll("[data-hint]").forEach((node) => node.classList.toggle("on", node.dataset.hint === active?.id));
     stage.querySelectorAll(".xp-edge").forEach((edge) => {
