@@ -6,7 +6,7 @@ description: >-
   with/without-skill comparison on the skills the user picks, and a keep,
   update, slim or retire verdict for each. Use for "audit my plugins", "which
   skills can I retire?", after a new model or coding-agent release, or before
-  a marketplace release.
+  a marketplace release. Picked changes go to plugin-maintenance:update.
 ---
 
 # Plugin audit
