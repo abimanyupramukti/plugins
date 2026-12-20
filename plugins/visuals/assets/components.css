@@ -70,6 +70,8 @@ code { font: 500 12px var(--mono); padding: 1px var(--s1); border-radius: var(--
   .hero h1, .hero h1.long { font-size: 36px; overflow-wrap: anywhere; }
   .hero .meta { flex-wrap: wrap; gap: var(--s4); }
 }
+.band { scroll-margin-top: 56px; }
+.band > .sh h2.glow { animation: title-glow 2s ease-out; }
 main.wrap > .band:last-of-type { padding-bottom: var(--s7); }
 .band .cells + .cells { border-top: 0; }
 .cells.split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }

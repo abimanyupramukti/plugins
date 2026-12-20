@@ -293,6 +293,26 @@ function browserStorage() {
   }
 }
 
+function glowTitle(root, hash) {
+  const title = hash.length > 1 ? root.getElementById(decodeURIComponent(hash.slice(1)))?.querySelector(".sh h2") : null;
+  if (!title) {
+    return;
+  }
+  title.classList.remove("glow");
+  void title.offsetWidth;
+  title.classList.add("glow");
+}
+
+function hydrateJumps(root) {
+  root.addEventListener("click", (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link) {
+      glowTitle(root, link.getAttribute("href"));
+    }
+  });
+  glowTitle(root, location.hash);
+}
+
 function hydrateReveals(root) {
   root.addEventListener("click", (event) => {
     const button = event.target.closest("[data-reveal]");
@@ -358,6 +378,7 @@ function start() {
   hydrateExplain(document);
   hydrateCopy(document);
   hydrateReveals(document);
+  hydrateJumps(document);
   hydratePrintDetails(document);
   hydrateScores(document, storage);
   hydrateFresh(document.getElementById("fresh"), data.updatedAt);

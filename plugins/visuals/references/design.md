@@ -16,7 +16,7 @@ page; agents fill data and never write a page's CSS or HTML.
 ## Look
 
 - Blueprint: a fixed grid behind everything (96px lines plus 16px dots), with solid panels sitting
-  on it and one soft shadow per panel group. No grain or glow; the only gradient is hatching,
+  on it and one soft shadow per panel group. No grain, and no glow except on a section title just jumped to; the only gradient is hatching,
   meaning "nothing here yet": unstarted progress bars and placeholder cells.
 - Content sits between two rails, at most 1120px wide. Each section starts with a full-width rule,
   with a `+` where it crosses a rail. Panels sit edge to edge and share borders.
@@ -123,6 +123,8 @@ No per-page CSS: its styles live in `template/components/`. Steps, files, tests 
 
 - **Selection:** one item at a time. Every place that shows it (step row, needs card, helper
   entry) gets the same tint and left bar, fading out over 3 seconds; selecting again restarts it.
+- **Jumps:** a link to a section on the same page makes its title glow blue, fading over 2 seconds; jumping
+  again restarts it.
 - **Steps** expand in place and collapse on a second click. Failed and waiting steps sort first.
 - **Copy:** paths, branches and file names copy on click; the icon turns into a check for 1.4s.
 - **Hover:** one even shade across the whole row, edge to edge.

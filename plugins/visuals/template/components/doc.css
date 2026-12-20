@@ -1,6 +1,9 @@
   a { color: var(--blue); }
   strong { font-weight: 640; }
   .app { overflow-x: clip; }
+  .band { scroll-margin-top: 56px; }
+  .band > .sh h2.glow { animation: title-glow 2s ease-out; }
+  @keyframes title-glow { 0%, 35% { color: var(--blue); text-shadow: 0 0 18px color-mix(in srgb, var(--blue) 75%, transparent); } }
   .mark svg { flex: none; width: 14px; height: 14px; color: var(--ink); }
   main.wrap > .band:last-of-type { padding-bottom: var(--s7); }
   .band .cells + .cells { border-top: 0; }
