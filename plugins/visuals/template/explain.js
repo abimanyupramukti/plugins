@@ -6,7 +6,8 @@ const EXPLAIN_MIN_SCALE = 0.75;
 const EXPLAIN_VISIBLE_SHARE = 0.5;
 const EXPLAIN_PAGE_MARGIN = 12;
 const LAYER = { width: 240, rise: 72, depth: 9, gap: 84, top: 40, cx: 150, labelX: 300, viewWidth: 620 };
-const FLOW = { minWidth: 96, height: 52, gap: 56, top: 40 };
+const FLOW = { minWidth: 96, height: 52, drawnHeight: 140, gap: 56, top: 40 };
+const MOTIF_GRID = 100;
 const NEST = { x: 64, y: 48, width: 340, height: 250, pad: 34, view: [420, 312], edge: 4 };
 const NAME_CHAR_WIDTH = 9;
 const NAME_PAD = 12;
@@ -188,22 +189,42 @@ function layersSvg(scene) {
   return { viewBox: `0 0 ${viewWidth} ${height}`, body: slabs.join("") };
 }
 
+function flowBoxWidth(part, drawn) {
+  const name = nameWidth(part.name);
+  const content = drawn
+    ? Math.max(hasMotif(part) ? MOTIF_GRID : 0, name)
+    : (hasMotif(part) ? FLOW_MOTIF_INSET - NAME_PAD : 0) + name;
+  return Math.max(FLOW.minWidth, content + NAME_PAD * 2);
+}
+
+function flowBesideName(part, x, width, mid) {
+  return motifSvg(part, `translate(${x + 12},${FLOW.top + 10}) scale(.32)`) +
+    (hasMotif(part)
+      ? nameText(x + FLOW_MOTIF_INSET, mid + 5, part.name, "start", width - FLOW_MOTIF_INSET - NAME_PAD)
+      : nameText(x + width / 2, mid + 5, part.name, "middle", width - NAME_PAD * 2));
+}
+
+function flowAboveName(part, x, width, mid) {
+  const centre = x + width / 2;
+  const nameY = hasMotif(part) ? FLOW.top + FLOW.drawnHeight - NAME_PAD : mid + 5;
+  return motifSvg(part, `translate(${centre - MOTIF_GRID / 2},${FLOW.top + NAME_PAD / 2}) scale(1)`) +
+    nameText(centre, nameY, part.name, "middle", width - NAME_PAD * 2);
+}
+
 function flowSvg(scene) {
-  const { minWidth, height, gap, top } = FLOW;
-  const nameInset = (part) => (hasMotif(part) ? FLOW_MOTIF_INSET : NAME_PAD);
+  const { gap, top } = FLOW;
+  const drawn = scene.parts.some((part) => part.draw);
+  const height = drawn ? FLOW.drawnHeight : FLOW.height;
   const mid = top + height / 2;
   let x = 20;
   const body = scene.parts.map((part, index) => {
-    const width = Math.max(minWidth, nameInset(part) + nameWidth(part.name) + NAME_PAD);
+    const width = flowBoxWidth(part, drawn);
     const edge = index === 0 ? "" : svgTag("g", { class: "xp-edge", "data-to": part.id },
       svgTag("line", { x1: x - gap + 4, y1: mid, x2: x - 8, y2: mid }) +
       svgTag("path", { class: "xp-head", d: `M${x - 2},${mid} l-8,-4 v8 z` }) +
       svgTag("circle", { class: "xp-pulse", cx: x - gap + 4, cy: mid, r: 3.5, style: `--run: ${gap - 12}px` }));
     const node = svgTag("rect", { class: "xp-face", x, y: top, width, height, rx: 2 }) +
-      motifSvg(part, `translate(${x + 12},${top + 10}) scale(.32)`) +
-      (hasMotif(part)
-        ? nameText(x + FLOW_MOTIF_INSET, mid + 5, part.name, "start", width - FLOW_MOTIF_INSET - NAME_PAD)
-        : nameText(x + width / 2, mid + 5, part.name, "middle", width - NAME_PAD * 2));
+      (drawn ? flowAboveName : flowBesideName)(part, x, width, mid);
     x += width + gap;
     return edge + svgTag("g", { class: "xp-part", "data-part": part.id }, node);
   });

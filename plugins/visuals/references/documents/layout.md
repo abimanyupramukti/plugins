@@ -79,14 +79,19 @@ Lists are `key:` followed by `- item` lines, or `[a, b]`.
 | `[text](https://…)` | link in a new tab |
 | `[Label](https://…){cite}` | a small `[Label]` source link; collected by ```` ```sources ```` |
 | `[Course map](index.md)` | link to another document's built page |
+| `[x](other.md#Some%20Heading)`, `[x](#some-heading)` | link to that `##` section: write the heading text with `%20` for spaces, or its lowercase hyphenated id |
+| `[x](plain.md)`, a note with no `kind:` | plain text and a build warning, since no page is built for it; a plan in `.context/plans/`, or a note whose page already exists, still links |
 | `![caption](shot.png)` | image, GIF or video: a thumbnail on the page, the original in the viewer |
 
 Name things by their precise term and verb (*idempotent*, *debounce*, *hoist*), not a roundabout
 description, and give a term its meaning with `[term]{meaning}` the first time each section uses
 it. The meaning is one plain-words phrase; braces can't appear in it.
 
-HTML in the text is escaped, not rendered. Lists use `- ` or `1. `. The header row of a `terms` or
-`compare` table renders inline markdown (code, emphasis, links) like its other rows.
+HTML in the text is escaped, not rendered. Lists use `- ` or `1. `. A Markdown pipe table (a header
+row, a `|---|` row, then one row per line) renders as a data table that scrolls sideways when too
+wide; every row needs as many cells as the header, and a pipe inside a cell is written `\|`. The
+header row of a `terms` or `compare` table renders inline markdown (code, emphasis, links) like its
+other rows.
 
 ## Images, GIFs and videos
 

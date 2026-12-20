@@ -278,3 +278,34 @@ test("text before the first section is the lede, and band ids stay unique", () =
   assert.equal(document.lede, "<p>Why this note exists, in a <strong>sentence</strong>.</p>");
   assert.deepEqual(document.bands.map((band) => band.id), ["same", "same-2"]);
 });
+
+test("a pipe table in a section renders with the table component, inline markdown and escaped pipes included", () => {
+  const [before, table, after] = blocksOf("## S\n\nFlags:\n| Flag | **Meaning** |\n|:---|---:|\n| `-e` | stops |\n| a \\| b | [x](https://example.com) |\n\nDone.\n").flatMap((block) =>
+    block.type === "prose" ? block.html.split(/(?=<div class="table-scroll">)|(?<=<\/table><\/div>)/) : [],
+  );
+  assert.equal(before, "<p>Flags:</p>");
+  assert.equal(
+    table,
+    '<div class="table-scroll"><table class="table"><thead><tr><th>Flag</th><th><strong>Meaning</strong></th></tr></thead>' +
+      '<tbody><tr><td><code>-e</code></td><td>stops</td></tr><tr><td>a | b</td><td><a href="https://example.com" target="_blank" rel="noopener">x</a></td></tr></tbody></table></div>',
+  );
+  assert.equal(after, "<p>Done.</p>");
+});
+
+test("a pipe table without outer pipes renders too, and a lone pipe or rule stays prose", () => {
+  const html = blocksOf("## S\n\nA | B\n--|--\n1 | 2\n").map((block) => (block as { html: string }).html).join("");
+  assert.ok(html.startsWith('<div class="table-scroll"><table class="table"><thead><tr><th>A</th><th>B</th>'), html);
+  const prose = blocksOf("## S\n\nUse a | b here\n---\n").map((block) => (block as { html: string }).html).join("");
+  assert.equal(prose, "<p>Use a | b here ---</p>");
+});
+
+test("a pipe table row with the wrong number of cells fails with its line", () => {
+  assert.equal(lineOfFailure("## S\n\n| A | B |\n|---|---|\n| 1 | 2 | 3 |\n", /this table row has 3 cells but the header has 2/), 10);
+});
+
+test("a link to a heading on the same page points at that section's id", () => {
+  const document = parse("## Some Heading | a label\n\n[x](#Some%20Heading) and [y](#some-heading)\n");
+  const html = (document.bands[0]?.cells[0]?.blocks[0] as { html: string }).html;
+  assert.equal(document.bands[0]?.id, "some-heading");
+  assert.equal(html, '<p><a href="#some-heading">x</a> and <a href="#some-heading">y</a></p>');
+});

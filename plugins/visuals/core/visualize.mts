@@ -251,7 +251,8 @@ export async function buildPlanPage(cwd: string, planPath: string): Promise<Plan
   const promptOrigin = `I'm reading the plan "${plan.title}" (${planPath}).`;
   const resolvers = lenientLinks(createResolvers(planPath, pagePath, { report }));
   const { bands, warnings } = parsePlanBands(sections, resolvers, promptOrigin);
-  const points = brief.map(({ label, text: point, line }) => ({ label, html: renderInline(point, { resolvers, sources: [] }, line) }));
+  const pointWarnings: string[] = [];
+  const points = brief.map(({ label, text: point, line }) => ({ label, html: renderInline(point, { resolvers, sources: [], warnings: pointWarnings }, line) }));
   return {
     ...plan,
     steps: applyProgress(plan.steps, progress),
@@ -267,7 +268,7 @@ export async function buildPlanPage(cwd: string, planPath: string): Promise<Plan
     board: { ...progress.board, tracker },
     brief: points.length > 0 ? points : briefFromBands(inPageOrder(bands)),
     bands,
-    warnings: [...ignored.map((line) => `line ${line.number}: not shown on the page: ${line.text.trim()}`), ...warnings, ...report.warnings, inlinedSizeWarning(report.inlinedBytes)].filter((warning): warning is string => warning !== null),
+    warnings: [...ignored.map((line) => `line ${line.number}: not shown on the page: ${line.text.trim()}`), ...warnings, ...pointWarnings, ...report.warnings, inlinedSizeWarning(report.inlinedBytes)].filter((warning): warning is string => warning !== null),
     pageUrl: pathToFileURL(pagePath).href,
   };
 }

@@ -121,12 +121,13 @@ export async function writeDocumentPage(sourcePath: string): Promise<BuiltDocume
     if (!parsed) {
       throw notADocument(sourcePath);
     }
-    const page = await buildDocumentPage(parsed, { readingMinutes: Math.ceil(text.split(/\s+/).length / WORDS_PER_MINUTE), sourcePath, pagePath, root, resolvers });
+    const linkWarnings: string[] = [];
+    const page = await buildDocumentPage(parsed, { readingMinutes: Math.ceil(text.split(/\s+/).length / WORDS_PER_MINUTE), sourceLines: text.split("\n"), sourcePath, pagePath, root, resolvers, warnings: linkWarnings });
     const html = fillTemplate(await assembleDocumentTemplate(), PLACEHOLDER, page);
     await ensureContextDir(root);
     await mkdir(dirname(pagePath), { recursive: true });
     await writeFile(pagePath, html, "utf8");
-    return { source: sourcePath, path: pagePath, warnings: [...parsed.warnings, ...report.warnings, inlinedSizeWarning(report.inlinedBytes)].filter((warning): warning is string => warning !== null) };
+    return { source: sourcePath, path: pagePath, warnings: [...parsed.warnings, ...linkWarnings, ...report.warnings, inlinedSizeWarning(report.inlinedBytes)].filter((warning): warning is string => warning !== null) };
   } catch (error) {
     if (error instanceof IconError) {
       throw new Error(`${sourcePath} could not draw its course icon: ${error.message}`);
@@ -160,14 +161,17 @@ function capitalize(word: string): string {
 
 interface BuildContext {
   readingMinutes: number;
+  sourceLines: string[];
   sourcePath: string;
   pagePath: string;
   root: string;
   resolvers: Resolvers;
+  warnings: string[];
 }
 
 async function buildDocumentPage(parsed: ParsedDocument, context: BuildContext): Promise<DocumentPage> {
-  const inline = (text: string) => renderInline(text, { resolvers: context.resolvers, sources: [] }, 1);
+  const lineOf = (value: string) => context.sourceLines.findIndex((line) => line.includes(value)) + 1;
+  const inline = (text: string) => renderInline(text, { resolvers: context.resolvers, sources: [], warnings: context.warnings }, lineOf(text));
   const course = parsed.kind === "index" ? await courseItems(context) : null;
   const bands = [
     ...(introFitsLede(parsed) ? [] : [introductionBand(parsed.intro)]),

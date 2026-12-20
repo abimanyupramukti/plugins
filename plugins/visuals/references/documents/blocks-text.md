@@ -48,7 +48,8 @@ source: [Bash manual](https://www.gnu.org/software/bash/manual/html_node/Quoting
 
 ## Terms and compare
 
-Pipe tables. The first row is the header. `terms` has exactly two columns. In `compare`, a cell can
+Pipe tables. The first row is the header. For plain data, write the table in the text with no fence
+([layout.md](layout.md) §Inline text). `terms` has exactly two columns. In `compare`, a cell can
 start with `yes:` (green) or `no:` (grey); the first column names the row.
 
 ````markdown

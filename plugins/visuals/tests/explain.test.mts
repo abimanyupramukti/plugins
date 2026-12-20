@@ -444,3 +444,16 @@ test("the page scrolls only as far as it takes to show the selected part", () =>
   assert.equal(explain.pageScrollDelta({ top: 450, bottom: 560 }, visible), 60);
   assert.equal(explain.pageScrollDelta({ top: 100, bottom: 700 }, visible), 40);
 });
+
+test("a flow scene with its own drawings gives each the 100 grid at full size, with the name under it", () => {
+  const scene = sceneWithNames("flow", ["A", "Render server"], null);
+  scene.parts[0]!.draw = '<text x="50" y="50">weak</text>';
+  scene.parts[1]!.look = "pixels";
+  const svg = explain.sceneSvg(scene);
+  const scales = [...svg.matchAll(/class="xp-motif" transform="translate\([\d.,]+\) scale\(([\d.]+)\)"/g)].map((match) => Number(match[1]));
+  assert.deepEqual(scales, [1, 1]);
+  const boxes = [...svg.matchAll(/<rect class="xp-face" x="([\d.]+)" y="40" width="([\d.]+)" height="([\d.]+)"/g)].map((match) => ({ width: Number(match[2]), height: Number(match[3]) }));
+  assert.equal(boxes.length, 2);
+  assert.ok(boxes.every((box) => box.width >= 100 && box.height > 120), JSON.stringify(boxes));
+  assert.equal([...svg.matchAll(/<text class="xp-name" [^>]*y="(\d+)" text-anchor="middle"/g)].filter((match) => Number(match[1]) > 140).length, 2);
+});

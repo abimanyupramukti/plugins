@@ -21,6 +21,9 @@ import {
   plainText,
   renderInline,
   renderProse,
+  slugify,
+  splitCells,
+  splitLabel,
 } from "./markdown.mts";
 import { BRIEF_SIZE, splitBriefPoint } from "./page-brief.mts";
 import { isSingleEmoji } from "./page-emoji.mts";
@@ -155,7 +158,6 @@ type Item =
 
 interface ParseContext extends InlineContext {
   promptOrigin: string;
-  warnings: string[];
   sourcesBlocks: Extract<Block, { type: "sources" }>[];
   quizBlocks: Extract<Block, { type: "quiz" }>[];
   explainScenes: { scene: ExplainScene; line: number; links: { part: ExplainPart; id: string; line: number }[] }[];
@@ -202,6 +204,17 @@ export function readDocumentHeader(text: string): DocumentHeader | null {
     return null;
   }
   return buildHeader(parseFrontmatter(lines.slice(1, end)), 1);
+}
+
+export function lacksKind(text: string): boolean {
+  try {
+    return readDocumentHeader(text) === null;
+  } catch (error) {
+    if (error instanceof DocumentError) {
+      return false;
+    }
+    throw error;
+  }
 }
 
 export function documentHeaderOrNull(text: string): DocumentHeader | null {
@@ -456,11 +469,6 @@ function addCell(band: Band): Cell {
   return cell;
 }
 
-function splitLabel(text: string): [string, string | null] {
-  const at = text.lastIndexOf(" | ");
-  return at === -1 ? [text.trim(), null] : [text.slice(0, at).trim(), text.slice(at + 3).trim()];
-}
-
 function newBand(heading: string, line: number, usedIds: Set<string>, context: ParseContext): Band {
   const [title, label] = splitLabel(heading);
   const base = slugify(title) || "section";
@@ -476,10 +484,6 @@ function newCell(heading: string, line: number, context: ParseContext): Cell {
   const beside = /\s\{beside\}\s*$/.test(heading);
   const [title, label] = splitLabel(heading.replace(/\s*\{beside\}\s*$/, ""));
   return { ...emptyCell(), title: plainText(title), titleHtml: renderInline(title, context, line), label: label === null ? null : renderInline(label, context, line), beside };
-}
-
-function slugify(text: string): string {
-  return plainText(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 function nestedBlocks(lines: SourceLine[], context: ParseContext): Block[] {
@@ -825,11 +829,6 @@ function predictBlock(item: Extract<Item, { kind: "fence" }>, context: ParseCont
     question: renderInline(requiredText(record, "question", "predict"), context, record.line),
     answer: renderInline(requiredText(record, "answer", "predict"), context, record.line),
   };
-}
-
-function splitCells(text: string): string[] {
-  const inner = text.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "");
-  return inner.split(/(?<!\\)\|/).map((cell) => cell.replace(/\\\|/g, "|").trim());
 }
 
 function parseTable(item: Extract<Item, { kind: "fence" }>, owner: string, columns: number | null): { header: string[]; headerLine: number; rows: { cells: string[]; line: number }[] } {

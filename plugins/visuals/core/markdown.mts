@@ -20,12 +20,13 @@ export interface ImageAsset {
 
 export interface Resolvers {
   image(source: string): ImageAsset;
-  documentLink(href: string): string;
+  documentLink(href: string): string | null;
 }
 
 export interface InlineContext {
   resolvers: Resolvers;
   sources: CiteSource[];
+  warnings: string[];
 }
 
 export class DocumentError extends Error {
@@ -43,11 +44,13 @@ const TERM_TIP = String.raw`\[([^\]]+)\]\{([^{}]+)\}`;
 const SPAN = new RegExp(String.raw`${CODE_SPAN}|!\[([^\]]*)\]\(${URL}\)|\[([^\]]+)\]\(${URL}\)(\{cite\})?|${TERM_TIP}`, "g");
 const CODE_SPANS = new RegExp(CODE_SPAN, "g");
 const LIST_ITEM = /^\s{0,3}([-*]|\d+[.)])\s+(.*)$/;
+const PIPE = /(?<!\\)\|/;
+const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
 const STASH_OPEN = "\u0001";
 const STASH_CLOSE = "\u0002";
 const STASH_REFERENCE = new RegExp(`${STASH_OPEN}(\\d+)${STASH_CLOSE}`, "g");
 
-export function renderInline(text: string, context: InlineContext, line: number): string {
+export function renderInline(text: string, context: InlineContext, line: number, lineOfLink: (url: string) => number = () => line): string {
   const stash: string[] = [];
   const keep = (html: string) => `${STASH_OPEN}${stash.push(html) - 1}${STASH_CLOSE}`;
   try {
@@ -61,7 +64,7 @@ export function renderInline(text: string, context: InlineContext, line: number)
       if (term !== undefined) {
         return keep(renderTermTip(term, meaning ?? "", context, line));
       }
-      return keep(renderLink(label ?? "", url ?? "", cite !== undefined, context, line));
+      return keep(renderLink(label ?? "", url ?? "", cite !== undefined, context, lineOfLink(url ?? "")));
     });
     const emphasised = escapeHtml(stashed)
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
@@ -91,9 +94,28 @@ export function renderProse(lines: SourceLine[], context: InlineContext): string
       list = null;
     }
   };
-  const inline = (parts: SourceLine[]) => renderInline(parts.map((part) => part.text.trim()).join(" "), context, parts[0]?.number ?? 0);
+  const inline = (parts: SourceLine[]) => {
+    const first = parts[0]?.number ?? 0;
+    const lineOfLink = (url: string) => parts.find((part) => part.text.includes(`](${url})`))?.number ?? first;
+    return renderInline(parts.map((part) => part.text.trim()).join(" "), context, first, lineOfLink);
+  };
 
-  for (const line of lines) {
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (!line) {
+      continue;
+    }
+    if (startsTable(line.text, lines[index + 1]?.text)) {
+      flushParagraph();
+      flushList();
+      let end = index + 2;
+      while (PIPE.test(lines[end]?.text ?? "")) {
+        end += 1;
+      }
+      html.push(renderTable(line, lines.slice(index + 2, end), context));
+      index = end - 1;
+      continue;
+    }
     if (line.text.trim() === "") {
       flushParagraph();
       flushList();
@@ -117,6 +139,49 @@ export function renderProse(lines: SourceLine[], context: InlineContext): string
   flushParagraph();
   flushList();
   return html.join("");
+}
+
+export function splitLabel(text: string): [string, string | null] {
+  const at = text.lastIndexOf(" | ");
+  return at === -1 ? [text.trim(), null] : [text.slice(0, at).trim(), text.slice(at + 3).trim()];
+}
+
+export function slugify(text: string): string {
+  return plainText(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+export function decodedUrlPart(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
+export function sectionAnchor(fragment: string): string {
+  return `#${slugify(splitLabel(decodedUrlPart(fragment))[0]) || fragment}`;
+}
+
+export function splitCells(text: string): string[] {
+  const inner = text.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "");
+  return inner.split(PIPE).map((cell) => cell.replace(/\\\|/g, "|").trim());
+}
+
+function startsTable(header: string, rule: string | undefined): boolean {
+  return rule !== undefined && PIPE.test(header) && PIPE.test(rule) && TABLE_RULE.test(rule) && splitCells(header).length === splitCells(rule).length;
+}
+
+function renderTable(header: SourceLine, rows: SourceLine[], context: InlineContext): string {
+  const headings = splitCells(header.text);
+  const row = (tag: "th" | "td", cells: string[], line: number) => `<tr>${cells.map((cell) => `<${tag}>${renderInline(cell, context, line)}</${tag}>`).join("")}</tr>`;
+  const body = rows.map((line) => {
+    const cells = splitCells(line.text);
+    if (cells.length !== headings.length) {
+      throw new DocumentError(`this table row has ${cells.length} cells but the header has ${headings.length}; write a pipe inside a cell as \\|`, line.number);
+    }
+    return row("td", cells, line.number);
+  });
+  return `<div class="table-scroll"><table class="table"><thead>${row("th", headings, header.number)}</thead><tbody>${body.join("")}</tbody></table></div>`;
 }
 
 export function plainText(markdown: string): string {
@@ -146,7 +211,11 @@ function renderLink(label: string, url: string, cite: boolean, context: InlineCo
   if ((absolute && !/^(https?|mailto):/i.test(url)) || url.startsWith("//")) {
     throw new DocumentError(`link "${url}" is not http, https or mailto`, line);
   }
-  const href = !absolute && /\.md(#.*)?$/i.test(url) ? context.resolvers.documentLink(url) : url;
+  const href = linkTarget(url, absolute, context);
+  if (href === null) {
+    context.warnings.push(`line ${line}: link [${label}](${url}) goes to a note with no kind:, so no page is built for it; shown as plain text`);
+    return cite ? `[${escapeHtml(label)}]` : renderInline(label, context, line);
+  }
   const external = /^https?:/i.test(url);
   const attributes = `href="${escapeAttribute(href.replace(/"/g, "%22"))}"${external ? ' target="_blank" rel="noopener"' : ""}`;
   if (cite) {
@@ -154,6 +223,13 @@ function renderLink(label: string, url: string, cite: boolean, context: InlineCo
     return `<a class="cite" ${attributes}>[${escapeHtml(label)}]</a>`;
   }
   return `<a ${attributes}>${renderInline(label, context, line)}</a>`;
+}
+
+function linkTarget(url: string, absolute: boolean, context: InlineContext): string | null {
+  if (url.startsWith("#")) {
+    return sectionAnchor(url.slice(1));
+  }
+  return !absolute && /\.md(#.*)?$/i.test(url) ? context.resolvers.documentLink(url) : url;
 }
 
 function renderTermTip(term: string, meaning: string, context: InlineContext, line: number): string {

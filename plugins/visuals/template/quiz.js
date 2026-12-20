@@ -201,7 +201,7 @@ function renderStorageWarning() {
 
 function renderQuestion(question, index, picked) {
   const buttons = question.options
-    .map((option) => `<button data-option="${option.key}" class="${optionState(question, picked, option.key)}"${picked === null ? "" : " disabled"}>${option.html}</button>`)
+    .map((option) => `<button data-option="${option.key}" class="${optionState(question, picked, option.key)}"${picked === null ? "" : " disabled"}><span class="choice">${option.html}</span></button>`)
     .join("");
   return `<div class="prompt"><span class="qn">Question ${index + 1}</span>${question.prompt}</div>` +
     `<div class="options">${buttons}</div><div class="feedback">${question.feedback}</div>`;
