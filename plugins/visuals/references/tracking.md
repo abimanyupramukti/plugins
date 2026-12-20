@@ -1,7 +1,7 @@
 # Tracking on a board
 
-Each project tracks plans in one place. `.context/tracking.json` names the tracker, plus whatever
-it needs to find the right team or project:
+Each project tracks plans in one tracker. `.context/tracking.json` names it, plus whatever locates
+the right team or project:
 
 ```json
 { "tracker": "Linear", "team": "ENG", "project": "Plugins" }
@@ -23,7 +23,7 @@ connected, say so once and keep tracking locally.
   changes for the user and the open questions with their defaults.
 - One sub-issue per step, titled `S<n> <step title>`. Its description is `done-when`, `files` and
   `check`. Never renumber or reuse step IDs. A tracker without sub-issues gets one issue per step
-  linked to the plan's issue, or a checklist in the plan's issue when it has no links either.
+  linked to the plan's issue or, when it cannot link issues, a checklist in the plan's issue.
 - Store the IDs and links in the progress file so the page links to them:
 
 ```json
@@ -35,7 +35,7 @@ connected, say so once and keep tracking locally.
 
 Create the issues when the plan is approved (accepted in plan mode, or the user said yes to it)
 and you start tracking it; if neither happened, ask before creating them. Before creating, search
-for an issue with the same title so a second session doesn't make duplicates.
+for an issue with the same title so a second session doesn't duplicate them.
 
 ## Status
 

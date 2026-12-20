@@ -2,7 +2,7 @@
 
 Every page uses the look in `template/` (`core.html` for the shell, `plan.html` and `plan.js` for
 plans, `doc.html`, `doc.js` and `components/*.css` for documents). Change the template, never one
-page. Agents fill data; they never write CSS or HTML for a page.
+page; agents fill data and never write a page's CSS or HTML.
 
 ## Contents
 
@@ -16,12 +16,12 @@ page. Agents fill data; they never write CSS or HTML for a page.
 ## Look
 
 - Blueprint: a fixed grid behind everything (96px lines plus 16px dots), with solid panels sitting
-  on it and one soft shadow under each panel group. No grain or glow; the only gradient is
-  hatching, which means "nothing here yet": unstarted progress bars and placeholder cells.
-- Content sits between two rails, at most 1120px wide. Each section starts with a full-width rule
-  and has a `+` where the rule crosses a rail. Panels sit edge to edge and share borders.
-- Left: a mini table of contents with only number, name and count. The active section is tinted
-  with a 2px bar. Right: a helper rail with general information (waiting on you, file, branch,
+  on it and one soft shadow per panel group. No grain or glow; the only gradient is hatching,
+  meaning "nothing here yet": unstarted progress bars and placeholder cells.
+- Content sits between two rails, at most 1120px wide. Each section starts with a full-width rule,
+  with a `+` where it crosses a rail. Panels sit edge to edge and share borders.
+- Left: a mini table of contents (number, name, count only). The active section is tinted with a
+  2px bar. Right: a helper rail with general information (waiting on you, file, branch,
   type, legend, keys), never details of one item. It hides below 1360px.
 - Top bar: breadcrumb, freshness ("Updated Nov 12, 23:50 · 5 min ago", turning orange after a
   day) and one sun/moon button, always on one line: a long breadcrumb ends in "…". At 700px or
@@ -42,8 +42,8 @@ Theme follows the system until the user clicks the toggle, then is remembered (`
 
 `assets/tokens.css` holds these tokens as CSS custom properties, light and dark, for HTML made
 outside the template. It is generated from the template: after changing a token, run
-`node scripts/build-tokens.mts`; a test fails while the file is stale. The same script writes
-the component kit (see Components).
+`node scripts/build-tokens.mts` (it also writes the component kit, see Components); a test
+fails while the file is stale.
 
 ## Colour means one thing
 
@@ -58,8 +58,8 @@ the component kit (see Components).
 | Marker (yellow wash, `--marker`) | marked text: `==text==` and `mark=` lines; only ever behind text, paler than ochre |
 
 Code tokens use Xcode's Default (Light) and Default (Dark) syntax colours (`--code-*` in `code.css`):
-keywords bold, then strings, numbers, comments, types, function calls, attributes, variables and
-JSON keys each in their own hue. These hues are code-only and carry no status meaning. Green and
+keywords bold; strings, numbers, comments, types, function calls, attributes, variables and
+JSON keys each in their own hue. These hues are code-only, with no status meaning; green and
 rust appear in code only on the added and removed lines of a `diff` block.
 
 ## Components
@@ -70,9 +70,9 @@ with a check (done) or cross (failed), a quarter-filled ring (waiting for you), 
 started), a dashed ring (blocked).
 
 For HTML made outside the template, the primitives ship as a kit: `assets/components.css`
-holds their rules, copied from `template/core.html`, and `references/components.md` lists each
-one with its props, colours and markup, generated from the spec in `core/components.mts`.
-`node scripts/build-tokens.mts` rebuilds both, and `tests/components.test.mts` fails while
+(rules copied from `template/core.html`) and `references/components.md` (each primitive's props,
+colours and markup, generated from the spec in `core/components.mts`).
+`node scripts/build-tokens.mts` rebuilds both; `tests/components.test.mts` fails while
 either is stale, a snippet uses an undefined class or a colour outside the meaning table, or the
 status icons differ from `template/plan.js`.
 
@@ -82,13 +82,13 @@ Every composite is built from the primitives and listed here. Nothing else ships
 
 | Composite | Block syntax | Primitives | Colour use | Behaviour |
 |---|---|---|---|---|
-| Steps proven | plan data | cell, label, tag | status colours | One stacked bar, a segment per status, sized by its count (done first, not started and blocked hatched), counts with their icons under it |
-| Needs card | plan data | cell, tag | status colours | The big number or symbol sits on the left; title and description wrap under it like a news column |
-| Decision flow | plan `flow` | cell, label | status icons | Root box, one box per outcome, a dashed box for what happens then; SVG connectors redrawn on resize; a tree at 700px or less |
+| Steps proven | plan data | cell, label, tag | status colours | One stacked bar, a segment per status sized by count (done first; not started and blocked hatched), counts with icons under it |
+| Needs card | plan data | cell, tag | status colours | Big number or symbol on the left; title and description wrap under it like a news column |
+| Decision flow | plan `flow` | cell, label | status icons | Root box, a box per outcome, a dashed box for what happens then; SVG connectors redrawn on resize; a tree at 700px or less |
 | Code | ```` ```swift title="…" mark=3-5 ```` | code, label, button | Xcode code hues; diff green and rust; marker | Coloured at build time, copy button, shell blocks wrap |
-| Quiz | ```` ```quiz ````, optional `title:`, values written `key: \|` for text and code | cell, row, label, code, tag, button | green right, rust wrong pick, grey unanswered, ochre warning that saving is blocked | One try, feedback; several blocks share one score and number their questions across the page; each pick saved per document id and per block and question (`q1.2`) so a reload restores it (old flat keys still read on a single-quiz page); one Retake button and score line after the last block; score history kept and last score shown; when the browser cannot save (a sandboxed page), an ochre Warning callout above the first block with the page path in a read-only field, shown once and never when saving works; a Copy result button beside Retake once finished, copying title, id, score, each question marked right or wrong and the date as plain text, falling back to a selected field; warning and buttons hidden in print; two columns that become one at 700px, where the footer stacks |
+| Quiz | ```` ```quiz ````, optional `title:`, values written `key: \|` for text and code | cell, row, label, code, tag, button | green right, rust wrong pick, grey unanswered, ochre warning that saving is blocked | One try, feedback; several blocks share one score and number questions across the page; each pick is saved per document id, block and question (`q1.2`) so a reload restores it (old flat keys still read on a single-quiz page); one Retake button and score line after the last block; score history kept, last score shown; when the browser cannot save (a sandboxed page), an ochre Warning callout above the first block with the page path in a read-only field, shown once, never when saving works; once finished, a Copy result button beside Retake copies title, id, score, each question marked right or wrong and the date as plain text, falling back to a selected field; warning and buttons hidden in print; two columns becoming one at 700px, where the footer stacks |
 | Details | ```` ````details ```` with `summary:` | row, code | ink and grey only | Closed until clicked or Enter; a markdown body with code; opened for print |
-| Quote | ```` ```quote ```` with optional `source:` | label | grey rule, ink and grey text | Block quote with the source line below it, text or link |
+| Quote | ```` ```quote ```` with optional `source:` | label | grey rule, ink and grey text | Block quote, source line below (text or link) |
 | Gallery | ```` ```gallery ```` | cell, button | none | Thumbnails only, a `GIF` or play badge on animated and video tiles; each opens in the viewer |
 | Diff images | ```` ```diff-images ```` | cell, button, label | none | Exactly two captures; one entry in the viewer with Slider and Toggle in a segmented control; in toggle mode a second one picks the capture shown and Space flips it; zoom, pan and Fit like an image |
 | Segmented control | built into the viewer's compare controls | button | selected tint (ink 10% over panel) with an ink underline | Two or more segments share one bordered group at the 28px control height; `role="radiogroup"` with an `aria-label`, each segment a `role="radio"` button with `aria-checked`; ← and → move focus between segments, Space or Enter selects; tested by `renderSegmented` and `segmentAfterKey` in `gallery.test.mts` |
@@ -101,7 +101,7 @@ Every composite is built from the primitives and listed here. Nothing else ships
 | Options | ```` ```options ```` | row, tag | chosen green, rejected grey | Decision options with their reasons |
 | Evidence | ```` ```evidence ```` | row, code, label | status colours | Claim, proof (text, output or image), status icon |
 | Diagram | ```` ```mermaid ```` | label, button | tokens only | Rendered to SVG at build time; light and dark follow the page; its header button, or a click on it, opens the viewer |
-| Viewer | any image, GIF, video or diagram | button, label | tokens only | One full-screen overlay for every asset: the thumbnail shows until the original loads from `<page>.assets/`; images, GIFs, diagrams and the diff-images pair (both captures in one shared view, Fit to the larger) zoom 0.25× to 8× (wheel or pinch), drag pans, `+` `-` zoom, `0` fits; a video plays in the native player; ← and → step through all assets in document order ("3 of 9"), Esc closes and focus returns; a missing original keeps the thumbnail and shows the expected path with copy |
+| Viewer | any image, GIF, video or diagram | button, label | tokens only | One full-screen overlay for every asset: the thumbnail shows until the original loads from `<page>.assets/`; images, GIFs, diagrams and the diff-images pair (both captures in one view, Fit to the larger) zoom 0.25× to 8× (wheel or pinch), drag pans, `+` `-` zoom, `0` fits; a video uses the native player; ← and → step through all assets in document order ("3 of 9"); Esc closes and returns focus; a missing original keeps the thumbnail and shows the expected path with copy |
 | Table | none; component kit only (`references/components.md`), ported from OpenUI's Table | cell, label | none of its own; status in a cell is a tag or dot | A real `<table>` in a flush cell body: label-style headers over a frame rule, rows at row height divided by line rules, `numeric` cells right-aligned with tabular figures; scrolls sideways inside `table-scroll` when too wide; no sorting |
 | Key-value list | none; component kit only (`references/components.md`), ported from OpenUI's EntityList | cell, label | none of its own | The document hero's fact rows: a label over a strong value, a line rule above each, stacked in a cell body; for label and value side by side, use Terms without its header row |
 | Placeholder | none; component kit only (`references/components.md`) | cell, label | grey hatching in the frame colour (1.5px lines every 8px), lighter than unstarted progress | A cell that fills an empty slot in Cells: hatched behind an optional centred label on a panel patch, at least three rows tall; no behaviour |
@@ -111,21 +111,20 @@ Every composite is built from the primitives and listed here. Nothing else ships
 
 ### Adding a composite
 
-A new composite needs, before it ships: its block syntax (a section in a `references/documents/blocks-*.md` file and a row in
-`references/documents/index.md`),
-the primitives it uses, its colour use taken from the meaning table, its behaviour, and a test
-that builds a page with it. No per-page CSS: its styles live in `template/components/`.
-
-The steps, files, tests and checklist are in `references/extending.md`.
+Before it ships, a new composite needs block syntax (a section in a
+`references/documents/blocks-*.md` file and a row in `references/documents/index.md`), its
+primitives, colour use from the meaning table, behaviour, and a test that builds a page with it.
+No per-page CSS: its styles live in `template/components/`. Steps, files, tests and checklist:
+`references/extending.md`.
 
 ## Behaviour
 
-- **Selection:** one item at a time. Every place that shows the item (step row, needs card, helper
-  entry) gets the same tint and left bar, fading out over 3 seconds. Selecting again restarts it.
+- **Selection:** one item at a time. Every place that shows it (step row, needs card, helper
+  entry) gets the same tint and left bar, fading out over 3 seconds; selecting again restarts it.
 - **Steps** expand in place and collapse on a second click. Failed and waiting steps sort first.
 - **Copy:** paths, branches and file names copy on click; the icon turns into a check for 1.4s.
 - **Hover:** one even shade across the whole row, edge to edge.
-- Sections with nothing to show are hidden, and numbering follows what is shown.
+- Empty sections are hidden, and numbering follows the visible ones.
 
 ## Words
 
