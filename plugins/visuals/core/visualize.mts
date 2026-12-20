@@ -3,6 +3,7 @@ import { basename, dirname, join, relative } from "node:path";
 import { assemblePlanTemplate } from "./assemble.mts";
 import { ensureContextDir } from "./context-dir.mts";
 import { readGitInfo } from "./git-info.mts";
+import { DEFAULT_EMOJIS, isSingleEmoji } from "./page-emoji.mts";
 import { planTitle } from "./plan-title.mts";
 
 export type StepStatus = "done" | "fail" | "ask" | "todo" | "blocked";
@@ -80,6 +81,7 @@ export interface PlanProgress {
 
 export interface ParsedPlan {
   title: string;
+  emoji: string;
   outcome: string | null;
   label: "Plan" | "Suggestion" | null;
   approved: string | null;
@@ -122,8 +124,10 @@ export function parsePlan(text: string): ParsedPlan {
     return null;
   };
   const type = field("Type")?.toLowerCase();
+  const emoji = field("Emoji");
   return {
     title: planTitle(text) ?? "Plan",
+    emoji: emoji && isSingleEmoji(emoji) ? emoji : DEFAULT_EMOJIS.plan,
     outcome: field("Outcome"),
     label: type === "plan" ? "Plan" : type === "suggestion" ? "Suggestion" : null,
     approved,

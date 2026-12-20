@@ -49,6 +49,7 @@ Prose and blocks go here.
 | `kind` | all | `lesson`, `reference`, `index`, `evidence`, `decision` or `note`. Without it the file is a plan |
 | `id` | all | Stable name; a quiz score is stored under it, so never change it |
 | `title` | all | The page title |
+| `emoji` | all | One emoji that fits the page's topic, shown before the name in the sidebar. The reader's device draws it, so any emoji that device knows works. Without it the page shows its kind's default; a course icon wins over both |
 | `course` | all | Groups pages: the output folder, the crumb and the course map |
 | `number`, `minutes` | lesson | Lesson number and minutes |
 | `status` | lesson, reference | `ready` (default) or `planned`; planned rows show but do not link |

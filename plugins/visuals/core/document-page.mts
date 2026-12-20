@@ -19,6 +19,7 @@ import {
 } from "./document.mts";
 import { escapeHtml } from "./highlight.mts";
 import { escapeAttribute, renderInline } from "./markdown.mts";
+import { DEFAULT_EMOJIS } from "./page-emoji.mts";
 import { fillTemplate } from "./visualize.mts";
 
 export type Tone = "blue" | "green" | "rust" | "ochre" | "plum" | "grey";
@@ -44,6 +45,7 @@ export interface DocumentPage {
   title: string;
   mark: string;
   icon: string | null;
+  emoji: string;
   crumb: { path: string; name: string };
   hero: HeroData;
   bands: Band[];
@@ -155,6 +157,7 @@ async function buildDocumentPage(parsed: ParsedDocument, context: BuildContext):
     title: parsed.title,
     mark: parsed.course ?? kindLabel,
     icon: parsed.course === null ? null : await readCourseIcon(context.sourcePath, context.root),
+    emoji: text(parsed.meta, "emoji") ?? DEFAULT_EMOJIS[parsed.kind],
     crumb: { path: `${parsed.course ?? kindLabel} / `, name: parsed.kind === "lesson" ? lessonLabel(parsed.number) : parsed.title },
     hero: heroFor(parsed, bands, course?.lessons ?? [], inline),
     bands,

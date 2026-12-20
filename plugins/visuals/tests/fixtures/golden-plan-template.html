@@ -124,7 +124,7 @@
 
   aside.side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: var(--s6); padding: var(--s4) var(--s5); }
   .mark { display: flex; align-items: center; gap: var(--s2); height: var(--ctl); font: 850 16px var(--display); }
-  .mark i { width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: var(--r); }
+  .mark i { flex: none; font: normal 14px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-variant-emoji: emoji; }
   .toc { display: flex; flex-direction: column; }
   .toc a { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; height: 26px; padding: 0 var(--s2) 0 var(--s3);
     color: var(--muted); text-decoration: none; font: var(--t-label); letter-spacing: .06em; text-transform: uppercase; border-left: var(--bw) solid var(--line); }
@@ -263,7 +263,7 @@
 <body>
 <div class="app">
 <aside class="side">
-  <span class="mark"><i></i>plan</span>
+  <span class="mark"><i aria-hidden="true"></i>plan</span>
   <nav class="toc" id="toc"></nav>
   <span class="grow"></span>
 </aside>
@@ -457,6 +457,7 @@ $("source").hidden = !P.text;
 if (P.steps.length === 0) document.querySelector("#top .cells").style.setProperty("--n", 1);
 
 const planName = P.slug.replace(/^\d{4}-\d{2}-\d{2}-/, "");
+document.querySelector(".mark i").textContent = P.emoji;
 $("crumb").title = `${P.repo} / plans / ${planName}`;
 mount("crumb", h("span", { class: "path" }, `${P.repo} / plans / `), planName);
 mount("kicker", P.label ? tag(P.label, labelColor[P.label]) : null);

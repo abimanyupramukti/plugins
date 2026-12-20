@@ -40,6 +40,7 @@ The page reads these sections; a plan without them opens as written.
 # <title>
 Outcome: <one line: the result for the user, not how it is built>
 Type: <Plan|Suggestion>
+Emoji: <one emoji that fits the topic>
 
 ## Changes for you
 - <new|same|watch|stops>: <behaviour the user will notice>
@@ -152,6 +153,8 @@ node "<this skill's directory>/../../scripts/render.mts" --all <folder>
   `../../references/documents/icon.md`: an image the user supplies, saved as `icon.png` beside it,
   or an original `icon:` grid you draw by that file's rules. Show the user a drawn one before
   keeping it.
+- Give every document an `emoji:` that fits its topic, not its kind: a page about caching gets 🧊,
+  not 📝.
 - Write with precise terms and verbs instead of describing around them, and give each term its
   meaning the first time a section uses it with `[term]{plain-words meaning}`, which shows on
   hover (`../../references/documents/layout.md` §Inline text).

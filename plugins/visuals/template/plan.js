@@ -98,6 +98,7 @@ $("source").hidden = !P.text;
 if (P.steps.length === 0) document.querySelector("#top .cells").style.setProperty("--n", 1);
 
 const planName = P.slug.replace(/^\d{4}-\d{2}-\d{2}-/, "");
+document.querySelector(".mark i").textContent = P.emoji;
 $("crumb").title = `${P.repo} / plans / ${planName}`;
 mount("crumb", h("span", { class: "path" }, `${P.repo} / plans / `), planName);
 mount("kicker", P.label ? tag(P.label, labelColor[P.label]) : null);

@@ -22,6 +22,7 @@ import {
   renderInline,
   renderProse,
 } from "./markdown.mts";
+import { isSingleEmoji } from "./page-emoji.mts";
 
 export { DocumentError } from "./markdown.mts";
 export type { AssetType, CiteSource, ImageAsset, Resolvers } from "./markdown.mts";
@@ -306,6 +307,10 @@ function buildHeader(fields: Map<string, { value: string | string[]; line: numbe
   const title = text("title");
   if (!id || !title) {
     throw new DocumentError(`frontmatter needs ${!id ? "id" : "title"}`, firstLine);
+  }
+  const emoji = fields.get("emoji");
+  if (emoji && emoji.value !== "" && !(typeof emoji.value === "string" && isSingleEmoji(emoji.value))) {
+    throw new DocumentError(`emoji must be one emoji, found "${emoji.value}"`, emoji.line);
   }
   oneOf("verdict", VERDICTS);
   if (kind === "decision") {

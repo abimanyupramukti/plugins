@@ -384,8 +384,11 @@ function start() {
   const view = renderDocument(data);
   const storage = browserStorage();
   document.title = view.title;
+  const mark = document.querySelector(".mark i");
   if (data.icon) {
-    document.querySelector(".mark i").outerHTML = data.icon;
+    mark.outerHTML = data.icon;
+  } else {
+    mark.textContent = data.emoji;
   }
   document.querySelector(".mark").append(view.mark);
   const crumb = document.getElementById("crumb");

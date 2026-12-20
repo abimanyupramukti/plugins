@@ -20,7 +20,8 @@ box, taking them from the first of these it finds:
    `.webp`, `.gif`, `.heic`).
 2. An `icon:` grid in the course map's frontmatter, drawn by you.
 
-With neither, the course keeps the plain box.
+With neither, each page shows its own `emoji:`, or its kind's default emoji
+([layout.md](layout.md) §Frontmatter).
 
 ## A picture from the user
 
