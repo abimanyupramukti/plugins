@@ -298,7 +298,7 @@ export const COMPONENTS: readonly ComponentSpec[] = [
     <footer><span class="label">Next: Re-run check</span></footer>
   </section>
   <section class="cell need" style="--c: var(--ochre)">
-    <header><span class="tag" style="--c: var(--ochre)">Release needs your OK</span></header>
+    <header><span class="tag" style="--c: var(--ochre)">Release needs approval</span></header>
     <div class="body"><span class="num">OK?</span><div><div class="t">App Store release</div><div class="muted">Waiting for you to approve it.</div></div></div>
     <footer><span class="label">Next: Approve</span></footer>
   </section>
