@@ -85,6 +85,7 @@
   .course a.t { color: var(--ink); text-decoration: none; }
   .course a.t:hover { text-decoration: underline; }
   .course .group { padding: var(--s3) 0 var(--s1); }
+  .course .group .label { grid-column: 1 / -1; }
 
   .toc .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   aside.help a { font: var(--t-small); color: var(--ink2); text-decoration: none; }
