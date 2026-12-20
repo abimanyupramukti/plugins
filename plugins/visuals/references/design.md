@@ -143,9 +143,9 @@ No per-page CSS: its styles live in `template/components/`. Steps, files, tests 
 
 ## Behaviour
 
-- **Jump glow:** going to an item from somewhere else (Waiting on you, Next step) scrolls to it and makes
+- **Jump glow:** going to an item from somewhere else (Waiting on you, Next step in the header) scrolls to it and makes
   only that item glow in its status colour for 3 seconds. The thing the user tapped never glows, and
-  neither does a step opened by tapping its own row.
+  neither does a step opened by tapping its own row. Header facts that jump carry a down arrow.
 - **Jumps:** a link to a section on the same page makes its title glow blue, fading over 2 seconds; jumping
   again restarts it.
 - **Steps** expand in place and collapse on a second click. They keep the plan's order; the first failed or

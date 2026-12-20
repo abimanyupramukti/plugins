@@ -166,8 +166,8 @@ $("top").innerHTML = renderHero({ title: P.title, hero: {
   facts: [
     P.steps.length ? heroFact("Proven", `${done} of ${P.steps.length} steps`, null,
       STACK_ORDER.map(st => ({ value: count(P, st), tone: STATUS_TONES[st], hatched: st === "todo" || st === "blocked", text: STATUS[st].toLowerCase() }))) : heroFact("Sections", String(P.bands.length)),
-    P.steps.length || P.open.length ? heroFact("Needs you", waiting ? `${waiting} ${waiting === 1 ? "item" : "items"}` : "Nothing", waiting ? "ochre" : null) : null,
-    P.steps.length ? heroFact("Next step", nextStep ? `<button type="button" class="jump" id="nextStep">${num(nextStep.id).padStart(2, "0")} ${escapeText(nextStep.title)} <span aria-hidden="true">→</span></button>` : "All done") : null,
+    P.steps.length || P.open.length ? heroFact("Needs you", waiting ? `<a class="jump" href="#needs">${waiting} ${waiting === 1 ? "item" : "items"}${JUMP_ICON}</a>` : "Nothing", waiting ? "ochre" : null) : null,
+    P.steps.length ? heroFact("Next step", nextStep ? `<button type="button" class="jump" id="nextStep">${num(nextStep.id).padStart(2, "0")} ${escapeText(nextStep.title)}${JUMP_ICON}</button>` : "All done") : null,
     P.branch ? heroFact("Branch", copyButtonHtml(P.branch, { shownHtml: `<code>${escapeText(P.branch)}</code>` })) : null,
   ].filter(Boolean),
 } });
