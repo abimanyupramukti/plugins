@@ -162,7 +162,7 @@ No per-page CSS: its styles live in `template/components/`. Steps, files, tests 
 
 ## Words
 
-- Say what it means for the user: "Step 2 failed", "File not in plan", "Question 1". No internal IDs
+- Say what it means for the user: "Step 2 failed", "Not in plan", "Question 1". No internal IDs
   like `S2` in text.
 - Done means proven: a step is only green when its `done-when` was checked. A claim without proof
   shows in ochre italics.

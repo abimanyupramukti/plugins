@@ -140,7 +140,7 @@ const NEEDS_BY_STATUS = {
 };
 const needs = [
   ...P.steps.filter(s => NEEDS_BY_STATUS[s.status]).map(s => ({ key: `step-${s.id}`, t: s.title, go: () => openStep(s.id), ...NEEDS_BY_STATUS[s.status](s) })),
-  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", short: shortPath(f), sub: [h("code", null, breakable(shortPath(f))), " ", copyButton(f)],
+  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "Not in plan", n: "1", t: "Changed, but no step lists it", short: shortPath(f), sub: [h("code", null, breakable(shortPath(f))), " ", copyButton(f)],
     go: () => goTo(`drift-${f}`), acts: [["Add to plan", `Add ${f} to the plan step it belongs to.`], ["Ask why", `Tell me why ${f} changed. No step lists it.`]] })),
 ];
 $("needs").hidden = needs.length + P.open.length === 0;
