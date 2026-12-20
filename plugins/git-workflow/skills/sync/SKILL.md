@@ -17,7 +17,7 @@ teammate mid-edit — is stranded, and git will not warn you.
 
 ## Check who else is on the branch, before you decide
 
-`<target>` is the branch this one merges into — the PR's base
+`<target>` is the base branch: the PR's base
 (`gh pr view --json baseRefName -q .baseRefName`), else the repo default
 (`git symbolic-ref --short refs/remotes/origin/HEAD | sed 's@^origin/@@'`; if that
 fails — git older than 2.48, or a remote never fetched — ask the remote:

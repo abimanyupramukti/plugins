@@ -13,14 +13,14 @@ description: >-
 
 # Build a feature
 
-Features are built in one flow. Settle choices first, write them down once,
-hand the work to an agent with a precise brief, and review the result before
-the user sees it. Each phase has its detail in `references/`. Read the file
-when you enter that phase, not before.
+A feature is built in one flow: settle choices first, record them once, hand
+the work to an agent with a precise brief, and review the result before the
+user sees it. Each phase's detail is in `references/`; read it on entering that
+phase, not before.
 
-Project working files live in the git-ignored `.context/` folder. Its layout,
-image sizes and the latest-only rule are in `references/context-layout.md`.
-Read that file before writing any file there.
+Project working files live in the git-ignored `.context/` folder. Read
+`references/context-layout.md` (layout, image sizes, the latest-only rule)
+before writing any file there.
 
 ## Find the phase
 
@@ -38,8 +38,8 @@ Phases run in order from there. Skip a phase only when its output already
 exists, for example decisions already recorded. A single edit the user has
 fully specified, such as one value or one string, goes straight to Build.
 
-Re-check this table on every user message, not only the first. This skill
-loads once, and the flow still applies to the fortieth message.
+Re-check this table on every user message: the skill loads once, but the flow
+applies to the fortieth message too.
 
 ## 1. Decide
 
@@ -75,7 +75,7 @@ Hand the build to an agent. Read `references/agent-brief.md` and
 - Settle any item with more than one reading before launching: an agent
   cannot ask mid-run.
 - Each round of user feedback is one brief. Feedback looks small one item at a
-  time, and that is how a main session ends up building everything in its own
+  time, which is how a main session ends up building everything in its own
   ever-slower context.
 
 ## 3. Build
@@ -101,9 +101,9 @@ Before merging or showing anything (the steps are in `references/agent-brief.md`
    agent as a list.
 5. Once the round's shots are accepted, offer `project-workflow:tidy`
    for that screen: older rounds' shots and its mockup.
-6. Merge or hand over with the git-workflow skills.
+6. Merge or hand over with the `git-workflow` skills.
 7. After the merge, switch to the updated base, remove merged worktrees and
    branches, and offer `project-workflow:tidy` for `before/` shots.
 
-If the user corrects something during review that should never happen again,
-run `project-workflow:enforce`.
+If the user corrects something during review that must not recur, run
+`project-workflow:enforce`.

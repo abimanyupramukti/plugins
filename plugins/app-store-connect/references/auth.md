@@ -1,6 +1,6 @@
 # Authenticating with an App Store Connect API key
 
-How to make a key, sign the ES256 token, and fix a 401. Every request carries
+How to create a key, sign the ES256 token, and fix a 401. Every request carries
 `Authorization: Bearer <JWT>`.
 
 Source: `generating-tokens-for-api-requests`, `creating-api-keys-for-app-store-connect-api`
@@ -43,7 +43,7 @@ Payload (team key):
 ```
 
 Optional `scope`: an array of `"GET /v1/path?query"` strings. A scoped token is
-rejected for any request that matches none of them; `limit`, `cursor`, and `sort` are
+rejected for a request that matches none of them; `limit`, `cursor`, and `sort` are
 ignored when matching, and query order does not matter.
 
 ## Lifetime and scope
@@ -56,7 +56,7 @@ Apple computes lifetime as `exp - iat`.
   Actions, Build Runs, Git References, Issues, macOS Versions, Products, Providers,
   Power and Performance Metrics and Logs, Pull Requests, Repositories, Test Results,
   Workflows, Xcode Versions. This suits a read-only CI dashboard.
-- Reuse a token for many requests; refresh about a minute before `exp`. Do not sign
+- Reuse a token across requests and refresh it about a minute before `exp`; never sign
   one per request.
 
 ## Signing code
@@ -122,7 +122,7 @@ def asc_token(issuer_id: str, key_id: str, p8_path: str) -> str:
         )
 ```
 
-PyJWT emits the raw signature form for ES256.
+PyJWT emits the raw `r‖s` signature for ES256.
 
 ### Shell
 
@@ -154,7 +154,7 @@ private key in chat.
 
 Check in this order:
 
-1. `exp - iat` ≤ 1200, and the machine clock is right (`iat` in the future fails).
+1. `exp - iat` ≤ 1200, and the machine clock is right (a future `iat` fails).
 2. `aud` is exactly `appstoreconnect-v1`.
 3. `kid` matches the key that signed it; `iss` is the issuer ID, not the key ID or team ID.
 4. The signature is raw 64 bytes (base64url of 86 characters), not DER (~96 characters).

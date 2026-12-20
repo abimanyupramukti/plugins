@@ -1,6 +1,6 @@
 {
   "name": "migration-workflow",
-  "version": "0.7.2+codex.20261220043454",
+  "version": "0.7.3+codex.20261220045318",
   "description": "Runs a codebase migration from one living plan file: ships tiered slices as stacked PRs, then deletes the old API. Profiles set how each kind is proven, automate mode logs its choices, and agents that run plugin hooks check migration PRs before they open.",
   "author": {
     "name": "Abimanyu Pramukti"

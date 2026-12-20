@@ -1,6 +1,6 @@
 # Age rating declarations
 
-How to read and answer the age-rating questions for an app before submitting it, including the Korea override and the social media flags. All facts `[docs 2026-11-09]`. Read from: `age-ratings`, `get-v1-appinfos-_id_-ageratingdeclaration`, `patch-v1-ageratingdeclarations-_id_`, `ageratingdeclaration/attributes-data.dictionary`, `ageratingdeclarationupdaterequest`, `app-store-connect-api-4-4-1-release-notes`.
+How to read and answer an app's age-rating questions before submission, including the Korea override and the social media flags. All facts `[docs 2026-11-09]`. Read from: `age-ratings`, `get-v1-appinfos-_id_-ageratingdeclaration`, `patch-v1-ageratingdeclarations-_id_`, `ageratingdeclaration/attributes-data.dictionary`, `ageratingdeclarationupdaterequest`, `app-store-connect-api-4-4-1-release-notes`.
 
 ## Find the declaration
 
@@ -23,8 +23,8 @@ Frequency answers take `NONE`, `INFREQUENT`, `FREQUENT`. `INFREQUENT_OR_MILD` an
 | Yes or no | `advertising`, `gambling`, `healthOrWellnessTopics`, `lootBox`, `messagingAndChat`, `parentalControls`, `ageAssurance`, `unrestrictedWebAccess`, `userGeneratedContent`, `socialMedia`, `socialMediaAgeRestricted` |
 | Other | `kidsAgeBand` (`kidsageband`), `gracRatingClassificationNumber` (string), `developerAgeRatingInfoUrl` (URI) |
 
-`socialMedia` says the app includes social media features and `socialMediaAgeRestricted`
-that those features are age restricted; both arrived in API 4.4.1.
+`socialMedia` marks an app with social media features and `socialMediaAgeRestricted`
+marks them age-restricted; both arrived in API 4.4.1.
 
 ## Asking for the answers
 
@@ -42,8 +42,8 @@ attribute. `kidsAgeBand`, the GRAC number and the URL are free text.
 
 ## Read the result
 
-`GET /v1/appInfos/{id}/territoryAgeRatings` lists the rating per territory that Apple
+`GET /v1/appInfos/{id}/territoryAgeRatings` lists the per-territory rating Apple
 calculates from the answers (`TerritoryAgeRating`).
 
-Do not guess the answers. They are the developer's legal declaration about the app: ask
-the user for each one and show the review table for the PATCH before sending it (`writes.md`).
+Never guess an answer: each is the developer's legal declaration. Show the review table
+for the PATCH before sending it (`writes.md`).

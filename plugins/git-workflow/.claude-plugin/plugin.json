@@ -1,7 +1,7 @@
 {
   "name": "git-workflow",
   "description": "Turns changes into atomic commits in each repo's convention, syncs branches without rewriting shared history, and opens self-contained pull requests. Merges only when unblocked; in agents that run plugin hooks, it reports commitlint-rejected messages and new PRs missing an assignee, labels or valid title.",
-  "version": "0.10.2",
+  "version": "0.10.3",
   "author": {
     "name": "Abimanyu Pramukti"
   },

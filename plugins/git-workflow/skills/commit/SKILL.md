@@ -58,15 +58,15 @@ git diff --staged
 ```
 
 To stage part of a file, apply a patch of just those hunks to the index:
-`references/partial-staging.md` §Stage part of a file. `git add -p` waits for
-keyboard input, which an agent's shell cannot give. Use `git add -A`,
+`references/partial-staging.md` §Stage part of a file. `git add -p` is interactive,
+and an agent's shell cannot answer it. Use `git add -A`,
 `git add .` or `git commit -a` only when `git status` shows the whole tree is
 one change.
 
 ## 4. Write the message
 
-- **Type**: from what the change does for the user of the code, not from the
-  files touched, and from the set §1 found.
+- **Type**: from what the change does for the code's users, not the files
+  touched, and from the set §1 found.
 - **Description**: the repo's style. Without one: imperative, lowercase start,
   no trailing period, at most 72 characters.
 - **Body**: why, and any non-obvious consequence; the diff shows what. Everyone

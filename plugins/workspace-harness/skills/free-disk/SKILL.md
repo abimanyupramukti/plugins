@@ -60,11 +60,11 @@ When the user has already told you to delete what is safe, that consent
 covers the groups that rebuild: delete those without asking again, and ask
 only about the rest. Otherwise ask about every group.
 
-Ask with one option per group (several may be picked), and wait. Agent history
+Ask with one option per group (multi-select) and wait. Agent history
 goes only after the user says what they wanted from it has been saved. A
 subagent returns the table and stops.
 
-Done when every group is either covered by the user's consent or picked (or declined) by the user.
+Done when every group is covered by the user's consent or picked or declined by the user.
 
 ## 4. Delete and report
 

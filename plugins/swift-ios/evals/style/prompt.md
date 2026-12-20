@@ -2,7 +2,7 @@
 max_turns: 8
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
-Please review this change for style before I merge. I only want findings, don't fix anything. It's the only file in the diff, new, and our prefix is RX.
+Please review this change for style before I merge. I only want findings, don't fix anything. It's the only file in the diff, and it's new. Our prefix is RX.
 
 ```swift
 // RXPriceRow.swift

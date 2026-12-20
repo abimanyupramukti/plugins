@@ -15,11 +15,11 @@ Each skill holds the full completion criteria for its steps. Roles and their tie
 
 ## Blocking pattern
 - Step 3 is blocked by the item's grilling tickets.
-- Step 4 is blocked only by the decisions that change *which* tokens or APIs exist or how they're spelled, and by the module skeleton.
+- Step 4 is blocked only by the decisions that change *which* tokens or APIs exist or their names, and by the module skeleton.
 - Step 5 is blocked by step 4 and by the mapping decisions (legacy values, off-source values, the adoption rule).
 - Step 6 is blocked by step 5 and step 3: off-source values block deletion until the owner answers.
 
-A step that only waits for the owner can't go ahead now. Owner sync that has been sent but not answered blocks only step 6, so step 5 can still go on.
+A step that only waits for the owner is blocked for now. Owner sync that is sent but unanswered blocks only step 6; step 5 can proceed.
 
 ## Tiers
 - **Tier A**: no observable change. Proven mechanically by the fixture, a contract test or the compiler, never by eye.

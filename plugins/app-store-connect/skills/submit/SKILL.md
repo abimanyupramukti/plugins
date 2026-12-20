@@ -23,24 +23,24 @@ information complete, submitted, and its state reported. `asc` means
   them under the facts it reads from the request and asks the user to confirm. If they
   decline, don't send it again; ask what to change.
 - Also track each write of the plan as a task; the plan in chat stays the record.
-- Ask separately, naming the consequence, before: submitting for review, a manual
-  release request (Apple says it cannot be cancelled), deleting a version or an asset.
-  Put the consequence in the question, and wait.
+- Ask separately, naming the consequence in the question, and wait, before: submitting
+  for review, a manual release request (Apple says it cannot be cancelled), deleting a
+  version or an asset.
 - Take endpoints, fields and enum values from the references. If one is missing, look
   it up with `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
-- Ask the user for release notes, age-rating answers and the demo account. Do not
-  write or guess them. How to ask for the answers and the demo password:
+- Never write or guess release notes, age-rating answers or the demo account; ask the
+  user. How to ask for the answers and the demo password:
   `../../references/age-rating.md` §Asking for the answers and
   `../../references/review-submission.md` §App Review information.
 
 ## Steps
 
 1. **Find the app and version.** Use the app the user named, or read
-   `PRODUCT_BUNDLE_IDENTIFIER` from the repo's Xcode project. With neither, ask which app.
-   `list_apps` with that bundle ID, and name the app back before the first write. Read the versions:
-   `../../references/app-store-version.md` §Find or create the version. Only a version
-   in `PREPARE_FOR_SUBMISSION` is safe to edit (§States). Create one if none fits, after
-   the review.
+   `PRODUCT_BUNDLE_IDENTIFIER` from the repo's Xcode project. With neither, ask which
+   app. `list_apps` with that bundle ID, and name the app back before the first write.
+   Read the versions: `../../references/app-store-version.md` §Find or create the
+   version. Only a version in `PREPARE_FOR_SUBMISSION` is safe to edit (§States).
+   Create one if none fits, after the review.
 2. **Set the text.** Release notes, promotional text and description per locale:
    `../../references/app-store-version.md` §Localizations. Read what exists, then
    PATCH or POST each locale.

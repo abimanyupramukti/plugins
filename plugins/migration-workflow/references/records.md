@@ -46,7 +46,7 @@ The comment is the single source of truth for the item's state:
 Use this for facts like a moved PR number. Don't use it to amend a plan; edit the plan comment instead.
 
 ## Automation log (one per migration, edited in place)
-The single index of choices `migration-workflow:automate` made on the user's behalf. It doesn't replace the records above: a decision still gets its `Decided` comment, a slice still gets its living-plan row. Each log row points at that record.
+The single index of choices `migration-workflow:automate` made on the user's behalf. It supplements the records above (a decision still gets its `Decided` comment, a slice its living-plan row); each log row points at its record.
 
 ```markdown
 # Automation log: <migration>

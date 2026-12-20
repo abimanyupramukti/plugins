@@ -35,8 +35,8 @@ Settle three things, and state them to the user in one short message:
   the idea, with what separates them. When one already covers it, say so and
   hand the change to `plugin-maintenance:update`.
 
-When the type or the plugin is a real choice, ask, and wait. Done when the user has agreed to the type, the plugin
-and the boundary with the neighbour.
+When the type or the plugin is a real choice, ask, and wait. Done when the user
+has agreed to the type, the plugin and the boundary with the neighbour.
 
 ## 2. Write it
 
@@ -75,15 +75,16 @@ The description decides when the skill loads, so test it before shipping.
    `python3 -I <this skill>/scripts/trigger_probe.py <SKILL.md> <requests.json>`.
    It runs the requests through `claude -p`, four at a time (`--jobs`), which
    can take several minutes. Writes are blocked, and a load anywhere in the
-   model's first 3 tool calls counts. A model that looks at the repo before loading the skill still passes. An
-   `UNSCORED` line is a usage limit or timeout, not a miss: rerun it later.
+   model's first 3 tool calls counts, so a model that reads the repo before
+   loading the skill still passes. An `UNSCORED` line is a usage limit or
+   timeout, not a miss: rerun it later.
 2. **Optimize only when the probe fails.** Rewrite the description by hand
    against §Descriptions and probe again. When two hand rewrites still fail and
    skill-creator is installed, offer its description optimization: ask
    (`Run it` / `Skip`), naming the cost of up to about 300 model calls in the
-   question, and wait. Its scripts need Python 3.10 or newer, and it counts only the
-   model's first action, with 10 requests in parallel. So under a usage limit
-   it reports misses that a probe would pass: confirm its winner with the
+   question, and wait. Its scripts need Python 3.10 or newer, and it counts only
+   the model's first action, with 10 requests in parallel. So under a usage
+   limit it reports misses that a probe would pass: confirm its winner with the
    probe. Check that description against §Descriptions too, because an
    optimizer tends to add trigger phrases that repeat one intent.
 

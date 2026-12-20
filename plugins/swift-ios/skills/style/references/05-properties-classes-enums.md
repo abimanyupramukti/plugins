@@ -1,6 +1,6 @@
 # 7. Properties, 8. Classes, Structs, Enums
 
-> §7 covers how properties differ from methods and from each other. §8 covers when to pick which kind of type and how to compose them.
+> §7 covers how properties differ from methods and from each other. §8 covers choosing and composing types.
 
 # 7. Properties
 
@@ -38,7 +38,7 @@ var diameter: Double {
 
 ## 7.2 Computed property over zero-argument no-side-effect method
 
-If a "method" has no parameters, no side effects, and is fast (O(1)), prefer a computed property.
+Prefer a computed property to a method with no parameters, no side effects, and O(1) cost.
 
 ```swift
 // ✅
@@ -54,7 +54,7 @@ extension Path {
 
 ## 7.3 Computed property over `didSet` for trivial derivations
 
-If a property is just a function of other stored state, make it computed. It can never go stale.
+If a property only derives from other stored state, make it computed; it can never go stale.
 
 ```swift
 // ✅
@@ -70,15 +70,15 @@ private var summaryData: SummaryData? {
 private var availableTabs: [LeadTab] = []
 ```
 
-Reserve `didSet` for genuinely expensive derived state or when you need to trigger side effects on change (analytics, layout invalidation).
+Reserve `didSet` for genuinely expensive derived state or side effects on change (analytics, layout invalidation).
 
 ## 7.4 Non-O(1) work is a method, not a computed property
 
-Callers assume property access is cheap (§7.2). When the work is O(n) or worse, make it a method whose name says it computes something (`countDistinctElements()`), not a computed property with a complexity note.
+Callers assume property access is cheap (§7.2). When the work is O(n) or worse, use a method whose name says it computes something (`countDistinctElements()`), not a computed property with a complexity note.
 
 ## 7.5 Local variables declared close to first use
 
-Don't pre-declare locals at the top of a method "C-style." Declare each at the point it's first needed to keep its scope minimal.
+Declare each local at its first use to keep its scope minimal; don't pre-declare locals at the top of a method "C-style."
 
 ---
 
@@ -86,7 +86,7 @@ Don't pre-declare locals at the top of a method "C-style." Declare each at the p
 
 ## 8.1 Default to `struct`
 
-Use `class` only when you explicitly need:
+Use `class` only when you need:
 - Reference semantics or identity.
 - A `deinit` lifecycle.
 - `AnyObject` conformance.
@@ -101,7 +101,7 @@ Use `class` only when you explicitly need:
 
 ## 8.2 Always mark concrete classes `final`
 
-Unless inheritance is explicitly part of the design, mark the class `final`. This prevents accidental subclassing and unlocks compiler optimizations.
+Mark the class `final` unless inheritance is explicitly part of the design; this prevents accidental subclassing and enables compiler optimizations.
 
 ```swift
 // ✅
@@ -111,17 +111,17 @@ final class UserProfileViewController: UIViewController { }
 class UserProfileViewController: UIViewController { }
 ```
 
-The same applies to methods and properties in non-final classes — mark them `final` if subclasses shouldn't override.
+Likewise mark methods and properties in non-final classes `final` if subclasses shouldn't override them.
 
 ## 8.3 Prefer struct memberwise init when public access isn't needed
 
-For `struct`s, if you don't need a `public` initializer, let the synthesized memberwise initializer stand. Don't write a redundant explicit one.
+For a `struct` that needs no `public` initializer, use the synthesized memberwise initializer, not a redundant explicit one.
 
-**Exception — SwiftUI views with `@State` on the iOS 27 SDK.** `@State` became a macro, and the compiler no longer synthesizes the *private* memberwise initializer for a view with `@State` whose memberwise-init members are all `private`. Write that initializer explicitly; it isn't redundant.
+**Exception — SwiftUI views with `@State` on the iOS 27 SDK.** `@State` became a macro, and the compiler no longer synthesizes the *private* memberwise initializer for a view with `@State` whose memberwise-init members are all `private`. Write it explicitly; it isn't redundant.
 
 ## 8.4 Initializer parameter naming
 
-Initializer parameters whose values flow directly into stored properties should share the property name. Use explicit `self.` to disambiguate the assignment.
+Initializer parameters assigned directly to stored properties share the property's name; disambiguate with `self.`.
 
 ```swift
 // ✅
@@ -133,7 +133,7 @@ public init(name: String, phoneNumber: String) {
 
 ## 8.5 Initializer call syntax
 
-Call types directly: `MyType(arguments)`, never `MyType.init(arguments)`. The exception is when the receiver is a metatype variable.
+Call `MyType(arguments)`, never `MyType.init(arguments)`, except on a metatype variable.
 
 ```swift
 // ✅
@@ -212,13 +212,11 @@ let (x: a, y: b) = (y: 4, x: 5.0)
 
 ## 8.9 No custom operator overloads with non-natural meaning
 
-Operator overloads are appropriate only when the operation is semantically equivalent to existing standard-library uses (`Equatable`, arithmetic on numeric-like types). Don't define `*` for ad-hoc DSLs (e.g., regex composition).
-
-If you must integrate with third-party code that uses non-natural operators, wrap the operators in named methods within your code.
+Overload an operator only when it is semantically equivalent to existing standard-library uses (`Equatable`, arithmetic on numeric-like types). Don't define `*` for ad-hoc DSLs (e.g., regex composition). Wrap third-party non-natural operators in named methods.
 
 ## 8.10 Trapping vs. masking arithmetic
 
-Default arithmetic (`+`, `-`, `*`, `<<`, `>>`) traps on overflow — use it. Masking operators (`&+`, `&-`, etc.) are only for modular-arithmetic domains (cryptography, hashing, big integers), inside a function or property whose name makes that domain clear.
+Use default arithmetic (`+`, `-`, `*`, `<<`, `>>`), which traps on overflow. Masking operators (`&+`, `&-`, etc.) are only for modular-arithmetic domains (cryptography, hashing, big integers), inside a function or property whose name makes that domain clear.
 
 ```swift
 // ✅

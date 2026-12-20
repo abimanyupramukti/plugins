@@ -2,7 +2,7 @@
 
 How every claim in a project is graded, in the knowledge base, a notebook, a
 `DECISIONS.md` "Facts checked" line or a chat reply. One scale, so a claim reads
-the same wherever it appears.
+the same everywhere.
 
 ## Levels
 

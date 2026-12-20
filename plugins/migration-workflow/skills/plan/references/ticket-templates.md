@@ -24,7 +24,7 @@ Standing rules:
 - <item>
 ```
 
-Refresh "Decisions so far" whenever a decision ticket closes. A map whose decisions stop at week one makes every reader dig through closed tickets.
+Refresh "Decisions so far" whenever a decision ticket closes: a map whose decisions stop at week one makes every reader dig through closed tickets.
 
 ## Decision tickets (children of the map)
 

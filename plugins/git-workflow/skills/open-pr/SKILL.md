@@ -14,45 +14,43 @@ description: >-
 # Opening a Pull Request
 
 A PR is a shared, permanent record: reviewers, release tooling and future
-readers see only what it says and what it links to. Every PR leaves your hands
+readers see only what it says and links to. Every PR leaves your hands
 **committed atomically**, **pushed against the right base**, **titled**,
 **assigned**, **labelled**, **templated**, and **self-contained**.
 
 ## 1. Commit the work first
 
-A PR ships commits, not a working tree. Read the tree before anything else:
+A PR ships commits, not a working tree. Read the tree first:
 
 ```bash
 git status --porcelain
 git branch --show-current
 ```
 
-When it lists changes that belong to this PR, commit them with
-`git-workflow:commit` (or read `../commit/SKILL.md`)
-and follow it in full: one atomic commit per logical change, every commit
-message built the same way. A PR's history is only as consistent as the
-commits it is made of, so the hand-off holds even when the user said "just
-open the PR".
+Commit changes that belong to this PR with `git-workflow:commit` (or read
+`../commit/SKILL.md`) and follow it in full: one atomic commit per logical
+change, every message built the same way. A PR's history is only as consistent
+as its commits, so hand off even when the user said "just open the PR".
 
-- On the branch this PR would merge into (`main`, `develop`), create a new
-  branch first, named by the repo's branch convention, so the commits land on
-  it and the base stays untouched.
-- Changes that do not belong to this PR stay uncommitted: list them for the
-  user, ask which ones to include (several may be picked), and wait.
-  Scratch files and unrelated edits ride along only on their say-so.
-- Skip that skill's closing "open a PR?" question; you are already opening
-  one.
+- On the branch this PR would merge into (`main`, `develop`), first create a
+  new branch named by the repo's branch convention, so the base stays
+  untouched.
+- Changes that do not belong to this PR stay uncommitted: list them, ask which
+  to include (several may be picked), and wait. Scratch files and unrelated
+  edits ride along only on the user's say-so.
+- Skip `git-workflow:commit`'s closing "open a PR?" question; you are already
+  opening one.
 
 ## 2. Push against the right base
 
 `<base>` is the branch this one merges into — resolve it the way
 `git-workflow:sync` resolves `<target>` (the PR's `baseRefName`, else
-the repo default). It is not always `main`, and `gh pr create` without `--base`
+the repo default). It is not always `main`: `gh pr create` without `--base`
 targets the default branch whatever the work was cut from.
 
 A new PR has no `baseRefName` yet. When the remote has other long-lived
-branches (`develop`, `release/*`), find the one this branch was cut from —
-the fewest commits between it and `HEAD`:
+branches (`develop`, `release/*`), take the one this branch was cut from: the
+fewest commits between it and `HEAD`:
 
 ```bash
 git for-each-ref --format='%(refname:short)' refs/remotes/origin \
@@ -60,12 +58,12 @@ git for-each-ref --format='%(refname:short)' refs/remotes/origin \
   | while read b; do echo "$(git rev-list --count "$b"..HEAD) $b"; done | sort -n | head -3
 ```
 
-A tie, or a top hit that is another feature branch, means ask the user which
-one, with one option per candidate (up to 3) and its commit count, and wait.
+On a tie, or a top hit that is another feature branch, ask the user which,
+with one option per candidate (up to 3) and its commit count, and wait.
 
-If the branch is behind `<base>`, catch it up with `git-workflow:sync`
-first. Then push before creating: on an unpushed branch `gh pr create` stops at
-an interactive "where to push?" prompt, which an agent cannot answer.
+If the branch is behind `<base>`, first catch it up with `git-workflow:sync`.
+Then push before creating: on an unpushed branch `gh pr create` stops at an
+interactive "where to push?" prompt an agent cannot answer.
 
 ```bash
 git push -u origin HEAD
@@ -74,17 +72,17 @@ gh pr create --base <base> ...
 
 ## 3. Title it the way this repo writes commits
 
-When the PR is squash-merged, its title becomes the commit subject on `<base>`,
-and changelog and SemVer tooling read it there. Write it in the convention
+A squash-merged PR's title becomes the commit subject on `<base>`, where
+changelog and SemVer tooling read it. Write it in the convention
 `git-workflow:commit` §1 finds: a Conventional Commits header with a type and
-scope the repo accepts when it uses them, and the log's own style when it does
-not. A one-commit branch usually takes that commit's subject; a longer one
-describes the branch as a whole.
+scope the repo accepts, or the log's own style when the repo doesn't use them.
+A one-commit branch usually takes that commit's subject; a longer one describes
+the whole branch.
 
 ## 4. Assign the author
 
-The assignee is how a PR shows up in its author's "my PRs" views and review
-dashboards; an unassigned PR drifts out of sight.
+An unassigned PR drifts out of its author's "my PRs" views and review
+dashboards.
 
 - Opening the PR for the user: `gh pr create ... --assignee @me`.
 - Fixing an existing PR: assign its author, who may not be you —
@@ -94,8 +92,8 @@ dashboards; an unassigned PR drifts out of sight.
 
 ## 5. Label from the repo's own label set
 
-Labels drive release-note categories, filters and triage, and every repo names
-them differently, so learn this repo's vocabulary before picking:
+Labels drive release-note categories, filters and triage, and each repo names
+them differently, so learn its vocabulary first:
 
 ```bash
 gh label list --limit 200                                   # names + descriptions
@@ -104,12 +102,11 @@ gh pr list --state merged --limit 20 --json title,labels \
 cat .github/release.yml 2>/dev/null                         # labels → release-note sections
 ```
 
-If `gh label list` returns any labels, the PR carries at least one, every one
-of them from that list. Pick on the label descriptions, on how similar merged
-PRs were labelled, and on the release-note section the change belongs in. When
-nothing fits well, use the closest and tell the user which label is missing;
-the label set is theirs to change. Only a repo with no labels at all gets an
-unlabelled PR.
+If `gh label list` returns any labels, the PR carries at least one, all from
+that list; only a repo with no labels gets an unlabelled PR. Pick by label
+descriptions, how similar merged PRs were labelled, and the release-note
+section the change belongs in. When nothing fits well, use the closest and tell
+the user which label is missing; the label set is theirs to change.
 
 ```bash
 gh pr create ... --label <a> --label <b>
@@ -126,9 +123,9 @@ find . -maxdepth 3 -ipath '*pull_request_template*' \
   -not -path './.git/*' -not -path './node_modules/*'
 ```
 
-When there are several (a `PULL_REQUEST_TEMPLATE/` folder), use the one whose
-name fits the change. With no local file, an organisation-wide template may
-still apply: take the section structure from recent merged bodies
+With several (a `PULL_REQUEST_TEMPLATE/` folder), use the one whose name fits
+the change. With no local file, an organisation-wide template may still apply:
+take its sections from recent merged bodies
 (`gh pr list --state merged --limit 5 --json body`).
 
 **The template outranks every other body format, including one another skill
@@ -143,25 +140,25 @@ Another skill's body format goes inside the template's main "what changed"
 section, its headings turned into bold lead-ins so the template's headings stay
 exactly as written. With no template at all, use that format or a short summary.
 
-Keep the prose to about 15 lines, so a reviewer reads all of it; longer detail
-goes in a `<details>` block. When later commits change what the PR does,
-rewrite the body from the current diff instead of appending to it: reviewers
-read it as the state of the PR, not its history.
+Keep the prose to about 15 lines so a reviewer reads all of it; put longer
+detail in a `<details>` block. When later commits change what the PR does,
+rewrite the body from the current diff instead of appending: reviewers read it
+as the PR's state, not its history.
 
 Write the body to a file and pass `--body-file`; backticks and `$` in an inline
 `--body "..."` are expanded by the shell.
 
 **Screenshots, before/after shots, or any other image in the body:** read
-`references/images.md` first. It covers uploading them with `gh ... --attach`,
-and the hand-off to the user when this `gh` has no `--attach`.
+`references/images.md` first: it covers uploading with `gh ... --attach` and
+the hand-off to the user when this `gh` has no `--attach`.
 
 ## 7. Keep everything self-contained
 
-A link the reader cannot open is a dead end, and private context in a PR is
-published to everyone with repo access. The title, body and every commit
-message on the branch reference only what a reviewer can open: the repo, its
-PRs and issues, team trackers, and shared design files. Write the user's
-private context in plain words:
+Private context in a PR is published to everyone with repo access, and a link
+the reader cannot open is a dead end. The title, body and every commit message
+on the branch reference only what a reviewer can open (the repo, its PRs and
+issues, team trackers, shared design files); write private context in plain
+words:
 
 | Private context | Write instead |
 |---|---|
@@ -170,10 +167,9 @@ private context in plain words:
 | Session artefacts (a plan file, a scratch script) | Its conclusion, stated in the PR |
 
 A tracker id alone does not say whose tracker it is. Look for its prefix in the
-current context — the conversation, the branch name, merged PR titles and
-bodies, `git log origin/<base>` — and keep it when the team already uses it
-there. When nothing settles it, ask the user, and write it in plain words until
-they answer.
+conversation, the branch name, merged PR titles and bodies, and
+`git log origin/<base>`, and keep it when the team already uses it there. When
+nothing settles it, ask the user and write it in plain words until they answer.
 
 Branch names follow the repo's branch convention, even when that includes a
 tracker id.

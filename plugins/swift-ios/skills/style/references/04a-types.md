@@ -1,6 +1,6 @@
 # 5. Types & Type Inference
 
-> §5 covers what to declare. What to do when something might be nil is §6, in `04b-optionals.md`.
+> §5 covers what to declare. Handling `nil` is §6, in `04b-optionals.md`.
 
 ## Contents
 
@@ -15,7 +15,7 @@
 
 ## 5.1 Prefer Swift native types
 
-Use Swift's native types unless bridging to Objective-C requires otherwise.
+Use Swift's native types unless Objective-C bridging requires otherwise.
 
 ```swift
 // ✅
@@ -27,11 +27,11 @@ let width: NSNumber = 120.0
 let count: NSNumber = 42
 ```
 
-Use `CGFloat` only in drawing/layout code where it minimizes conversions.
+Use `CGFloat` only in drawing/layout code, where it minimizes conversions.
 
 ## 5.2 Prefer `let` over `var`
 
-Default to `let`. Only switch to `var` when mutation is genuinely required.
+Default to `let`; use `var` only when mutation is required.
 
 ## 5.3 Type inference — omit redundant annotations
 
@@ -55,7 +55,7 @@ let message: String = "Click the button"
 
 ## 5.4 Numeric type coercion
 
-When a literal needs to initialize a non-default type, prefer `as` coercion over initializer syntax. Initializer syntax can fail confusingly when the literal doesn't fit the default type.
+When a literal initializes a non-default type, prefer `as` coercion over initializer syntax, which can fail confusingly when the literal doesn't fit the default type.
 
 ```swift
 // ✅
@@ -82,13 +82,13 @@ var scores: Dictionary<String, Int> = [:]
 var selectedTag: Optional<Int> = nil
 ```
 
-The long forms are permitted only when the compiler explicitly requires them.
+The long forms are permitted only where the compiler explicitly requires them.
 
 ## 5.6 `Void`
 
-- **Function declarations:** omit the return type when it's `Void`. Write `func reset()`, not `func reset() -> Void`.
+- **Function declarations:** omit a `Void` return type: `func reset()`, not `func reset() -> Void`.
 - **Closure types and typealiases:** write `-> Void` (never `-> ()`).
-- **Empty argument lists:** always `()`. Never `Void` for input.
+- **Empty parameter lists:** always `()`, never `Void`.
 
 ```swift
 // ✅
@@ -106,13 +106,13 @@ typealias Completion = (Result<Data, Error>) -> ()
 
 ## 5.7 Constants — `static let` on case-less enums for namespacing
 
-Group related constants in a case-less `enum` (impossible to instantiate, no boilerplate needed).
+Group related constants in a case-less `enum` (it cannot be instantiated and needs no boilerplate).
 
 Every number in a type's code other than `0` and `1` is a `static let` in that type's `private enum Constant`, named for what it represents: spacing, sizes, radii, durations, line counts, and SwiftUI modifier arguments (`VStack(spacing: Constant.rowSpacing)`). Two kinds of number stay out of `Constant` because they shouldn't be fixed: a font size becomes a text style (`.body`, `.headline`) or the design-system font, and a status-bar, navigation-bar, tab-bar, or home-indicator offset becomes a constraint to the safe area.
 
-Within a constants enum, create a nested case-less enum for any logical scope that has 3+ related constants. A scope can be a visual sub-component, animation group, image asset family, formatter group, or any other cohesive design/behavior area. Keep one or two scoped constants flat with semantic names unless a local convention already groups that scope. When a scope grows to 3+, move all of that scope's constants into the nested enum in the same change — don't leave some flat and some nested.
+Within a constants enum, nest a case-less enum for any scope with 3+ related constants. A scope is a visual sub-component, animation group, image asset family, formatter group, or any other cohesive design or behavior area. Keep one or two scoped constants flat with semantic names unless a local convention already groups that scope. When a scope grows to 3+, move all its constants into the nested enum in the same change; never leave some flat and some nested.
 
-Once nested, drop redundant prefixes from leaf names — the enum name already disambiguates (`Card.cornerRadius`, not `Card.cardCornerRadius`). Keep a qualifier when it distinguishes two real values, e.g. `Card.topCornerRadius` if a card has both a base corner radius and a header-only top radius.
+Once nested, drop prefixes the enum name already supplies (`Card.cornerRadius`, not `Card.cardCornerRadius`). Keep a qualifier that distinguishes two real values, e.g. `Card.topCornerRadius` when a card has both a base corner radius and a header-only top radius.
 
 ```swift
 // ✅
@@ -144,7 +144,7 @@ let MATH_E = 2.718281828459045
 
 ## 5.8 One variable per `let`/`var`
 
-Each declaration introduces one variable. Tuple destructuring is the only exception.
+Each declaration introduces one variable; tuple destructuring is the only exception.
 
 ```swift
 // ✅

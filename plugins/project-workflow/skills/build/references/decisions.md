@@ -21,19 +21,18 @@ When the choices aren't settled yet:
 - Give each closed question 2–4 clear options, because a decision written as a
   paragraph gets skimmed or answered half-way.
 - Record the facts you checked with their level and source, graded by
-  `../../explore/references/evidence.md`. When the project
-  has a knowledge base (`project-workflow:explore`), cite its entry IDs instead
-  of copying the fact.
+  `../../explore/references/evidence.md`. When the project has a knowledge base
+  (`project-workflow:explore`), cite its entry IDs instead of copying the fact.
 - Before writing, read the existing `DECISIONS.md`, the project's
   `CLAUDE.md`/`AGENTS.md` and its memories, so new decisions don't contradict
   old ones silently.
 
 ## 2. DECISIONS.md
 
-Match the project's size and voice. A small project gets one line per
-decision. A larger one gets grouped tables. Use the language and wording rules
-already in the project's docs; otherwise plain, short sentences with the
-choice in bold.
+Match the project's size and voice: one line per decision for a small project,
+grouped tables for a larger one. Follow the language and wording rules already
+in the project's docs; otherwise use plain, short sentences with the choice in
+bold.
 
 ```markdown
 # <Project> – decisions
@@ -89,6 +88,6 @@ in the same round; if still none, write `Why: not given.`
 ## 4. After recording
 
 - Tell the user which IDs were added, changed or removed (one line each).
-- If a decision is a rule that code must keep, offer project-workflow:enforce
-  to turn it into a CLAUDE.md rule plus a check.
+- If a decision is a rule that code must keep, offer
+  `project-workflow:enforce` to turn it into a CLAUDE.md rule plus a check.
 - Briefs for coding agents cite decisions by ID (agent-brief.md).

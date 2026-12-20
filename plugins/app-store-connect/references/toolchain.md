@@ -63,7 +63,7 @@ GET /v1/apps?include=appStoreIcon&fields[apps]=name,bundleId,appStoreIcon&fields
 The icon is in `included[]` (type `buildIcons`) matched by
 `relationships.appStoreIcon.data.id`; `attributes.iconAsset` is an ImageAsset
 `{templateUrl, width, height}` (1024×1024 for App Store icons). Apps that never
-uploaded a build have no icon, and many others return none either; show a
+uploaded a build have no icon, and many others return none; show a
 placeholder.
 
 The template looks like `https://is1-ssl.mzstatic.com/image/thumb/…/{w}x{h}bb.{f}`:

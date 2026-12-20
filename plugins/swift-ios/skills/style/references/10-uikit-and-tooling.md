@@ -1,6 +1,6 @@
 # 16. UIKit & Apple Platform Specifics, 17. Tooling
 
-> §16 captures conventions specific to UIKit (and by extension, AppKit/WatchKit). §17 is the actionable tooling configuration that mechanically enforces this guide where possible.
+> §16 covers UIKit-specific conventions (and, by extension, AppKit/WatchKit). §17 is the tooling configuration that enforces this guide mechanically where possible.
 
 # 16. UIKit & Apple Platform Specifics
 
@@ -8,7 +8,7 @@
 
 Use `UIButton.Configuration` plus `UIAction` over the legacy `setTitle`/`setImage`/`contentEdgeInsets`/`addTarget` chain.
 
-`UIAction` is type-checked at compile time — it eliminates the need for `@objc` and `#selector` for the button's own tap handler. The `#selector` rule from F.5 still applies to non-button targets (`NotificationCenter`, KVO, `UIGestureRecognizer`).
+`UIAction` is type-checked at compile time, so the button's own tap handler needs no `@objc` or `#selector`. The `#selector` rule from F.5 still applies to non-button targets (`NotificationCenter`, KVO, `UIGestureRecognizer`).
 
 ```swift
 // ✅
@@ -22,7 +22,7 @@ button.setTitle("Tap me", for: .normal)
 button.addTarget(self, action: #selector(handleTap), for: .touchUpInside)
 ```
 
-For buttons whose appearance depends on dynamic state (selected, highlighted, disabled, custom flags), use `configurationUpdateHandler` (**iOS 15+**, like `UIButton.Configuration` — check `Deployment target` from the project-context report before recommending it) instead of subclassing or manually toggling properties in setters. The handler is invoked by UIKit whenever a relevant state changes, keeping styling logic in one block:
+For buttons whose appearance depends on dynamic state (selected, highlighted, disabled, custom flags), use `configurationUpdateHandler` (**iOS 15+**, like `UIButton.Configuration` — check `Deployment target` from the project-context report before recommending it) instead of subclassing or manually toggling properties in setters. UIKit invokes the handler whenever a relevant state changes, keeping styling logic in one block:
 
 ```swift
 button.configurationUpdateHandler = { button in
@@ -69,7 +69,7 @@ Run as a build phase, or `swiftlint lint` / `swiftlint analyze` from CI.
 
 ## 17.2 swift-format
 
-Use the project's swift-format config from the project-context report → Tooling Paths; the bundled starter is `assets/.swift-format`. It pairs with the SwiftLint config — swift-format owns formatting (indentation, line breaks, semicolons-as-separators, no block comments, single-line getters, synthesized initializers) and SwiftLint owns lint-style violations. Running both avoids duplicate diagnostics. Where both tools have a rule for the same thing, keep swift-format's (Apple's own tool) and turn the SwiftLint rule off.
+Use the project's swift-format config from the project-context report → Tooling Paths; the bundled starter is `assets/.swift-format`. It pairs with the SwiftLint config — swift-format owns formatting (indentation, line breaks, semicolons-as-separators, no block comments, single-line getters, synthesized initializers) and SwiftLint owns lint-style violations. Running both avoids duplicate diagnostics. Where both have a rule for the same thing, keep swift-format's (Apple's own tool) and turn the SwiftLint rule off.
 
 Run as a build phase via `swift-format lint --configuration .swift-format <paths>` or autofix with `swift-format format -i --configuration .swift-format <paths>`.
 
@@ -79,4 +79,4 @@ Set the page guide at column **100** in Xcode → Preferences → Text Editing �
 
 ## 17.4 Pre-commit hook
 
-Run SwiftLint (or swift-format `--lint`) as a pre-commit hook so style violations never reach review. Use `--fix` mode for autofixable rules to keep the friction low.
+Run SwiftLint (or swift-format `--lint`) as a pre-commit hook so style violations never reach review. Use `--fix` for autofixable rules to keep friction low.

@@ -65,11 +65,10 @@ with `GET /v1/appStoreVersions/{id}/appStoreReviewDetail`; create with
 `POST /v1/appStoreReviewDetails` (relationship `appStoreVersion`); change with
 `PATCH /v1/appStoreReviewDetails/{id}`. Attributes: `contactFirstName`, `contactLastName`,
 `contactEmail`, `contactPhone`, `demoAccountRequired` (bool), `demoAccountName`,
-`demoAccountPassword`, `notes`. Never put a real demo password in a file the agent writes
-into the repository; pass it in the request body only.
-
-The demo password never goes through the chat. Collect it as a secret in a file outside the
-repository, and build the body from that file inside the command:
+`demoAccountPassword`, `notes`. The demo password never goes through the chat or a file
+the agent writes into the repository; send it in the request body only. Collect it as a
+secret in a file outside the repository, and build the body from that file inside the
+command:
 
 ```sh
 jq -n --rawfile pw <secret file> --arg id <detail id> \
@@ -77,7 +76,6 @@ jq -n --rawfile pw <secret file> --arg id <detail id> \
 ```
 
 In the review table, show the password as `<from file>`, then send the real one with
-`--body <body file> --apply`. The response, and
-any later read of the detail, echoes the password, so pipe it through
-`grep -v '"demoAccountPassword"'`. Delete the secret file and the body file once the
-write is sent.
+`--body <body file> --apply`. The response and any later read of the detail echo the
+password, so pipe them through `grep -v '"demoAccountPassword"'`. Delete the secret file
+and the body file once the write is sent.

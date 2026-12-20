@@ -23,7 +23,7 @@ Show one table, a row per write, in the order you will send them:
 
 Ask for the yes (`Send it` / `Change something`), and wait.
 Send each write with `--apply` only after the user's yes to that table. A yes covers
-the table it was given for, nothing else.
+only the table it was given for.
 
 In Claude Code, the apply hook then shows each request's facts and values once more and
 asks to confirm; that prompt checks the request against the table. Codex doesn't run the

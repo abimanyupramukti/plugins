@@ -17,8 +17,8 @@ older `gh` cannot, and the upload becomes a hand-off to the user.
 
 Render them as PNGs into a folder git ignores, named so their order is
 obvious: `.context/pr-images/01-yellow-200.png`, `02-…`. Check the folder is
-ignored before writing into it; if it is not, ignore it locally without
-touching the repo's `.gitignore`:
+ignored before writing into it; if not, exclude it locally, leaving the repo's
+`.gitignore` alone:
 
 ```bash
 git check-ignore -q .context/pr-images/x.png || echo '.context/' >> .git/info/exclude
