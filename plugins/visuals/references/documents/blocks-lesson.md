@@ -30,6 +30,8 @@ block has a copy button. Shell blocks wrap their lines.
 
 ## Quiz
 
+Put a lesson's quiz in a section titled `## Questions`. A warm-up quiz keeps its own section title.
+
 A document may hold any number of `quiz` blocks (say, a one-question warm-up and the final check)
 sharing one score: the left list shows the total count (on the last quiz's section), questions are
 numbered across the page, and the score line and Retake button appear once, after the last quiz.
@@ -143,6 +145,10 @@ feedback: |
 `````
 
 ## Steps and predict
+
+When the reader can try the lesson, put the exercise in one `steps` block in a `## Steps` section.
+A lesson that can't be tried, such as a concept or a history, leaves the section out; never invent
+steps to fill it.
 
 Use four backticks around `steps` when a step holds a code block. A step starts with `- `; start
 the first one with `predict:` for the "predict first" step. Indent what belongs to a step by two

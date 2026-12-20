@@ -159,6 +159,8 @@ node "<this skill's directory>/../../scripts/render.mts" --all <folder>
   (`../../references/documents/blocks-explain.md`): the topic's own shape at first sight, one
   short note per part, and the rest behind a click or a deeper scene. Follow that file's rules
   for a good scene.
+- When the reader can try a lesson, give it a `## Steps` section with a `steps` block; when they
+  can't, leave the section out.
 - A bad block stops the build and names its line. Fix the markdown and rebuild; never patch the
   page.
 - Warnings do not stop the build: quiz options of different word counts hint at the answer, and
