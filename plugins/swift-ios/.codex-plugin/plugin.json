@@ -1,6 +1,6 @@
 {
   "name": "swift-ios",
-  "version": "0.8.4+codex.20261220045318",
+  "version": "0.8.5+codex.20261220084711",
   "description": "Writes and reviews Swift against one rule book and each project's own conventions, and builds UIKit or SwiftUI components with an architecture that fits the project. In agents that run plugin hooks, it lints each edited Swift file with the repo's SwiftLint config, without blocking.",
   "author": {
     "name": "Abimanyu Pramukti"
