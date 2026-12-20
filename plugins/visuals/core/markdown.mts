@@ -20,12 +20,13 @@ export interface ImageAsset {
 
 export interface Resolvers {
   image(source: string): ImageAsset;
-  documentLink(href: string): string;
+  documentLink(href: string): string | null;
 }
 
 export interface InlineContext {
   resolvers: Resolvers;
   sources: CiteSource[];
+  warnings: string[];
 }
 
 export class DocumentError extends Error {
@@ -49,7 +50,7 @@ const STASH_OPEN = "\u0001";
 const STASH_CLOSE = "\u0002";
 const STASH_REFERENCE = new RegExp(`${STASH_OPEN}(\\d+)${STASH_CLOSE}`, "g");
 
-export function renderInline(text: string, context: InlineContext, line: number): string {
+export function renderInline(text: string, context: InlineContext, line: number, lineOfLink: (url: string) => number = () => line): string {
   const stash: string[] = [];
   const keep = (html: string) => `${STASH_OPEN}${stash.push(html) - 1}${STASH_CLOSE}`;
   try {
@@ -63,7 +64,7 @@ export function renderInline(text: string, context: InlineContext, line: number)
       if (term !== undefined) {
         return keep(renderTermTip(term, meaning ?? "", context, line));
       }
-      return keep(renderLink(label ?? "", url ?? "", cite !== undefined, context, line));
+      return keep(renderLink(label ?? "", url ?? "", cite !== undefined, context, lineOfLink(url ?? "")));
     });
     const emphasised = escapeHtml(stashed)
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
@@ -93,7 +94,11 @@ export function renderProse(lines: SourceLine[], context: InlineContext): string
       list = null;
     }
   };
-  const inline = (parts: SourceLine[]) => renderInline(parts.map((part) => part.text.trim()).join(" "), context, parts[0]?.number ?? 0);
+  const inline = (parts: SourceLine[]) => {
+    const first = parts[0]?.number ?? 0;
+    const lineOfLink = (url: string) => parts.find((part) => part.text.includes(`](${url})`))?.number ?? first;
+    return renderInline(parts.map((part) => part.text.trim()).join(" "), context, first, lineOfLink);
+  };
 
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
@@ -207,6 +212,10 @@ function renderLink(label: string, url: string, cite: boolean, context: InlineCo
     throw new DocumentError(`link "${url}" is not http, https or mailto`, line);
   }
   const href = linkTarget(url, absolute, context);
+  if (href === null) {
+    context.warnings.push(`line ${line}: link [${label}](${url}) goes to a note with no kind:, so no page is built for it; shown as plain text`);
+    return cite ? `[${escapeHtml(label)}]` : renderInline(label, context, line);
+  }
   const external = /^https?:/i.test(url);
   const attributes = `href="${escapeAttribute(href.replace(/"/g, "%22"))}"${external ? ' target="_blank" rel="noopener"' : ""}`;
   if (cite) {
@@ -216,7 +225,7 @@ function renderLink(label: string, url: string, cite: boolean, context: InlineCo
   return `<a ${attributes}>${renderInline(label, context, line)}</a>`;
 }
 
-function linkTarget(url: string, absolute: boolean, context: InlineContext): string {
+function linkTarget(url: string, absolute: boolean, context: InlineContext): string | null {
   if (url.startsWith("#")) {
     return sectionAnchor(url.slice(1));
   }

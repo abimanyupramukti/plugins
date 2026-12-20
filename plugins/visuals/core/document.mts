@@ -158,7 +158,6 @@ type Item =
 
 interface ParseContext extends InlineContext {
   promptOrigin: string;
-  warnings: string[];
   sourcesBlocks: Extract<Block, { type: "sources" }>[];
   quizBlocks: Extract<Block, { type: "quiz" }>[];
   explainScenes: { scene: ExplainScene; line: number; links: { part: ExplainPart; id: string; line: number }[] }[];
@@ -205,6 +204,17 @@ export function readDocumentHeader(text: string): DocumentHeader | null {
     return null;
   }
   return buildHeader(parseFrontmatter(lines.slice(1, end)), 1);
+}
+
+export function lacksKind(text: string): boolean {
+  try {
+    return readDocumentHeader(text) === null;
+  } catch (error) {
+    if (error instanceof DocumentError) {
+      return false;
+    }
+    throw error;
+  }
 }
 
 export function documentHeaderOrNull(text: string): DocumentHeader | null {

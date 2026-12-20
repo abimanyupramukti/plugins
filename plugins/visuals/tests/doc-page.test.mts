@@ -453,3 +453,23 @@ test("automatic points are the first sentence of each section that has one", () 
     [{ label: "A", html: "Reads are slow &amp; costly." }, { label: "B", html: "Keep it small" }],
   );
 });
+
+test("a link to a note that is never built shows as plain text and warns with its line", async () => {
+  const root = await workspace();
+  await writeFile(join(root, "course", "plain.md"), "# Plain\n");
+  const lesson = [
+    "---", "kind: lesson", "id: l-9", "title: Dead links", "links:", '  - "[Side note](plain.md)"', "---", "",
+    "## S", "", "Read the", "[**long** note](plain.md#Plain) first, then [its source](plain.md){cite}.", "",
+    "```sources", "```", "",
+  ].join("\n");
+  await writeFile(join(root, "course", "scratch.md"), lesson);
+  const built = await writeDocumentPage(join(root, "course", "scratch.md"));
+  const data = JSON.parse(/<script type="application\/json" id="doc-data">([\s\S]*?)<\/script>/.exec(await readFile(built.path, "utf8"))?.[1] ?? "") as Record<string, unknown>;
+  const view = renderDocument(data);
+  const warning = (line: number, link: string) => `line ${line}: link ${link} goes to a note with no kind:, so no page is built for it; shown as plain text`;
+  assert.deepEqual(built.warnings, [warning(12, "[**long** note](plain.md#Plain)"), warning(12, "[its source](plain.md)"), warning(6, "[Side note](plain.md)")]);
+  assert.ok(view.bands.includes("<p>Read the <strong>long</strong> note first, then [its source].</p>"));
+  assert.ok(view.bands.includes("No sources cited."));
+  assert.ok(view.help.includes("<span>Side note</span>"));
+  assert.doesNotMatch(view.help + view.bands, /plain\.(md|html)/);
+});

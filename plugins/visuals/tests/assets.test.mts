@@ -184,13 +184,13 @@ test("links to other documents point at their built page inside visuals", async 
   await touch(join(root, "Learning", "lessons", "one.md"), header("lesson", "App Intents"));
   await touch(join(root, "Learning", "reference", "sheet.md"), header("reference", "App Intents"));
   await touch(join(root, "Learning", "notes", "idea.md"), header("note"));
-  await touch(join(root, "Learning", "plan.md"), "# A plan\n");
+  await touch(join(root, ".context", "plans", "plan.md"), "# A plan\n");
   const sourcePath = join(root, "Learning", "lessons", "one.md");
   const { documentLink } = createResolvers(sourcePath, join(root, ".context", "visuals", "app-intents", "one.html"));
   assert.equal(documentLink("../reference/sheet.md"), "sheet.html");
   assert.equal(documentLink("../reference/sheet.md#traps"), "sheet.html#traps");
   assert.equal(documentLink("../notes/idea.md"), "../note/idea.html");
-  assert.equal(documentLink("../plan.md"), "../plan.html");
+  assert.equal(documentLink("../../.context/plans/plan.md"), "../plan.html");
   assert.throws(() => documentLink("../missing.md"), new RegExp(`Linked document not found: ${join(root, "Learning", "missing.md").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
 });
 
@@ -221,4 +221,15 @@ test("a heading fragment becomes the id its section has on the built page", asyn
   assert.equal(documentLink("other.md#some-heading"), "other.html#some-heading");
   assert.equal(documentLink("other.md#The%20%60weak%60%20rule%20(again)%20%7C%20a%20label"), "other.html#the-weak-rule-again");
   assert.equal(documentLink("other.md#%E6%A6%82%E8%A6%81"), "other.html#%E6%A6%82%E8%A6%81");
+});
+
+test("a link to a note with no kind has no page, unless it is a plan or its page is already built", async () => {
+  const root = await workspace();
+  await touch(join(root, ".context", "visuals", "rendered.html"), "");
+  await touch(join(root, "Learning", "plain.md"), "# Plain\n");
+  await touch(join(root, "Learning", "rendered.md"), "# Rendered by hand\n");
+  const { documentLink } = createResolvers(join(root, "Learning", "one.md"), join(root, ".context", "visuals", "note", "one.html"));
+  assert.equal(documentLink("plain.md"), null);
+  assert.equal(documentLink("plain.md#Plain"), null);
+  assert.equal(documentLink("rendered.md"), "../rendered.html");
 });

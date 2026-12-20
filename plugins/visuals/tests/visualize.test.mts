@@ -231,3 +231,14 @@ test("the plan header takes its three points from the fields, else from the sect
   const old = await writePlan(`# Cache\n${body}`);
   assert.deepEqual((await buildPlanPage(old.cwd, old.planPath)).brief, [{ label: "Why", html: "Reads are slow." }]);
 });
+
+test("a plan shows a link to a note that is never built as plain text and warns with its line", async () => {
+  const { cwd, planPath } = await writePlan("# P\nOutcome: it works\nProblem: see [the note](../../plain.md).\n\n## Context\n\nMore in [the note](../../plain.md).\n");
+  await writeFile(join(cwd, "plain.md"), "# Plain\n");
+  const page = await buildPlanPage(cwd, planPath);
+  assert.deepEqual(
+    page.warnings.filter((warning) => warning.includes("[the note](../../plain.md)")).map((warning) => /^line \d+/.exec(warning)?.[0]),
+    ["line 7", "line 3"],
+  );
+  assert.doesNotMatch(JSON.stringify([page.brief, page.bands]), /href=/);
+});
