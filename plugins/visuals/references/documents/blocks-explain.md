@@ -151,6 +151,9 @@ note: Children, drawn inside the bounds.
 ## Drawing your own
 
 `draw: |` takes SVG on the indented lines below it. A part's drawing sits on a 100 by 100 grid.
+In a `flow` scene where any part has `draw:`, every box grows so each picture shows at that full
+size with the name under it, so short text in it stays readable. A `nest` box shows the drawing
+as a small corner icon, so keep text out of it there.
 A free scene sets `size: WIDTHxHEIGHT` (up to 800x500) and draws everything, marking each part
 with `data-part="<part id>"` and anything to show only while a part is selected with
 `data-hint="<part id>"`. A part's id is its name in lowercase letters and digits, every other
