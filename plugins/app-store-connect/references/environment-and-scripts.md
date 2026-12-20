@@ -29,7 +29,7 @@ for Xcode Cloud, and the 4.6 release notes add nothing for Xcode Cloud
 - Anything that templates workflows across apps must produce a **manual checklist**
   for variables: name, which workflows, secret or not — never the secret value in a file.
 
-If a user asks to "set the env var via the API", say plainly that it is not possible,
+If a user asks to "set the env var via the API", say plainly it is not possible,
 then offer the checklist or the bootstrap pattern below.
 
 ## 2. Two kinds of custom variables
@@ -48,9 +48,9 @@ need different values is a silent bug.
 
 ## 3. Secrets
 
-- Marking a variable secret replaces its value with `**********` in build logs.
-  Printing it is still a bad idea; derived values (base64 of the secret, a file
-  containing it) are not masked `[inferred]`.
+- Marking a variable secret replaces its value with `**********` in build logs;
+  derived values (base64 of the secret, a file containing it) are not masked
+  `[inferred]`.
 - Test actions see custom variables too, renamed with a `TEST_RUNNER_` prefix that
   `xcodebuild` strips for the test process.
 - Scripts cannot `sudo`.
@@ -70,7 +70,7 @@ Pattern: **one bootstrap secret, everything else fetched.**
 3. Rotating or adding a secret is then a change in the store, not in N apps' Xcode
    Cloud settings. Only the bootstrap token needs the manual checklist.
 
-Apple says files a custom build script creates are not available to the other
+Apple says files a custom build script creates are unavailable to the other
 scripts and are deleted afterwards `[docs 2026-10-09]`, yet its own examples edit a
 plist in `ci_post_clone.sh` for the build to use. So fetch a value inside the script
 that needs it; to hand it to the build, write it into the cloned source (a config
@@ -92,10 +92,10 @@ file the project already reads) and confirm with one build that `xcodebuild` see
 - They run for **every action** of every workflow. Branch on `CI_XCODEBUILD_ACTION`,
   `CI_WORKFLOW`, `CI_PRODUCT_PLATFORM` to do work only where it belongs.
 - Make them executable (`chmod +x`) and start with a shebang; otherwise Xcode Cloud
-  runs `zsh <file>`. The default shell is zsh.
+  runs `zsh <file>` (zsh is the default shell).
 - Exit non-zero to fail the build; use `set -e`.
-- Helper scripts go in the same directory (subdirectories allowed); don't prefix them
-  `ci_`. Resources the scripts need belong in `ci_scripts/` or are symlinked into it.
+- Helper scripts go in the same directory (subdirectories allowed) without a `ci_`
+  prefix. Resources the scripts need belong in `ci_scripts/` or are symlinked into it.
 - Never `echo` a secret, even a masked one.
 
 ```sh

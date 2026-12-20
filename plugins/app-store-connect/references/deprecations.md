@@ -4,8 +4,8 @@ Which App Store Connect API resources Apple has deprecated, what replaces them, 
 
 ## Deprecated
 
-A deprecated resource still answers, so code built on it works until Apple turns it
-off. Before you write new code against a resource, check the release notes for it. As
+A deprecated resource still answers, so existing code keeps working until Apple turns it
+off. Check the release notes before writing new code against a resource. As
 of API 4.6 `[docs 2026-11-09]`:
 
 | Deprecated | Use instead | Since |

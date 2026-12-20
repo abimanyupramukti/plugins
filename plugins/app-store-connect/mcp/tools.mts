@@ -406,7 +406,7 @@ export const tools: Tool[] = [
   {
     name: 'list_build_runs',
     description:
-      'List recent Xcode Cloud build runs, newest first, for a workflow (workflow_id) or a whole product (product_id or bundle_id). The API cannot filter by status server-side; status filters here page through recent runs client-side and stop after about 1,000 runs, so an empty filtered result means no match among those. Returns a summary per run; use get_build_run for the actions, issues and tests.',
+      'List recent Xcode Cloud build runs, newest first, for a workflow (workflow_id) or a whole product (product_id or bundle_id). The API has no server-side status filter; the status filter here pages through recent runs and stops after about 1,000, so an empty filtered result means no match among those. Returns a summary per run; use get_build_run for the actions, issues and tests.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -451,7 +451,7 @@ export const tools: Tool[] = [
   {
     name: 'get_build_run',
     description:
-      'Explain one Xcode Cloud build run: its actions with status, compiler errors and warnings (file:line), failing tests per device, and artifact download links (short-lived). Issues and tests are listed only for actions that did not succeed, and capped at 50 errors, 50 test-failure issues, 50 failing tests and 20 warnings of each kind, so a full list can be longer. Use this to answer "why did the build fail".',
+      'Explain one Xcode Cloud build run: its actions with status, compiler errors and warnings (file:line), failing tests per device, and artifact download links (short-lived). Issues and tests are listed only for actions that did not succeed, capped at 50 errors, 50 test-failure issues, 50 failing tests and 20 warnings of each kind, so a full list can be longer. Use this to answer "why did the build fail".',
     inputSchema: {
       type: 'object',
       properties: {

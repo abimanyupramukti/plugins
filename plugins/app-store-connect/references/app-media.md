@@ -4,10 +4,10 @@ How to upload screenshots, app previews and other marketing media, place them on
 
 ## Model and roles
 
-Each app has one asset library (`GET /v1/apps/{id}/assetLibrary`, note the `appAssetLibraries`
-id). You upload an image or video once, then create placements that put it on a surface: an
+Each app has one asset library (`GET /v1/apps/{id}/assetLibrary`; note the `appAssetLibraries`
+id). Upload an image or video once, then create placements that put it on a surface: an
 App Store version localization, a custom product page localization, an in-app event
-localization or an experiment treatment localization. Needed role: `ACCOUNT_HOLDER`, `ADMIN`
+localization or an experiment treatment localization. Required role: `ACCOUNT_HOLDER`, `ADMIN`
 or `APP_MANAGER`. Asset `category`: `APP_SCREENSHOTS_AND_PREVIEWS` or `CREATIVE_ASSETS`.
 Asset `state` runs `AWAITING_UPLOAD` → `UPLOAD_COMPLETE` → `PREPARE_FOR_SUBMISSION`, then
 the review states; `FAILED` (see `stateDetails`), `REJECTED` and `ARCHIVED` sit outside it.
@@ -21,8 +21,8 @@ Request one with `?fields[appAssetLibraryRefData]=imageSpecs`; filter with
 `filter[specs]`. Do not hard-code group ids: they are strings, not an enum. Screenshot and
 preview dimensions are exact (min equals max), so resize before reserving. App Store
 version limits per group: 10 screenshots, 3 app previews, 1 product page header asset.
-The display class `IPHONE_DUO` (4.5.1) targets iPhone Duo; its groups and screen sizes come
-from the ref data.
+The display class `IPHONE_DUO` (4.5.1) targets iPhone Duo; its groups and screen sizes are
+in the ref data.
 
 ## Upload an image or video
 
@@ -36,7 +36,7 @@ from the ref data.
 4. Poll `GET /v1/appAssetLibraryImages/{id}` until `state` is `PREPARE_FOR_SUBMISSION`.
 
 Videos also take `previewFrameTimeCode`, which sets the still shown before playback for
-every placement of that video. The binary is immutable after commit: to change the picture,
+every placement of that video. The binary is immutable after commit: to change it,
 upload a new asset and replace the placements. `archived: true` retires an approved asset
 (409 `STATE_ERROR.INVALID_ASSET_STATE` otherwise); `DELETE` removes it (204).
 `filter[state]=AWAITING_UPLOAD` finds abandoned reservations.
@@ -48,8 +48,8 @@ upload a new asset and replace the placements. `archived: true` retires an appro
 `attributes.placementGroup` (for example `IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE`), exactly one
 of `relationships.image` / `relationships.video`, and exactly one target such as
 `relationships.appStoreVersionLocalization`. The type, group and asset category must
-agree and the parent version must still be editable, or the request is refused. Read a
-localization's placements with `GET /v1/appStoreVersionLocalizations/{id}/placements`.
+agree and the parent version must still be editable; otherwise the request is refused.
+Read a localization's placements with `GET /v1/appStoreVersionLocalizations/{id}/placements`.
 
 ## Order placements
 
@@ -60,5 +60,5 @@ target localization relationship and `relationships.orderedPlacements` (a list o
 ## Deprecated screenshot and preview sets
 
 App Screenshot Sets, App Screenshots, App Preview Sets and App Previews (and the in-app
-event screenshot and video clip resources) are deprecated since 4.5.1. Do not build new
+event screenshot and video clip resources) are deprecated since 4.5.1; build no new
 code on them; `migrating-to-the-app-asset-library` maps the old flow to the new one.

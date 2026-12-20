@@ -1,14 +1,16 @@
 ---
 name: manage-signing
 description: >-
-  Lists, creates and revokes signing assets in App Store Connect, with an
-  explicit yes before each change. Use for certificates, provisioning profiles
-  (including an invalid one), bundle IDs and registered devices.
+  Lists, creates, revokes and deletes signing assets in App Store Connect, with
+  an explicit yes before each change. Use when the user wants to list, create
+  or revoke certificates, create or refresh provisioning profiles (including an
+  invalid one), create bundle IDs and capabilities, or register or disable a
+  device. For a wrong or individual API key, use app-store-connect:setup.
 ---
 
 # Manage certificates, profiles, bundle IDs and devices
 
-Goal: signing assets listed, created, or removed with the user's explicit yes, and
+Goal: signing assets listed, created or removed with the user's explicit yes, and
 profiles that work for the intended certificates and devices. `asc` means
 `node <this file's directory>/../../scripts/asc.mts`.
 
@@ -21,10 +23,9 @@ profiles that work for the intended certificates and devices. `asc` means
   `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
   them under the facts it reads from the request and asks the user to confirm. If they
   decline, don't send it again; ask what to change.
-- Ask separately, naming the consequence, before: revoking a certificate (profiles
-  that contain it stop working), deleting a profile, deleting a bundle ID, and
-  disabling a device.
-  Put the consequence in the question, and wait.
+- Ask separately before revoking a certificate (profiles that contain it stop
+  working), deleting a profile, deleting a bundle ID, and disabling a device. Put the
+  consequence in the question, and wait.
 - Never print or save key material in the chat. Certificate and profile content is
   written to a file the user names. The private key for a certificate stays on the
   user's machine; the user supplies the signing request.
