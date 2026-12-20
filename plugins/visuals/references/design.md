@@ -11,6 +11,7 @@ page; agents fill data and never write a page's CSS or HTML.
 - Tokens
 - Colour means one thing
 - Components
+- Layout blocks and guardrails
 - Behaviour
 - Words
 
@@ -34,9 +35,9 @@ page; agents fill data and never write a page's CSS or HTML.
 | Group | Values |
 |---|---|
 | Spacing | 4, 8, 12, 16, 20, 32, 48 (`--s1`…`--s7`) |
-| Shape | one radius 2px, 1px borders, rows 44px, controls 28px, diagram nodes at least 36px |
+| Shape | one radius 2px, 1px borders, rows 44px, controls 28px (44px on touch screens), diagram nodes at least 36px |
 | Type | Mona Sans (condensed, uppercase for headings and big numbers), Martian Mono (uppercase labels, code) |
-| Sizes | label 10.5, small 13, body 15, card title 15, section 22, big number 44, page title 56 (40 when long) |
+| Sizes | label 10.5, small 13, body 15, card title 15, section 22, big number 44, page title 56 (40 when long); mono 12, code blocks 12 (11 at 700px or less) |
 | Dark | bg `#0a0a0b`, panel `#0e0e10`, ink `#ededed` |
 | Light | bg `#d9d8d1`, panel `#e0dfd8`, ink `#121212` (matte, not white) |
 | Accent | `data-kind` on `<html>` sets `--accent-hue`; `--accent` adds a fixed lightness per theme, so every kind has similar contrast |
@@ -142,6 +143,44 @@ Before it ships, a new composite needs block syntax (a section in a
 primitives, colour use from the meaning table, behaviour, and a test that builds a page with it.
 No per-page CSS: its styles live in `template/components/`. Steps, files, tests and checklist:
 `references/extending.md`.
+
+## Layout blocks and guardrails
+
+Every component and page part is built from layout blocks plus tokens (`template/components/layout.css`,
+catalog entries in `core/components.mts`):
+
+| Block | Use |
+|---|---|
+| `.l-stack` | children one under another |
+| `.l-row` | children side by side, wrapping on a narrow screen |
+| `.l-split` | a wrapping row with its ends pushed apart: a title and its actions |
+| `.l-media` | a fixed lead (icon, dot, number) and text that takes the rest |
+| `.l-grid` | equal columns that drop to one on a phone |
+| `.text` | the wrapper for any running text inside a block |
+
+- Knobs are set inline as custom properties with tokens only: `--gap: var(--s2)`, `--align`, `--min`.
+  They don't pass to nested blocks; set them on each block that needs them.
+- Component CSS keeps the skin (border, padding, type, colour). Layout that only arranges children
+  uses a block in the markup instead. A truly special layout (aligned columns, a 12-column span
+  grid) stays in the component's CSS and collapses or wraps at 700px.
+- A size a token doesn't cover gets its own token in a `:root` block at the top of the component's
+  file, named after the component (`--xp-caption-h`).
+
+`tests/design-system.test.mts` fails when:
+
+- a declaration outside `:root` uses raw `px` or a raw colour;
+- an interactive element's height doesn't come from `--ctl`, `--row` or `--tap`, or the touch step
+  `@media (pointer: coarse) { :root { --ctl: var(--tap); } }` is missing;
+- a chosen, pressed or current state isn't painted with `--pick-on`, `--pick-on-ink`, `--pick-soft`
+  or `--accent`;
+- inline `style` sets anything but a custom property;
+- interpolated html lands outside `.text`, `.prose` or a text tag;
+- markup uses a class no stylesheet defines, or a layout block has no catalog entry.
+
+Before showing a layout change, run the phone check on the changed pages. It renders them at 393px
+in WebKit and lists every element that sticks out of its parent:
+`npx -y -p playwright-core@1.56.1 node scripts/phone-check.mts [page.html ...]` (no argument checks
+the component catalog).
 
 ## Behaviour
 
