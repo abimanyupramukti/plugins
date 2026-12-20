@@ -227,7 +227,7 @@ function renderHero(data) {
     .map((row) => `<div class="fact"><span class="label">${escapeText(row.label)}</span>${row.items.map((item, index) => renderFactItem(row, item, index)).join("")}</div>`)
     .join("");
   const facts = stats || rows ? `<section class="cell"><div class="body facts">${stats}${rows}</div></section>` : "";
-  const intro = hero.intro.length > 0 ? `<div class="cells"><section class="cell"><div class="body">${renderBlocks(hero.intro)}</div></section></div>` : "";
+  const intro = hero.intro.length > 0 ? `<div class="cells hero-intro"><section class="cell"><div class="body">${renderBlocks(hero.intro)}</div></section></div>` : "";
   return `<div class="cells hero-cells" style="--n: ${facts ? 2 : 1}"><section class="cell"><div class="body"><div class="kicker">${hero.tags.map((tag) => tagHtml(tag.text, tag.tone)).join("")}${note}</div>` +
     `<h1${data.title.length > 36 ? ' class="long"' : ""}>${escapeText(data.title)}</h1>${lede}</div></section>${facts}</div>${intro}`;
 }
@@ -325,6 +325,34 @@ function hydrateReveals(root) {
   });
 }
 
+const TIP_GUTTER = 16;
+
+function tipShift(left, right, viewportWidth) {
+  const intoView = Math.min(0, viewportWidth - TIP_GUTTER - right);
+  return Math.max(intoView, TIP_GUTTER - left);
+}
+
+function placeTip(tip) {
+  const text = tip.querySelector(".tip-text");
+  if (!text) {
+    return;
+  }
+  text.style.setProperty("--tip-shift", "0px");
+  const { left, right } = text.getBoundingClientRect();
+  text.style.setProperty("--tip-shift", `${tipShift(left, right, document.documentElement.clientWidth)}px`);
+}
+
+function hydrateTips(root) {
+  const place = (event) => {
+    const tip = event.target.closest?.(".tip");
+    if (tip) {
+      placeTip(tip);
+    }
+  };
+  root.addEventListener("pointerover", place);
+  root.addEventListener("focusin", place);
+}
+
 function hydratePrintDetails(root) {
   let reopened = [];
   window.addEventListener("beforeprint", () => {
@@ -378,6 +406,7 @@ function start() {
   hydrateExplain(document);
   hydrateCopy(document);
   hydrateReveals(document);
+  hydrateTips(document);
   hydrateJumps(document);
   hydratePrintDetails(document);
   hydrateScores(document, storage);

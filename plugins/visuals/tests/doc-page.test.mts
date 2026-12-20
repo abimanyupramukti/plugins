@@ -23,10 +23,11 @@ interface View {
   toc: string;
 }
 
-const { renderDocument, BLOCK_RENDERERS } = await loadTemplateScripts<{
+const { renderDocument, BLOCK_RENDERERS, tipShift } = await loadTemplateScripts<{
   renderDocument: (data: unknown) => View;
   BLOCK_RENDERERS: Record<string, unknown>;
-}>(["core.js", "quiz.js", "gallery.js", "explain.js", "doc.js"], ["renderDocument", "BLOCK_RENDERERS"]);
+  tipShift: (left: number, right: number, viewportWidth: number) => number;
+}>(["core.js", "quiz.js", "gallery.js", "explain.js", "doc.js"], ["renderDocument", "BLOCK_RENDERERS", "tipShift"]);
 
 async function workspace(): Promise<string> {
   const root = await realpath(await mkdtemp(join(tmpdir(), "doc-page-")));
@@ -300,7 +301,7 @@ test("heading and label code keeps its case and code font, and every table cell 
 test("an intro with code shows as its own panel under the hero, in order, with or without a win", async () => {
   const intro = "Run this first:\n\n```sh\nls\n```\n\nThen read on.\n\n## First\n\nText.\n";
   const lesson = await buildSource(`---\nkind: lesson\nid: l-7\ntitle: Code intro\nwin: do it\n---\n\n${intro}`);
-  const panel = lesson.view.hero.slice(lesson.view.hero.lastIndexOf('<div class="cells">'));
+  const panel = lesson.view.hero.slice(lesson.view.hero.lastIndexOf('<div class="cells hero-intro">'));
   assert.ok(panel.indexOf("Run this first") < panel.indexOf('class="code"') && panel.indexOf('class="code"') < panel.indexOf("Then read on"));
   const note = await buildSource(`---\nkind: note\nid: n-7\ntitle: Code intro\n---\n\n${intro}`);
   assert.ok(!note.view.hero.includes('<div class="lede">'));
@@ -311,7 +312,7 @@ test("prose before the first section stays under the hero, in the lede, or below
   const lesson = "---\nkind: lesson\nid: l-5\ntitle: Intro\nwin: do the thing\n---\n\nThe **intro** before any section.\n\n## First\n\nText.\n";
   const { view } = await buildSource(lesson);
   assert.ok(view.hero.includes("<strong>Goals:</strong> do the thing"));
-  assert.ok(view.hero.endsWith('<div class="cells"><section class="cell"><div class="body"><div class="prose"><p>The <strong>intro</strong> before any section.</p></div></div></section></div>'));
+  assert.ok(view.hero.endsWith('<div class="cells hero-intro"><section class="cell"><div class="body"><div class="prose"><p>The <strong>intro</strong> before any section.</p></div></div></section></div>'));
   const note = await buildSource("---\nkind: note\nid: n-5\ntitle: Intro\n---\n\nThe intro in the lede.\n\n## First\n\nText.\n");
   assert.ok(note.view.hero.includes('<div class="lede"><p>The intro in the lede.</p></div>'));
   assert.equal(count(note.view.hero, /intro in the lede/g), 1);
@@ -376,4 +377,11 @@ test("copies of three vault lessons build with their links, quizzes, code and a 
   const design = await questions("0001-tier-a-tier-b-and-delta-e.md");
   assert.ok(design.questions >= 1);
   assert.equal(count(design.view.bands, /class="quiz-score"/g), 1);
+});
+
+test("a tooltip that would run past the viewport edge shifts back inside a 16px gutter", () => {
+  assert.equal(tipShift(40, 300, 390), 0);
+  assert.equal(tipShift(230, 510, 390), -136);
+  assert.equal(tipShift(4, 200, 390), 12);
+  assert.equal(tipShift(10, 500, 390), 6);
 });

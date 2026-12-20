@@ -1,6 +1,6 @@
 {
   "name": "visuals",
-  "version": "0.7.1+codex.20261220103937",
+  "version": "0.7.2+codex.20261220120543",
   "description": "Turns plans and markdown documents into pages from one fixed template: plans with proven progress, lessons with quizzes and animated explainers, references, PR evidence, decisions and notes. Its design tokens and components ship as CSS, so any other HTML page matches.",
   "author": {
     "name": "Abimanyu Pramukti"
