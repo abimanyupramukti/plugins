@@ -371,7 +371,7 @@ test("a lesson header shows its abstract, then its ideas as points", async () =>
   const { view } = await buildLesson("abstract: Follow a **tap** to the screen.\nideas:\n  - First idea\n  - Second idea\n", STEPS);
   assert.ok(view.hero.includes('<span class="label">Idea 1</span><p>First idea</p>'));
   assert.ok(view.hero.includes('<span class="label">Idea 2</span><p>Second idea</p>'));
-  assert.ok(view.hero.includes('<p class="abstract">Follow a <strong>tap</strong> to the screen.</p>'));
+  assert.ok(view.hero.includes('<div class="abstract"><p class="label">Abstract</p><p>Follow a <strong>tap</strong> to the screen.</p></div>'));
   assert.ok(view.hero.indexOf("Follow a") < view.hero.indexOf("First idea"));
 });
 

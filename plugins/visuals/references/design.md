@@ -95,7 +95,7 @@ The header is the gateway to the page: reading only it tells the reader what the
 says. Every kind has the same three rows, full width, drawn by `renderHero` in `blocks.js`:
 
 1. Kind tag with an optional note, title, and a summary that starts with a label for the kind:
-   Outcome on a plan, Goals on a lesson.
+   Outcome on a plan, Goals on a lesson. A lesson's abstract follows under a divider and a centred Abstract title.
 2. Up to three points that give the document in short.
 3. Facts that help the reader decide something: status, progress, dates and links, with a bar
    where something is part done. No counts of what the page holds; a kind with no such fact has no row.

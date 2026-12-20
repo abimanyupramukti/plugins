@@ -270,7 +270,7 @@ function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], i
       return {
         ...base,
         tags: [{ text: lessonLabel(parsed.number), tone: "accent" }],
-        lede: `${base.lede}${abstract ? `<p class="abstract">${inline(abstract)}</p>` : ""}`,
+        lede: `${base.lede}${abstract ? `<div class="abstract"><p class="label">Abstract</p><p>${inline(abstract)}</p></div>` : ""}`,
         points: brief.length > 0 ? brief : ideas.length > 0 ? ideas : base.points,
         facts: [...fact("Time", parsed.minutes === null ? null : `About ${parsed.minutes} minutes`), ...quizFact(parsed.id, bands)],
       };
