@@ -21,6 +21,7 @@ import {
   plainText,
   renderInline,
   renderProse,
+  splitCells,
 } from "./markdown.mts";
 import { BRIEF_SIZE, splitBriefPoint } from "./page-brief.mts";
 import { isSingleEmoji } from "./page-emoji.mts";
@@ -825,11 +826,6 @@ function predictBlock(item: Extract<Item, { kind: "fence" }>, context: ParseCont
     question: renderInline(requiredText(record, "question", "predict"), context, record.line),
     answer: renderInline(requiredText(record, "answer", "predict"), context, record.line),
   };
-}
-
-function splitCells(text: string): string[] {
-  const inner = text.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "");
-  return inner.split(/(?<!\\)\|/).map((cell) => cell.replace(/\\\|/g, "|").trim());
 }
 
 function parseTable(item: Extract<Item, { kind: "fence" }>, owner: string, columns: number | null): { header: string[]; headerLine: number; rows: { cells: string[]; line: number }[] } {

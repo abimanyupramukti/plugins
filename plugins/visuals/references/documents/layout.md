@@ -85,8 +85,11 @@ Name things by their precise term and verb (*idempotent*, *debounce*, *hoist*), 
 description, and give a term its meaning with `[term]{meaning}` the first time each section uses
 it. The meaning is one plain-words phrase; braces can't appear in it.
 
-HTML in the text is escaped, not rendered. Lists use `- ` or `1. `. The header row of a `terms` or
-`compare` table renders inline markdown (code, emphasis, links) like its other rows.
+HTML in the text is escaped, not rendered. Lists use `- ` or `1. `. A Markdown pipe table (a header
+row, a `|---|` row, then one row per line) renders as a data table that scrolls sideways when too
+wide; every row needs as many cells as the header, and a pipe inside a cell is written `\|`. The
+header row of a `terms` or `compare` table renders inline markdown (code, emphasis, links) like its
+other rows.
 
 ## Images, GIFs and videos
 
