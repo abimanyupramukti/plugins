@@ -2,7 +2,7 @@
 max_turns: 8
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
-I'm joining a new iOS repo and don't know its setup. There is no code to open, so work from what I paste here. Tell me what this project's Swift conventions are: the type prefix, callback style, how view models bind, the Swift version and the iOS deployment target, and where the design system lives.
+I'm joining a new iOS repo and don't know its setup. There is no code to open, so work from what I paste. Tell me this project's Swift conventions: the type prefix, callback style, how view models bind, the Swift version and the iOS deployment target, and where the design system lives.
 
 The repo's AGENTS.md has:
 

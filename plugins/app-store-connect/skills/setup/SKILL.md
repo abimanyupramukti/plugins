@@ -11,8 +11,8 @@ description: >-
 
 Goal: the user's key works, from the plugin's MCP tools, from `asc`, and from their own
 code if they want that. `asc` means `node <this file's directory>/../../scripts/asc.mts`.
-This skill only reads from Apple; the one thing it writes is local credential files,
-through a helper the user runs.
+This skill only reads from Apple; its one write is local credential files, through a
+helper the user runs.
 
 ## Rules
 
@@ -38,9 +38,9 @@ through a helper the user runs.
 4. **Restart the session** so the MCP server picks up the key, then repeat step 1.
 5. **Sign a token in the user's own code.** Pick the language from
    `../../references/auth.md` §Signing code, with the claims in §Token claims and the
-   lifetime rules in §Lifetime and scope. For a read-only CI dashboard that must outlive
-   20 minutes, §Lifetime and scope covers scoped long-lived tokens. Keep the key out of
-   the repository, per §Where to keep the key.
+   lifetime rules in §Lifetime and scope (which also cover scoped long-lived tokens for
+   a read-only CI dashboard that must outlive 20 minutes). Keep the key out of the
+   repository, per §Where to keep the key.
 6. **Fix an error.**
    - 401: walk `../../references/auth.md` §Diagnosing a 401 in order, asking the user
      for the claims and signature length, never the key.

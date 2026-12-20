@@ -60,7 +60,7 @@ updated: 2026-11-14
 ## Entry fields
 
 - **Heading**: `## <ID> <the claim as a sentence>`. The heading states the claim,
-  not a topic name, scoped to what the evidence shows. What it doesn't show yet
+  not a topic name, scoped to what the evidence shows; what it doesn't show yet
   becomes an open question in the notebook, or stays out. The ID is the note's
   prefix plus the next free number.
 - **level**: one level from evidence.md, then the entry's block ID: the ID in

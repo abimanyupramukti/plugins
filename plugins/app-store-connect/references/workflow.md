@@ -1,10 +1,10 @@
 # Xcode Cloud workflows (ciWorkflows)
 
-Endpoints, attributes, start conditions, actions, create and safe update for Xcode Cloud workflows. **Read before you write:** workflow updates replace whole arrays and objects, and some settings are not in the API at all, so code that builds a workflow from scratch and PATCHes it silently erases settings it did not know about.
+Endpoints, attributes, start conditions, actions, create and safe update for Xcode Cloud workflows. **Read before you write:** updates replace whole arrays and objects, and some settings are not in the API at all, so code that rebuilds a workflow from scratch and PATCHes it silently erases settings it does not model.
 
-Sources: Apple docs JSON `[docs 2026-10-09]`, re-read `[docs 2026-11-09]`, and the OpenAPI spec v4.5.1 (marked
-`[spec 2026-10-08]`) for required and nullable flags. Page slugs are in parentheses;
-print any of them with `fetch-doc.mts`.
+Sources: Apple docs JSON `[docs 2026-10-09]`, re-read `[docs 2026-11-09]`, and the OpenAPI spec v4.5.1
+(`[spec 2026-10-08]`) for required and nullable flags. Page slugs are in parentheses;
+print any with `fetch-doc.mts`.
 
 ## Contents
 
@@ -70,11 +70,10 @@ Shared types:
 
 `schedule`: `frequency` (`HOURLY` \| `DAILY` \| `WEEKLY`), `days[]` (`SUNDAY` … `SATURDAY`),
 `hour`, `minute` (integers), `timezone` (string; format not documented — copy one from
-a real response). Scheduled and manual conditions have no `autoCancel` and no
-`filesAndFoldersRule`.
+a real response).
 
 Code that models only branch / PR / tag will **show** a scheduled or manual workflow
-as having no trigger, and may delete those conditions on save.
+as triggerless, and may delete those conditions on save.
 
 ## 4. Actions (`ciaction`)
 
@@ -95,16 +94,16 @@ as having no trigger, and may delete those conditions on save.
 entry is flat: `{kind: SIMULATOR|MAC, deviceTypeName, deviceTypeIdentifier, runtimeName, runtimeIdentifier}`.
 Build the list from `ciXcodeVersions.testDestinations` (`get-v1-cixcodeversions`): pick a device, then
 one of its `availableRuntimes`. Destinations chosen in the UI can also be aliases
-that appear in no version's list, e.g. `{"deviceTypeName": "Recommended iPhones",
+absent from every version's list, e.g. `{"deviceTypeName": "Recommended iPhones",
 "deviceTypeIdentifier": "recommended_iphones", "runtimeName": "Latest from Selected
 Xcode (iOS 16.4)", "runtimeIdentifier": "default", "kind": "SIMULATOR"}`
 `[live 2026-10-09]` — carry them over unchanged.
 
-Real TEST and ARCHIVE actions came back with `destination: null` `[live 2026-10-09]`,
-so do not assume a destination is always set.
+Real TEST and ARCHIVE actions returned `destination: null` `[live 2026-10-09]`, so do not
+assume a destination is set.
 
 The schema marks every action field optional and does not enforce which fields go
-with which action type; the "applies to" column is from the field descriptions.
+with which action type; "Applies to" comes from the field descriptions.
 
 ## 5. Relationships and toolchain pairing
 
@@ -115,19 +114,19 @@ with which action type; the "applies to" column is from the field descriptions.
 | `xcodeVersion` | ciXcodeVersions | required | accepted |
 | `macOsVersion` | ciMacOsVersions | required | accepted |
 
-Relationships take IDs, not version strings. Resolve "Xcode 26.6" by listing
-`GET /v1/ciXcodeVersions?include=macOsVersions` and matching `attributes.name`;
-`attributes.version` is a build number such as `17F113` `[live 2026-10-09]`. The
+Relationships take IDs, not version strings: resolve "Xcode 26.6" by listing
+`GET /v1/ciXcodeVersions?include=macOsVersions` and matching `attributes.name`
+(`attributes.version` is a build number such as `17F113`) `[live 2026-10-09]`. The
 Latest Release and Latest Beta or Release aliases are listed entries with their own
-IDs. Only send a macOS version that appears in the chosen Xcode version's
-`relationships.macOsVersions` — the pair must be compatible.
+IDs. Send only a macOS version in the chosen Xcode version's
+`relationships.macOsVersions`; the pair must be compatible.
 
-The UI also has **custom aliases**: a named Xcode or macOS version shared by several
+The UI also has **custom aliases**, a named Xcode or macOS version shared by several
 workflows (`xcode/sharing-custom-aliases-across-xcode-cloud-workflows`). The API has
-no alias object `[docs 2026-10-09]`. A workflow can come back with
+no alias object `[docs 2026-10-09]`. A workflow can return
 `"xcodeVersion": {"data": null}` or `"macOsVersion": {"data": null}`
-`[live 2026-10-09]`; a custom alias is the likely cause `[inferred]`. Whether a PATCH
-of that relationship detaches the workflow from its alias is unverified — warn the
+`[live 2026-10-09]`, likely from a custom alias `[inferred]`. Whether a PATCH
+of that relationship detaches the workflow from its alias is unverified: warn the
 user before changing versions on such a workflow.
 
 ## 6. Creating a workflow
@@ -157,8 +156,8 @@ add them in the UI (section 9).
 
 PATCH body: `{"data": {"type": "ciWorkflows", "id": "…", "attributes": {…}, "relationships": {…}}}`.
 
-Whether PATCH merges nested objects or replaces them is not documented. Assume
-replace `[inferred]` and work from the current remote state:
+The docs do not say whether PATCH merges or replaces nested objects. Assume
+replace `[inferred]` and start from the current remote state:
 
 1. GET the workflow with `include=xcodeVersion,macOsVersion`.
 2. For each action you send, start from the matching remote action — same
@@ -171,8 +170,8 @@ replace `[inferred]` and work from the current remote state:
 4. Send `xcodeVersion` / `macOsVersion` only when changing them, and only as a
    compatible pair.
 5. Before sending, diff the outgoing attributes against the GET response and show
-   the user what changes.
-6. After sending, GET again and compare; this is how you learn what the server kept.
+   the user the changes.
+6. After sending, GET again and compare to see what the server kept.
 
 Environment variables and post-actions are untouched by PATCH, because the API has
 no field for them.
@@ -213,13 +212,13 @@ no field for them.
 }
 ```
 
-Values here are illustrative; shapes follow the docs. Copy identifiers from a real
-`ciXcodeVersions` response rather than from this example.
+Shapes follow the docs; values are illustrative. Copy identifiers from a real
+`ciXcodeVersions` response.
 
 ## 9. Not in the API
 
 These exist in Xcode and the App Store Connect UI but have **no endpoint or field**
-`[docs 2026-10-09]`. Say so; do not invent one:
+`[docs 2026-10-09]`; say so, never invent one:
 
 | Setting | Where people change it |
 |---|---|
@@ -227,7 +226,7 @@ These exist in Xcode and the App Store Connect UI but have **no endpoint or fiel
 | Shared environment variables | App Store Connect → app → Xcode Cloud → Settings → Shared Environment Variables; Xcode → Report navigator → Cloud → Control-click project → Manage Environment Variables |
 | Post-actions (TestFlight distribution, notifications, App Store upload) | Workflow → Post-Actions |
 
-You cannot read, write, or even list the names of these. A tool that "syncs
+You cannot read, write, or list the names of these, so a tool that "syncs
 workflows" must hand the user a checklist for them. Post-actions do leave a trace:
 each one runs as an extra action in a build run, e.g. `TestFlight Internal Testing -
 iOS` with `actionType: TEST` `[live 2026-10-09]`. For variables, secrets and

@@ -1,6 +1,6 @@
 # 14. Documentation Comments, 15. Programming Practices
 
-> §14 covers how to write docs; §15 covers programming patterns that are too high-level to belong in formatting/naming. §15.4–15.5 cross-reference the force-operator policy in [`04b-optionals.md`](04b-optionals.md) §6.1.
+> §14 covers doc comments; §15 covers programming patterns too high-level for formatting or naming. §15.4–15.5 cross-reference the force-operator policy in [`04b-optionals.md`](04b-optionals.md) §6.1.
 
 # 14. Documentation Comments
 
@@ -39,7 +39,7 @@ New code adds no doc comments (Foundations F.3 in `../SKILL.md`): an unclear par
 
 ## 14.3 Single-sentence summary
 
-Begin every doc comment with a one-sentence summary. May span multiple physical lines but should read as one sentence terminated with a period.
+Begin every doc comment with a one-sentence summary. It may wrap across lines but should read as one sentence ending in a period.
 
 - **Methods** — verb phrase: `/// Returns the sum of the numbers.`. Don't say "this method".
 - **Properties** — noun phrase: `/// The background color of the view.`. Don't say "this property is".

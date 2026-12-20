@@ -60,5 +60,5 @@ Automation log: <link, or "none" until automate first runs>
 
 ## Reading it
 - Read it once at the start of a session, then use it from memory.
-- If it's wrong, fix it in place before continuing. A wrong plan file misleads every later session.
+- If it's wrong, fix it in place before continuing: a wrong plan file misleads every later session.
 - The **Branch prefix** and **PR deny patterns** lines are read by the PR hook (`migration-workflow:migrate` §Shipping), from the plan file in the repo or its copy at `.context/migration-plan.md`. Keep each pattern in its own backticks, and older plan files' `Private-ref patterns:` line works the same way.

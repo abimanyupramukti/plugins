@@ -1,9 +1,8 @@
 # Context folder
 
-`.context/` holds everything about a project that must not be merged into its
-repo: decisions, plans, briefs, evidence and scratch work. It is git-ignored.
-One layout keeps it findable for every session and every agent, and keeps it
-small.
+`.context/` is the git-ignored folder for everything about a project that must
+not be merged into its repo: decisions, plans, briefs, evidence and scratch
+work. One layout keeps it findable by every session and agent, and small.
 
 ## Contents
 
@@ -39,22 +38,23 @@ small.
   `NOTEBOOK.md`.
 - Scripts worth running again go in `scripts/<topic>/`, not `tmp/`: `tmp/` may
   be wiped at any time.
-- Name screens and topics in lowercase-with-hyphens, after the screen or
-  component (`entry-form`, `library`, `sync-hub`), not after the task. A
-  redesign of a screen then lands in the same folder as its old version.
+- Name screens and topics in kebab-case, after the screen or component
+  (`entry-form`, `library`, `sync-hub`), not after the task. A redesign of a
+  screen then lands in the same folder as its old version.
 - Before writing the first file, check that `.context/` is git-ignored
   (`git check-ignore -q .context`). If it isn't, offer to add it to
   `.gitignore`.
 
 ## Worktrees
 
-Create worktrees inside the project, in `<main checkout>/.context/worktrees/<branch-slug>`
+Create worktrees inside the project, in
+`<main checkout>/.context/worktrees/<branch-slug>`
 (`git worktree add .context/worktrees/feat-search -b feat/search <base>`).
-They stay git-ignored, next to the project they belong to, and easy to find
-and remove. Worktrees created anywhere else get forgotten and outlive their
-branches. When a runner picks its own worktree path (an orchestrator, an
-isolation option), give it this path if it accepts one; otherwise note in the
-brief where the worktree went.
+They stay git-ignored, next to their project, and easy to find and remove.
+Worktrees created anywhere else get forgotten and outlive their branches. When
+a runner picks its own worktree path (an orchestrator, an isolation option),
+give it this path if it accepts one; otherwise note in the brief where the
+worktree went.
 
 A worktree is a separate checkout, and the git-ignored `.context/` is not in
 it. Anything working in a worktree reads and writes the **main checkout's**
@@ -62,8 +62,8 @@ it. Anything working in a worktree reads and writes the **main checkout's**
 (the first `worktree` line is the main checkout).
 
 After the branch merges, remove its worktree (`git worktree remove <path>`)
-and delete the branch, local and remote, once `git status` in the worktree
-shows nothing unsaved.
+and delete the branch, local and remote, once `git status` in the worktree is
+clean.
 
 ## Images
 
@@ -90,15 +90,15 @@ merges), the older files of **that screen** are replaced:
 Until the user confirms a new set, the old one stays untouched.
 
 **A mockup ends when its screen is built.** Once the screen is implemented and
-its screenshots are in `shots/<screen>/`, the shots are the reference, and a
-mockup kept next to them is only a second, older version of the same screen
-that agents may build from by mistake. In the review step that takes those
-shots, run the steps above for `mockups/<screen>/`: list it with its size, ask,
-and delete it. Mockups for screens not built yet stay.
+its screenshots are in `shots/<screen>/`, the shots are the reference; a mockup
+beside them is a stale second version that agents may build from by mistake. In
+the review step that takes those shots, run the steps above for
+`mockups/<screen>/`: list it with its size, ask, and delete it. Mockups for
+screens not built yet stay.
 
-**After a merge.** When the PR for a screen merges, its `before/` shots are no
-longer evidence for anything. Run the steps above for that screen's
-`shots/<screen>/before/` and any mockup still left.
+**After a merge.** When a screen's PR merges, its `before/` shots are no longer
+evidence for anything. Run the steps above for its `shots/<screen>/before/` and
+any mockup still left.
 
 **Also safe to delete**, after asking: caches, `node_modules`, model downloads
 that can be fetched again, `tmp/`, and worktrees whose branch has merged and
@@ -107,8 +107,8 @@ whose `git status` is clean. Remove a worktree with `git worktree remove`, never
 
 **Never pruned:** `plans/`, `DECISIONS.md`, `decision-log.md`, `NOTEBOOK.md`
 and `knowledge/` (small, and other files link to them); `before/` shots while
-the PR that shows them is open; a worktree with an unmerged branch or unsaved
-changes. `research/` is pruned only when the user names it.
+the PR that shows them is open; a worktree with an unmerged branch or
+uncommitted changes. `research/` is pruned only when the user names it.
 
 ## Diagrams and visualizations
 

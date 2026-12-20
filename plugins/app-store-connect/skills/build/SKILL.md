@@ -1,11 +1,11 @@
 ---
 name: build
 description: >-
-  Starts an Xcode Cloud build from the right branch, tag or PR, follows it to
-  the end and reports the TestFlight build's state. Use when the user wants a
-  build for QA or testers: "run the Release workflow", "build this PR", "send
-  it to TestFlight". To give an existing build to a group, use
-  app-store-connect:manage-testers.
+  Starts an Xcode Cloud build from the right branch, tag or PR after an
+  explicit yes, follows it to the end and reports the TestFlight build's state.
+  Use when the user wants a build for QA or testers: "run the Release
+  workflow", "build this PR", "send it to TestFlight". To give an existing
+  build to a group, use app-store-connect:manage-testers.
 ---
 
 # Make a build for testers
@@ -38,8 +38,8 @@ the resulting TestFlight build `VALID` and handed over for delivery. `asc` means
 1. **Find the product and workflow.** For a PR, step 2 finds the app. Otherwise use the
    app the user named, or read `PRODUCT_BUNDLE_IDENTIFIER` from the repo's Xcode project.
    With neither, or when the request isn't clearly a branch, tag, PR or workflow, ask which
-   app and source: a guess builds the wrong app. Then `list_ci_products`, and `list_workflows` for the
-   app. No product means Xcode Cloud is not set up for the app
+   app and source: a guess builds the wrong app. Then run `list_ci_products` and
+   `list_workflows` for the app. No product means Xcode Cloud is not set up for the app
    (`../../references/toolchain.md` §Apps and products); tell the user and stop.
 2. **Pick or change the workflow.** Reuse one that already builds what the user wants.
    For a PR, take the app and workflow from the PR's own Xcode Cloud check
@@ -60,15 +60,15 @@ the resulting TestFlight build `VALID` and handed over for delivery. `asc` means
    in the API (`../../references/workflow.md` §9 Not in the API). Find the build with
    `../../references/testflight.md` §Find the build and wait for `VALID` the same way
    (`../../references/build-run.md` §Following a run).
-7. **Hand over delivery.** Test notes, groups and external beta review are
-   `app-store-connect:manage-testers` (from its step 5), so the rules for testers'
-   personal data and beta review live in one place. Pass it the app, the build and the
+7. **Hand over delivery.** Test notes, groups and external beta review belong to
+   `app-store-connect:manage-testers` (from its step 5), keeping the rules for testers'
+   personal data and beta review in one place. Pass it the app, the build and the
    groups the user named.
 
 ## Done when
 
 The user has the build run's number and result and the TestFlight build's state, and
-delivery is handed to `app-store-connect:manage-testers`, or a clear statement of which
+delivery is handed to `app-store-connect:manage-testers`; or a clear statement of which
 step is still waiting.
 
 For questions outside these steps, start from `../../references/README.md`.

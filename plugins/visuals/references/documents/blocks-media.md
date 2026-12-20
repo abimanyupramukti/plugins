@@ -32,5 +32,5 @@ flowchart LR
 ````
 
 Drawn at build time as SVG in the page's colours. A syntax error stops the build at the line of
-the diagram that failed. The header's full-screen button opens the diagram in an overlay that you can
-zoom and pan.
+the diagram that failed. The header's full-screen button opens the diagram in the viewer, where you
+can zoom and pan it.

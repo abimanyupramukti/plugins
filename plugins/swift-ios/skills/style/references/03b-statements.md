@@ -1,6 +1,6 @@
 # 4. Formatting — Statements
 
-> Continuation of `03a-whitespace-and-declarations.md` covering collection literals, control-flow statements (switch, guard, enum cases), empty bodies and closures. Literals and attributes (§4.18–4.21) continue in `03c-literals-and-attributes.md`.
+> Continues `03a-whitespace-and-declarations.md`: collection literals, control flow (switch, guard, enum cases), empty bodies and closures. Literals and attributes (§4.18–4.21) are in `03c-literals-and-attributes.md`.
 
 ## Contents
 
@@ -14,7 +14,7 @@
 
 ## 4.11 Multi-line collection literals
 
-When an array or dictionary literal exceeds the line length, break with each element on its own line. **Trailing comma required** on the last element — this produces cleaner diffs when elements are added or reordered.
+When an array or dictionary literal exceeds the line length, put each element on its own line, with a **trailing comma required** on the last for cleaner diffs when elements are added or reordered.
 
 ```swift
 // ✅
@@ -33,7 +33,7 @@ let translations: [String: String] = [
 
 ## 4.12 Switch statements
 
-`case` is at the same indent as `switch`. Body indents +4. **Hybrid body style:** put the body on the same line as the `case` when it's a single trivial expression; break to the next line when the body is multi-statement or non-trivial.
+`case` aligns with `switch`; the body indents +4. **Hybrid body style:** a single trivial expression stays on the `case` line; a multi-statement or non-trivial body goes on the next.
 
 ```swift
 // ✅ — trivial bodies on the same line
@@ -64,7 +64,7 @@ case .failure(let error):
 }
 ```
 
-**Combine cases that share a body** into a comma-delimited list or a range, rather than using `fallthrough`:
+**Combine cases that share a body** into a comma-separated list or range, not `fallthrough`:
 
 ```swift
 // ✅
@@ -76,13 +76,13 @@ default: break
 }
 ```
 
-`fallthrough` is permitted only when a case does additional work *before* falling through. A `case` containing only `fallthrough` is forbidden.
+`fallthrough` is permitted only when a case does additional work *before* falling through; a `case` with only `fallthrough` is forbidden.
 
 ## 4.13 Enum cases
 
 - One `case` per line in general.
-- Comma-delimited form (`case a, b, c`) allowed only when: no associated values, no raw values, and all cases fit on one line.
-- When a case has no associated values, never write empty parentheses (`case foo`, not `case foo()`).
+- Comma-separated form (`case a, b, c`) only with no associated or raw values and all cases on one line.
+- Never write empty parentheses for a case without associated values (`case foo`, not `case foo()`).
 - When all cases must be `indirect`, mark the `enum` itself `indirect` and omit the keyword on cases.
 
 ```swift
@@ -107,9 +107,9 @@ public indirect enum BinaryTree<Element> {
 
 ## 4.14 Multi-line `guard` / `if let`
 
-When a guard or if-let has multiple bindings that don't fit on one line, **column-align** each subsequent binding with the first. The first binding sits on the same line as `guard`/`if`; subsequent bindings indent to the column right after the keyword (column 7 for `guard `, column 4 for `if `).
+When a guard or if-let has multiple bindings that don't fit on one line, **column-align** later bindings with the first, which sits on the `guard`/`if` line; the rest indent to the column after the keyword (column 7 for `guard `, column 4 for `if `).
 
-`else` goes on its own line, aligned with the keyword. For `if`, the opening brace sits on the same line as the last binding when it fits; otherwise on its own line aligned with the keyword.
+`else` goes on its own line, aligned with the keyword. For `if`, the opening brace sits on the last binding's line when it fits, otherwise on its own line aligned with the keyword.
 
 ```swift
 // ✅ guard — column-aligned to position after `guard ` (column 7)
@@ -131,9 +131,9 @@ if let user = user,
 guard let user = user else { return }
 ```
 
-This style is a **scoped exception** to §4.8's "no horizontal alignment" rule — it applies only to control-flow continuations, not declarations.
+A **scoped exception** to §4.8's "no horizontal alignment" rule: control-flow continuations only, not declarations.
 
-**Tooling note.** Automated formatters do not enforce column-aligned continuations. `swift-format`'s `lineBreakBeforeEachArgument` produces a different output (each binding on its own line at consistent indent), and SwiftLint can warn on indentation but won't enforce the column-after-keyword position. Maintain this style via code review. When refactoring `guard` ↔ `if let` (or vice versa), expect to re-indent every continuation line because the alignment column shifts (column 7 for `guard `, column 4 for `if `).
+**Tooling note.** No formatter enforces column-aligned continuations: `swift-format`'s `lineBreakBeforeEachArgument` puts each binding on its own line at a consistent indent, and SwiftLint can warn on indentation but not on the column after the keyword. Enforce this style in code review. When converting `guard` ↔ `if let`, re-indent every continuation line, as the alignment column shifts.
 
 ## 4.15 Empty method bodies — single line
 
@@ -157,7 +157,7 @@ func tableView(
 
 ## 4.16 Closure expressions — let the compiler infer
 
-Omit parameter types and parens when inferable. Use implicit return for single-expression closures.
+Omit inferable parameter types and parentheses; use implicit return for single-expression closures.
 
 ```swift
 // ✅ — inferred parameter, implicit return
@@ -180,7 +180,7 @@ let names = tags.map({ (tag: String) -> String in
 })
 ```
 
-**Consistent return in multi-branch closures:** within a single closure body that contains a `switch` or `if/else`, either *every* branch uses implicit return or *every* branch uses explicit return. Don't mix.
+**Consistent return in multi-branch closures:** in a body with a `switch` or `if/else`, *every* branch uses implicit return or *every* branch uses explicit return; never mix.
 
 ```swift
 // ✅ — all implicit
@@ -204,11 +204,9 @@ let available = LeadTab.allCases.filter { tab in
 
 ## 4.17 Trailing closures
 
-For a function with **one closure as its final argument**, always use trailing-closure syntax.
-
-For a function with **multiple closure arguments**, use Swift 5.3+ **multiple-trailing-closure syntax**: the first closure trails unlabeled, subsequent closures trail with their labels.
-
-When a function called with a trailing closure takes no other arguments, **omit the empty parens**.
+- **One closure as the final argument:** always use trailing-closure syntax.
+- **Multiple closure arguments:** use Swift 5.3+ **multiple trailing closure syntax**: the first closure trails unlabeled, the rest labeled.
+- **No other arguments:** **omit the empty parentheses**.
 
 ```swift
 // ✅ — single trailing closure, no parens
@@ -236,4 +234,4 @@ if let firstActive = list.first(where: { $0.isActive }) {
 }
 ```
 
-**Don't overload functions only by trailing closure label** — it makes call sites ambiguous about which overload is being invoked.
+**Don't overload functions only by trailing closure label**; call sites become ambiguous.

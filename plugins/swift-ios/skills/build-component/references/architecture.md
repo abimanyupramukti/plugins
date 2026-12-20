@@ -1,6 +1,6 @@
 # Swift Component Architecture
 
-Architectural guidance for iOS UI components. It reads the project's chosen patterns from the project-context report, evaluates whether they fit the specific component being built, and surfaces conflicts before any code is generated.
+Architectural guidance for iOS UI components: reads the project's chosen patterns from the project-context report, evaluates their fit for the component being built, and surfaces conflicts before code generation.
 
 ## Contents
 
@@ -24,31 +24,31 @@ Run the project-context resolver first (`../SKILL.md` step 4; the procedure is i
 | `ViewModel binding` | Data binding pattern | UIKit + SwiftUI |
 | `Subview lifecycle` | `lazy` vs init-time subview setup | UIKit only (SwiftUI has no equivalent concept) |
 
-If the report opens with a warning, prepend it to your response. When it says a context file has no `## Swift Project Context` section, read that file and follow its conventions over the generic defaults; only when no context file exists do the defaults apply as-is.
+If the report opens with a warning, prepend it to your response. When it says a context file has no `## Swift Project Context` section, read that file and follow its conventions over the generic defaults, which apply as-is only when no context file exists.
 
 ## Foundations
 
-These principles override project conventions when violated. Conventions tell you *what the project does*; foundations tell you *when it's wrong for this specific case*.
+These principles override project conventions when violated. Conventions say *what the project does*; foundations say *when that is wrong for this case*.
 
 **F.1 Views hold display state, not business objects.**
-Views store strings, booleans, colors, and loading flags. When a view stores a model object (User, Listing, Order) and uses it to make decisions — which buttons to show, which copy to render, whether the user can edit — that logic belongs in the ViewModel as a computed `DisplayState` struct. For a SwiftUI `@Observable` ViewModel, expose those display values as separate stored properties instead: views track each property they read, and a single `DisplayState` — computed or stored — makes every view that reads it redraw when any field changes.
+Views store strings, booleans, colors, and loading flags. When a view stores a model object (User, Listing, Order) and decides from it which buttons to show, which copy to render, or whether the user can edit, that logic belongs in the ViewModel as a computed `DisplayState` struct. For a SwiftUI `@Observable` ViewModel, expose separate stored display properties instead: views track each property they read, whereas a single `DisplayState`, computed or stored, redraws every reading view when any field changes.
 
 **F.2 Patterns are right-sized to their use case.**
-One optional callback → a closure is simpler than a 5-method delegate. Eight required callbacks → a delegate gives compile-time enforcement that closures cannot. The correct pattern matches the scale and contract of the specific use case, not the project default alone.
+One optional callback → a closure is simpler than a 5-method delegate. Eight required callbacks → a delegate gives compile-time enforcement that closures cannot. The right pattern matches the scale and contract of the use case, not only the project default.
 
 **F.3 Conflicts are surfaced, not silently applied.**
-When a project convention is detected as a poor fit for the specific component, raise a conflict before generating code. The human decides which path to take; this skill does not override silently.
+When a project convention fits the component poorly, raise a conflict before generating code; the human decides, and this skill never overrides silently.
 
 **F.4 New code uses current idioms gated by deployment target.**
-Storyboards, XIBs, `UIViewRepresentable` for non-bridging use, KVO, and `@IBAction`/`@IBOutlet` patterns belong in legacy or migration contexts. New components start from the current idiom that compiles for the project's platform target. When you're working *inside* an existing legacy module (so you must match its style) or weighing a migration, see `legacy-patterns.md` — it covers when to keep vs. when to migrate, and an explicit risk-assessment table.
+Storyboards, XIBs, `UIViewRepresentable` for non-bridging use, KVO, and `@IBAction`/`@IBOutlet` patterns belong in legacy or migration contexts. New components use the current idiom that compiles for the project's deployment target. When working *inside* an existing legacy module (so you must match its style) or weighing a migration, see `legacy-patterns.md` (when to keep versus migrate, with a risk-assessment table).
 
 ## Component Anatomy
 
-When generating code, read `component-anatomy.md` — it contains the UIKit and SwiftUI shell templates (MARK structure, initializer pattern, subview lifecycle, root `mainStackView` rule) and the `private enum Constant` organization rules (when to use it, semantic naming, scoped grouping).
+When generating code, read `component-anatomy.md`: it holds the UIKit and SwiftUI shell templates (MARK structure, initializer pattern, subview lifecycle, root `mainStackView` rule) and the `private enum Constant` organization rules (when to use it, semantic naming, scoped grouping).
 
-For SwiftUI components, also read `swiftui-patterns.md` before code generation. It covers `@Observable` vs `ObservableObject`, navigation, previews, UIKit bridging, and deployment-target gates that the anatomy shell intentionally omits.
+For SwiftUI components, also read `swiftui-patterns.md` before code generation: it covers `@Observable` vs `ObservableObject`, navigation, previews, UIKit bridging, and deployment-target gates that the anatomy shell intentionally omits.
 
-For architecture questions that don't generate code (pattern decisions, conflict surfacing), skip the anatomy file — it's only needed at codegen time, and loading it for "should I use Combine or closures?" is pure context overhead.
+For architecture questions that don't generate code (pattern decisions, conflict surfacing), skip the anatomy file: it is needed only at codegen time, and loading it for "should I use Combine or closures?" is wasted context.
 
 ## View Communication
 
@@ -75,7 +75,7 @@ enum CardEvent {
 
 ## Data Binding
 
-Read `ViewModel binding` from the project-context report. A value marked `(default)` means the project hasn't chosen one — pick from `data-binding.md` § Defaults for new code instead (for SwiftUI on iOS 17+, that's `@Observable`). Otherwise evaluate the project's choice for fit:
+Read `ViewModel binding` from the project-context report. A value marked `(default)` means the project hasn't chosen one: pick from `data-binding.md` § Defaults for new code instead (for SwiftUI on iOS 17+, `@Observable`). Otherwise evaluate the project's choice for fit:
 
 | Convention | Apply | Conflict trigger |
 |---|---|---|
@@ -90,7 +90,7 @@ Read `ViewModel binding` from the project-context report. A value marked `(defau
 
 Read `Layout system` from the project-context report.
 
-For components with **4+ distinct constraint configurations** across states (loading / empty / error / full etc.): a "clear and remake" approach is safer than toggling individual constraints — stale un-deactivated constraints cause silent runtime layout conflicts.
+For components with **4+ distinct constraint configurations** across states (loading / empty / error / full etc.), clearing and remaking constraints is safer than toggling individual ones: stale active constraints cause silent runtime layout conflicts.
 
 | Layout system | Remake approach |
 |---|---|
@@ -108,7 +108,7 @@ For components with **4+ distinct constraint configurations** across states (loa
 | `⚠️` | Clear principle violated, fixable | No — generate recommended path, offer override |
 | `🚫` | Correctness or maintainability risk | Yes — require explicit decision before generating |
 
-Compound conflicts: suggest a resolution order rather than listing all at once. Anatomy first (F.1 — move business objects to VM), then binding, then communication.
+Compound conflicts: suggest a resolution order instead of listing all at once. Anatomy first (F.1: move business objects to the ViewModel), then binding, then communication.
 
 Standard conflict block:
 
@@ -126,8 +126,8 @@ Show the block as written, closing line included. Then, for each `🚫` conflict
 
 ## Related guidance
 
-- **Project context** — read first; supplies layout system, callback style, ViewModel binding, subview lifecycle.
+- **Project context** — read first.
 - **`swift-ios:style`** — apply after the architecture decisions; enforces naming, formatting, access control, `[weak self]`, `@MainActor`.
 - **`../SKILL.md`** — the build workflow that reads this file before code generation.
 
-A SwiftUI or UIKit framework skill, if one is installed, may load alongside this one. They decide which API to use and how it behaves — correctness, availability, deprecations, performance. This guidance decides how the component is structured within the project's conventions. When the two disagree on an API, use the framework skill's choice and fit it into this structure.
+A SwiftUI or UIKit framework skill, if installed, may load alongside this one: it decides which API to use and how it behaves (correctness, availability, deprecations, performance); this guidance decides how the component is structured within the project's conventions. On an API disagreement, use the framework skill's choice and fit it into this structure.

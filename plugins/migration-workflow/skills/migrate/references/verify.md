@@ -3,7 +3,7 @@
 The goal is **one compile per round that reports every error**. Not a compile per package, and not a generic build followed by a test build.
 
 ## The verify command
-Use the plan file's verify command. If the project has none yet, start from the migrate skill's `scripts/verify.sh`. Every `scripts/…` path in this file is in the migrate skill's directory (`<migrate skill directory>/scripts/`), not the project's; run the commands from inside the repo, since they build it.
+Use the plan file's verify command. If the project has none yet, start from `scripts/verify.sh` in the `migration-workflow:migrate` directory. Every `scripts/…` path in this file is in that directory (`<migrate skill directory>/scripts/`), not the project's; run the commands from inside the repo, since they build it.
 
 ```bash
 scripts/verify.sh --help
@@ -37,7 +37,7 @@ python3 scripts/strip_type_prefix.py strip --types UIColor,Color '<app>/*.swift'
 scripts/build_fix_loop.sh --budget-min 30 -- python3 scripts/strip_type_prefix.py restore
 ```
 
-- It builds, counts errors, runs the fixer on the log, and repeats until it reaches zero errors, the round limit, or the time budget.
+- It builds, counts errors, runs the fixer on the log, and repeats until zero errors, the round limit or the time budget.
 - Let the loop, and any long verify run, finish. When a shell time limit would cut it off, lower `--budget-min` to fit, and report what's left.
 - When the budget runs out it stops and reports. Don't restart it blindly: look at what's left (often type-checker timeouts that need a hand fix).
 - Turn the flag on in the build settings (e.g. `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY`, `.enableUpcomingFeature(...)` in packages), never through `OTHER_SWIFT_FLAGS`, which leaks into third-party packages.

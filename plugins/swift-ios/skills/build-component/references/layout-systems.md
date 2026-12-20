@@ -31,7 +31,7 @@ private func setupConstraints() {
 - Team is not using a layout DSL
 
 **Breaks down when:**
-- Complex multi-state layouts — activating/deactivating constraints by hand is error-prone (see Multi-State Layout section below)
+- Complex multi-state layouts: activating and deactivating constraints by hand is error-prone (see Multi-State Layout below)
 - Verbose for common patterns (centering, edges, fixed size)
 
 ---
@@ -48,18 +48,18 @@ private func setupConstraints() {
 
 **Fits when:**
 - Project has SnapKit as a dependency (check project-context: Layout system)
-- Common layout patterns (edges, insets, center, fixed size) — SnapKit is significantly less verbose
-- Multi-state layouts — `snp.remakeConstraints` is cleaner than activate/deactivate (see below)
+- Common layout patterns (edges, insets, center, fixed size): SnapKit is far less verbose
+- Multi-state layouts: `snp.remakeConstraints` is cleaner than activate/deactivate (see below)
 
 **Breaks down when:**
-- Project does not use SnapKit — adding a dependency for a single component is not worth it
-- Debugging layout issues — NSLayoutConstraint identifiers are easier to read in the view debugger
+- Project does not use SnapKit: a new dependency for one component isn't worth it
+- Debugging layout issues: `NSLayoutConstraint` identifiers are easier to read in the view debugger
 
 ---
 
 ### Other DSLs (Cartography, PinLayout, TinyConstraints)
 
-Apply the same principle as SnapKit — check project-context for the declared layout system. Use the project's DSL consistently; don't mix layout systems in the same codebase without a clear reason.
+Same principle as SnapKit: check project-context for the declared layout system and use the project's DSL consistently; don't mix layout systems in one codebase without a clear reason.
 
 ---
 
@@ -80,11 +80,11 @@ func applyLoadingState() {
 }
 ```
 
-If any deactivation is forgotten, old constraints conflict with new ones — the bug appears only at runtime in a specific state.
+If any deactivation is forgotten, old constraints conflict with new ones, and the bug appears only at runtime in a specific state.
 
 **The "clear and remake" approach:**
 
-Track the constraints you install for each state and deactivate that exact set before installing the next. Don't reach for `view.removeConstraints(view.constraints)`: a constraint pinning a subview to its container is owned by the **nearest common ancestor** (here, `self`), not the subview, so `subview.removeConstraints(...)` silently misses it and leaves the stale constraint behind — causing the very conflict this approach is meant to prevent.
+Track the constraints you install for each state and deactivate that exact set before installing the next. Don't reach for `view.removeConstraints(view.constraints)`: a constraint pinning a subview to its container is owned by the **nearest common ancestor** (here, `self`), not the subview, so `subview.removeConstraints(...)` silently misses it and leaves the stale constraint behind, causing the very conflict this approach prevents.
 
 **NSLayoutConstraint — remake per state:**
 
@@ -136,7 +136,7 @@ private func applyState(_ state: ViewState) {
 }
 ```
 
-`remakeConstraints` removes all previously installed SnapKit constraints for that view before installing the new ones — exactly the semantics needed for state-driven layout.
+`remakeConstraints` removes all previously installed SnapKit constraints for that view before installing the new ones, which is the semantics state-driven layout needs.
 
 ---
 
@@ -146,5 +146,5 @@ private func applyState(_ state: ViewState) {
 |---|---|---|
 | 4+ distinct constraint states with activate/deactivate toggling | Any | `⚠️` — suggest clear-and-remake approach |
 | Using SnapKit in a project that declared `NSLayoutConstraint` | SnapKit | `⚠️` — inconsistency; check project-context |
-| Mixing layout systems in same component | Any | `⚠️` — pick one |
-| Manual frame layout (`frame =`, `bounds =`) in new code | Any | `ℹ️` — Auto Layout is preferred for adaptive layouts; frame-based is fine for performance-critical custom drawing contexts |
+| Mixing layout systems in one component | Any | `⚠️` — pick one |
+| Manual frame layout (`frame =`, `bounds =`) in new code | Any | `ℹ️` — Auto Layout is preferred for adaptive layouts; frame-based layout is fine for performance-critical custom drawing |

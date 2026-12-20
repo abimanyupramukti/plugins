@@ -2,7 +2,7 @@
 
 ## Appendix A: Sources of disagreement, recorded
 
-This appendix preserves the conflict-resolution rationale so future maintainers know *why* a rule landed where it did.
+This appendix records the conflict-resolution rationale, so future maintainers know *why* a rule landed where it did.
 
 | Topic | RMR | Google | Apple | Decision |
 |---|---|---|---|---|
@@ -32,13 +32,13 @@ This appendix preserves the conflict-resolution rationale so future maintainers 
 
 ## Appendix B: Intentionally-out-of-scope
 
-These rules from the source guides are deliberately not adopted because they're project-organization concerns, not style:
+These source-guide rules are deliberately not adopted because they are project-organization concerns, not style:
 
 - **RMR's Xcode Organization field** (`Redmadrobot`) — replace with your team's Xcode Organization value.
 - **RMR's Bundle Identifier format** (`com.redmadrobot.ProjectName`) — replace with your team's reverse-DNS prefix.
 - **File-system layout, target structure, dependency-management choices, CI configuration** — separate concerns from code style.
 
-If you need project-organization rules, document them in a separate `PROJECT.md` or `CONTRIBUTING.md` so style and project-policy concerns stay decoupled.
+If you need project-organization rules, document them in a separate `PROJECT.md` or `CONTRIBUTING.md` so style and project policy stay decoupled.
 
 ## Appendix C: References
 

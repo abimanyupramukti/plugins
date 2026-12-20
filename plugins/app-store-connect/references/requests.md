@@ -11,7 +11,7 @@ join by `type` + `id`. Use `fields[<type>]=a,b` to trim attributes. curl treats 
 
 ## Paging
 
-`limit` maxes out at 200 on most lists `[docs 2026-10-09]`. Follow `links.next` until it
+`limit` is capped at 200 on most lists `[docs 2026-10-09]`. Follow `links.next` until it
 is absent. It is an absolute `https://api.appstoreconnect.apple.com/...?cursor=…` URL
 `[live 2026-10-09]` — if you go through a proxy, rewrite it to the proxy's base or the
 next page bypasses it. `meta.paging.total` is present on some lists (`/v1/apps`) and
@@ -27,7 +27,7 @@ browser you do not control.
 ## Rate limits
 
 Every response has `X-Rate-Limit: user-hour-lim:N;user-hour-rem:M;`, per API key, over
-a rolling hour. Over the limit is HTTP 429 `RATE_LIMIT_EXCEEDED`; back off, do not retry
+a rolling hour. Exceeding it returns HTTP 429 `RATE_LIMIT_EXCEEDED`; back off, never retry
 in a loop `[docs 2026-11-09]`.
 
 ## Errors

@@ -31,7 +31,7 @@ For each value, or once for a whole group, please pick one:
 ```
 
 ## Rules
-- **Give context, not bare values.** For each value, give the real component and screen, found by grepping callers. A bare swatch with a nearest-value suggestion isn't enough to decide on.
+- **Give context, not bare values.** For each value, give the real component and screen, found by grepping callers; a bare swatch plus a nearest-value suggestion isn't enough to decide on.
 - **Don't ask twice.** A value already on the list gets a pointer to its row, not a new question.
-- **Keep one list per item.** Each slice adds to it, and a newer version replaces the old one. The old one keeps a "Superseded by <link>; record answers there" banner.
+- **Keep one list per item.** Each slice adds to it; a newer version replaces the old one, which keeps a "Superseded by <link>; record answers there" banner.
 - **Record the answers** on the ticket and in the "Already decided" section, each with its date and PR.

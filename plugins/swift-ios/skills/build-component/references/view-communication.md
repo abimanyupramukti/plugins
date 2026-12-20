@@ -29,14 +29,14 @@ card.onSelect = { [weak self] in self?.handleSelect() }
 
 **Fits when:**
 - Events are genuinely independent (no logical grouping)
-- Callers consistently use a *subset* — different callers use different combinations
-- Each event has a distinct, possibly different, signature
-- You want the caller to compose with existing stored methods easily (`card.onSelect = viewModel.handleSelect`)
+- Callers consistently use a *subset*, and different callers use different combinations
+- Each event has its own signature
+- Callers should assign existing methods directly (`card.onSelect = viewModel.handleSelect`)
 
 **Breaks down when:**
-- A new event is added — existing callers silently miss it (no compiler warning)
-- Callers are *expected* to handle all events — nil means "forgot", not "intentional"
-- Multiple callers share the same event shape — each must store its own closure set
+- A new event is silently missed by existing callers (no compiler warning)
+- Callers are *expected* to handle all events: `nil` means "forgot", not "intentional"
+- Multiple callers share one event shape: each stores its own closure set
 
 ---
 
@@ -66,16 +66,16 @@ card.onEvent = { [weak self] event in
 ```
 
 **Fits when:**
-- Events form a logical group (all belong to the same component's event space)
-- Events carry **varying associated values** — each case has a different payload type
-- You want callers to **explicitly acknowledge** all cases (even ignored ones via `break`)
-- Exhaustive handling as a compile-time guarantee matters — no `default:` means new cases break the build
+- Events form a logical group (one component's event space)
+- Events carry **varying associated values**: each case has a different payload type
+- Callers should **explicitly acknowledge** all cases (ignored ones via `break`)
+- Compile-time exhaustiveness matters: with no `default:`, a new case breaks the build
 
 **Breaks down when:**
 - Callers use a genuinely small subset and the `switch` boilerplate outweighs the benefit
-- Events are truly independent with no natural grouping
+- Events are truly independent, with no natural grouping
 
-**Note on `default:`**: adding `default: break` to the switch trades exhaustiveness for convenience — new cases added later won't produce a build error. Use sparingly and intentionally.
+`default: break` trades exhaustiveness for convenience: a case added later won't break the build. Use it sparingly and deliberately.
 
 ---
 
@@ -99,20 +99,20 @@ card.events
     .store(in: &cancellables)
 ```
 
-`eraseToAnyPublisher()` hides the `PassthroughSubject`, preventing callers from calling `send()` directly.
+`eraseToAnyPublisher()` hides the `PassthroughSubject`, so callers cannot call `send()` directly.
 
 **Fits when:**
 - **Multiple subscribers** need the same event stream (coordinator + analytics + sibling view)
-- **Operator transformation** is needed at the call site (debounce, throttle, filter, merge with other streams)
-- Events need to **compose with data streams** — `Publishers.CombineLatest(card.events, viewModel.$state)`
-- Project is already Combine-heavy and consistency matters
+- **Operators** at the call site (debounce, throttle, filter, merge with other streams)
+- Events **combine with data streams**: `Publishers.CombineLatest(card.events, viewModel.$state)`
+- The project is already Combine-heavy and consistency matters
 
 **Breaks down when:**
-- Single subscriber, no transformation — the cancellable overhead isn't worth it
-- Team is not comfortable with Combine — the cognitive cost is real
-- Timing sensitivity: `PassthroughSubject` delivers only to *current* subscribers; a late subscriber misses earlier events
+- Single subscriber, no transformation: the cancellable overhead isn't worth it
+- The team isn't comfortable with Combine: the cognitive cost is real
+- Timing sensitivity: `PassthroughSubject` delivers only to *current* subscribers, so a late one misses earlier events
 
-**Async/await alternative (`AsyncStream`):** in projects already using structured concurrency, expose `AsyncStream<CardEvent>` instead of a publisher. The caller iterates with `for await event in card.events { ... }` inside a `Task { @MainActor in ... }` — no `cancellables` set, cancellation is structural (cancelling the `Task` cancels the iteration), and there's no Combine dependency. Trade-off: `AsyncStream` is single-consumer by default — if multiple subscribers need the same stream, stay with Combine or wrap in a broadcasting helper.
+**Async/await alternative (`AsyncStream`):** in projects already using structured concurrency, expose `AsyncStream<CardEvent>` instead of a publisher. The caller iterates with `for await event in card.events { ... }` inside a `Task { @MainActor in ... }`: no `cancellables` set, no Combine dependency, and cancelling the `Task` ends the iteration. Trade-off: `AsyncStream` is single-consumer by default; for multiple subscribers, stay with Combine or wrap it in a broadcasting helper.
 
 ---
 
@@ -135,20 +135,20 @@ card.delegate = self  // one assignment; conformance checked at compile time
 ```
 
 **Fits when:**
-- **Multiple conformers** share the same event shape — coordinator, view controller, test double all conform to one protocol
-- **Bidirectional** — delegate returns data to the component (`func cardView(_:shouldShow:) -> Bool`)
-- **Conformance as a contract** — required protocol methods mean callers cannot skip an event without a build error
-- The component passes itself as a parameter (gives delegate access to component state)
+- **Multiple conformers** share the same event shape (coordinator, view controller and test double conform to one protocol)
+- **Bidirectional**: the delegate returns data to the component (`func cardView(_:shouldShow:) -> Bool`)
+- **Conformance as a contract**: required methods mean callers cannot skip an event without a build error
+- The component passes itself as a parameter, giving the delegate access to component state
 
 **Breaks down when:**
-- Only one caller, simple events — conformance overhead is boilerplate with no payoff
-- Events have complex associated values — method signatures become inconsistent
+- Only one caller, simple events: conformance is boilerplate with no payoff
+- Events have complex associated values: signatures become inconsistent
 
 ---
 
 ## Decision Variables
 
-Not thresholds — evaluate these, not the count of callbacks:
+Not thresholds: evaluate these, not the count of callbacks:
 
 | Variable | Points toward |
 |---|---|

@@ -30,7 +30,7 @@ How to start a build, read its actions, issues, test results and artifacts, and 
 
 `actions` cannot be `include`d on a build run; its relationship carries links only.
 Build-run lists cannot be filtered by status, branch, workflow (beyond the path),
-or date — page through with `sort=-number` and stop when you have enough. A workflow
+or date; page through with `sort=-number` and stop once you have enough. A workflow
 with no build history returns an empty `data` array, not an error, and list pages
 carry `meta.paging.nextCursor` but no `total` `[live 2026-10-09]`.
 
@@ -58,7 +58,7 @@ builds the run produced — from archive actions `[inferred]`), `actions` (links
 `startedDate`, `finishedDate`, `issueCounts`, `executionProgress`, `completionStatus`,
 `isRequiredToPass`. A build run fails when a required action fails.
 
-Post-actions, absent from the workflow definition, do show up here: a workflow with
+Post-actions, absent from the workflow definition, do appear here: a workflow with
 one ARCHIVE action produced a second build action named `TestFlight Internal Testing
 - iOS` with `actionType: TEST` `[live 2026-10-09]`. Don't mistake it for a test run.
 
@@ -83,7 +83,7 @@ repository path. `lineNumber` is `null` for project-level issues `[live 2026-10-
 `XCODEBUILD_PRODUCTS` `STAPLED_NOTARIZED_ARCHIVE`), `fileName`, `fileSize` (bytes),
 `downloadUrl`. The URL is a pre-signed iCloud content link that downloads without the
 API token `[live 2026-10-09]`; Apple says it is "only valid for a limited amount of
-time" without saying how long. Logs are zipped bundles (~16 MB for one archive
+time" and gives no duration. Logs are zipped bundles (~16 MB for one archive
 action), not text — download and unzip to read them. An archive action produced six
 artifacts: `LOG_BUNDLE`, `ARCHIVE`, `RESULT_BUNDLE`, and one `ARCHIVE_EXPORT` per
 signing method (app-store, development, ad-hoc).
@@ -126,13 +126,13 @@ branch or tag builds. The response is 201 with the new build run.
 ```
 
 Use `buildRun` instead of `workflow` to rebuild an existing run, or `pullRequest` for a
-PR build. Which combinations the server accepts is not stated; read the 409 and 422
-`detail` if one is refused `[inferred]`. This starts real CI work and uses compute
-hours; confirm with the user first.
+PR build. Which combinations the server accepts is not stated; if one is refused, read
+the 409 or 422 `detail` `[inferred]`. This starts real CI work and uses compute hours;
+confirm with the user first.
 
 ## Following a run
 
-A run takes minutes to over an hour. Read it no faster than once a minute (`requests.md`
+A run takes minutes to over an hour. Read it at most once a minute (`requests.md`
 §Rate limits). Wait for it with one loop that ends on the final state or on an error:
 
 ```sh

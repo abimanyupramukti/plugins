@@ -2,15 +2,16 @@
 name: configure-ci
 description: >-
   Changes, creates or copies Xcode Cloud workflows without losing settings the
-  API cannot see. Use when the user wants a workflow's start condition, Xcode
-  or macOS version, actions or environment variables changed, a ci_post_clone
-  script, or workflows synced across apps.
+  API cannot see, with a checklist for what the API cannot reach. Use when the
+  user wants a workflow's start condition, Xcode or macOS version, actions or
+  environment variables changed, a ci_post_clone script, or workflows synced
+  across apps. To start a build, use app-store-connect:build.
 ---
 
 # Configure Xcode Cloud workflows
 
 Goal: workflows changed or created without losing settings the user did not mention,
-and an honest checklist for what the API cannot reach. `asc` means
+and a checklist for what the API cannot reach. `asc` means
 `node <this file's directory>/../../scripts/asc.mts`.
 
 ## Rules
@@ -25,8 +26,8 @@ and an honest checklist for what the API cannot reach. `asc` means
   decline, don't send it again; ask what to change.
 - Ask separately before a write that replaces an array (`actions` left out are lost),
   before changing a workflow's Xcode or macOS version (the build environment changes),
-  and before any DELETE (it cannot be undone).
-  Put the consequence in the question, and wait.
+  and before any DELETE (it cannot be undone). Put the consequence in the question, and
+  wait.
 - The API has no environment variables, secrets or post-actions. Say so and give a
   checklist; never write a secret value into a file or a request.
 - Take endpoints, fields and enum values from the references. If one is missing, look
