@@ -29,7 +29,7 @@ export interface HeroData {
   lede: string;
   intro: Block[];
   stats: { value: string; label: string }[];
-  rows: { label: string; items: string[] }[];
+  rows: { label: string; items: string[]; style?: "numbered" | "text" }[];
 }
 
 export type HelperItem =
@@ -201,14 +201,16 @@ function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], i
     case "lesson": {
       const ideas = list(parsed.meta, "ideas");
       const win = text(parsed.meta, "win");
-      const steps = blocks.flatMap((block) => (block.type === "steps" ? block.steps : []));
-      const questions = blocks.flatMap((block) => (block.type === "quiz" ? block.questions : []));
+      const abstract = text(parsed.meta, "abstract");
       return {
         tags: [{ text: lessonLabel(parsed.number), tone: "blue" }],
         note: parsed.minutes === null ? null : `About ${parsed.minutes} minutes`,
-        ...ledeOrIntro(win ? `<p><strong>Your win:</strong> ${inline(win)}</p>` : null),
-        stats: [...countStat(ideas.length, "New ideas"), ...countStat(steps.length, "Try-it steps"), ...countStat(questions.length, "Questions")],
-        rows: ideas.length > 0 ? [{ label: "Ideas", items: ideas.map(inline) }] : [],
+        ...ledeOrIntro(win ? `<p><strong>Goals:</strong> ${inline(win)}</p>` : null),
+        stats: [],
+        rows: [
+          ...(abstract ? [{ label: "Abstract", items: [inline(abstract)], style: "text" as const }] : []),
+          ...(ideas.length > 0 ? [{ label: "Ideas", items: ideas.map(inline), style: "numbered" as const }] : []),
+        ],
       };
     }
     case "reference":

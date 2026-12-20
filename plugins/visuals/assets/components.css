@@ -81,6 +81,9 @@ main.wrap > .band:last-of-type { padding-bottom: var(--s7); }
 .hero .lede p + p { margin-top: var(--s3); }
 .fact { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); padding-top: var(--s4); border-top: var(--bw) solid var(--line); }
 .fact .t { font: var(--t-strong); }
+.fact .text { color: var(--ink2); }
+.fact .numbered { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s1); }
+.fact .id { font: 600 12px/22px var(--mono); color: var(--blue); }
 .term { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--s3); }
 .term .row { grid-template-columns: subgrid; grid-column: 1 / -1; }
 .term .head, .cmp .head { padding: var(--s2) 0; min-height: 0; }

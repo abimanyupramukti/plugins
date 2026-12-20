@@ -19,7 +19,11 @@
   .stats > div { display: flex; flex-direction: column; gap: var(--s2); }
   .stats .num { font: var(--t-num); font-stretch: 75%; color: var(--blue); }
   .fact { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); padding-top: var(--s4); border-top: var(--bw) solid var(--line); }
+  .facts > .fact:first-child { padding-top: 0; border-top: 0; }
   .fact .t { font: var(--t-strong); }
+  .fact .text { color: var(--ink2); }
+  .fact .numbered { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s1); }
+  .fact .id { font: 600 12px/22px var(--mono); color: var(--blue); }
 
   .prose { display: flex; flex-direction: column; gap: var(--s4); max-width: 68ch; }
   .prose p { margin: 0; }

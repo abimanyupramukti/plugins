@@ -209,6 +209,13 @@ function renderBand(band, index) {
     `${cellRows(band.cells).map((row) => renderRow(row)).join("")}</section>`;
 }
 
+function renderFactItem(row, item, index) {
+  if (row.style === "numbered") {
+    return `<span class="t numbered"><span class="id">${index + 1}</span><span>${item}</span></span>`;
+  }
+  return `<span class="${row.style === "text" ? "text" : "t"}">${item}</span>`;
+}
+
 function renderHero(data) {
   const { hero } = data;
   const note = hero.note ? `<span class="label">${escapeText(hero.note)}</span>` : "";
@@ -217,7 +224,7 @@ function renderHero(data) {
     ? `<div class="stats">${hero.stats.map((stat) => `<div><span class="num">${escapeText(stat.value)}</span><span class="label">${escapeText(stat.label)}</span></div>`).join("")}</div>`
     : "";
   const rows = hero.rows
-    .map((row) => `<div class="fact"><span class="label">${escapeText(row.label)}</span>${row.items.map((item) => `<span class="t">${item}</span>`).join("")}</div>`)
+    .map((row) => `<div class="fact"><span class="label">${escapeText(row.label)}</span>${row.items.map((item, index) => renderFactItem(row, item, index)).join("")}</div>`)
     .join("");
   const facts = stats || rows ? `<section class="cell"><div class="body facts">${stats}${rows}</div></section>` : "";
   const intro = hero.intro.length > 0 ? `<div class="cells"><section class="cell"><div class="body">${renderBlocks(hero.intro)}</div></section></div>` : "";
