@@ -8,7 +8,7 @@
       --marker: rgba(245, 197, 24, .45); --shadow: none; --grid: transparent; --accent: oklch(.44 .13 var(--accent-hue)); --grid-major: transparent; --tick: transparent;
     }
     body { background: #fff; color: #000; }
-    aside.side, aside.help, nav.top, .lightbox, .copy, .prompt .btn, .reveal { display: none; }
+    aside.side, aside.help, nav.top, .lightbox, .copy, .prompt .btn, .reveal, .acts, #reply { display: none; }
     .app { display: block; }
     .wrap { max-width: none; border: 0; }
     .cells { box-shadow: none; break-inside: avoid; }

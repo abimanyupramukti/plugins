@@ -61,7 +61,7 @@ test("the lesson fixture builds into a page with every section of the reference 
   assert.ok(view.hero.includes("Lesson 0001"));
   assert.ok(view.hero.includes("About 12 minutes"));
   assert.ok(view.hero.includes("<strong>Goals:</strong> read and write the smallest useful intent"));
-  assert.ok(!view.hero.includes('class="stats"'));
+  assert.ok(!view.hero.includes('class="big"'));
   assert.ok(view.hero.includes("An intent is a struct the compiler describes for the system"));
 });
 
@@ -124,8 +124,8 @@ test("the reference sheet has its hero, helper and cross-link", async () => {
   assert.ok(view.hero.includes(">Reference<"));
   assert.ok(view.hero.includes("The members, the shortcut and the rules, on one printable page."));
   assert.deepEqual(
-    [...view.hero.matchAll(/<span class="num">(\d+)<\/span><span class="label">([^<]+)</g)].map((match) => match[2]),
-    ["Sections", "Code samples", "Tables"],
+    metaLabels(view.hero),
+    ["Code samples", "Tables"],
   );
   assert.ok(view.help.includes("Lessons it serves"));
   assert.ok(view.help.includes('<a href="lesson-0001.html">Lesson 0001</a>'));
@@ -144,8 +144,8 @@ test("the course map is built from the folder's frontmatter", async () => {
   assert.ok(view.bands.includes('data-score-for="app-intents-0001"'));
   assert.ok(view.help.includes('data-progress="app-intents-0001,app-intents-0002"'));
   assert.deepEqual(
-    [...view.hero.matchAll(/<span class="num">(\d+)<\/span><span class="label">([^<]+)</g)].map((match) => [match[1], match[2]]),
-    [["2", "Lessons"], ["1", "Ready"], ["1", "Planned"]],
+    metaLabels(view.hero),
+    ["Lessons", "Planned"],
   );
 });
 
@@ -199,7 +199,7 @@ test("the note page collects its cites into sources and files", async () => {
 test("every block type has a renderer, and the print layout hides the rails", async () => {
   assert.deepEqual(Object.keys(BLOCK_RENDERERS).sort(), [...BLOCK_TYPES].sort());
   const template = await assembleDocumentTemplate();
-  assert.match(template, /@media print \{[\s\S]*aside\.side, aside\.help, nav\.top, \.lightbox, \.copy, \.prompt \.btn, \.reveal \{ display: none; \}/);
+  assert.match(template, /@media print \{[\s\S]*aside\.side, aside\.help, nav\.top, \.lightbox, \.copy, \.prompt \.btn, \.reveal, \.acts, #reply \{ display: none; \}/);
   assert.match(template, /\.band \{ break-before: page; \}/);
 });
 
@@ -341,7 +341,7 @@ const STEPS = "## Steps\n\n```steps\n- Run it.\n```\n";
 
 test("a lesson header shows its abstract, then its numbered ideas, and no counts", async () => {
   const { view } = await buildLesson("abstract: Follow a **tap** to the screen.\nideas:\n  - First idea\n  - Second idea\n", STEPS);
-  assert.ok(!view.hero.includes('class="stats"'));
+  assert.ok(!view.hero.includes('class="big"'));
   assert.equal(count(view.hero, /<span class="label">Ideas</g), 1);
   assert.ok(view.hero.includes('<span class="id">1</span><span>First idea</span>'));
   assert.ok(view.hero.includes('<span class="id">2</span><span>Second idea</span>'));
@@ -393,4 +393,20 @@ test("a tooltip that would run past the viewport edge shifts back inside a 16px 
   assert.equal(tipShift(230, 510, 390), -136);
   assert.equal(tipShift(4, 200, 390), 12);
   assert.equal(tipShift(10, 500, 390), 6);
+});
+
+function metaLabels(hero: string): string[] {
+  const meta = /<div class="meta">([\s\S]*?)<\/div><\/div>/.exec(hero)?.[1] ?? "";
+  return [...meta.matchAll(/<span class="label">([^<]+)</g)].map((match) => match[1] ?? "");
+}
+
+test("every kind has the same header: a titled panel beside the title", async () => {
+  const root = await workspace();
+  const titles: Record<string, string> = { "lesson-0001.md": "In this lesson", "reference-anatomy.md": "At a glance", "index.md": "Lessons ready" };
+  for (const [file, title] of Object.entries(titles)) {
+    const { view } = await buildView(root, file);
+    assert.ok(view.hero.includes(`<header><h3>${title}</h3>`), file);
+    assert.ok(view.hero.includes('style="--n: 2"'), file);
+  }
+  assert.ok((await buildView(root, "index.md")).view.hero.includes('<span class="num">1<small> / 2</small></span>'));
 });

@@ -49,7 +49,7 @@ code { font: 500 12px var(--mono); padding: 1px var(--s1); border-radius: var(--
 .hero .meta { display: flex; gap: var(--s6); }
 .hero .meta div { display: flex; flex-direction: column; gap: var(--s1); }
 .big { display: flex; align-items: baseline; gap: var(--s3); }
-.big .num { font: var(--t-num); font-stretch: 75%; color: var(--green); }
+.big .num { font: var(--t-num); font-stretch: 75%; color: var(--c, var(--green)); }
 .big .num small { font-size: .5em; color: var(--muted); }
 .stack { display: flex; gap: 2px; height: 10px; }
 .stack > i { flex: var(--n) 0 0; min-width: 4px; border-radius: var(--r); background: var(--c); }

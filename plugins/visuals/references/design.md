@@ -89,12 +89,18 @@ status icons differ from `template/plan.js`.
 
 Every composite is built from the primitives and listed here. Nothing else ships.
 
+### Page header
+
+Every kind has the same header. Left: kind tag with an optional note, title, summary, then a row of
+labelled facts. Right: a panel with a title and a status tag, then what that kind needs: a big number,
+a bar with its counts, or fact rows. Add a kind's own element to its panel, never a new layout.
+
 ### Composites
 
 | Composite | Block syntax | Primitives | Colour use | Behaviour |
 |---|---|---|---|---|
 | Steps proven | plan data | cell, label, tag | status colours | One stacked bar, a segment per status sized by count (done first; not started and blocked hatched), counts with icons under it |
-| Needs card | plan data | cell, tag | status colours | Big number or symbol on the left; title and description wrap under it like a news column |
+| Needs card | plan data | cell, tag | status colours | Big number or symbol on the left; title and description wrap under it like a news column; reply buttons in the footer |
 | Decision flow | plan `flow` | cell, label | status icons | Root box, a box per outcome, a dashed box for what happens then; SVG connectors redrawn on resize; a tree at 700px or less |
 | Code | ```` ```swift title="…" mark=3-5 ```` | code, label, button | Xcode code hues; diff green and rust; marker | Coloured at build time, copy button, shell blocks wrap |
 | Quiz | ```` ```quiz ````, optional `title:`, values written `key: \|` for text and code | cell, row, label, code, tag, button | green right, rust wrong pick, grey unanswered, ochre warning that saving is blocked | One try, feedback; several blocks share one score and number questions across the page; each pick is saved per document id, block and question (`q1.2`) so a reload restores it (old flat keys still read on a single-quiz page); one Retake button and score line after the last block; score history kept, last score shown; when the browser cannot save (a sandboxed page), an ochre Warning callout above the first block with the page path in a read-only field, shown once, never when saving works; once finished, a Copy result button beside Retake copies title, id, score, each question marked right or wrong and the date as plain text, falling back to a selected field; warning and buttons hidden in print; two columns becoming one at 700px, where the footer stacks |
@@ -112,7 +118,7 @@ Every composite is built from the primitives and listed here. Nothing else ships
 | Next | ```` ```next ```` | row, label, button | none | Read next, Keep, Then, Stuck rows; a `prompt:` row has a brain icon that copies the lesson title, its path and the text, then shows a Copied tooltip for 1.4s; the icon is hidden in print |
 | Options | ```` ```options ```` | row, tag | chosen green, rejected grey | Decision options with their reasons |
 | Evidence | ```` ```evidence ```` | row, code, label | status colours | Claim, proof (text, output or image), status icon |
-| Explain | ```` ```explain ```` with `title:`, `shape:` and one record per part | cell, button, label | ink and grey only; the selected part is tinted, never outlined | The parts play in turn with a one-line caption (play, pause, ← →, Home, End); a click or Enter opens a part's detail and its Go deeper scene, with a breadcrumb back (Esc) to the part it opened from; buttons and keys scroll the stage and page to the selected part, autoplay only the stage; at 700px or less the controls are a sticky bar at the bottom; keys with a modifier, and Enter or Space on a link or button, stay with the browser; focus stays on the explainer when the scene changes; each part shows its job with a look or a drawing that animates only while selected; layers explode apart, flow arrows pulse, nest offset and origin marks show only with their part; starts playing once half of it is in view; no state on reload; printed as a nested list of parts, notes and details; reduced motion turns animation off |
+| Explain | ```` ```explain ```` with `title:`, `shape:` and one record per part | cell, button, label | ink and grey, with an accent glow on the selected part, never an outline | The parts play in turn with a one-line caption (play, pause, ← →, Home, End); a click or Enter opens a part's detail and its Go deeper scene, with a breadcrumb back (Esc) to the part it opened from; buttons and keys scroll the stage and page to the selected part, autoplay only the stage; at 700px or less the controls are a sticky bar at the bottom; keys with a modifier, and Enter or Space on a link or button, stay with the browser; focus stays on the explainer when the scene changes; each part shows its job with a look or a drawing that animates only while selected; layers explode apart, flow arrows pulse, nest offset and origin marks show only with their part; starts playing once half of it is in view; no state on reload; printed as a nested list of parts, notes and details; reduced motion turns animation off |
 | Diagram | ```` ```mermaid ```` | label, button | tokens only | Rendered to SVG at build time; light and dark follow the page; its header button, or a click on it, opens the viewer |
 | Viewer | any image, GIF, video or diagram | button, label | tokens only | One full-screen overlay for every asset: the thumbnail shows until the original loads from `<page>.assets/`; images, GIFs, diagrams and the diff-images pair (both captures in one view, Fit to the larger) zoom 0.25× to 8× (wheel or pinch), drag pans, `+` `-` zoom, `0` fits; a video uses the native player; ← and → step through all assets in document order ("3 of 9"); Esc closes and returns focus; a missing original keeps the thumbnail and shows the expected path with copy |
 | Table | none; component kit only (`references/components.md`), ported from OpenUI's Table | cell, label | none of its own; status in a cell is a tag or dot | A real `<table>` in a flush cell body: label-style headers over a frame rule, rows at row height divided by line rules, `numeric` cells right-aligned with tabular figures; scrolls sideways inside `table-scroll` when too wide; no sorting |
@@ -133,10 +139,14 @@ No per-page CSS: its styles live in `template/components/`. Steps, files, tests 
 ## Behaviour
 
 - **Selection:** one item at a time. Every place that shows it (step row, needs card, helper
-  entry) gets the same tint and left bar, fading out over 3 seconds; selecting again restarts it.
+  entry) gets the same glow in its status colour for 3 seconds; selecting again restarts it. The
+  selected explainer part glows in the accent and the other parts keep full strength.
 - **Jumps:** a link to a section on the same page makes its title glow blue, fading over 2 seconds; jumping
   again restarts it.
-- **Steps** expand in place and collapse on a second click. Failed and waiting steps sort first.
+- **Steps** expand in place and collapse on a second click. They keep the plan's order; the first failed or
+  waiting step starts open.
+- **Needs you:** each item has buttons, and questions a text field. A click adds that reply to one
+  message and copies it, so the user pastes once; a second click takes it back.
 - **Copy:** paths, branches and file names copy on click; the icon turns into a check for 1.4s.
 - **Hover:** one even shade across the whole row, edge to edge.
 - Empty sections are hidden, and numbering follows the visible ones.

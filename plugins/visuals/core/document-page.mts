@@ -24,11 +24,24 @@ import { fillTemplate } from "./visualize.mts";
 
 export type Tone = "accent" | "blue" | "green" | "rust" | "ochre" | "plum" | "grey";
 
+export interface HeroTag {
+  text: string;
+  tone: Tone | null;
+}
+
 export interface HeroData {
-  tags: { text: string; tone: Tone | null }[];
+  tags: HeroTag[];
   note: string | null;
   lede: string;
-  stats: { value: string; label: string }[];
+  meta: { label: string; html: string }[];
+  panel: HeroPanel;
+}
+
+export interface HeroPanel {
+  title: string;
+  tag: HeroTag | null;
+  big: { value: number; total: number | null; text: string; tone: Tone } | null;
+  bar: { value: number; tone: Tone; hatched: boolean; text: string }[];
   rows: { label: string; items: string[]; style?: "numbered" | "text" }[];
 }
 
@@ -190,8 +203,16 @@ function text(meta: ParsedDocument["meta"], key: string): string | null {
   return typeof value === "string" && value !== "" ? value : null;
 }
 
-function countStat(value: number, label: string): { value: string; label: string }[] {
-  return value > 0 ? [{ value: String(value), label }] : [];
+function countMeta(value: number, label: string): HeroData["meta"] {
+  return value > 0 ? [{ label, html: String(value) }] : [];
+}
+
+function textMeta(value: string | null, label: string): HeroData["meta"] {
+  return value === null ? [] : [{ label, html: escapeHtml(value) }];
+}
+
+function sectionCount(bands: Band[]): HeroPanel["big"] {
+  return { value: bands.length, total: null, text: bands.length === 1 ? "section" : "sections", tone: "accent" };
 }
 
 function headerGoal(parsed: ParsedDocument): string | null {
@@ -214,59 +235,97 @@ function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], i
   const kindTag = { text: KIND_LABELS[parsed.kind], tone: "accent" as const };
   const goal = headerGoal(parsed);
   const introLede = introFitsLede(parsed) ? parsed.lede : "";
-  const base: HeroData = { tags: [kindTag], note: parsed.course, lede: introLede, stats: [], rows: [] };
-  const evidenceRows = blocks.flatMap((block) => (block.type === "evidence" ? block.rows : []));
-  const options = blocks.flatMap((block) => (block.type === "options" ? block.options : []));
+  const codeSamples = countMeta(countOf(blocks, "code"), "Code samples");
+  const atAGlance: HeroPanel = { title: "At a glance", tag: null, big: sectionCount(bands), bar: [], rows: [] };
+  const base: HeroData = { tags: [kindTag], note: parsed.course, lede: introLede, meta: [], panel: atAGlance };
   switch (parsed.kind) {
     case "lesson": {
       const ideas = list(parsed.meta, "ideas");
       const abstract = text(parsed.meta, "abstract");
+      const rows: HeroPanel["rows"] = [
+        ...(abstract ? [{ label: "Abstract", items: [inline(abstract)], style: "text" as const }] : []),
+        ...(ideas.length > 0 ? [{ label: "Ideas", items: ideas.map(inline), style: "numbered" as const }] : []),
+      ];
+      const questions = blocks.reduce((total, block) => total + (block.type === "quiz" ? block.questions.length : 0), 0);
       return {
+        ...base,
         tags: [{ text: lessonLabel(parsed.number), tone: "accent" }],
-        note: parsed.minutes === null ? null : `About ${parsed.minutes} minutes`,
         lede: goal ? `<p><strong>Goals:</strong> ${inline(goal)}</p>` : introLede,
-        stats: [],
-        rows: [
-          ...(abstract ? [{ label: "Abstract", items: [inline(abstract)], style: "text" as const }] : []),
-          ...(ideas.length > 0 ? [{ label: "Ideas", items: ideas.map(inline), style: "numbered" as const }] : []),
-        ],
+        meta: [...textMeta(parsed.minutes === null ? null : `About ${parsed.minutes} minutes`, "Time"), ...countMeta(questions, "Quiz questions")],
+        panel: { ...atAGlance, title: "In this lesson", big: rows.length > 0 ? null : sectionCount(bands), rows },
       };
     }
     case "reference":
-      return { ...base, stats: [...countStat(bands.length, "Sections"), ...countStat(countOf(blocks, "code"), "Code samples"), ...countStat(countOf(blocks, "terms") + countOf(blocks, "compare"), "Tables")] };
+      return { ...base, meta: [...codeSamples, ...countMeta(countOf(blocks, "terms") + countOf(blocks, "compare"), "Tables")] };
     case "index": {
       const planned = lessons.filter((lesson) => lesson.status === "planned").length;
-      return { ...base, lede: goal ? `<p>${inline(goal)}</p>` : introLede, stats: [...countStat(lessons.length, "Lessons"), ...countStat(lessons.length - planned, "Ready"), ...countStat(planned, "Planned")] };
+      const ready = lessons.length - planned;
+      return {
+        ...base,
+        lede: goal ? `<p>${inline(goal)}</p>` : introLede,
+        meta: [...countMeta(lessons.length, "Lessons"), ...countMeta(planned, "Planned")],
+        panel: {
+          title: "Lessons ready",
+          tag: lessons.length === 0 ? null : planned === 0 ? { text: "All ready", tone: "green" } : { text: "In progress", tone: "ochre" },
+          big: { value: ready, total: lessons.length, text: "lessons are ready to read", tone: "accent" },
+          bar: [
+            { value: ready, tone: "accent", hatched: false, text: "Ready" },
+            { value: planned, tone: "grey", hatched: true, text: "Planned" },
+          ],
+          rows: [],
+        },
+      };
     }
     case "evidence": {
       const verdict = text(parsed.meta, "verdict");
       const pr = text(parsed.meta, "pr");
       const branch = text(parsed.meta, "branch");
+      const claims = blocks.flatMap((block) => (block.type === "evidence" ? block.rows : []));
+      const proven = claims.filter((row) => row.status === "done").length;
+      const failed = claims.filter((row) => row.status === "fail").length;
       return {
         ...base,
-        tags: [kindTag, ...(verdict ? [{ text: capitalize(verdict), tone: VERDICT_TONES[verdict] ?? null }] : [])],
-        stats: [...countStat(evidenceRows.length, "Claims"), ...countStat(evidenceRows.filter((row) => row.status === "done").length, "Proven"), ...countStat(evidenceRows.filter((row) => row.status === "fail").length, "Failed")],
-        rows: [...(pr ? [{ label: "Pull request", items: [prLink(pr)] }] : []), ...(branch ? [{ label: "Branch", items: [`<code>${escapeHtml(branch)}</code>`] }] : [])],
+        meta: [...(pr ? [{ label: "Pull request", html: prLink(pr) }] : []), ...(branch ? [{ label: "Branch", html: `<code>${escapeHtml(branch)}</code>` }] : [])],
+        panel: {
+          title: "Claims proven",
+          tag: verdict ? { text: capitalize(verdict), tone: VERDICT_TONES[verdict] ?? null } : null,
+          big: { value: proven, total: claims.length, text: "claims have proof", tone: "green" },
+          bar: [
+            { value: proven, tone: "green", hatched: false, text: "Proven" },
+            { value: failed, tone: "rust", hatched: false, text: "Failed" },
+            { value: claims.length - proven - failed, tone: "grey", hatched: true, text: "Not proven" },
+          ],
+          rows: [],
+        },
       };
     }
     case "decision": {
       const status = text(parsed.meta, "status");
+      const options = blocks.flatMap((block) => (block.type === "options" ? block.options : []));
       const chosen = options.filter((option) => option.status === "chosen");
+      const others = options.filter((option) => option.status !== "chosen");
+      const rows: HeroPanel["rows"] = [
+        ...(chosen.length > 0 ? [{ label: "Chosen", items: chosen.map((option) => option.title) }] : []),
+        ...(others.length > 0 ? [{ label: chosen.length > 0 ? "Instead of" : "Options", items: others.map((option) => option.title), style: "text" as const }] : []),
+      ];
       return {
         ...base,
-        tags: [kindTag, ...(status ? [{ text: capitalize(status), tone: DECISION_TONES[status] ?? null }] : [])],
-        note: text(parsed.meta, "date"),
-        stats: countStat(options.length, "Options"),
-        rows: chosen.length > 0 ? [{ label: "Chosen", items: chosen.map((option) => option.title) }] : [],
+        meta: [...textMeta(text(parsed.meta, "date"), "Date"), ...countMeta(options.length, "Options")],
+        panel: {
+          title: "Outcome",
+          tag: status ? { text: capitalize(status), tone: DECISION_TONES[status] ?? null } : null,
+          big: rows.length > 0 ? null : sectionCount(bands),
+          bar: [],
+          rows,
+        },
       };
     }
     case "note": {
       const source = text(parsed.meta, "source");
       return {
         ...base,
-        note: text(parsed.meta, "date"),
-        stats: [...countStat(parsed.sources.length, "Sources"), ...countStat(countOf(blocks, "code"), "Code samples")],
-        rows: source ? [{ label: "Source", items: [inline(source)] }] : [],
+        meta: [...textMeta(text(parsed.meta, "date"), "Date"), ...countMeta(parsed.sources.length, "Sources"), ...codeSamples],
+        panel: { ...atAGlance, rows: source ? [{ label: "Source", items: [inline(source)] }] : [] },
       };
     }
   }

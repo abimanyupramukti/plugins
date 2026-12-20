@@ -5,19 +5,30 @@ function renderFactItem(row, item, index) {
   return `<span class="${row.style === "text" ? "text" : "t"}">${item}</span>`;
 }
 
+function renderHeroPanel(panel) {
+  const big = panel.big
+    ? `<div class="big" style="--c: ${toneVar(panel.big.tone)}"><span class="num">${panel.big.value}${panel.big.total === null ? "" : `<small> / ${panel.big.total}</small>`}</span><span class="muted">${escapeText(panel.big.text)}</span></div>`
+    : "";
+  const parts = panel.bar.filter((part) => part.value > 0);
+  const bar = parts.length > 0
+    ? `<div class="stack" role="img" aria-label="${escapeText(parts.map((part) => `${part.value} ${part.text}`).join(", "))}">${parts.map((part) => `<i${part.hatched ? ' class="hatch"' : ""} style="--n: ${part.value}; --c: ${toneVar(part.tone)}"></i>`).join("")}</div>` +
+      `<div class="counts">${parts.map((part) => `<span><span class="dot${part.hatched ? " hollow" : ""}" style="--c: ${toneVar(part.tone)}"></span><b>${part.value}</b><span class="muted">${escapeText(part.text)}</span></span>`).join("")}</div>`
+    : "";
+  const rows = panel.rows
+    .map((row) => `<div class="fact"><span class="label">${escapeText(row.label)}</span>${row.items.map((item, index) => renderFactItem(row, item, index)).join("")}</div>`)
+    .join("");
+  return `<section class="cell"><header><h3>${escapeText(panel.title)}</h3>${panel.tag ? tagHtml(panel.tag.text, panel.tag.tone) : ""}</header><div class="body facts">${big}${bar}${rows}</div></section>`;
+}
+
 function renderHero(data) {
   const { hero } = data;
   const note = hero.note ? `<span class="label">${escapeText(hero.note)}</span>` : "";
   const lede = hero.lede ? `<div class="lede">${hero.lede}</div>` : "";
-  const stats = hero.stats.length > 0
-    ? `<div class="stats">${hero.stats.map((stat) => `<div><span class="num">${escapeText(stat.value)}</span><span class="label">${escapeText(stat.label)}</span></div>`).join("")}</div>`
+  const meta = hero.meta.length > 0
+    ? `<div class="meta">${hero.meta.map((entry) => `<div><span class="label">${escapeText(entry.label)}</span><span class="t">${entry.html}</span></div>`).join("")}</div>`
     : "";
-  const rows = hero.rows
-    .map((row) => `<div class="fact"><span class="label">${escapeText(row.label)}</span>${row.items.map((item, index) => renderFactItem(row, item, index)).join("")}</div>`)
-    .join("");
-  const facts = stats || rows ? `<section class="cell"><div class="body facts">${stats}${rows}</div></section>` : "";
-  return `<div class="cells hero-cells" style="--n: ${facts ? 2 : 1}"><section class="cell"><div class="body"><div class="kicker">${hero.tags.map((tag) => tagHtml(tag.text, tag.tone)).join("")}${note}</div>` +
-    `<h1${data.title.length > 36 ? ' class="long"' : ""}>${escapeText(data.title)}</h1>${lede}</div></section>${facts}</div>`;
+  return `<div class="cells hero-cells" style="--n: 2"><section class="cell"><div class="body"><div class="kicker">${hero.tags.map((tag) => tagHtml(tag.text, tag.tone)).join("")}${note}</div>` +
+    `<h1${data.title.length > 36 ? ' class="long"' : ""}>${escapeText(data.title)}</h1>${lede}${meta}</div></section>${renderHeroPanel(hero.panel)}</div>`;
 }
 
 function renderHelperItem(item) {

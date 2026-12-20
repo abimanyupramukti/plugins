@@ -206,5 +206,5 @@ Each rule comes from a scene that confused a reader.
    label beside it, never crossing another line.
 6. **Each part looks like its job.** Give every part a `look:` or `draw:` that shows what it
    does, so the parts are told apart without reading.
-7. **Selection is a tint, never a border.** The page tints the selected part; don't draw
-   outlines to mark it.
+7. **Selection is a glow, never a border.** The page tints the selected part and makes it glow;
+   don't draw outlines to mark it.

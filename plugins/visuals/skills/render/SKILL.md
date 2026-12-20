@@ -130,6 +130,9 @@ Progress lives beside the plan in `<plan name>.progress.json`, never in it.
 - `check.mts` sets `done` or `fail` for steps with a command, and finds drift. You write progress
   for the rest: for `check: manual`, set `ask` and wait for the user's OK, asking with the step's
   `done-when` as the question and options Approve / Not yet. Set `done` only on a yes.
+- The buttons under "Needs you" copy a message starting `About the plan`, with one line per step ID,
+  question or file. When the user pastes it, act on each line: `is approved` is the yes for that step,
+  and an answered question moves from `## Open` to `## Decisions`.
 - A step you believe done but did not prove keeps its status and gets `claim: true`.
 - `why`: a few words shown beside the step in the list.
 - `flow` is optional: add it only when the plan has a decision with several outcomes.

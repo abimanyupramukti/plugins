@@ -20,9 +20,7 @@
   .xp-svg :where(text) { fill: var(--ink); stroke: none; font: var(--t-small); }
 
   .xp-svg [data-part] { cursor: pointer; outline: none; transition: opacity var(--t) var(--ease), transform 700ms var(--ease); }
-  .xp-svg [data-part].dim { opacity: .38; }
-  .xp-svg [data-part].seen { opacity: .62; }
-  .xp-svg [data-part].on { opacity: 1; }
+  .xp-svg [data-part].on { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 70%, transparent)) drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 55%, transparent)); }
   .xp-svg [data-hint] { opacity: 0; transition: opacity var(--t) var(--ease); pointer-events: none; }
   .xp-svg [data-hint].on { opacity: 1; }
 

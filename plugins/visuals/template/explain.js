@@ -411,8 +411,6 @@ function hydrateExplainOne(element) {
     stage.querySelectorAll("[data-part]").forEach((node) => {
       const at = scene().parts.findIndex((part) => part.id === node.dataset.part);
       node.classList.toggle("on", at === index);
-      node.classList.toggle("seen", at < index);
-      node.classList.toggle("dim", index >= 0 && at !== index);
     });
     stage.querySelectorAll("[data-hint]").forEach((node) => node.classList.toggle("on", node.dataset.hint === active?.id));
     stage.querySelectorAll(".xp-edge").forEach((edge) => {

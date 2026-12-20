@@ -4,7 +4,6 @@ window.UI = (() => {
   const STATUS = {
     fail: "Failed", ask: "Waiting for you", todo: "Not started", blocked: "Blocked", done: "Done",
   };
-  const ORDER = ["fail", "ask", "blocked", "todo", "done"];
 
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
@@ -54,9 +53,9 @@ window.UI = (() => {
   const count = (plan, s) => plan.steps.filter(x => x.status === s).length;
   const mount = (id, ...nodes) => document.getElementById(id).replaceChildren(...nodes.flat(Infinity).filter(n => n != null && n !== false));
 
-  return { h, rich, icon, mount, count, STATUS, ORDER };
+  return { h, rich, icon, mount, count, STATUS };
 })();
-const { h, rich, icon, mount, count, STATUS, ORDER } = UI;
+const { h, rich, icon, mount, count, STATUS } = UI;
 const P = PLAN;
 const $ = id => document.getElementById(id);
 const num = id => id.replace(/\D/g, "");
@@ -86,12 +85,10 @@ const done = count(P, "done");
 
 document.title = `${P.title} · plan`;
 $("steps").hidden = P.steps.length === 0;
-$("prog").hidden = P.steps.length === 0;
 $("questions").hidden = P.open.length === 0;
 $("changes").hidden = P.changes.length === 0;
 $("flow").hidden = !P.flow;
 $("activity").hidden = P.activity.length === 0;
-if (P.steps.length === 0) document.querySelector("#top .cells").style.setProperty("--n", 1);
 
 const planName = P.slug.replace(/^\d{4}-\d{2}-\d{2}-/, "");
 document.documentElement.dataset.kind = "plan";
@@ -115,7 +112,9 @@ const STACK_ORDER = ["done", "fail", "ask", "blocked", "todo"];
 const stack = STACK_ORDER.map(st => [st, count(P, st)]).filter(([, n]) => n);
 const hatched = st => st === "todo" || st === "blocked";
 const allDone = P.steps.length > 0 && done === P.steps.length;
-mount("prog",
+if (P.steps.length === 0) mount("prog", h("header", null, h("h3", null, "At a glance")), h("div", { class: "body" },
+  h("div", { class: "big", style: { "--c": "var(--accent)" } }, h("span", { class: "num" }, String(P.bands.length)), h("span", { class: "muted" }, P.bands.length === 1 ? "section" : "sections"))));
+else mount("prog",
   h("header", null, h("h3", null, "Steps proven"), allDone ? tag("All proven", "var(--green)") : tag("Not proven yet", "var(--rust)")),
   h("div", { class: "body" },
     h("div", { class: "big" }, h("span", { class: "num" }, String(done), h("small", null, ` / ${P.steps.length}`)),
@@ -124,10 +123,40 @@ mount("prog",
       stack.map(([st, n]) => h("i", { class: hatched(st) ? "hatch" : null, title: `${n} ${STATUS[st]}`, style: { "--n": n, "--c": `var(--st-${st})` } }))),
     h("div", { class: "counts" }, stack.map(([st, n]) => h("span", null, icon(st, 12), h("b", null, String(n)), h("span", { class: "muted" }, STATUS[st]))))));
 
+const replies = new Map();
+const replyText = () => [`About the plan "${P.title}" (${P.path}):`, ...[...replies.values()].map(reply => `- ${reply}`)].join("\n");
+async function copyReply() {
+  const copied = await copyText(replyText());
+  const amount = `${replies.size} ${replies.size === 1 ? "reply" : "replies"}`;
+  mount("replyTitle", copied ? `Copied ${amount}. Paste to your agent.` : `${amount}. Select the text below and copy it.`);
+}
+function chooseReply(key, reply, group, button) {
+  const undo = button.getAttribute("aria-pressed") === "true" && replies.get(key) === reply;
+  group.querySelectorAll(".btn").forEach(other => other.setAttribute("aria-pressed", String(other === button && !undo)));
+  if (undo) replies.delete(key); else replies.set(key, reply);
+  $("reply").hidden = replies.size === 0;
+  mount("replyText", replyText());
+  if (replies.size) copyReply();
+}
+function actions(key, options, answer) {
+  const group = h("div", { class: "acts" }, options.map(([name, reply]) =>
+    h("button", { class: "btn", type: "button", "aria-pressed": "false", onclick: e => chooseReply(key, reply, group, e.currentTarget) }, name)));
+  if (answer) {
+    const input = h("input", { type: "text", placeholder: "Your answer", "aria-label": answer.label });
+    const send = h("button", { class: "btn", type: "submit", "aria-pressed": "false" }, "Answer");
+    group.append(h("form", { onsubmit: e => {
+      e.preventDefault();
+      if (input.value.trim()) chooseReply(key, answer.reply(input.value.trim()), group, send); else input.focus();
+    } }, input, send));
+  }
+  return group;
+}
+$("replyCopy").addEventListener("click", copyReply);
+
 const needs = [
-  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", sub: [h("code", null, breakable(shortPath(f))), " ", copyButton(f)], act: "Add a step" })),
-  ...P.steps.filter(s => s.status === "fail").map(s => ({ key: `step-${s.id}`, c: "var(--rust)", k: `${stepName(s.id)} failed`, n: "✕", t: s.title, sub: s.result ? rich(s.result) : null, act: "Re-run check" })),
-  ...P.steps.filter(s => s.status === "ask").map(s => ({ key: `step-${s.id}`, c: "var(--ochre)", k: `${stepName(s.id)} needs your OK`, n: "OK?", t: s.title, sub: s.result ? rich(s.result) : "Waiting for you to confirm", act: "Approve" })),
+  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", sub: [h("code", null, breakable(shortPath(f))), " ", copyButton(f)], acts: [["Add to plan", `Add ${f} to the plan step it belongs to.`], ["Ask why", `Tell me why ${f} changed. No step lists it.`]] })),
+  ...P.steps.filter(s => s.status === "fail").map(s => ({ key: `step-${s.id}`, c: "var(--rust)", k: `${stepName(s.id)} failed`, n: "✕", t: s.title, sub: s.result ? rich(s.result) : null, acts: [["Fix it", `${s.id} "${s.title}" failed. Find the cause, fix it and run its check again.`], ["Re-run check", `${s.id} "${s.title}" failed. Run its check again without changing anything.`]] })),
+  ...P.steps.filter(s => s.status === "ask").map(s => ({ key: `step-${s.id}`, c: "var(--ochre)", k: `${stepName(s.id)} needs your OK`, n: "OK?", t: s.title, sub: s.result ? rich(s.result) : "Waiting for you to confirm", acts: [["Approve", `${s.id} "${s.title}" is approved.`], ["Not yet", `${s.id} "${s.title}" is not approved yet. Ask me what is missing.`]] })),
 ];
 $("needs").hidden = needs.length + P.open.length === 0;
 $("needGrid").hidden = needs.length === 0;
@@ -147,11 +176,11 @@ mount("needGrid", needs.map((x, i) => { const at = needLayout(i); return h("div"
     "data-key": x.key, "data-target": x.target ? "" : null, style: { "--c": x.c, "--hl": x.c, "--span": at.span } },
   h("header", null, tag(x.k, x.c)),
   h("div", { class: "body" }, h("span", { class: "num" }, x.n), text(x.t, x.sub)),
-  h("footer", null, h("span", { class: "label" }, `Next: ${x.act}`))); }));
+  h("footer", null, actions(x.key, x.acts))); }));
 
 let openId = (P.steps.find(s => s.status === "fail") || P.steps.find(s => s.status === "ask"))?.id ?? null;
 function renderSteps() {
-  mount("stepRows", phases.map(phase => [phaseRow(phase), stepsOf(phase).sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)).map(renderStep)]));
+  mount("stepRows", phases.map(phase => [phaseRow(phase), stepsOf(phase).map(renderStep)]));
   paintSel();
 }
 const phases = [...new Set(P.steps.map(s => s.phase))];
@@ -231,9 +260,12 @@ addEventListener("keydown", e => {
 });
 renderSteps();
 
+const questionActions = q => actions(`q-${q.id}`,
+  q.def === "Not stated" ? [] : [[q.kind === "answer" ? "Use default" : "Keep it", `${q.id} "${q.text}": go with ${q.def}`]],
+  { label: `Answer to ${qName(q.id)}`, reply: value => `${q.id} "${q.text}": ${value}` });
 mount("qCount", `${P.open.length} open`);
-mount("qRows", P.open.map(q => h("div", { class: "item", "data-key": `q-${q.id}`, "data-target": "", style: { "--hl": "var(--blue)" }, tabindex: "0", role: "button", onclick: () => select(`q-${q.id}`) },
-  h("div", { class: "row" }, h("span", { class: "id" }, num(q.id).padStart(2, "0")), text(q.text, `If you skip it: ${q.def}`),
+mount("qRows", P.open.map(q => h("div", { class: "item", "data-key": `q-${q.id}`, "data-target": "", style: { "--hl": "var(--blue)" } },
+  h("div", { class: "row" }, h("span", { class: "id" }, num(q.id).padStart(2, "0")), h("div", null, text(q.text, `If you skip it: ${q.def}`), questionActions(q)),
     tag(q.kind === "answer" ? "Answer" : "Assumed", q.kind === "answer" ? "var(--ochre)" : "var(--plum)")))));
 const kc = { new: "var(--green)", same: "var(--grey)", watch: "var(--ochre)", stops: "var(--rust)" };
 mount("cCount", `${P.changes.length} ${P.changes.length === 1 ? "change" : "changes"}`);
