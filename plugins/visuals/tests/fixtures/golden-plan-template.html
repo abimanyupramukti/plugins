@@ -160,9 +160,9 @@
   .seg button.on { background: var(--ink); color: var(--bg); }
 
   .hero .kicker { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; }
-  .hero h1 { margin: var(--s4) 0; font: var(--t-h1); font-stretch: 75%; text-transform: uppercase; }
+  .hero h1 { margin: var(--s4) 0; font: var(--t-h1); font-stretch: 75%; text-transform: uppercase; text-wrap: balance; }
   .hero .kicker > .tag:first-child { background: var(--c, var(--ink2)); border-color: var(--c, var(--ink2)); color: var(--st-on); print-color-adjust: exact; }
-  .hero .lede { font-size: 18px; line-height: 1.5; color: var(--ink2); max-width: 40ch; }
+  .hero .lede { font-size: 18px; line-height: 1.5; color: var(--ink2); max-width: 68ch; }
   .hero .meta { display: flex; gap: var(--s6); }
   .hero .meta div { display: flex; flex-direction: column; gap: var(--s1); }
   .big { display: flex; align-items: baseline; gap: var(--s3); }
@@ -308,15 +308,20 @@
 
   .hero-cells { margin-top: calc(-1 * var(--s6)); border-top: 0; }
   .hero-cells > .cell > .body { padding-top: var(--s6); padding-bottom: var(--s6); }
-  .hero-cells > .cell > .body.facts { justify-content: flex-start; }
   .hero .lede strong { color: var(--ink); font-weight: 640; }
   .hero .lede p + p { margin-top: var(--s3); }
+  .hero .lede .abstract { font: var(--t-body); }
+  .hero .cells.strip { display: flex; flex-wrap: wrap; overflow: hidden; border-top: var(--bw) solid var(--frame); background: var(--panel); }
+  .hero .strip > .cell { flex: 1 1 var(--w, 150px); border: 0; box-shadow: calc(-1 * var(--bw)) calc(-1 * var(--bw)) 0 var(--frame); }
+  .points > .cell > .body { gap: var(--s2); }
+  .points .label { color: var(--accent); }
+  .points p { margin: 0; font-size: 16px; line-height: 1.5; }
+  .facts > .cell > .body { gap: var(--s1); padding-top: var(--s4); padding-bottom: var(--s4); }
+  .facts .t { font: var(--t-strong); overflow-wrap: anywhere; }
+  .facts .stack { margin-top: var(--s1); }
   .fact { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); padding-top: var(--s4); border-top: var(--bw) solid var(--line); }
   .facts > .fact:first-child { padding-top: 0; border-top: 0; }
   .fact .t { font: var(--t-strong); }
-  .fact .text { color: var(--ink2); }
-  .fact .numbered { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s1); }
-  .fact .id { font: 600 12px/22px var(--mono); color: var(--accent); }
 
   .prose { display: flex; flex-direction: column; gap: var(--s4); max-width: 68ch; }
   #page-introduction .prose { max-width: none; }
@@ -412,6 +417,7 @@
   @media (max-width: 1100px) { .cells.split { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 700px) {
     .band { padding-left: var(--s4); padding-right: var(--s4); }
+    .hero .points > .cell { flex-basis: 100%; }
     .cells { margin-left: calc(-1 * var(--s4)); margin-right: calc(-1 * var(--s4)); }
     .cell > header, .cell > .body, .cell > .body.flush, .cell > footer { padding-left: var(--s4); padding-right: var(--s4); }
     .cell > .body.items { padding-left: 0; padding-right: 0; } .item, .steps .phase { padding-left: var(--s4); padding-right: var(--s4); }
@@ -772,17 +778,7 @@
     <button class="btn icon" id="theme" aria-label="Toggle theme"></button>
   </nav>
 
-  <section class="band hero" id="top" data-name="Overview">
-    <div class="cells" style="--n:2; margin-top: calc(-1 * var(--s6)); border-top: 0">
-      <div class="cell"><div class="body" style="padding-top: var(--s6); padding-bottom: var(--s6)">
-        <div class="kicker" id="kicker"></div>
-        <h1 id="title"></h1>
-        <p class="lede" id="outcome"></p>
-        <div class="meta" id="meta"></div>
-      </div></div>
-      <div class="cell" id="prog"></div>
-    </div>
-  </section>
+  <section class="band hero" id="top" data-name="Overview"></section>
 
   <section class="band" id="needs" data-name="Needs you"><div class="sh"><span class="n"></span><h2>Needs you</h2><span class="label" id="needCount"></span></div>
     <div class="cells" id="needGrid"></div>
@@ -2394,6 +2390,8 @@ const CALLOUT_LABELS = { note: "Note", important: "Important", warn: "Warning", 
 const FLUSH_BLOCKS = ["compare", "steps", "next", "evidence", "options", "course"];
 const TONE_VARS = { accent: "var(--accent)", green: "var(--green)", rust: "var(--rust)", grey: "var(--grey)", blue: "var(--blue)", ochre: "var(--ochre)", plum: "var(--plum)" };
 
+const LONG_TITLE = 72;
+
 function toneVar(tone) {
   return tone ? TONE_VARS[tone] : null;
 }
@@ -2598,6 +2596,25 @@ function renderBand(band, index) {
     `${cellRows(band.cells).map((row) => renderRow(row)).join("")}</section>`;
 }
 
+function renderHeroFact(fact) {
+  const parts = fact.bar.filter((part) => part.value > 0);
+  const bar = parts.length > 0
+    ? `<div class="stack" role="img" aria-label="${escapeText(parts.map((part) => `${part.value} ${part.text}`).join(", "))}">${parts.map((part) => `<i${part.hatched ? ' class="hatch"' : ""} title="${escapeText(`${part.value} ${part.text}`)}" style="--n: ${part.value}; --c: ${toneVar(part.tone)}"></i>`).join("")}</div>`
+    : "";
+  return `<div class="cell"><div class="body"><span class="label">${escapeText(fact.label)}</span><span class="t"${fact.tone ? ` style="color: ${toneVar(fact.tone)}"` : ""}>${fact.html}</span>${bar}</div></div>`;
+}
+
+function renderHero({ title, hero }) {
+  const note = hero.note ? `<span class="label">${escapeText(hero.note)}</span>` : "";
+  const lede = hero.lede ? `<div class="lede">${hero.lede}</div>` : "";
+  const points = hero.points.length > 0
+    ? `<div class="cells strip points" style="--w: ${hero.points.length === 4 ? "40%" : "30%"}">${hero.points.map((point) => `<div class="cell"><div class="body"><span class="label">${escapeText(point.label)}</span><p>${point.html}</p></div></div>`).join("")}</div>`
+    : "";
+  const facts = hero.facts.length > 0 ? `<div class="cells strip facts">${hero.facts.map(renderHeroFact).join("")}</div>` : "";
+  return `<div class="cells hero-cells"><div class="cell"><div class="body"><div class="kicker">${hero.tags.map((tag) => tagHtml(tag.text, tag.tone)).join("")}${note}</div>` +
+    `<h1${title.length > LONG_TITLE ? ' class="long"' : ""}>${escapeText(title)}</h1>${lede}</div></div></div>${points}${facts}`;
+}
+
 function browserStorage() {
   try {
     return window.localStorage;
@@ -2790,7 +2807,7 @@ const tag = (text, c) => h("span", { class: "tag", style: c ? { "--c": c } : nul
 const label = text => h("span", { class: "label" }, text);
 const row = (cls, ...kids) => h("div", { class: `row ${cls || ""}` }, ...kids);
 const text = (t, sub) => h("div", null, h("div", { class: "t" }, t), sub ? h("div", { class: "muted" }, sub) : null);
-const labelColor = { Plan: "var(--green)", Suggestion: "var(--ochre)" };
+const labelTone = { Plan: "green", Suggestion: "ochre" };
 const answers = P.open.filter(q => q.kind === "answer");
 const done = count(P, "done");
 
@@ -2806,13 +2823,6 @@ document.documentElement.dataset.kind = "plan";
 document.querySelector(".mark i").textContent = P.emoji;
 $("crumb").title = `${P.repo} / plans / ${planName}`;
 mount("crumb", h("span", { class: "path" }, `${P.repo} / plans / `), planName);
-mount("kicker", P.label ? tag(P.label, labelColor[P.label]) : null);
-mount("title", P.title);
-if (P.title.length > 36) $("title").classList.add("long");
-mount("outcome", P.outcome);
-if (P.steps.length) mount("meta", [P.branch ? ["Branch", copyable(P.branch)] : null, ["Steps", P.steps.length], ["Questions", P.open.length]]
-  .filter(Boolean).map(([k, v]) => h("div", null, label(k), h("span", { class: "t" }, typeof v === "object" ? v : String(v)))));
-
 const BAND_PLACES = [["flow", ["why", "how", "decisions"]], ["activity", ["rest"]]];
 BAND_PLACES.forEach(([before, slots]) => {
   const bands = slots.flatMap(slot => P.bands.filter(band => band.slot === slot));
@@ -2820,19 +2830,6 @@ BAND_PLACES.forEach(([before, slots]) => {
 });
 
 const STACK_ORDER = ["done", "fail", "ask", "blocked", "todo"];
-const stack = STACK_ORDER.map(st => [st, count(P, st)]).filter(([, n]) => n);
-const hatched = st => st === "todo" || st === "blocked";
-const allDone = P.steps.length > 0 && done === P.steps.length;
-if (P.steps.length === 0) mount("prog", h("header", null, h("h3", null, "At a glance")), h("div", { class: "body" },
-  h("div", { class: "big", style: { "--c": "var(--accent)" } }, h("span", { class: "num" }, String(P.bands.length)), h("span", { class: "muted" }, P.bands.length === 1 ? "section" : "sections"))));
-else mount("prog",
-  h("header", null, h("h3", null, "Steps proven"), allDone ? tag("All proven", "var(--green)") : tag("Not proven yet", "var(--rust)")),
-  h("div", { class: "body" },
-    h("div", { class: "big" }, h("span", { class: "num" }, String(done), h("small", null, ` / ${P.steps.length}`)),
-      h("span", { class: "muted" }, "steps have proof they’re done")),
-    h("div", { class: "stack", role: "img", "aria-label": stack.map(([st, n]) => `${n} ${STATUS[st]}`).join(", ") },
-      stack.map(([st, n]) => h("i", { class: hatched(st) ? "hatch" : null, title: `${n} ${STATUS[st]}`, style: { "--n": n, "--c": `var(--st-${st})` } }))),
-    h("div", { class: "counts" }, stack.map(([st, n]) => h("span", null, icon(st, 12), h("b", null, String(n)), h("span", { class: "muted" }, STATUS[st]))))));
 
 const replies = new Map();
 const replyText = () => [`About the plan "${P.title}" (${P.path}):`, ...[...replies.values()].map(reply => `- ${reply}`)].join("\n");
@@ -2881,6 +2878,22 @@ const needLayout = i => ({
   nextRow: i >= perRow,
 });
 const waiting = needs.length + answers.length;
+const STATUS_TONES = { done: "green", fail: "rust", ask: "ochre", blocked: "grey", todo: "grey" };
+const nextStep = P.steps.find(s => s.status !== "done");
+const heroFact = (label, html, tone = null, bar = []) => ({ label, html, tone, bar });
+$("top").innerHTML = renderHero({ title: P.title, hero: {
+  tags: [{ text: P.label ?? "Plan", tone: P.label ? labelTone[P.label] : "accent" }],
+  note: null,
+  lede: P.outcome ? `<p>${escapeText(P.outcome)}</p>` : "",
+  points: P.brief,
+  facts: [
+    P.steps.length ? heroFact("Proven", `${done} of ${P.steps.length} steps`, null,
+      STACK_ORDER.map(st => ({ value: count(P, st), tone: STATUS_TONES[st], hatched: st === "todo" || st === "blocked", text: STATUS[st].toLowerCase() }))) : heroFact("Sections", String(P.bands.length)),
+    P.steps.length || P.open.length ? heroFact("Needs you", waiting ? `${waiting} ${waiting === 1 ? "item" : "items"}` : "Nothing", waiting ? "ochre" : null) : null,
+    P.steps.length ? heroFact("Next step", nextStep ? `${num(nextStep.id).padStart(2, "0")} ${escapeText(nextStep.title)}` : "All done") : null,
+    P.branch ? heroFact("Branch", copyButtonHtml(P.branch, `<code>${escapeText(P.branch)}</code>`)) : null,
+  ].filter(Boolean),
+} });
 mount("needCount", waiting ? `${waiting} ${waiting === 1 ? "item" : "items"}` : null);
 mount("needGrid", needs.map((x, i) => { const at = needLayout(i); return h("div", {
     class: ["cell need", at.rowStart && "row-start", at.nextRow && "next-row"].filter(Boolean).join(" "),
@@ -2949,7 +2962,7 @@ mount("hFile", copyable(P.file, h("code", null, breakable(P.file))));
 $("hBranchK").hidden = !P.branch;
 if (P.branch) mount("hBranch", copyable(P.branch, h("code", null, P.branch)));
 $("hTypeK").hidden = !P.label;
-if (P.label) mount("hType", tag(P.label, labelColor[P.label]));
+if (P.label) mount("hType", tag(P.label, toneVar(labelTone[P.label])));
 const hasBoard = Boolean(P.board.tracker) && P.board.tracker !== "local";
 $("hBoardK").hidden = !hasBoard;
 if (hasBoard) mount("hBoard", P.board.url

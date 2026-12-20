@@ -5,6 +5,8 @@ const CALLOUT_LABELS = { note: "Note", important: "Important", warn: "Warning", 
 const FLUSH_BLOCKS = ["compare", "steps", "next", "evidence", "options", "course"];
 const TONE_VARS = { accent: "var(--accent)", green: "var(--green)", rust: "var(--rust)", grey: "var(--grey)", blue: "var(--blue)", ochre: "var(--ochre)", plum: "var(--plum)" };
 
+const LONG_TITLE = 72;
+
 function toneVar(tone) {
   return tone ? TONE_VARS[tone] : null;
 }
@@ -207,6 +209,25 @@ function renderBand(band, index) {
   const label = band.label ? `<span class="label">${band.label}</span>` : "";
   return `<section class="band" id="${band.id}" data-name="${escapeText(band.title)}"><div class="sh"><span class="n">${pad(index + 1)}</span><h2>${band.titleHtml}</h2>${label}</div>` +
     `${cellRows(band.cells).map((row) => renderRow(row)).join("")}</section>`;
+}
+
+function renderHeroFact(fact) {
+  const parts = fact.bar.filter((part) => part.value > 0);
+  const bar = parts.length > 0
+    ? `<div class="stack" role="img" aria-label="${escapeText(parts.map((part) => `${part.value} ${part.text}`).join(", "))}">${parts.map((part) => `<i${part.hatched ? ' class="hatch"' : ""} title="${escapeText(`${part.value} ${part.text}`)}" style="--n: ${part.value}; --c: ${toneVar(part.tone)}"></i>`).join("")}</div>`
+    : "";
+  return `<div class="cell"><div class="body"><span class="label">${escapeText(fact.label)}</span><span class="t"${fact.tone ? ` style="color: ${toneVar(fact.tone)}"` : ""}>${fact.html}</span>${bar}</div></div>`;
+}
+
+function renderHero({ title, hero }) {
+  const note = hero.note ? `<span class="label">${escapeText(hero.note)}</span>` : "";
+  const lede = hero.lede ? `<div class="lede">${hero.lede}</div>` : "";
+  const points = hero.points.length > 0
+    ? `<div class="cells strip points" style="--w: ${hero.points.length === 4 ? "40%" : "30%"}">${hero.points.map((point) => `<div class="cell"><div class="body"><span class="label">${escapeText(point.label)}</span><p>${point.html}</p></div></div>`).join("")}</div>`
+    : "";
+  const facts = hero.facts.length > 0 ? `<div class="cells strip facts">${hero.facts.map(renderHeroFact).join("")}</div>` : "";
+  return `<div class="cells hero-cells"><div class="cell"><div class="body"><div class="kicker">${hero.tags.map((tag) => tagHtml(tag.text, tag.tone)).join("")}${note}</div>` +
+    `<h1${title.length > LONG_TITLE ? ' class="long"' : ""}>${escapeText(title)}</h1>${lede}</div></div></div>${points}${facts}`;
 }
 
 function browserStorage() {

@@ -3,6 +3,7 @@ import { cp, mkdir, mkdtemp, readFile, readdir, realpath, writeFile } from "node
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { briefFromBands } from "../core/page-brief.mts";
 import { fileURLToPath } from "node:url";
 import { assembleDocumentTemplate } from "../core/assemble.mts";
 import { writeAllDocuments, writeDocumentPage } from "../core/document-page.mts";
@@ -61,7 +62,6 @@ test("the lesson fixture builds into a page with every section of the reference 
   assert.ok(view.hero.includes("Lesson 0001"));
   assert.ok(view.hero.includes("About 12 minutes"));
   assert.ok(view.hero.includes("<strong>Goals:</strong> read and write the smallest useful intent"));
-  assert.ok(!view.hero.includes('class="big"'));
   assert.ok(view.hero.includes("An intent is a struct the compiler describes for the system"));
 });
 
@@ -124,8 +124,8 @@ test("the reference sheet has its hero, helper and cross-link", async () => {
   assert.ok(view.hero.includes(">Reference<"));
   assert.ok(view.hero.includes("The members, the shortcut and the rules, on one printable page."));
   assert.deepEqual(
-    metaLabels(view.hero),
-    ["Code samples", "Tables"],
+    factLabels(view.hero),
+    ["Sections", "Code samples", "Tables"],
   );
   assert.ok(view.help.includes("Lessons it serves"));
   assert.ok(view.help.includes('<a href="lesson-0001.html">Lesson 0001</a>'));
@@ -144,8 +144,8 @@ test("the course map is built from the folder's frontmatter", async () => {
   assert.ok(view.bands.includes('data-score-for="app-intents-0001"'));
   assert.ok(view.help.includes('data-progress="app-intents-0001,app-intents-0002"'));
   assert.deepEqual(
-    metaLabels(view.hero),
-    ["Lessons", "Planned"],
+    factLabels(view.hero),
+    ["Lessons ready", "Total time", "Sections"],
   );
 });
 
@@ -339,14 +339,12 @@ async function buildLesson(frontmatter: string, body: string) {
 
 const STEPS = "## Steps\n\n```steps\n- Run it.\n```\n";
 
-test("a lesson header shows its abstract, then its numbered ideas, and no counts", async () => {
+test("a lesson header shows its abstract, then its ideas as points", async () => {
   const { view } = await buildLesson("abstract: Follow a **tap** to the screen.\nideas:\n  - First idea\n  - Second idea\n", STEPS);
-  assert.ok(!view.hero.includes('class="big"'));
-  assert.equal(count(view.hero, /<span class="label">Ideas</g), 1);
-  assert.ok(view.hero.includes('<span class="id">1</span><span>First idea</span>'));
-  assert.ok(view.hero.includes('<span class="id">2</span><span>Second idea</span>'));
-  assert.ok(view.hero.includes('<span class="label">Abstract</span><span class="text">Follow a <strong>tap</strong> to the screen.</span>'));
-  assert.ok(view.hero.indexOf("Abstract") < view.hero.indexOf("First idea"));
+  assert.ok(view.hero.includes('<span class="label">Idea 1</span><p>First idea</p>'));
+  assert.ok(view.hero.includes('<span class="label">Idea 2</span><p>Second idea</p>'));
+  assert.ok(view.hero.includes('<p class="abstract">Follow a <strong>tap</strong> to the screen.</p>'));
+  assert.ok(view.hero.indexOf("Follow a") < view.hero.indexOf("First idea"));
 });
 
 test("a next row written as prompt: copies the lesson, its file and the question", async () => {
@@ -395,18 +393,35 @@ test("a tooltip that would run past the viewport edge shifts back inside a 16px 
   assert.equal(tipShift(10, 500, 390), 6);
 });
 
-function metaLabels(hero: string): string[] {
-  const meta = /<div class="meta">([\s\S]*?)<\/div><\/div>/.exec(hero)?.[1] ?? "";
-  return [...meta.matchAll(/<span class="label">([^<]+)</g)].map((match) => match[1] ?? "");
+function factLabels(hero: string): string[] {
+  return [...hero.slice(hero.indexOf("strip facts")).matchAll(/<span class="label">([^<]+)</g)].map((match) => match[1] ?? "");
 }
 
-test("every kind has the same header: a titled panel beside the title", async () => {
+test("every kind has the same header: title, up to three points, facts", async () => {
   const root = await workspace();
-  const titles: Record<string, string> = { "lesson-0001.md": "In this lesson", "reference-anatomy.md": "At a glance", "index.md": "Lessons ready" };
-  for (const [file, title] of Object.entries(titles)) {
-    const { view } = await buildView(root, file);
-    assert.ok(view.hero.includes(`<header><h3>${title}</h3>`), file);
-    assert.ok(view.hero.includes('style="--n: 2"'), file);
+  for (const file of ["lesson-0001.md", "reference-anatomy.md", "index.md", "evidence-pr.md", "decision-pele.md", "note-research.md"]) {
+    const { hero } = (await buildView(root, file)).view;
+    assert.ok(hero.indexOf("<h1") < hero.indexOf("strip points") && hero.indexOf("strip points") < hero.indexOf("strip facts"), file);
+    assert.ok(factLabels(hero).length >= 2, file);
   }
-  assert.ok((await buildView(root, "index.md")).view.hero.includes('<span class="num">1<small> / 2</small></span>'));
+});
+
+test("a written brief replaces the automatic points, and a wrong one stops the build", async () => {
+  const brief = "brief:\n  - The question: Is it **fast**?\n  - The answer: Yes.\n  - The catch: It needs memory.\n";
+  const { view } = await buildLesson(`${brief}ideas:\n  - First idea\n`, STEPS);
+  assert.ok(view.hero.includes('<span class="label">The question</span><p>Is it <strong>fast</strong>?</p>'));
+  assert.ok(!view.hero.includes("First idea"));
+  await assert.rejects(buildLesson("brief:\n  - Only one: point\n", STEPS), /brief must be a list of 3 points, each "Label: text"/);
+});
+
+test("automatic points are the first sentence of each section that has one", () => {
+  const band = (title: string, html: string) => ({ id: title, title, titleHtml: title, label: null, cells: [{ title: null, titleHtml: null, label: null, beside: false, wide: false, blocks: [{ type: "prose" as const, html }] }] });
+  assert.deepEqual(
+    briefFromBands([
+      band("A", '<p>Reads are <span class="tip" tabindex="0"><dfn>slow</dfn><span class="tip-text" role="tooltip">over 1 s</span></span> &amp; costly. More.</p>'),
+      band("B", "<p>Rules:</p><ul><li>Keep it small</li></ul>"),
+      band("C", ""),
+    ]),
+    [{ label: "A", html: "Reads are slow &amp; costly." }, { label: "B", html: "Keep it small" }],
+  );
 });

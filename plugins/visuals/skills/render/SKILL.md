@@ -40,6 +40,9 @@ other `##` section keeps its name and comes after Steps. Only the title is requi
 ```
 # <title>
 Outcome: <one line: the result for the user, not how it is built>
+Problem: <what goes wrong today, at most 25 words>
+Idea: <how the plan fixes it, at most 25 words>
+Result: <what the user gets, and what it costs, at most 25 words>
 Type: <Plan|Suggestion>
 Emoji: <one emoji that fits the topic>
 
@@ -89,6 +92,9 @@ read-only programs (`grep`, `test`, `cat`, `diff`, `jq`, `find` without `-exec` 
 read-only `git` subcommands, `node --test`, `npm test`, `claude plugin validate`), joined by
 `&&`, `||` or `|`, with no `;`, redirects, `$` or backticks. Other commands run only when you
 call `check.mts`.
+
+Problem, Idea and Result fill the page header: reading only those three must be enough to
+understand the plan.
 
 ## 3. Checks
 
@@ -176,6 +182,8 @@ node "<this skill's directory>/../../scripts/render.mts" --all <folder>
   `../../references/documents/icon.md`: an image the user supplies, saved as `icon.png` beside it,
   or an original `icon:` grid you draw by that file's rules. Show the user a drawn one before
   keeping it.
+- Give every document a `brief:`: the whole document in three labelled points, so the header alone
+  tells the reader what it says (`../../references/documents/kinds.md` §Kinds).
 - Give every document an `emoji:` that fits its topic, not its kind: a page about caching gets 🧊,
   not 📝.
 - Write with precise terms and verbs instead of describing around them, and give each term its

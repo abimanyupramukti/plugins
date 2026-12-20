@@ -91,15 +91,20 @@ Every composite is built from the primitives and listed here. Nothing else ships
 
 ### Page header
 
-Every kind has the same header. Left: kind tag with an optional note, title, summary, then a row of
-labelled facts. Right: a panel with a title and a status tag, then what that kind needs: a big number,
-a bar with its counts, or fact rows. Add a kind's own element to its panel, never a new layout.
+The header is the gateway to the page: reading only it tells the reader what the whole document
+says. Every kind has the same three rows, full width, drawn by `renderHero` in `blocks.js`:
+
+1. Kind tag with an optional note, title, summary.
+2. Up to three points that give the document in short.
+3. Facts: status, counts, dates and links, with a bar where something is part done.
+
+A kind adds its own facts, never its own layout. Cells stretch so no row has a gap.
 
 ### Composites
 
 | Composite | Block syntax | Primitives | Colour use | Behaviour |
 |---|---|---|---|---|
-| Steps proven | plan data | cell, label, tag | status colours | One stacked bar, a segment per status sized by count (done first; not started and blocked hatched), counts with icons under it |
+| Header fact with a bar | plan steps, evidence claims, course lessons | label, stack | status colours | A label, "1 of 3", and one stacked bar, a segment per status sized by count (done first; not started and blocked hatched); hover names each segment |
 | Needs card | plan data | cell, tag | status colours | Big number or symbol on the left; title and description wrap under it like a news column; reply buttons in the footer |
 | Decision flow | plan `flow` | cell, label | status icons | Root box, a box per outcome, a dashed box for what happens then; SVG connectors redrawn on resize; a tree at 700px or less |
 | Code | ```` ```swift title="…" mark=3-5 ```` | code, label, button | Xcode code hues; diff green and rust; marker | Coloured at build time, copy button, shell blocks wrap |

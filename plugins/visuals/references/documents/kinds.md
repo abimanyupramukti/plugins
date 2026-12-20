@@ -10,16 +10,27 @@ Part of the document format: [index.md](index.md) lists every block and where it
 
 ## Kinds
 
-Every kind has the same header, with its own facts under the title and its own panel beside it. The blocks listed are the usual ones, not a limit.
+Every kind has the same header: title and summary, three points (`brief:`), then its own facts. The blocks listed are the usual ones, not a limit.
 
 | Kind | Header shows | Helper rail shows | Usual blocks |
 |---|---|---|---|
-| `lesson` | Lesson number, the goals, minutes, quiz questions; panel: the abstract and numbered ideas | Course links, example file, quiz colours | explain, callout, code, terms, compare, steps, predict, quiz, next, mermaid |
-| `reference` | What it covers (the intro), counts; panel: sections | Lessons it serves | explain, terms, code, compare, callout |
-| `index` | Course, mission, lesson counts; panel: lessons ready | Progress and last scores, read in the browser | explain in an intro section; the course map is built from the folder |
-| `evidence` | PR, branch; panel: verdict and claims proven | Build and devices | evidence, gallery, diff-images, code, explain |
-| `decision` | Date, options count; panel: status, the chosen option and the ones it beat | Options count, links | explain, options, compare, callout |
-| `note` | Date, counts; panel: sections and source | Sources and files | explain, callout, code, sources, steps |
+| `lesson` | Lesson number, goals, abstract; points: `brief`, else the ideas; facts: time, sections, quiz questions | Course links, example file, quiz colours | explain, callout, code, terms, compare, steps, predict, quiz, next, mermaid |
+| `reference` | What it covers (the intro); facts: sections, code samples, tables | Lessons it serves | explain, terms, code, compare, callout |
+| `index` | Course, mission; facts: lessons ready with a bar, total time | Progress and last scores, read in the browser | explain in an intro section; the course map is built from the folder |
+| `evidence` | Facts: verdict, claims proven with a bar, PR, branch | Build and devices | evidence, gallery, diff-images, code, explain |
+| `decision` | Facts: status, chosen option, options count, date | Options count, links | explain, options, compare, callout |
+| `note` | Summary; facts: source, date, sources, reading time | Sources and files | explain, callout, code, sources, steps |
+
+The points give the whole document in short, so write them last. Suggested labels:
+
+| Kind | Labels for `brief:` |
+|---|---|
+| `lesson` | none: use `ideas`, or The question, The insight, What changes |
+| `reference` | What it covers, When to use it, Watch out |
+| `index` | Start here, The path, Where it ends |
+| `evidence` | What changed, How it was checked, What is left |
+| `decision` | The problem, The choice, The cost |
+| `note` | The question, The answer, The catch |
 
 An `index` is built from the frontmatter of the `lesson` and `reference` documents under its
 folder: number, title, `status`, minutes and, in the browser, the last quiz score. Write only the

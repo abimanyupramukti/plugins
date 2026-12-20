@@ -7,8 +7,9 @@ import { ensureContextDir } from "./context-dir.mts";
 import type { Resolvers } from "./document.mts";
 import { readGitInfo } from "./git-info.mts";
 import { DEFAULT_EMOJIS, isSingleEmoji } from "./page-emoji.mts";
-import type { SourceLine } from "./markdown.mts";
-import { type PlanBand, type PlanSection, parsePlanBands, splitSections } from "./plan-sections.mts";
+import { type SourceLine, renderInline } from "./markdown.mts";
+import { type BriefPoint, briefFromBands } from "./page-brief.mts";
+import { type PlanBand, type PlanSection, inPageOrder, parsePlanBands, splitSections } from "./plan-sections.mts";
 import { planTitle } from "./plan-title.mts";
 
 export type StepStatus = "done" | "fail" | "ask" | "todo" | "blocked";
@@ -89,6 +90,7 @@ export interface ParsedPlan {
   title: string;
   emoji: string;
   outcome: string | null;
+  brief: { label: string; text: string; line: number }[];
   label: "Plan" | "Suggestion" | null;
   approved: string | null;
   changes: PlanChange[];
@@ -98,7 +100,7 @@ export interface ParsedPlan {
   ignored: SourceLine[];
 }
 
-export interface PlanPage extends Omit<ParsedPlan, "sections" | "ignored"> {
+export interface PlanPage extends Omit<ParsedPlan, "sections" | "ignored" | "brief"> {
   repo: string;
   file: string;
   path: string;
@@ -109,6 +111,7 @@ export interface PlanPage extends Omit<ParsedPlan, "sections" | "ignored"> {
   activity: PlanActivity[];
   flow: PlanFlow | null;
   board: PlanBoard;
+  brief: BriefPoint[];
   bands: PlanBand[];
   warnings: string[];
   pageUrl: string;
@@ -117,6 +120,11 @@ export interface PlanPage extends Omit<ParsedPlan, "sections" | "ignored"> {
 const STATUSES: readonly StepStatus[] = ["done", "fail", "ask", "todo", "blocked"];
 const CHANGE_KINDS: readonly ChangeKind[] = ["new", "same", "watch", "stops"];
 const FRONTMATTER = /^\s*---\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/;
+const BRIEF_FIELDS = [
+  { field: "Problem", label: "The problem" },
+  { field: "Idea", label: "The idea" },
+  { field: "Result", label: "What you get" },
+];
 const PHASE_LINE = /^###\s+(.+?)\s*$/;
 const STEP_LINE = /^\s*[-*]\s*(S\d+)\s+(.+)$/i;
 const STEP_FIELD_LINE = /^\s+(files|done-when|check|run)\s*:\s*(.*)$/i;
@@ -150,6 +158,7 @@ export function parsePlan(text: string): ParsedPlan {
     title: planTitle(text) ?? "Plan",
     emoji: emoji && isSingleEmoji(emoji) ? emoji : DEFAULT_EMOJIS.plan,
     outcome: field("Outcome"),
+    brief: briefLines(sourceLines),
     label: type === "plan" ? "Plan" : type === "suggestion" ? "Suggestion" : null,
     approved,
     changes: changes.items,
@@ -162,6 +171,16 @@ export function parsePlan(text: string): ParsedPlan {
       ...unparsedLines(steps.length > 0 ? stepsSection : undefined, (line) => [PHASE_LINE, STEP_LINE, STEP_FIELD_LINE].some((pattern) => pattern.test(line))),
     ],
   };
+}
+
+function briefLines(lines: SourceLine[]): ParsedPlan["brief"] {
+  const firstSection = lines.findIndex((line) => line.text.startsWith("## "));
+  const preamble = firstSection === -1 ? lines : lines.slice(0, firstSection);
+  return BRIEF_FIELDS.flatMap(({ field, label }) => {
+    const pattern = new RegExp(`^\\s*(?:\\*\\*)?${field}(?:\\*\\*)?\\s*:\\s*(?:\\*\\*)?\\s*(.+)$`, "i");
+    const line = preamble.find((candidate) => pattern.test(candidate.text));
+    return line ? [{ label, text: clean(pattern.exec(line.text)?.[1] ?? ""), line: line.number }] : [];
+  });
 }
 
 function unparsedLines(section: PlanSection | undefined, isParsed: (line: string) => boolean): SourceLine[] {
@@ -225,12 +244,14 @@ export async function buildPlanPage(cwd: string, planPath: string): Promise<Plan
     readGitInfo(cwd),
     readTracker(cwd),
   ]);
-  const { sections, ignored, ...plan } = parsePlan(text);
+  const { sections, ignored, brief, ...plan } = parsePlan(text);
   const slug = basename(planPath, ".md");
   const pagePath = planPagePath(cwd, planPath);
   const report: AssetReport = { warnings: [], inlinedBytes: 0 };
   const promptOrigin = `I'm reading the plan "${plan.title}" (${planPath}).`;
-  const { bands, warnings } = parsePlanBands(sections, lenientLinks(createResolvers(planPath, pagePath, { report })), promptOrigin);
+  const resolvers = lenientLinks(createResolvers(planPath, pagePath, { report }));
+  const { bands, warnings } = parsePlanBands(sections, resolvers, promptOrigin);
+  const points = brief.map(({ label, text: point, line }) => ({ label, html: renderInline(point, { resolvers, sources: [] }, line) }));
   return {
     ...plan,
     steps: applyProgress(plan.steps, progress),
@@ -244,6 +265,7 @@ export async function buildPlanPage(cwd: string, planPath: string): Promise<Plan
     activity: progress.activity ?? [],
     flow: progress.flow ?? null,
     board: { ...progress.board, tracker },
+    brief: points.length > 0 ? points : briefFromBands(inPageOrder(bands)),
     bands,
     warnings: [...ignored.map((line) => `line ${line.number}: not shown on the page: ${line.text.trim()}`), ...warnings, ...report.warnings, inlinedSizeWarning(report.inlinedBytes)].filter((warning): warning is string => warning !== null),
     pageUrl: pathToFileURL(pagePath).href,

@@ -22,6 +22,7 @@ import {
   renderInline,
   renderProse,
 } from "./markdown.mts";
+import { BRIEF_SIZE, splitBriefPoint } from "./page-brief.mts";
 import { isSingleEmoji } from "./page-emoji.mts";
 
 export { DocumentError } from "./markdown.mts";
@@ -320,6 +321,10 @@ function buildHeader(fields: Map<string, { value: string | string[]; line: numbe
   const emoji = fields.get("emoji");
   if (emoji && emoji.value !== "" && !(typeof emoji.value === "string" && isSingleEmoji(emoji.value))) {
     throw new DocumentError(`emoji must be one emoji, found "${emoji.value}"`, emoji.line);
+  }
+  const brief = fields.get("brief");
+  if (brief && brief.value !== "" && !(Array.isArray(brief.value) && brief.value.length === BRIEF_SIZE && brief.value.every((point) => splitBriefPoint(point) !== null))) {
+    throw new DocumentError(`brief must be a list of ${BRIEF_SIZE} points, each "Label: text"`, brief.line);
   }
   oneOf("verdict", VERDICTS);
   if (kind === "decision") {

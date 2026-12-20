@@ -79,7 +79,7 @@ const tag = (text, c) => h("span", { class: "tag", style: c ? { "--c": c } : nul
 const label = text => h("span", { class: "label" }, text);
 const row = (cls, ...kids) => h("div", { class: `row ${cls || ""}` }, ...kids);
 const text = (t, sub) => h("div", null, h("div", { class: "t" }, t), sub ? h("div", { class: "muted" }, sub) : null);
-const labelColor = { Plan: "var(--green)", Suggestion: "var(--ochre)" };
+const labelTone = { Plan: "green", Suggestion: "ochre" };
 const answers = P.open.filter(q => q.kind === "answer");
 const done = count(P, "done");
 
@@ -95,13 +95,6 @@ document.documentElement.dataset.kind = "plan";
 document.querySelector(".mark i").textContent = P.emoji;
 $("crumb").title = `${P.repo} / plans / ${planName}`;
 mount("crumb", h("span", { class: "path" }, `${P.repo} / plans / `), planName);
-mount("kicker", P.label ? tag(P.label, labelColor[P.label]) : null);
-mount("title", P.title);
-if (P.title.length > 36) $("title").classList.add("long");
-mount("outcome", P.outcome);
-if (P.steps.length) mount("meta", [P.branch ? ["Branch", copyable(P.branch)] : null, ["Steps", P.steps.length], ["Questions", P.open.length]]
-  .filter(Boolean).map(([k, v]) => h("div", null, label(k), h("span", { class: "t" }, typeof v === "object" ? v : String(v)))));
-
 const BAND_PLACES = [["flow", ["why", "how", "decisions"]], ["activity", ["rest"]]];
 BAND_PLACES.forEach(([before, slots]) => {
   const bands = slots.flatMap(slot => P.bands.filter(band => band.slot === slot));
@@ -109,19 +102,6 @@ BAND_PLACES.forEach(([before, slots]) => {
 });
 
 const STACK_ORDER = ["done", "fail", "ask", "blocked", "todo"];
-const stack = STACK_ORDER.map(st => [st, count(P, st)]).filter(([, n]) => n);
-const hatched = st => st === "todo" || st === "blocked";
-const allDone = P.steps.length > 0 && done === P.steps.length;
-if (P.steps.length === 0) mount("prog", h("header", null, h("h3", null, "At a glance")), h("div", { class: "body" },
-  h("div", { class: "big", style: { "--c": "var(--accent)" } }, h("span", { class: "num" }, String(P.bands.length)), h("span", { class: "muted" }, P.bands.length === 1 ? "section" : "sections"))));
-else mount("prog",
-  h("header", null, h("h3", null, "Steps proven"), allDone ? tag("All proven", "var(--green)") : tag("Not proven yet", "var(--rust)")),
-  h("div", { class: "body" },
-    h("div", { class: "big" }, h("span", { class: "num" }, String(done), h("small", null, ` / ${P.steps.length}`)),
-      h("span", { class: "muted" }, "steps have proof they’re done")),
-    h("div", { class: "stack", role: "img", "aria-label": stack.map(([st, n]) => `${n} ${STATUS[st]}`).join(", ") },
-      stack.map(([st, n]) => h("i", { class: hatched(st) ? "hatch" : null, title: `${n} ${STATUS[st]}`, style: { "--n": n, "--c": `var(--st-${st})` } }))),
-    h("div", { class: "counts" }, stack.map(([st, n]) => h("span", null, icon(st, 12), h("b", null, String(n)), h("span", { class: "muted" }, STATUS[st]))))));
 
 const replies = new Map();
 const replyText = () => [`About the plan "${P.title}" (${P.path}):`, ...[...replies.values()].map(reply => `- ${reply}`)].join("\n");
@@ -170,6 +150,22 @@ const needLayout = i => ({
   nextRow: i >= perRow,
 });
 const waiting = needs.length + answers.length;
+const STATUS_TONES = { done: "green", fail: "rust", ask: "ochre", blocked: "grey", todo: "grey" };
+const nextStep = P.steps.find(s => s.status !== "done");
+const heroFact = (label, html, tone = null, bar = []) => ({ label, html, tone, bar });
+$("top").innerHTML = renderHero({ title: P.title, hero: {
+  tags: [{ text: P.label ?? "Plan", tone: P.label ? labelTone[P.label] : "accent" }],
+  note: null,
+  lede: P.outcome ? `<p>${escapeText(P.outcome)}</p>` : "",
+  points: P.brief,
+  facts: [
+    P.steps.length ? heroFact("Proven", `${done} of ${P.steps.length} steps`, null,
+      STACK_ORDER.map(st => ({ value: count(P, st), tone: STATUS_TONES[st], hatched: st === "todo" || st === "blocked", text: STATUS[st].toLowerCase() }))) : heroFact("Sections", String(P.bands.length)),
+    P.steps.length || P.open.length ? heroFact("Needs you", waiting ? `${waiting} ${waiting === 1 ? "item" : "items"}` : "Nothing", waiting ? "ochre" : null) : null,
+    P.steps.length ? heroFact("Next step", nextStep ? `${num(nextStep.id).padStart(2, "0")} ${escapeText(nextStep.title)}` : "All done") : null,
+    P.branch ? heroFact("Branch", copyButtonHtml(P.branch, `<code>${escapeText(P.branch)}</code>`)) : null,
+  ].filter(Boolean),
+} });
 mount("needCount", waiting ? `${waiting} ${waiting === 1 ? "item" : "items"}` : null);
 mount("needGrid", needs.map((x, i) => { const at = needLayout(i); return h("div", {
     class: ["cell need", at.rowStart && "row-start", at.nextRow && "next-row"].filter(Boolean).join(" "),
@@ -238,7 +234,7 @@ mount("hFile", copyable(P.file, h("code", null, breakable(P.file))));
 $("hBranchK").hidden = !P.branch;
 if (P.branch) mount("hBranch", copyable(P.branch, h("code", null, P.branch)));
 $("hTypeK").hidden = !P.label;
-if (P.label) mount("hType", tag(P.label, labelColor[P.label]));
+if (P.label) mount("hType", tag(P.label, toneVar(labelTone[P.label])));
 const hasBoard = Boolean(P.board.tracker) && P.board.tracker !== "local";
 $("hBoardK").hidden = !hasBoard;
 if (hasBoard) mount("hBoard", P.board.url

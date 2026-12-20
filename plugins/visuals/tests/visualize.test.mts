@@ -217,3 +217,17 @@ test("frontmatter is not shown as an introduction", async () => {
   const page = await buildPlanPage(cwd, planPath);
   assert.deepEqual(page.bands.map((band) => band.title), ["Why"]);
 });
+
+test("the plan header takes its three points from the fields, else from the sections", async () => {
+  const body = "\n## Why\nReads are slow. Very.\n\n## Steps\n- S1 Add it\n";
+  const written = await writePlan(`# Cache\nOutcome: fast\nProblem: Reads hit the \`disk\`.\nIdea: Keep a copy.\nResult: Instant reads.\n${body}`);
+  const page = await buildPlanPage(written.cwd, written.planPath);
+  assert.deepEqual(page.brief, [
+    { label: "The problem", html: "Reads hit the <code>disk</code>." },
+    { label: "The idea", html: "Keep a copy." },
+    { label: "What you get", html: "Instant reads." },
+  ]);
+  assert.deepEqual(page.bands.map((band) => band.title), ["Why"]);
+  const old = await writePlan(`# Cache\n${body}`);
+  assert.deepEqual((await buildPlanPage(old.cwd, old.planPath)).brief, [{ label: "Why", html: "Reads are slow." }]);
+});

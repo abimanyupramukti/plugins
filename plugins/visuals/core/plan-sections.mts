@@ -17,8 +17,9 @@ const SLOT_HEADINGS: [PlanSlot, RegExp][] = [
   ["how", /^(how it works|design|architecture|approach)\b/i],
   ["decisions", /^(decisions?|decided|answered|what the user chose)\b/i],
 ];
+const SLOT_ORDER: PlanSlot[] = ["why", "how", "decisions", "rest"];
 const PREAMBLE_HEADING = "Introduction";
-const HEADER_FIELD = /^\s*(?:\*\*)?(?:outcome|type|emoji)(?:\*\*)?\s*:/i;
+const HEADER_FIELD = /^\s*(?:\*\*)?(?:outcome|problem|idea|result|type|emoji)(?:\*\*)?\s*:/i;
 const SECTION_HEADING = /^##\s+(.*?)\s*$/;
 const DEEP_HEADING = /^#{4,}\s+(.*?)\s*$/;
 const TABLE_ROW = /^\s*\|.*\|\s*$/;
@@ -61,6 +62,10 @@ export function splitSections(lines: SourceLine[]): PlanSection[] {
     }
   }
   return [preamble, ...sections].filter((section) => section.lines.some((line) => line.text.trim() !== ""));
+}
+
+export function inPageOrder(bands: PlanBand[]): PlanBand[] {
+  return SLOT_ORDER.flatMap((slot) => bands.filter((band) => band.slot === slot));
 }
 
 function isCauseOf(error: unknown, section: PlanSection): boolean {

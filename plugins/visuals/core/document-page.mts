@@ -19,6 +19,7 @@ import {
 } from "./document.mts";
 import { escapeHtml } from "./highlight.mts";
 import { escapeAttribute, renderInline } from "./markdown.mts";
+import { type BriefPoint, briefFromBands, splitBriefPoint } from "./page-brief.mts";
 import { DEFAULT_EMOJIS } from "./page-emoji.mts";
 import { fillTemplate } from "./visualize.mts";
 
@@ -29,20 +30,19 @@ export interface HeroTag {
   tone: Tone | null;
 }
 
+export interface HeroFact {
+  label: string;
+  html: string;
+  tone: Tone | null;
+  bar: { value: number; tone: Tone; hatched: boolean; text: string }[];
+}
+
 export interface HeroData {
   tags: HeroTag[];
   note: string | null;
   lede: string;
-  meta: { label: string; html: string }[];
-  panel: HeroPanel;
-}
-
-export interface HeroPanel {
-  title: string;
-  tag: HeroTag | null;
-  big: { value: number; total: number | null; text: string; tone: Tone } | null;
-  bar: { value: number; tone: Tone; hatched: boolean; text: string }[];
-  rows: { label: string; items: string[]; style?: "numbered" | "text" }[];
+  points: BriefPoint[];
+  facts: HeroFact[];
 }
 
 export type HelperItem =
@@ -75,6 +75,8 @@ export interface BuiltDocument {
 }
 
 const PLACEHOLDER = "__DOC_DATA__";
+const INTRODUCTION_ID = "page-introduction";
+const WORDS_PER_MINUTE = 200;
 const KIND_LABELS: Record<DocumentKind, string> = {
   lesson: "Lesson",
   reference: "Reference",
@@ -110,7 +112,7 @@ export async function writeDocumentPage(sourcePath: string): Promise<BuiltDocume
     if (!parsed) {
       throw notADocument(sourcePath);
     }
-    const page = await buildDocumentPage(parsed, { sourcePath, pagePath, root, resolvers });
+    const page = await buildDocumentPage(parsed, { readingMinutes: Math.ceil(text.split(/\s+/).length / WORDS_PER_MINUTE), sourcePath, pagePath, root, resolvers });
     const html = fillTemplate(await assembleDocumentTemplate(), PLACEHOLDER, page);
     await ensureContextDir(root);
     await mkdir(dirname(pagePath), { recursive: true });
@@ -148,6 +150,7 @@ function capitalize(word: string): string {
 }
 
 interface BuildContext {
+  readingMinutes: number;
   sourcePath: string;
   pagePath: string;
   root: string;
@@ -172,7 +175,7 @@ async function buildDocumentPage(parsed: ParsedDocument, context: BuildContext):
     icon: parsed.course === null ? null : await readCourseIcon(context.sourcePath, context.root),
     emoji: text(parsed.meta, "emoji") ?? DEFAULT_EMOJIS[parsed.kind],
     crumb: { path: `${parsed.course ?? kindLabel} / `, name: parsed.kind === "lesson" ? lessonLabel(parsed.number) : parsed.title },
-    hero: heroFor(parsed, bands, course?.lessons ?? [], inline),
+    hero: heroFor(parsed, bands, course?.lessons ?? [], inline, context.readingMinutes),
     bands,
     helper: [{ label: "Source file", items: [{ kind: "copy", value: context.sourcePath, shown: file }] }, ...helperFor(parsed, bands, course?.lessons ?? [], inline)],
     source: { file, path: context.sourcePath },
@@ -203,16 +206,16 @@ function text(meta: ParsedDocument["meta"], key: string): string | null {
   return typeof value === "string" && value !== "" ? value : null;
 }
 
-function countMeta(value: number, label: string): HeroData["meta"] {
-  return value > 0 ? [{ label, html: String(value) }] : [];
+function fact(label: string, html: string | null, tone: Tone | null = null): HeroFact[] {
+  return html === null ? [] : [{ label, html, tone, bar: [] }];
 }
 
-function textMeta(value: string | null, label: string): HeroData["meta"] {
-  return value === null ? [] : [{ label, html: escapeHtml(value) }];
+function countFact(label: string, value: number): HeroFact[] {
+  return value > 0 ? fact(label, String(value)) : [];
 }
 
-function sectionCount(bands: Band[]): HeroPanel["big"] {
-  return { value: bands.length, total: null, text: bands.length === 1 ? "section" : "sections", tone: "accent" };
+function escapedFact(label: string, value: string | null): HeroFact[] {
+  return fact(label, value === null ? null : escapeHtml(value));
 }
 
 function headerGoal(parsed: ParsedDocument): string | null {
@@ -230,50 +233,58 @@ function introFitsLede(parsed: ParsedDocument): boolean {
   return parsed.intro.length === 0 || (headerGoal(parsed) === null && parsed.intro.every((block) => block.type === "prose"));
 }
 
-function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], inline: (text: string) => string): HeroData {
+function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], inline: (text: string) => string, readingMinutes: number): HeroData {
   const blocks = allBlocks(bands);
-  const kindTag = { text: KIND_LABELS[parsed.kind], tone: "accent" as const };
   const goal = headerGoal(parsed);
   const introLede = introFitsLede(parsed) ? parsed.lede : "";
-  const codeSamples = countMeta(countOf(blocks, "code"), "Code samples");
-  const atAGlance: HeroPanel = { title: "At a glance", tag: null, big: sectionCount(bands), bar: [], rows: [] };
-  const base: HeroData = { tags: [kindTag], note: parsed.course, lede: introLede, meta: [], panel: atAGlance };
+  const brief = list(parsed.meta, "brief").flatMap((point) => {
+    const parts = splitBriefPoint(point);
+    return parts ? [{ label: parts.label, html: inline(parts.text) }] : [];
+  });
+  const sections = countFact("Sections", bands.length);
+  const codeSamples = countFact("Code samples", countOf(blocks, "code"));
+  const base: HeroData = {
+    tags: [{ text: KIND_LABELS[parsed.kind], tone: "accent" }],
+    note: parsed.course,
+    lede: introLede,
+    points: brief.length > 0 ? brief : briefFromBands(bands.filter((band) => band.id !== INTRODUCTION_ID)),
+    facts: sections,
+  };
   switch (parsed.kind) {
     case "lesson": {
-      const ideas = list(parsed.meta, "ideas");
+      const ideas = list(parsed.meta, "ideas").map((idea, index) => ({ label: `Idea ${index + 1}`, html: inline(idea) }));
       const abstract = text(parsed.meta, "abstract");
-      const rows: HeroPanel["rows"] = [
-        ...(abstract ? [{ label: "Abstract", items: [inline(abstract)], style: "text" as const }] : []),
-        ...(ideas.length > 0 ? [{ label: "Ideas", items: ideas.map(inline), style: "numbered" as const }] : []),
-      ];
       const questions = blocks.reduce((total, block) => total + (block.type === "quiz" ? block.questions.length : 0), 0);
       return {
         ...base,
         tags: [{ text: lessonLabel(parsed.number), tone: "accent" }],
-        lede: goal ? `<p><strong>Goals:</strong> ${inline(goal)}</p>` : introLede,
-        meta: [...textMeta(parsed.minutes === null ? null : `About ${parsed.minutes} minutes`, "Time"), ...countMeta(questions, "Quiz questions")],
-        panel: { ...atAGlance, title: "In this lesson", big: rows.length > 0 ? null : sectionCount(bands), rows },
+        lede: `${goal ? `<p><strong>Goals:</strong> ${inline(goal)}</p>` : introLede}${abstract ? `<p class="abstract">${inline(abstract)}</p>` : ""}`,
+        points: brief.length > 0 ? brief : ideas.length > 0 ? ideas : base.points,
+        facts: [...fact("Time", parsed.minutes === null ? null : `About ${parsed.minutes} minutes`), ...sections, ...codeSamples, ...countFact("Quiz questions", questions)],
       };
     }
     case "reference":
-      return { ...base, meta: [...codeSamples, ...countMeta(countOf(blocks, "terms") + countOf(blocks, "compare"), "Tables")] };
+      return { ...base, facts: [...sections, ...codeSamples, ...countFact("Tables", countOf(blocks, "terms") + countOf(blocks, "compare"))] };
     case "index": {
       const planned = lessons.filter((lesson) => lesson.status === "planned").length;
       const ready = lessons.length - planned;
+      const minutes = lessons.reduce((total, lesson) => total + (lesson.minutes ?? 0), 0);
       return {
         ...base,
         lede: goal ? `<p>${inline(goal)}</p>` : introLede,
-        meta: [...countMeta(lessons.length, "Lessons"), ...countMeta(planned, "Planned")],
-        panel: {
-          title: "Lessons ready",
-          tag: lessons.length === 0 ? null : planned === 0 ? { text: "All ready", tone: "green" } : { text: "In progress", tone: "ochre" },
-          big: { value: ready, total: lessons.length, text: "lessons are ready to read", tone: "accent" },
-          bar: [
-            { value: ready, tone: "accent", hatched: false, text: "Ready" },
-            { value: planned, tone: "grey", hatched: true, text: "Planned" },
-          ],
-          rows: [],
-        },
+        facts: [
+          {
+            label: "Lessons ready",
+            html: `${ready} of ${lessons.length}`,
+            tone: null,
+            bar: [
+              { value: ready, tone: "accent", hatched: false, text: "ready" },
+              { value: planned, tone: "grey", hatched: true, text: "planned" },
+            ],
+          },
+          ...fact("Total time", minutes > 0 ? `About ${minutes} minutes` : null),
+          ...sections,
+        ],
       };
     }
     case "evidence": {
@@ -285,47 +296,47 @@ function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], i
       const failed = claims.filter((row) => row.status === "fail").length;
       return {
         ...base,
-        meta: [...(pr ? [{ label: "Pull request", html: prLink(pr) }] : []), ...(branch ? [{ label: "Branch", html: `<code>${escapeHtml(branch)}</code>` }] : [])],
-        panel: {
-          title: "Claims proven",
-          tag: verdict ? { text: capitalize(verdict), tone: VERDICT_TONES[verdict] ?? null } : null,
-          big: { value: proven, total: claims.length, text: "claims have proof", tone: "green" },
-          bar: [
-            { value: proven, tone: "green", hatched: false, text: "Proven" },
-            { value: failed, tone: "rust", hatched: false, text: "Failed" },
-            { value: claims.length - proven - failed, tone: "grey", hatched: true, text: "Not proven" },
-          ],
-          rows: [],
-        },
+        facts: [
+          ...fact("Verdict", verdict ? capitalize(verdict) : null, verdict ? (VERDICT_TONES[verdict] ?? null) : null),
+          {
+            label: "Claims proven",
+            html: `${proven} of ${claims.length}`,
+            tone: null,
+            bar: [
+              { value: proven, tone: "green", hatched: false, text: "proven" },
+              { value: failed, tone: "rust", hatched: false, text: "failed" },
+              { value: claims.length - proven - failed, tone: "grey", hatched: true, text: "not proven" },
+            ],
+          },
+          ...fact("Pull request", pr ? prLink(pr) : null),
+          ...fact("Branch", branch ? `<code>${escapeHtml(branch)}</code>` : null),
+        ],
       };
     }
     case "decision": {
       const status = text(parsed.meta, "status");
       const options = blocks.flatMap((block) => (block.type === "options" ? block.options : []));
-      const chosen = options.filter((option) => option.status === "chosen");
-      const others = options.filter((option) => option.status !== "chosen");
-      const rows: HeroPanel["rows"] = [
-        ...(chosen.length > 0 ? [{ label: "Chosen", items: chosen.map((option) => option.title) }] : []),
-        ...(others.length > 0 ? [{ label: chosen.length > 0 ? "Instead of" : "Options", items: others.map((option) => option.title), style: "text" as const }] : []),
-      ];
+      const chosen = options.filter((option) => option.status === "chosen").map((option) => option.title);
       return {
         ...base,
-        meta: [...textMeta(text(parsed.meta, "date"), "Date"), ...countMeta(options.length, "Options")],
-        panel: {
-          title: "Outcome",
-          tag: status ? { text: capitalize(status), tone: DECISION_TONES[status] ?? null } : null,
-          big: rows.length > 0 ? null : sectionCount(bands),
-          bar: [],
-          rows,
-        },
+        facts: [
+          ...fact("Status", status ? capitalize(status) : null, status ? (DECISION_TONES[status] ?? null) : null),
+          ...fact("Chosen", chosen.length > 0 ? chosen.join(", ") : null),
+          ...countFact("Options", options.length),
+          ...escapedFact("Date", text(parsed.meta, "date")),
+        ],
       };
     }
     case "note": {
       const source = text(parsed.meta, "source");
       return {
         ...base,
-        meta: [...textMeta(text(parsed.meta, "date"), "Date"), ...countMeta(parsed.sources.length, "Sources"), ...codeSamples],
-        panel: { ...atAGlance, rows: source ? [{ label: "Source", items: [inline(source)] }] : [] },
+        facts: [
+          ...fact("Source", source ? inline(source) : null),
+          ...escapedFact("Date", text(parsed.meta, "date")),
+          ...countFact("Sources", parsed.sources.length),
+          ...fact("Reading time", `${readingMinutes} ${readingMinutes === 1 ? "minute" : "minutes"}`),
+        ],
       };
     }
   }
@@ -379,7 +390,7 @@ function helperFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[],
 
 function introductionBand(blocks: Block[]): Band {
   return {
-    id: "page-introduction",
+    id: INTRODUCTION_ID,
     title: "Introduction",
     titleHtml: "Introduction",
     label: null,

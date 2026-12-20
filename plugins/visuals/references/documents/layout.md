@@ -50,12 +50,13 @@ Prose and blocks go here.
 | `id` | all | Stable name; a quiz score is stored under it, so never change it |
 | `title` | all | The page title |
 | `emoji` | all | One emoji that fits the page's topic, shown before the name in the sidebar. The reader's device draws it, so any emoji that device knows works. Without it the page shows its kind's default; a course icon wins over both |
+| `brief` | all | The whole document in exactly three points, a list of `Label: text`, each at most 25 words, shown in the header. Labels that fit each kind: [kinds.md](kinds.md). Without it the header takes the first sentence of the first three sections |
 | `course` | all | Groups pages: the output folder, the crumb and the course map |
 | `number`, `minutes` | lesson | Lesson number and minutes |
 | `status` | lesson, reference | `ready` (default) or `planned`; planned rows show but do not link |
 | `win` | lesson | What the reader can do afterwards, shown as "Goals: …" |
-| `ideas` | lesson | List of the new ideas, shown numbered |
-| `abstract` | lesson | The lesson in two to four sentences, on one line, shown above the ideas: the problem it starts from, what it looks at, and its conclusion. It must make sense on its own; don't list the goals or ideas again |
+| `ideas` | lesson | List of the new ideas, shown as the header's points when there is no `brief` |
+| `abstract` | lesson | The lesson in two to four sentences, on one line, shown under the goals: the problem it starts from, what it looks at, and its conclusion. It must make sense on its own; don't list the goals or ideas again |
 | `example` | lesson | An example file path, shown and copyable in the helper |
 | `links` | lesson, reference, decision, note | List of markdown links: `"[Course map](index.md)"`. Links to `.md` files point at their built pages |
 | `mission` | index | One sentence for the course |
