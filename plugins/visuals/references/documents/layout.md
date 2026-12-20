@@ -69,6 +69,7 @@ Lists are `key:` followed by `- item` lines, or `[a, b]`.
 | Write | Get |
 |---|---|
 | `**bold**`, `*term*` | bold; a term shown in bold ink |
+| `[idempotent]{running it twice gives the same result}` | a term with a dotted underline; its meaning shows on hover, on keyboard focus or on tap, and in brackets when printed |
 | `` `code` `` | inline code; `==`, `*` and `[…]` inside it stay as written, also in headings |
 | ``` `` a`b `` ``` | inline code containing a backtick: wrap in double backticks (one padding space is dropped) |
 | `==marked==` | yellow marker behind the text |
@@ -76,6 +77,10 @@ Lists are `key:` followed by `- item` lines, or `[a, b]`.
 | `[Label](https://…){cite}` | a small `[Label]` source link; collected by ```` ```sources ```` |
 | `[Course map](index.md)` | link to another document's built page |
 | `![caption](shot.png)` | image, GIF or video: a thumbnail on the page, the original in the viewer |
+
+Name things by their precise term and verb (*idempotent*, *debounce*, *hoist*), not a roundabout
+description, and give a term its meaning with `[term]{meaning}` the first time each section uses
+it. The meaning is one plain-words phrase; braces can't appear in it.
 
 HTML in the text is escaped, not rendered. Lists use `- ` or `1. `. The header row of a `terms` or
 `compare` table renders inline markdown (code, emphasis, links) like its other rows.

@@ -18,7 +18,7 @@ Read this index, then only the file and section you need.
 |---|---|
 | Sections (`##`), cells (`###`), labels and `{beside}` | `layout.md` §File layout |
 | Frontmatter fields for each kind | `layout.md` §Frontmatter |
-| Bold, terms, inline code, marks, links, citations | `layout.md` §Inline text |
+| Bold, terms with a hover meaning, inline code, marks, links, citations | `layout.md` §Inline text |
 | Images, GIFs and videos, and the viewer | `layout.md` §Images, GIFs and videos |
 | Where the built page goes, and rebuilding | `layout.md` §Where the page goes |
 | The course icon in the sidebar (`icon.png` or an `icon:` grid), and how to draw one | `icon.md` |

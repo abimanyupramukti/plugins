@@ -237,7 +237,7 @@ test("each shape draws one clickable group per part, with its looks, edges and m
 
   const flow = explain.sceneSvg({ id: null, title: "F", shape: "flow", context: null, size: null, draw: null, parts: ["a", "b", "c"].map((id) => ({ id, name: id.toUpperCase(), note: "n", detail: null, look: null, draw: null, mark: null, deeper: null })) });
   assert.equal((flow.match(/class="xp-edge" data-to="/g) ?? []).length, 2);
-  assert.match(flow, /text-anchor="middle">A<\/text>/);
+  assert.match(flow, /text-anchor="middle" data-fit="72">A<\/text>/);
 
   const [free] = scenes(FREE);
   assert.ok(free);
@@ -373,4 +373,57 @@ test("review: an element that is itself a hint still animates when shown", async
   for (const name of ["pulse", "blink", "slide", "fill-in", "ripple", "march"]) {
     assert.match(css, new RegExp(`\\.x-${name}\\.on\\b`), name);
   }
+});
+
+const fitting = await loadTemplateScripts<{ fitExplainNames: (root: unknown) => void }>(["core.js", "explain.js"], ["fitExplainNames"]);
+
+function sceneWithNames(shape: "layers" | "flow" | "nest", names: string[], look: string | null): ExplainScene {
+  const parts = names.map((name, index) => ({ id: `p${index}`, name, note: "n", detail: null, look, draw: null, mark: null, deeper: null }));
+  return { id: null, title: "T", shape, context: null, size: null, draw: null, parts } as ExplainScene;
+}
+
+function namesAndRoom(svg: string): { name: string; fit: number }[] {
+  return [...svg.matchAll(/<text class="xp-name"[^>]*data-fit="([\d.]+)"[^>]*>([^<]+)<\/text>/g)].map((match) => ({ name: match[2] ?? "", fit: Number(match[1]) }));
+}
+
+test("every shape gives each part name room for its estimated width, however long the name", () => {
+  const long = ["Fragment shader", "Rasterization and depth testing", "Vertex shader output", "Blend"];
+  for (const shape of ["layers", "flow", "nest"] as const) {
+    for (const look of [null, "pixels"]) {
+      const names = shape === "flow" ? long : long.slice(0, 3);
+      const placed = namesAndRoom(explain.sceneSvg(sceneWithNames(shape, names, look)));
+      assert.equal(placed.length, names.length, `${shape} marks every name with data-fit`);
+      for (const { name, fit } of placed) {
+        assert.ok(fit >= name.length * 9, `${shape}${look ? " with a look" : ""}: "${name}" needs ${name.length * 9}, has ${fit}`);
+      }
+    }
+  }
+});
+
+test("each flow box hugs its own name, down to a minimum width, and the nest keeps its size for short names", () => {
+  const flow = explain.sceneSvg(sceneWithNames("flow", ["A", "Fragment shader"], "pixels"));
+  const widths = [...flow.matchAll(/<rect class="xp-face" x="([\d.]+)" y="40" width="([\d.]+)"/g)].map((match) => ({ x: Number(match[1]), width: Number(match[2]) }));
+  assert.deepEqual(widths, [{ x: 20, width: 96 }, { x: 172, width: 52 + 15 * 9 + 12 }]);
+  assert.match(flow, new RegExp(`viewBox="0 0 ${172 + 52 + 15 * 9 + 12 + 20} 132"`));
+  const nest = explain.sceneSvg(sceneWithNames("nest", ["A", "B"], null));
+  assert.match(nest, /viewBox="0 0 420 312"/);
+});
+
+test("fitExplainNames squeezes only a name that renders wider than its room", () => {
+  const made = (fit: number, length: number) => {
+    const attributes = new Map<string, string>([["data-fit", String(fit)]]);
+    return {
+      attributes,
+      getAttribute: (key: string) => attributes.get(key) ?? null,
+      setAttribute: (key: string, value: string) => attributes.set(key, value),
+      removeAttribute: (key: string) => attributes.delete(key),
+      getComputedTextLength: () => length,
+    };
+  };
+  const wide = made(100, 130);
+  const narrow = made(100, 80);
+  fitting.fitExplainNames({ querySelectorAll: () => [wide, narrow] });
+  assert.equal(wide.attributes.get("textLength"), "100");
+  assert.equal(wide.attributes.get("lengthAdjust"), "spacingAndGlyphs");
+  assert.equal(narrow.attributes.has("textLength"), false);
 });

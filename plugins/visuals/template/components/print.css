@@ -18,4 +18,8 @@
     .question .feedback { display: block; }
     .predict-answer[hidden] { display: block !important; }
     .code pre, .code pre.shell { white-space: pre-wrap; overflow: visible; }
+    .tip { border: 0; }
+    .tip-text { position: static; visibility: visible; opacity: 1; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; color: var(--ink2); }
+    .tip-text::before { content: " ("; }
+    .tip-text::after { content: ")"; }
   }

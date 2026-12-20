@@ -5,8 +5,12 @@ const EXPLAIN_MAX_SCALE = 1.5;
 const EXPLAIN_MIN_SCALE = 0.75;
 const EXPLAIN_VISIBLE_SHARE = 0.5;
 const LAYER = { width: 240, rise: 72, depth: 9, gap: 84, top: 40, cx: 150, labelX: 300, viewWidth: 620 };
-const FLOW = { width: 168, height: 52, gap: 56, top: 40 };
+const FLOW = { minWidth: 96, height: 52, gap: 56, top: 40 };
 const NEST = { x: 64, y: 48, width: 340, height: 250, pad: 34, view: [420, 312], edge: 4 };
+const NAME_CHAR_WIDTH = 9;
+const NAME_PAD = 12;
+const FLOW_MOTIF_INSET = 52;
+const NEST_MOTIF_SPACE = 44;
 const PLAY_ICON = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.5v9l7.5-4.5z" fill="currentColor"/></svg>';
 const PAUSE_ICON = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 3h2v8H4zM8 3h2v8H8z" fill="currentColor"/></svg>';
 const REPLAY_ICON = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7a4 4 0 1 0 1.2-2.85M3 2.5V5h2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
@@ -136,12 +140,32 @@ function hintText(x, y, text, anchor) {
   return svgTag("text", { class: "xp-hint-text", x: round(x), y: round(y), "text-anchor": anchor ?? "start" }, escapeText(text));
 }
 
-function nameText(x, y, text, anchor) {
-  return svgTag("text", { class: "xp-name", x: round(x), y: round(y), "text-anchor": anchor ?? "start" }, escapeText(text));
+function nameWidth(text) {
+  return Math.ceil(text.length * NAME_CHAR_WIDTH);
+}
+
+function hasMotif(part) {
+  return Boolean(part.look || part.draw);
+}
+
+function nameText(x, y, text, anchor, fit) {
+  return svgTag("text", { class: "xp-name", x: round(x), y: round(y), "text-anchor": anchor ?? "start", "data-fit": round(fit) }, escapeText(text));
+}
+
+function fitExplainNames(root) {
+  for (const name of root.querySelectorAll(".xp-name[data-fit]")) {
+    const fit = Number(name.getAttribute("data-fit"));
+    name.removeAttribute("textLength");
+    if (name.getComputedTextLength() > fit) {
+      name.setAttribute("textLength", String(fit));
+      name.setAttribute("lengthAdjust", "spacingAndGlyphs");
+    }
+  }
 }
 
 function layersSvg(scene) {
-  const { width, rise, depth, gap, top, cx, labelX, viewWidth } = LAYER;
+  const { width, rise, depth, gap, top, cx, labelX } = LAYER;
+  const viewWidth = Math.max(LAYER.viewWidth, labelX + Math.max(...scene.parts.map((part) => nameWidth(part.name))) + NAME_PAD * 2);
   const count = scene.parts.length;
   const height = top + rise + (count - 1) * gap + depth + 40;
   const half = width / 2;
@@ -156,7 +180,7 @@ function layersSvg(scene) {
         svgTag("polygon", { class: "xp-face", points: `${left} ${cx},${cy - halfRise} ${cx + half},${cy} ${cx},${cy + halfRise}` }),
       ];
       const motif = motifSvg(part, `matrix(${half / 100},${-halfRise / 100},${half / 100},${halfRise / 100},${cx - half},${cy})`);
-      const label = svgTag("line", { class: "xp-leader", x1: cx + half + 6, y1: cy, x2: labelX - 10, y2: cy }) + nameText(labelX, cy + 5, part.name);
+      const label = svgTag("line", { class: "xp-leader", x1: cx + half + 6, y1: cy, x2: labelX - 10, y2: cy }) + nameText(labelX, cy + 5, part.name, "start", viewWidth - labelX - NAME_PAD);
       return svgTag("g", { class: "xp-part", "data-part": part.id, style: `--collapse: ${index * -(gap - 16)}px` }, faces.join("") + motif + label);
     })
     .reverse();
@@ -164,22 +188,25 @@ function layersSvg(scene) {
 }
 
 function flowSvg(scene) {
-  const { width, height, gap, top } = FLOW;
-  const count = scene.parts.length;
+  const { minWidth, height, gap, top } = FLOW;
+  const nameInset = (part) => (hasMotif(part) ? FLOW_MOTIF_INSET : NAME_PAD);
+  const mid = top + height / 2;
+  let x = 20;
   const body = scene.parts.map((part, index) => {
-    const x = 20 + index * (width + gap);
-    const mid = top + height / 2;
+    const width = Math.max(minWidth, nameInset(part) + nameWidth(part.name) + NAME_PAD);
     const edge = index === 0 ? "" : svgTag("g", { class: "xp-edge", "data-to": part.id },
       svgTag("line", { x1: x - gap + 4, y1: mid, x2: x - 8, y2: mid }) +
       svgTag("path", { class: "xp-head", d: `M${x - 2},${mid} l-8,-4 v8 z` }) +
       svgTag("circle", { class: "xp-pulse", cx: x - gap + 4, cy: mid, r: 3.5, style: `--run: ${gap - 12}px` }));
-    const hasMotif = Boolean(part.look || part.draw);
     const node = svgTag("rect", { class: "xp-face", x, y: top, width, height, rx: 2 }) +
       motifSvg(part, `translate(${x + 12},${top + 10}) scale(.32)`) +
-      nameText(hasMotif ? x + 52 : x + width / 2, mid + 5, part.name, hasMotif ? "start" : "middle");
+      (hasMotif(part)
+        ? nameText(x + FLOW_MOTIF_INSET, mid + 5, part.name, "start", width - FLOW_MOTIF_INSET - NAME_PAD)
+        : nameText(x + width / 2, mid + 5, part.name, "middle", width - NAME_PAD * 2));
+    x += width + gap;
     return edge + svgTag("g", { class: "xp-part", "data-part": part.id }, node);
   });
-  return { viewBox: `0 0 ${20 + count * (width + gap) - gap + 20} ${top + height + top}`, body: body.join("") };
+  return { viewBox: `0 0 ${x - gap + 20} ${top + height + top}`, body: body.join("") };
 }
 
 function dimensionSvg(x1, y1, x2, y2, label, at) {
@@ -215,7 +242,11 @@ function nestChildrenSvg(box) {
 }
 
 function nestSvg(scene) {
-  const { x, y, width, height, pad, view, edge } = NEST;
+  const { x, y, height, pad, edge } = NEST;
+  const nameSpace = (part) => NAME_PAD + nameWidth(part.name) + (hasMotif(part) ? NEST_MOTIF_SPACE : NAME_PAD);
+  const grow = Math.max(0, ...scene.parts.map((part, index) => nameSpace(part) + index * 2 * pad - NEST.width));
+  const width = NEST.width + grow;
+  const view = [NEST.view[0] + grow, NEST.view[1]];
   const context = scene.context === null ? "" :
     svgTag("rect", { class: "xp-context", x: edge, y: edge, width: view[0] - edge * 2, height: view[1] - edge * 2, rx: 2 }) +
     hintText(view[0] - 10, 24, scene.context, "end");
@@ -229,7 +260,7 @@ function nestSvg(scene) {
       svgTag("rect", { class: "xp-face", x: box.x, y: box.y, width: box.width, height: box.height, rx: 2 }) +
       children +
       motifSvg(part, `translate(${box.x + box.width - 40},${box.y + 8}) scale(.28)`) +
-      nameText(box.x + 12, box.y + 20, part.name)) + hint;
+      nameText(box.x + NAME_PAD, box.y + 20, part.name, "start", box.width - NAME_PAD - (hasMotif(part) ? NEST_MOTIF_SPACE : NAME_PAD))) + hint;
   });
   return { viewBox: `0 0 ${view[0]} ${view[1]}`, body: context + boxes.join("") };
 }
@@ -416,6 +447,7 @@ function hydrateExplainOne(element) {
   function build(direction) {
     const hadFocus = element.contains(document.activeElement);
     stage.innerHTML = sceneSvg(scene());
+    fitExplainNames(stage);
     stage.dataset.shape = scene().shape;
     stage.classList.remove("in", "deeper", "shallower");
     void stage.offsetWidth;
@@ -499,6 +531,7 @@ function hydrateExplainOne(element) {
   });
 
   build("deeper");
+  document.fonts?.ready.then(() => fitExplainNames(stage));
   if (typeof IntersectionObserver === "function") {
     const watcher = new IntersectionObserver((entries) => {
       if (explainInView(entries)) {
