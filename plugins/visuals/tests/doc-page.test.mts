@@ -125,7 +125,7 @@ test("the reference sheet has its hero, helper and cross-link", async () => {
   assert.ok(view.hero.includes("The members, the shortcut and the rules, on one printable page."));
   assert.deepEqual(
     factLabels(view.hero),
-    ["Sections", "Code samples", "Tables"],
+    [],
   );
   assert.ok(view.help.includes("Lessons it serves"));
   assert.ok(view.help.includes('<a href="lesson-0001.html">Lesson 0001</a>'));
@@ -145,8 +145,30 @@ test("the course map is built from the folder's frontmatter", async () => {
   assert.ok(view.help.includes('data-progress="app-intents-0001,app-intents-0002"'));
   assert.deepEqual(
     factLabels(view.hero),
-    ["Lessons ready", "Total time", "Sections"],
+    ["Lessons ready", "Total time"],
   );
+});
+
+test("every kind labels its summary, and the header facts leave out counts", async () => {
+  const root = await workspace();
+  const expected = [
+    ["lesson-0001.md", "Goals", ["Time", "Quiz"]],
+    ["reference-anatomy.md", "Scope", []],
+    ["index.md", "Goals", ["Lessons ready", "Total time"]],
+    ["evidence-pr.md", "Claim", ["Verdict", "Claims proven", "Pull request", "Branch"]],
+    ["decision-pele.md", "Context", ["Status", "Chosen", "Date"]],
+    ["note-research.md", "Summary", ["Source", "Date", "Reading time"]],
+  ] as const;
+  for (const [file, label, facts] of expected) {
+    const { view } = await buildView(root, file);
+    assert.ok(view.hero.includes(`<div class="lede"><p><strong>${label}:</strong> `), file);
+    assert.deepEqual(factLabels(view.hero), [...facts], file);
+  }
+});
+
+test("a lesson's quiz fact shows its last score and jumps to the quiz", async () => {
+  const { view } = await buildView(await workspace(), "lesson-0001.md");
+  assert.ok(view.hero.includes('<a class="jump" href="#check-yourself"><span data-score-for="app-intents-0001">Not taken</span>'));
 });
 
 test("the evidence page has a verdict, claim rows with status, images, output and a before-after pair", async () => {
@@ -326,10 +348,10 @@ test("prose before the first section is the lede, or the first section when a wi
   assert.match(view.bands, /^<section class="band" id="page-introduction"[^>]*><div class="sh"><span class="n">01<\/span><h2>Introduction<\/h2>.*?<p>The <strong>intro<\/strong> before any section\.<\/p>/);
   assert.ok(view.toc.includes('href="#page-introduction"'));
   const index = await buildSource("---\nkind: index\nid: i-5\ntitle: Intro\nmission: learn it\n---\n\nThe course intro.\n");
-  assert.ok(index.view.hero.includes("<p>learn it</p>") && !index.view.hero.includes("The course intro"));
+  assert.ok(index.view.hero.includes("<p><strong>Goals:</strong> learn it</p>") && !index.view.hero.includes("The course intro"));
   assert.ok(index.view.bands.indexOf("The course intro") < index.view.bands.indexOf('id="course-map"'));
   const note = await buildSource("---\nkind: note\nid: n-5\ntitle: Intro\n---\n\nThe intro in the lede.\n\n## First\n\nText.\n");
-  assert.ok(note.view.hero.includes('<div class="lede"><p>The intro in the lede.</p></div>'));
+  assert.ok(note.view.hero.includes('<div class="lede"><p><strong>Summary:</strong> The intro in the lede.</p></div>'));
   assert.equal(count(note.view.hero, /intro in the lede/g), 1);
   const bare = await buildSource("---\nkind: lesson\nid: l-6\ntitle: Win only\nwin: do it\n---\n\n## First\n\nText.\n");
   assert.ok(!bare.view.bands.includes("Introduction"));
@@ -403,12 +425,12 @@ function factLabels(hero: string): string[] {
   return [...hero.slice(hero.indexOf("strip facts")).matchAll(/<span class="label">([^<]+)</g)].map((match) => match[1] ?? "");
 }
 
-test("every kind has the same header: title, up to three points, facts", async () => {
+test("every kind has the same header: title, up to three points, then facts if it has any", async () => {
   const root = await workspace();
   for (const file of ["lesson-0001.md", "reference-anatomy.md", "index.md", "evidence-pr.md", "decision-pele.md", "note-research.md"]) {
     const { hero } = (await buildView(root, file)).view;
-    assert.ok(hero.indexOf("<h1") < hero.indexOf("strip points") && hero.indexOf("strip points") < hero.indexOf("strip facts"), file);
-    assert.ok(factLabels(hero).length >= 2, file);
+    assert.ok(hero.indexOf("<h1") < hero.indexOf("strip points"), file);
+    assert.ok(!hero.includes("strip facts") || hero.indexOf("strip points") < hero.indexOf("strip facts"), file);
   }
 });
 

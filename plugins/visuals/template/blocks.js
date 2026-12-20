@@ -216,7 +216,8 @@ function renderHeroFact(fact) {
   const bar = parts.length > 0
     ? `<div class="stack" role="img" aria-label="${escapeText(parts.map((part) => `${part.value} ${part.text}`).join(", "))}">${parts.map((part) => `<i${part.hatched ? ' class="hatch"' : ""} title="${escapeText(`${part.value} ${part.text}`)}" style="--n: ${part.value}; --c: ${toneVar(part.tone)}"></i>`).join("")}</div>`
     : "";
-  return `<div class="cell"><div class="body"><span class="label">${escapeText(fact.label)}</span><span class="t"${fact.tone ? ` style="color: ${toneVar(fact.tone)}"` : ""}>${fact.html}</span>${bar}</div></div>`;
+  const value = fact.jump ? `<a class="jump" href="#${escapeText(fact.jump)}">${fact.html}${JUMP_ICON}</a>` : fact.html;
+  return `<div class="cell"><div class="body"><span class="label">${escapeText(fact.label)}</span><span class="t"${fact.tone ? ` style="color: ${toneVar(fact.tone)}"` : ""}>${value}</span>${bar}</div></div>`;
 }
 
 function renderHero({ title, hero }) {

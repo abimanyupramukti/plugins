@@ -35,6 +35,7 @@ export interface HeroFact {
   html: string;
   tone: Tone | null;
   bar: { value: number; tone: Tone; hatched: boolean; text: string }[];
+  jump: string | null;
 }
 
 export interface HeroData {
@@ -84,6 +85,14 @@ const KIND_LABELS: Record<DocumentKind, string> = {
   evidence: "Evidence",
   decision: "Decision",
   note: "Note",
+};
+const LEDE_LABELS: Record<DocumentKind, string> = {
+  lesson: "Summary",
+  reference: "Scope",
+  index: "Summary",
+  evidence: "Claim",
+  decision: "Context",
+  note: "Summary",
 };
 const VERDICT_TONES: Record<string, Tone> = { pass: "green", fail: "rust", mixed: "ochre" };
 const DECISION_TONES: Record<string, Tone> = { accepted: "green", proposed: "ochre", rejected: "rust", superseded: "grey" };
@@ -207,11 +216,17 @@ function text(meta: ParsedDocument["meta"], key: string): string | null {
 }
 
 function fact(label: string, html: string | null, tone: Tone | null = null): HeroFact[] {
-  return html === null ? [] : [{ label, html, tone, bar: [] }];
+  return html === null ? [] : [{ label, html, tone, bar: [], jump: null }];
 }
 
-function countFact(label: string, value: number): HeroFact[] {
-  return value > 0 ? fact(label, String(value)) : [];
+function quizFact(id: string, bands: Band[]): HeroFact[] {
+  const band = bands.find(({ cells }) => countOf(cells.flatMap((cell) => cell.blocks), "quiz") > 0);
+  return fact("Quiz", band ? `<span data-score-for="${escapeAttribute(id)}">Not taken</span>` : null).map((quiz) => ({ ...quiz, jump: band?.id ?? null }));
+}
+
+function labelledLede(label: string, lede: string): string {
+  const lead = `<strong>${label}:</strong>`;
+  return lede === "" ? "" : lede.startsWith("<p>") ? lede.replace("<p>", `<p>${lead} `) : `<p>${lead}</p>${lede}`;
 }
 
 function escapedFact(label: string, value: string | null): HeroFact[] {
@@ -236,42 +251,38 @@ function introFitsLede(parsed: ParsedDocument): boolean {
 function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], inline: (text: string) => string, readingMinutes: number): HeroData {
   const blocks = allBlocks(bands);
   const goal = headerGoal(parsed);
-  const introLede = introFitsLede(parsed) ? parsed.lede : "";
+  const summary = goal ? `<p>${inline(goal)}</p>` : introFitsLede(parsed) ? parsed.lede : "";
   const brief = list(parsed.meta, "brief").flatMap((point) => {
     const parts = splitBriefPoint(point);
     return parts ? [{ label: parts.label, html: inline(parts.text) }] : [];
   });
-  const sections = countFact("Sections", bands.length);
-  const codeSamples = countFact("Code samples", countOf(blocks, "code"));
   const base: HeroData = {
     tags: [{ text: KIND_LABELS[parsed.kind], tone: "accent" }],
     note: parsed.course,
-    lede: introLede,
+    lede: labelledLede(goal ? "Goals" : LEDE_LABELS[parsed.kind], summary),
     points: brief.length > 0 ? brief : briefFromBands(bands.filter((band) => band.id !== INTRODUCTION_ID)),
-    facts: sections,
+    facts: [],
   };
   switch (parsed.kind) {
     case "lesson": {
       const ideas = list(parsed.meta, "ideas").map((idea, index) => ({ label: `Idea ${index + 1}`, html: inline(idea) }));
       const abstract = text(parsed.meta, "abstract");
-      const questions = blocks.reduce((total, block) => total + (block.type === "quiz" ? block.questions.length : 0), 0);
       return {
         ...base,
         tags: [{ text: lessonLabel(parsed.number), tone: "accent" }],
-        lede: `${goal ? `<p><strong>Goals:</strong> ${inline(goal)}</p>` : introLede}${abstract ? `<p class="abstract">${inline(abstract)}</p>` : ""}`,
+        lede: `${base.lede}${abstract ? `<p class="abstract">${inline(abstract)}</p>` : ""}`,
         points: brief.length > 0 ? brief : ideas.length > 0 ? ideas : base.points,
-        facts: [...fact("Time", parsed.minutes === null ? null : `About ${parsed.minutes} minutes`), ...sections, ...codeSamples, ...countFact("Quiz questions", questions)],
+        facts: [...fact("Time", parsed.minutes === null ? null : `About ${parsed.minutes} minutes`), ...quizFact(parsed.id, bands)],
       };
     }
     case "reference":
-      return { ...base, facts: [...sections, ...codeSamples, ...countFact("Tables", countOf(blocks, "terms") + countOf(blocks, "compare"))] };
+      return base;
     case "index": {
       const planned = lessons.filter((lesson) => lesson.status === "planned").length;
       const ready = lessons.length - planned;
       const minutes = lessons.reduce((total, lesson) => total + (lesson.minutes ?? 0), 0);
       return {
         ...base,
-        lede: goal ? `<p>${inline(goal)}</p>` : introLede,
         facts: [
           {
             label: "Lessons ready",
@@ -281,9 +292,9 @@ function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], i
               { value: ready, tone: "accent", hatched: false, text: "ready" },
               { value: planned, tone: "grey", hatched: true, text: "planned" },
             ],
+            jump: null,
           },
           ...fact("Total time", minutes > 0 ? `About ${minutes} minutes` : null),
-          ...sections,
         ],
       };
     }
@@ -307,6 +318,7 @@ function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], i
               { value: failed, tone: "rust", hatched: false, text: "failed" },
               { value: claims.length - proven - failed, tone: "grey", hatched: true, text: "not proven" },
             ],
+            jump: null,
           },
           ...fact("Pull request", pr ? prLink(pr) : null),
           ...fact("Branch", branch ? `<code>${escapeHtml(branch)}</code>` : null),
@@ -322,7 +334,6 @@ function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], i
         facts: [
           ...fact("Status", status ? capitalize(status) : null, status ? (DECISION_TONES[status] ?? null) : null),
           ...fact("Chosen", chosen.length > 0 ? chosen.join(", ") : null),
-          ...countFact("Options", options.length),
           ...escapedFact("Date", text(parsed.meta, "date")),
         ],
       };
@@ -334,7 +345,6 @@ function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], i
         facts: [
           ...fact("Source", source ? inline(source) : null),
           ...escapedFact("Date", text(parsed.meta, "date")),
-          ...countFact("Sources", parsed.sources.length),
           ...fact("Reading time", `${readingMinutes} ${readingMinutes === 1 ? "minute" : "minutes"}`),
         ],
       };

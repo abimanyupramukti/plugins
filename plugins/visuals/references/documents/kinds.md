@@ -10,16 +10,16 @@ Part of the document format: [index.md](index.md) lists every block and where it
 
 ## Kinds
 
-Every kind has the same header: title and summary, three points (`brief:`), then its own facts. The blocks listed are the usual ones, not a limit.
+Every kind has the same header: title and a summary with a label, three points (`brief:`), then its own facts. The blocks listed are the usual ones, not a limit.
 
 | Kind | Header shows | Helper rail shows | Usual blocks |
 |---|---|---|---|
-| `lesson` | Lesson number, goals, abstract; points: `brief`, else the ideas; facts: time, sections, quiz questions | Course links, example file, quiz colours | explain, callout, code, terms, compare, steps, predict, quiz, next, mermaid |
-| `reference` | What it covers (the intro); facts: sections, code samples, tables | Lessons it serves | explain, terms, code, compare, callout |
-| `index` | Course, mission; facts: lessons ready with a bar, total time | Progress and last scores, read in the browser | explain in an intro section; the course map is built from the folder |
-| `evidence` | Facts: verdict, claims proven with a bar, PR, branch | Build and devices | evidence, gallery, diff-images, code, explain |
-| `decision` | Facts: status, chosen option, options count, date | Options count, links | explain, options, compare, callout |
-| `note` | Summary; facts: source, date, sources, reading time | Sources and files | explain, callout, code, sources, steps |
+| `lesson` | Lesson number, goals, abstract; points: `brief`, else the ideas; facts: time, last quiz score (jumps to the quiz) | Course links, example file, quiz colours | explain, callout, code, terms, compare, steps, predict, quiz, next, mermaid |
+| `reference` | "Scope:" (the intro); no facts | Lessons it serves | explain, terms, code, compare, callout |
+| `index` | Course, "Goals:" (the mission); facts: lessons ready with a bar, total time | Progress and last scores, read in the browser | explain in an intro section; the course map is built from the folder |
+| `evidence` | "Claim:" (the intro); facts: verdict, claims proven with a bar, PR, branch | Build and devices | evidence, gallery, diff-images, code, explain |
+| `decision` | "Context:" (the intro); facts: status, chosen option, date | Options count, links | explain, options, compare, callout |
+| `note` | "Summary:" (the intro); facts: source, date, reading time | Sources and files | explain, callout, code, sources, steps |
 
 The points give the whole document in short, so write them last. Suggested labels:
 

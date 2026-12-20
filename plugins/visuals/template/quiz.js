@@ -257,6 +257,7 @@ function hydrateQuiz(root, blocks, page, storage, today) {
     copyButton.hidden = !progress.done;
     copyButton.dataset.copy = progress.done ? formatQuizResult(page, questions, attempt.answers, today) : "";
     resultField.hidden ||= !progress.done;
+    hydrateScores(root, storage);
   };
 
   containers.forEach((container) => {

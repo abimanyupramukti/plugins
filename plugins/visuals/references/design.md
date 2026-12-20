@@ -94,9 +94,11 @@ Every composite is built from the primitives and listed here. Nothing else ships
 The header is the gateway to the page: reading only it tells the reader what the whole document
 says. Every kind has the same three rows, full width, drawn by `renderHero` in `blocks.js`:
 
-1. Kind tag with an optional note, title, summary.
+1. Kind tag with an optional note, title, and a summary that starts with a label for the kind:
+   Outcome on a plan, Goals on a lesson.
 2. Up to three points that give the document in short.
-3. Facts: status, counts, dates and links, with a bar where something is part done.
+3. Facts that help the reader decide something: status, progress, dates and links, with a bar
+   where something is part done. No counts of what the page holds; a kind with no such fact has no row.
 
 A kind adds its own facts, never its own layout. Cells stretch so no row has a gap.
 
