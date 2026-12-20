@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { type DocumentKind, type ImageAsset, type Resolvers, readDocumentHeader } from "./document.mts";
+import { type DocumentKind, documentHeaderOrNull, type ImageAsset, type Resolvers } from "./document.mts";
 import { ASSET_TYPES, type ToolRunner, assetTypeOf, inlineOriginal, makeThumbnail, runTool } from "./thumbnails.mts";
 
 export const INLINED_LIMIT_BYTES = 1.5 * 1024 * 1024;
@@ -73,15 +73,23 @@ export function createResolvers(sourcePath: string, pagePath: string, options: R
     },
     documentLink(href) {
       const [file = "", fragment] = href.split("#");
-      const target = resolve(sourceDirectory, file);
+      const target = resolve(sourceDirectory, decodedPath(file));
       if (!existsSync(target)) {
         throw new Error(`Linked document not found: ${target}`);
       }
-      const header = readDocumentHeader(readFileSync(target, "utf8"));
+      const header = documentHeaderOrNull(readFileSync(target, "utf8"));
       const targetPage = documentPagePath(visualsDirOf(findContextRoot(target)), target, header);
       return `${relative(dirname(pagePath), targetPage)}${fragment === undefined ? "" : `#${fragment}`}`;
     },
   };
+}
+
+function decodedPath(path: string): string {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
 }
 
 export function assetsDirOf(pagePath: string): string {

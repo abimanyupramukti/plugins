@@ -157,6 +157,17 @@ export function readDocumentHeader(text: string): DocumentHeader | null {
   return buildHeader(parseFrontmatter(lines.slice(1, end)), 1);
 }
 
+export function documentHeaderOrNull(text: string): DocumentHeader | null {
+  try {
+    return readDocumentHeader(text);
+  } catch (error) {
+    if (error instanceof DocumentError) {
+      return null;
+    }
+    throw error;
+  }
+}
+
 export function parseDocument(text: string, resolvers: Resolvers = IDENTITY_RESOLVERS): ParsedDocument | null {
   const header = readDocumentHeader(text);
   if (!header) {

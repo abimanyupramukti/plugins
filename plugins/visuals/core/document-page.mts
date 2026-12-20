@@ -8,6 +8,7 @@ import {
   type Band,
   type Block,
   type CourseItem,
+  documentHeaderOrNull,
   DocumentError,
   type DocumentKind,
   type ParsedDocument,
@@ -310,7 +311,7 @@ async function courseItems(context: BuildContext): Promise<{ lessons: CourseItem
     if (file === context.sourcePath) {
       continue;
     }
-    const header = await readHeaderOf(file);
+    const header = documentHeaderOrNull(await readFile(file, "utf8"));
     if (header?.kind !== "lesson" && header?.kind !== "reference") {
       continue;
     }
