@@ -1,6 +1,7 @@
   a { color: var(--blue); }
   strong { font-weight: 640; }
   .app { overflow-x: clip; }
+  .mark svg { flex: none; width: 14px; height: 14px; color: var(--ink); }
   main.wrap > .band:last-of-type { padding-bottom: var(--s7); }
   .band .cells + .cells { border-top: 0; }
   .cells.split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
@@ -35,9 +36,9 @@
   .cmp .yes { color: var(--green); }
   .cmp .no { color: var(--muted); }
 
-  .callout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3); align-items: start; padding: var(--s3) var(--s4);
+  .callout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); align-items: start; padding: var(--s3) var(--s4);
     border: var(--bw) dashed var(--frame); border-radius: var(--r); color: var(--ink2); font: var(--t-small); }
-  .callout .tag { --c: var(--grey); }
+  .callout .tag { --c: var(--grey); justify-self: start; }
   .callout.warn { border-color: var(--ochre); }
   .callout.warn .tag { --c: var(--ochre); }
   .callout.win { border-color: var(--green); }
@@ -85,6 +86,7 @@
   .course a.t { color: var(--ink); text-decoration: none; }
   .course a.t:hover { text-decoration: underline; }
   .course .group { padding: var(--s3) 0 var(--s1); }
+  .course .group .label { grid-column: 1 / -1; }
 
   .toc .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   aside.help a { font: var(--t-small); color: var(--ink2); text-decoration: none; }

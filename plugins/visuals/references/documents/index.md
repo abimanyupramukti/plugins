@@ -1,7 +1,7 @@
 # Document format
 
-Write a markdown file, build it with `scripts/render.mts`, and the page appears in the same look
-as a plan. You never write HTML or CSS. Every piece is markdown or a fenced block with
+Write a markdown file and build it with `scripts/render.mts`; the page comes out in the same look
+as a plan. You never write HTML or CSS: every piece is markdown or a fenced block of
 `key: value` lines. A bad block stops the build and names its line.
 
 Read this index, then only the file and section you need.
@@ -21,6 +21,7 @@ Read this index, then only the file and section you need.
 | Bold, terms, inline code, marks, links, citations | `layout.md` §Inline text |
 | Images, GIFs and videos, and the viewer | `layout.md` §Images, GIFs and videos |
 | Where the built page goes, and rebuilding | `layout.md` §Where the page goes |
+| The course icon in the sidebar (`icon.png` or an `icon:` grid), and how to draw one | `icon.md` |
 
 ## Blocks
 
@@ -37,6 +38,12 @@ Read this index, then only the file and section you need.
 | Sources | `sources` | `blocks-text.md` §Sources |
 | Gallery and diff-images | `gallery`, `diff-images` | `blocks-media.md` §Gallery and diff-images |
 | Mermaid | `mermaid` | `blocks-media.md` §Mermaid |
+| Explain, an animated picture of a new topic with parts to open | `explain` | `blocks-explain.md` §Explain |
+| Explain shapes: layers, nest, flow, free, and nest marks | `explain` | `blocks-explain.md` §Shapes |
+| Explain looks: the built-in picture of each part's job | `explain` | `blocks-explain.md` §Looks |
+| Explain going deeper into a part | `explain` | `blocks-explain.md` §Going deeper |
+| Explain drawings of your own, in checked SVG | `explain` | `blocks-explain.md` §Drawing your own |
+| Rules for a good explain scene | `explain` | `blocks-explain.md` §Rules for a good scene |
 | Evidence | `evidence` | `blocks-records.md` §Evidence |
 | Options | `options` | `blocks-records.md` §Options |
 

@@ -194,6 +194,19 @@ test("links to other documents point at their built page inside visuals", async 
   assert.throws(() => documentLink("../missing.md"), new RegExp(`Linked document not found: ${join(root, "Learning", "missing.md").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
 });
 
+test("a link may encode spaces as %20, and a linked note with a kind the build does not know links like a plain note", async () => {
+  const root = await workspace();
+  await mkdir(join(root, ".context"), { recursive: true });
+  await touch(join(root, "Learning", "lessons", "one.md"), "---\nkind: lesson\nid: x\ntitle: X\ncourse: App Intents\n---\n");
+  await touch(join(root, "Learning", "reference", "Values and Memory.md"), "---\nkind: reference\nid: y\ntitle: Y\ncourse: App Intents\n---\n");
+  await touch(join(root, "Learning", "Progress.md"), "---\nkind: checklist\n---\n\n- [ ] 0001\n");
+  const { documentLink } = createResolvers(join(root, "Learning", "lessons", "one.md"), join(root, ".context", "visuals", "app-intents", "one.html"));
+  assert.equal(documentLink("../reference/Values%20and%20Memory.md"), "values-and-memory.html");
+  assert.equal(documentLink("../reference/Values and Memory.md#traps"), "values-and-memory.html#traps");
+  assert.equal(documentLink("../Progress.md"), "../Progress.html");
+  assert.throws(() => documentLink("../100%.md"), /Linked document not found/);
+});
+
 test("the build warns when the inlined thumbnails total over 1.5 MB", () => {
   assert.equal(inlinedSizeWarning(1_000_000), null);
   assert.match(inlinedSizeWarning(2 * 1024 * 1024) ?? "", /2\.0 MB of thumbnails, over the 1\.5 MB limit/);

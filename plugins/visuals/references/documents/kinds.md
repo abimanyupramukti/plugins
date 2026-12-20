@@ -14,7 +14,7 @@ Each kind has its own hero and helper rail. The blocks listed are the usual ones
 
 | Kind | Hero shows | Helper rail shows | Usual blocks |
 |---|---|---|---|
-| `lesson` | Lesson number, minutes, the win, counts of ideas, steps and questions | Course links, example file, quiz colours | callout, code, terms, compare, steps, predict, quiz, next, mermaid |
+| `lesson` | Lesson number, minutes, the win, counts of ideas, steps and questions | Course links, example file, quiz colours | explain, callout, code, terms, compare, steps, predict, quiz, next, mermaid |
 | `reference` | Title and what it covers (the intro), counts | Lessons it serves | terms, code, compare, callout |
 | `index` | Course, mission, lesson counts | Progress and last scores, read in the browser | none: the course map is built from the folder |
 | `evidence` | PR, branch, verdict, claim counts | Build and devices | evidence, gallery, diff-images, code |
@@ -23,7 +23,8 @@ Each kind has its own hero and helper rail. The blocks listed are the usual ones
 
 An `index` is built from the frontmatter of the `lesson` and `reference` documents under its
 folder: number, title, `status`, minutes and, in the browser, the last quiz score. Write only the
-frontmatter and any intro sections; the course map is added first.
+frontmatter and any intro sections; the course map is added first. Give the course its pixel icon
+there too: the user's `icon.png` beside it, or an `icon:` grid you draw ([icon.md](icon.md)).
 
 Every page also shows and copies the path of its source file.
 
