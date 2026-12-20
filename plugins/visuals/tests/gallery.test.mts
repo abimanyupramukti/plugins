@@ -100,7 +100,7 @@ test("a gallery renders one standalone tile per asset, and a diff-images block i
   assert.equal((html.match(/data-asset /g) ?? []).length, 3);
   const pair = [IMAGES[0], IMAGES[1]] as Image[];
   const diff = gallery.renderDiffImages({ images: pair as [Image, Image] } as { images: Image[] });
-  assert.ok(diff.startsWith('<div class="diff-block" data-asset data-type="compare">'));
+  assert.ok(diff.startsWith('<div class="diff-block l-stack" data-asset data-type="compare" style="--gap: var(--s3)">'));
   assert.equal((diff.match(/data-original=/g) ?? []).length, 2);
   assert.equal((diff.match(/data-asset/g) ?? []).length, 1);
   assert.ok(diff.includes("Compare rc and tip"));

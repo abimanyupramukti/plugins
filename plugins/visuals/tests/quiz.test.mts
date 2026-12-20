@@ -108,9 +108,9 @@ test("options turn green for the right answer, rust for the wrong pick, and stay
   assert.deepEqual(["a", "b"].map((key) => quiz.optionState(first, "b", key)), ["correct", "wrong"]);
   assert.deepEqual(["a", "b"].map((key) => quiz.optionState(first, "a", key)), ["correct", "idle"]);
   const html = quiz.renderQuestion(first, 0, "b");
-  assert.ok(html.includes('<button data-option="a" class="correct" disabled>'));
-  assert.ok(html.includes('<button data-option="b" class="wrong" disabled>'));
-  assert.ok(quiz.renderQuestion(first, 0, null).includes('<button data-option="a" class="idle">'));
+  assert.ok(html.includes('<button data-option="a" class="correct l-media" style="--gap: var(--s3); --align: center" disabled>'));
+  assert.ok(html.includes('<button data-option="b" class="wrong l-media" style="--gap: var(--s3); --align: center" disabled>'));
+  assert.ok(quiz.renderQuestion(first, 0, null).includes('<button data-option="a" class="idle l-media" style="--gap: var(--s3); --align: center">'));
 });
 
 test("progress counts answers and is done when every question is answered", () => {
@@ -338,12 +338,12 @@ test("a quiz block shows its title, numbers its questions across the page and ca
 test("a question prompt, option and feedback take block html as they are", () => {
   const withCode: Question = { prompt: '<div class="qblock"><div class="prose"><p>Run it</p></div><div class="code"><pre><code>x</code></pre></div></div>', options: [{ key: "a", html: "<code>ls</code>" }, { key: "b", html: '<div class="qblock"><div class="code"><pre><code>ls -la</code></pre></div></div>' }], answer: "b", feedback: '<div class="qblock"><div class="prose"><p>Because</p></div></div>' };
   const html = quiz.renderQuestion(withCode, 0, null);
-  assert.ok(html.startsWith('<div class="prompt"><span class="qn">Question 1</span><div class="qblock">'));
-  assert.ok(html.includes('<button data-option="b" class="idle"><span class="choice"><div class="qblock"><div class="code"><pre><code>ls -la</code></pre></div></div></span></button>'));
-  assert.ok(html.endsWith('<div class="feedback"><div class="qblock"><div class="prose"><p>Because</p></div></div></div>'));
+  assert.ok(html.startsWith('<div class="prompt text"><span class="qn">Question 1</span><div class="qblock">'));
+  assert.ok(html.includes('<button data-option="b" class="idle l-media" style="--gap: var(--s3); --align: center"><span class="text"><div class="qblock"><div class="code"><pre><code>ls -la</code></pre></div></div></span></button>'));
+  assert.ok(html.endsWith('<div class="feedback text"><div class="qblock"><div class="prose"><p>Because</p></div></div></div>'));
 });
 
 test("an option that mixes text and code is one child of its button, so the button grid cannot split it", () => {
   const mixed: Question = { prompt: "p", options: [{ key: "a", html: "Use <code>weak</code> here" }, { key: "b", html: "Use unowned here" }], answer: "a", feedback: "f" };
-  assert.ok(quiz.renderQuestion(mixed, 0, null).includes('<button data-option="a" class="idle"><span class="choice">Use <code>weak</code> here</span></button>'));
+  assert.ok(quiz.renderQuestion(mixed, 0, null).includes('<button data-option="a" class="idle l-media" style="--gap: var(--s3); --align: center"><span class="text">Use <code>weak</code> here</span></button>'));
 });

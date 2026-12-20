@@ -11,6 +11,12 @@ component below and copy its markup; write CSS only for layout (grid, flex, widt
 - Setup
 - Colours
 - Page
+- Layout stack
+- Layout row
+- Layout split
+- Layout media
+- Layout grid
+- Text
 - Hero
 - Section
 - Big number
@@ -75,6 +81,93 @@ Colours: none of its own (ink and grey).
     <section class="band">…</section>
   </main>
 </body>
+```
+
+## Layout stack
+
+Children one under another with an even gap. The building block for any vertical group.
+
+| Prop | Values | Use |
+|---|---|---|
+| `--gap` | `var(--s1)`, `var(--s2)`, `var(--s3)`, `var(--s4)`, `var(--s5)`, `var(--s6)` | Optional gap, set inline as a spacing token. |
+| `--align` | `start`, `center`, `baseline`, `end` | Optional cross-axis alignment. |
+
+Colours: none of its own (ink and grey).
+
+```html
+<div class="l-stack" style="--gap: var(--s2)"><span class="label">Branch</span><p class="text">feat/visuals-design-system</p></div>
+```
+
+## Layout row
+
+Children side by side that wrap onto the next line when the screen is narrow. Use it for tags, buttons and facts.
+
+| Prop | Values | Use |
+|---|---|---|
+| `--gap` | `var(--s1)`, `var(--s2)`, `var(--s3)`, `var(--s4)`, `var(--s5)`, `var(--s6)` | Optional gap, set inline as a spacing token. |
+| `--align` | `start`, `center`, `baseline`, `end` | Optional cross-axis alignment. |
+
+Colours: none of its own (ink and grey).
+
+```html
+<div class="l-row"><span class="tag">Plan</span><span class="muted">5 min ago</span><button class="btn">Copy</button></div>
+```
+
+## Layout split
+
+A wrapping row that pushes its first and last child apart: a title with its actions, a label with its value.
+
+| Prop | Values | Use |
+|---|---|---|
+| `--gap` | `var(--s1)`, `var(--s2)`, `var(--s3)`, `var(--s4)`, `var(--s5)`, `var(--s6)` | Optional gap, set inline as a spacing token. |
+| `--align` | `start`, `center`, `baseline`, `end` | Optional cross-axis alignment. |
+
+Colours: none of its own (ink and grey).
+
+```html
+<div class="l-split"><span class="text">Why the UI tests failed</span><button class="btn">Copy</button></div>
+```
+
+## Layout media
+
+A fixed lead (icon, dot, number) next to text that takes the rest of the width and wraps.
+
+| Prop | Values | Use |
+|---|---|---|
+| `--gap` | `var(--s1)`, `var(--s2)`, `var(--s3)`, `var(--s4)`, `var(--s5)`, `var(--s6)` | Optional gap, set inline as a spacing token. |
+| `--align` | `start`, `center`, `baseline`, `end` | Optional cross-axis alignment. |
+
+Colours: none of its own (ink and grey).
+
+```html
+<div class="l-media"><span class="dot" style="--c: var(--green)"></span><p class="text">Checks pass on <code>main</code>.</p></div>
+```
+
+## Layout grid
+
+Equal columns that drop to fewer columns as the screen narrows, down to one on a phone.
+
+| Prop | Values | Use |
+|---|---|---|
+| `--min` | `var(--grid-min)` | Optional narrowest column, set inline as a token. |
+| `--gap` | `var(--s2)`, `var(--s4)`, `var(--s6)` | Optional gap, set inline as a spacing token. |
+
+Colours: none of its own (ink and grey).
+
+```html
+<div class="l-grid"><p class="text">One</p><p class="text">Two</p><p class="text">Three</p></div>
+```
+
+## Text
+
+The one wrapper for running text inside any layout block. It wraps long words and inline code instead of pushing the box wider.
+
+No props.
+
+Colours: none of its own (ink and grey).
+
+```html
+<span class="text"><code>setNeedsDisplay()</code> vs <code>setNeedsDisplay(_:)</code>, and why resizing doesn't redraw</span>
 ```
 
 ## Hero
@@ -173,22 +266,23 @@ Colours: none of its own (ink and grey).
 
 ## Row
 
-One line in a list inside a cell body. Set the columns inline for the layout; the first row has no top border.
+One line in a list inside a cell body; the first row has no top border. Lay it out with layout blocks: a lead and text as Layout media, a trailing tag as Layout split.
 
 | Prop | Values | Use |
 |---|---|---|
 | `lead` | – | Optional leading slot for a status icon or dot. |
 | `t` | – | The row's title, with an optional muted line under it. |
-| `grid-template-columns` | – | Column layout, set inline. |
 
 Colours: none of its own (ink and grey).
 
 ```html
 <div class="cell"><div class="body flush">
-  <div class="row" style="grid-template-columns: 16px minmax(0, 1fr) auto">
+  <div class="row l-media">
     <span class="lead"><svg viewBox="0 0 14 14" width="14" height="14" class="st" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--st-done)"/><path d="M4.3 7.2l1.8 1.8 3.6-3.8" fill="none" stroke="var(--st-on)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    <div><div class="t">Validate passes</div><div class="muted">claude plugin validate</div></div>
-    <span class="tag" style="--c: var(--green)">Done</span>
+    <div class="l-split" style="--gap: var(--s3); --align: start">
+      <div class="text"><div class="t">Validate passes</div><div class="muted">claude plugin validate</div></div>
+      <span class="tag" style="--c: var(--green)">Done</span>
+    </div>
   </div>
 </div></div>
 ```
@@ -233,7 +327,7 @@ Colours: green, rust, ochre, plum, blue, grey.
 
 ## Button
 
-A 28px control. Use primary for the one main action and icon for a square icon button.
+A 28px control, 44px on touch screens. Use primary for the one main action and icon for a square icon button.
 
 | Prop | Values | Use |
 |---|---|---|
@@ -320,7 +414,7 @@ A closed row that opens on click or Enter to show more. Uses the browser's own d
 Colours: none of its own (ink and grey).
 
 ```html
-<details class="details"><summary>Why the UI tests failed</summary><div class="details-body"><p>The login screen's button moved, so the test could not tap it.</p></div></details>
+<details class="details"><summary class="l-media" style="--gap: var(--s3); --align: center"><span class="text">Why the UI tests failed</span></summary><div class="details-body l-stack" style="--gap: var(--s4)"><p>The login screen's button moved, so the test could not tap it.</p></div></details>
 ```
 
 ## Quote
@@ -334,7 +428,7 @@ A block quote with a grey rule and an optional source line under it.
 Colours: grey.
 
 ```html
-<figure class="quote"><blockquote><p>Ship when the login screen passes.</p></blockquote><figcaption class="label">Release checklist</figcaption></figure>
+<figure class="quote l-stack" style="--gap: var(--s2)"><blockquote class="l-stack" style="--gap: var(--s3)"><p>Ship when the login screen passes.</p></blockquote><figcaption class="label">Release checklist</figcaption></figure>
 ```
 
 ## Steps list
@@ -349,8 +443,8 @@ Colours: blue, ochre.
 
 ```html
 <section class="cell"><div class="body flush"><div class="steps-list">
-  <div class="row predict"><span class="id">1</span><div><p>Guess which test fails before you run it.</p></div></div>
-  <div class="row"><span class="id">2</span><div><p>Run <code>make ui-test</code>.</p></div></div>
+  <div class="row l-media predict" style="--gap: var(--s3)"><span class="id">1</span><div class="l-stack" style="--gap: var(--s3)"><p>Guess which test fails before you run it.</p></div></div>
+  <div class="row l-media" style="--gap: var(--s3)"><span class="id">2</span><div class="l-stack" style="--gap: var(--s3)"><p>Run <code>make ui-test</code>.</p></div></div>
 </div></div></section>
 ```
 
@@ -366,8 +460,8 @@ Colours: none of its own (ink and grey).
 
 ```html
 <div class="term">
-  <div class="row head"><span class="label">Term</span><span class="label">Meaning</span></div>
-  <div class="row"><span>Drift</span><span>A changed file that no step lists</span></div>
+  <div class="row head"><span class="label text">Term</span><span class="label text">Meaning</span></div>
+  <div class="row"><span class="text">Drift</span><span class="text">A changed file that no step lists</span></div>
 </div>
 ```
 
@@ -384,8 +478,8 @@ Colours: green, grey.
 
 ```html
 <section class="cell"><div class="body flush"><div class="cmp" style="--cols: 2">
-  <div class="row head"><span></span><span class="label">Kit</span><span class="label">Hand-written</span></div>
-  <div class="row"><span class="t">Matches the template</span><span class="yes">Yes</span><span class="no">No</span></div>
+  <div class="row head"><span></span><span class="label text">Kit</span><span class="label text">Hand-written</span></div>
+  <div class="row"><span class="t text">Matches the template</span><span class="text yes">Yes</span><span class="text no">No</span></div>
 </div></div></section>
 ```
 
@@ -401,7 +495,7 @@ A titled block of code, one span per line with no newlines between them. Lines c
 Colours: green, rust.
 
 ```html
-<div class="code"><header><span class="label">plugin.json</span></header><pre><code><span class="ln">{</span><span class="ln del">  "version": "0.2.0"</span><span class="ln add">  "version": "0.3.0"</span><span class="ln">}</span></code></pre></div>
+<div class="code"><header class="l-split" style="--gap: var(--s3)"><span class="label text">plugin.json</span></header><pre><code><span class="ln">{</span><span class="ln del">  "version": "0.2.0"</span><span class="ln add">  "version": "0.3.0"</span><span class="ln">}</span></code></pre></div>
 ```
 
 ## Progress bar
@@ -487,9 +581,9 @@ Colours: none of its own (ink and grey).
 
 ```html
 <section class="cell"><div class="body">
-  <div class="fact"><span class="label">Version</span><span class="t">2.4</span></div>
-  <div class="fact"><span class="label">Branch</span><span class="t"><code>release/2.4</code></span></div>
-  <div class="fact"><span class="label">Owners</span><span class="t">Build team</span><span class="t">QA</span></div>
+  <div class="fact l-stack" style="--gap: var(--s1)"><span class="label">Version</span><span class="t">2.4</span></div>
+  <div class="fact l-stack" style="--gap: var(--s1)"><span class="label">Branch</span><span class="t"><code>release/2.4</code></span></div>
+  <div class="fact l-stack" style="--gap: var(--s1)"><span class="label">Owners</span><span class="t">Build team</span><span class="t">QA</span></div>
 </div></section>
 ```
 
@@ -523,8 +617,8 @@ Colours: none of its own (ink and grey).
 
 ```html
 <div class="cells" style="--n: 2">
-  <section class="cell"><div class="body"><div class="metric"><span class="label">Crash-free sessions</span><span class="value">99.2%</span><span class="delta">↑ 0.4 pts vs last week</span></div></div></section>
-  <section class="cell"><div class="body"><div class="metric"><span class="label">Build time</span><span class="value">14 min</span><span class="delta">↓ 3 min vs last week</span></div></div></section>
+  <section class="cell"><div class="body"><div class="metric l-stack" style="--gap: var(--s2)"><span class="label">Crash-free sessions</span><span class="value">99.2%</span><span class="delta">↑ 0.4 pts vs last week</span></div></div></section>
+  <section class="cell"><div class="body"><div class="metric l-stack" style="--gap: var(--s2)"><span class="label">Build time</span><span class="value">14 min</span><span class="delta">↓ 3 min vs last week</span></div></div></section>
 </div>
 ```
 
@@ -541,8 +635,8 @@ Colours: none of its own (ink and grey).
 
 ```html
 <section class="cell"><div class="body"><div class="bars" style="--max: 14">
-  <div class="bar" style="--v: 6"><span class="label">Build</span><i></i><span class="value">6 min</span></div>
-  <div class="bar" style="--v: 14"><span class="label">UI tests</span><i></i><span class="value">14 min</span></div>
-  <div class="bar" style="--v: 2"><span class="label">Lint</span><i></i><span class="value">2 min</span></div>
+  <div class="bar" style="--v: 6"><span class="label text">Build</span><i></i><span class="value">6 min</span></div>
+  <div class="bar" style="--v: 14"><span class="label text">UI tests</span><i></i><span class="value">14 min</span></div>
+  <div class="bar" style="--v: 2"><span class="label text">Lint</span><i></i><span class="value">2 min</span></div>
 </div></div></section>
 ```

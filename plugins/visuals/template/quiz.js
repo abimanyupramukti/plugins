@@ -201,10 +201,10 @@ function renderStorageWarning() {
 
 function renderQuestion(question, index, picked) {
   const buttons = question.options
-    .map((option) => `<button data-option="${option.key}" class="${optionState(question, picked, option.key)}"${picked === null ? "" : " disabled"}><span class="choice">${option.html}</span></button>`)
+    .map((option) => `<button data-option="${option.key}" class="${optionState(question, picked, option.key)} l-media" style="--gap: var(--s3); --align: center"${picked === null ? "" : " disabled"}><span class="text">${option.html}</span></button>`)
     .join("");
-  return `<div class="prompt"><span class="qn">Question ${index + 1}</span>${question.prompt}</div>` +
-    `<div class="options">${buttons}</div><div class="feedback">${question.feedback}</div>`;
+  return `<div class="prompt text"><span class="qn">Question ${index + 1}</span>${question.prompt}</div>` +
+    `<div class="options l-stack" style="--gap: 0">${buttons}</div><div class="feedback text">${question.feedback}</div>`;
 }
 
 function renderQuiz(block) {
@@ -214,7 +214,7 @@ function renderQuiz(block) {
     .map((question, index) => `<section class="cell question" data-index="${block.offset + index}">${renderQuestion(question, block.offset + index, null)}</section>`)
     .join("");
   const footer = block.last
-    ? `<div class="cells quiz-end"><div class="cell"><footer><p class="quiz-score"></p><span class="quiz-actions"><button type="button" class="btn" data-copy="" data-copy-result hidden><span>Copy result</span>${copyIconHtml()}</button><button type="button" class="btn" data-retake hidden>Retake</button></span></footer><textarea class="quiz-result" readonly hidden aria-label="Quiz result"></textarea></div></div>`
+    ? `<div class="cells quiz-end"><div class="cell"><footer class="l-split" style="--gap: var(--s4)"><p class="quiz-score"></p><span class="quiz-actions l-row" style="--gap: var(--s2)"><button type="button" class="btn" data-copy="" data-copy-result hidden><span>Copy result</span>${copyIconHtml()}</button><button type="button" class="btn" data-retake hidden>Retake</button></span></footer><textarea class="quiz-result" readonly hidden aria-label="Quiz result"></textarea></div></div>`
     : "";
   return `${warning}${title}<div class="cells quiz-grid" data-quiz>${questions}</div>${footer}`;
 }

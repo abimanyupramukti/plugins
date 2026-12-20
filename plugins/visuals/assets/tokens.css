@@ -1,6 +1,13 @@
 @import url("https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap");
 
-:root { --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 32px; --s7: 48px; --r: 2px; --bw: 1px; --row: 44px; --ctl: 28px; --node: 36px; --t-label: 500 10.5px/1.4 var(--mono); --t-small: 400 13px/1.5 var(--sans); --t-body: 420 15px/1.55 var(--sans); --t-strong: 560 15px/1.4 var(--sans); --t-title: 800 15px/1.2 var(--display); --t-h2: 850 22px/1 var(--display); --t-num: 850 44px/.9 var(--display); --t-h1: 850 56px/.92 var(--display); --display: "Mona Sans", "Arial Narrow", sans-serif; --sans: "Mona Sans", -apple-system, "Helvetica Neue", sans-serif; --mono: "Martian Mono", ui-monospace, "SF Mono", monospace; --bg: #d9d8d1; --panel: #e0dfd8; --accent-hue: 262; --accent: oklch(.44 .13 var(--accent-hue)); --ink: #121212; --ink2: #3b3b3b; --muted: #76766f; --line: rgba(0, 0, 0, .08); --frame: rgba(0, 0, 0, .16); --soft: rgba(0, 0, 0, .035); --blue: #2453c7; --green: #16794f; --rust: #c2410c; --ochre: #a16207; --plum: #86198f; --grey: #8a8a85; }
+:root { --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 32px; --s7: 48px; --r: 2px; --bw: 1px; --row: 44px; --ctl: 28px; --node: 36px; --tap: 44px; --line-box: 22px; --icon: 14px; --mark: 6px; --tag-h: 20px; --hair: 2px; --rail: 200px; --page: 1120px; --bar: 56px; --grid-min: 240px; --fs-lede: 18px; --pick-on: var(--ink); --pick-on-ink: var(--bg); --pick-soft: color-mix(in srgb, var(--ink) 10%, var(--panel)); --hover: var(--soft); --fs-label: 10.5px; --fs-mono: 12px; --fs-code: 12px; --t-label: 500 var(--fs-label)/1.4 var(--mono); --t-small: 400 13px/1.5 var(--sans); --t-body: 420 15px/1.55 var(--sans); --t-strong: 560 15px/1.4 var(--sans); --t-title: 800 15px/1.2 var(--display); --t-h2: 850 22px/1 var(--display); --t-num: 850 44px/.9 var(--display); --t-h1: 850 56px/.92 var(--display); --display: "Mona Sans", "Arial Narrow", sans-serif; --sans: "Mona Sans", -apple-system, "Helvetica Neue", sans-serif; --mono: "Martian Mono", ui-monospace, "SF Mono", monospace; --bg: #d9d8d1; --panel: #e0dfd8; --accent-hue: 262; --accent: oklch(.44 .13 var(--accent-hue)); --ink: #121212; --ink2: #3b3b3b; --muted: #76766f; --line: rgba(0, 0, 0, .08); --frame: rgba(0, 0, 0, .16); --soft: rgba(0, 0, 0, .035); --blue: #2453c7; --green: #16794f; --rust: #c2410c; --ochre: #a16207; --plum: #86198f; --grey: #8a8a85; }
+:root { --dot: 8px; --stroke: 1.5px; --hatch-step: 5px; --stack-h: 10px; --icon-small: 12px; --glow: 22px; --underline-offset: 3px; --paper-cell: 16px; --paper-cell-major: 80px; --paper-diagonal: 960px; --paper-diagonal-tall: 1663px; --ruler-tick: 10px; --ruler-tick-minor: 5px; --cross: 9px; --cross-inset: -5px; --help-rail: 248px; --fs-mark: 16px; --toc-num: 22px; --counts-min: 128px; --fs-h1-long: 40px; --fs-h1-phone: 36px; --step-why: 220px; --step-by: 120px; --detail-label: 96px; --chg-col: 64px; --answer-min: 260px; --flow-root-min: 120px; --flow-root-max: 200px; }
+@media (max-width: 700px) {
+  :root { --fs-code: 11px; }
+}
+@media (pointer: coarse) {
+  :root { --ctl: var(--tap); }
+}
 :root[data-theme="dark"] { --bg: #0a0a0b; --panel: #0e0e10; --accent: oklch(.78 .12 var(--accent-hue)); --ink: #ededed; --ink2: #b8b8b8; --muted: #7a7a7a; --line: rgba(255, 255, 255, .07); --frame: rgba(255, 255, 255, .14); --soft: rgba(255, 255, 255, .04); --blue: #7aa2ff; --green: #5cc98a; --rust: #f0835a; --ochre: #e5b454; --plum: #d39be0; --grey: #767676; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --bg: #0a0a0b; --panel: #0e0e10; --accent: oklch(.78 .12 var(--accent-hue)); --ink: #ededed; --ink2: #b8b8b8; --muted: #7a7a7a; --line: rgba(255, 255, 255, .07); --frame: rgba(255, 255, 255, .14); --soft: rgba(255, 255, 255, .04); --blue: #7aa2ff; --green: #5cc98a; --rust: #f0835a; --ochre: #e5b454; --plum: #d39be0; --grey: #767676; }
@@ -23,8 +30,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --code-plain: rgba(255, 255, 255, .85); --code-kw: #fc5fa3; --code-str: #fc6a5d; --code-num: #d0bf69; --code-com: #6c7986; --code-ty: #d0a8ff; --code-fn: #a167e6; --code-attr: #bf8555; --code-var: #67b7a4; --code-key: #41a1c0; }
 }
+:root { --title-glow-blur: 18px; --points-fs: 16px; --strip-cell: 150px; --tip-w: 280px; --term-w: 140px; --next-label-w: 120px; --prompt-icon: 18px; --details-chevron-bw: 1.5px; }
+:root { --opts-tag-w: 88px; }
+:root { --xp-stage-max-h: 440px; --xp-caption-h: 66px; --xp-lift-x: -18px; --xp-lift-y: -10px; --xp-motif-centre: 50px; --xp-slide-lift: -4px; --xp-shackle-lift: -6px; --xp-tick-travel: 69px; --xp-shift-travel: 20px; }
+:root { --gallery-thumb-min: 160px; --gallery-play: 28px; --lightbox-blur: 6px; --compare-controls-w: 480px; --compare-range-min: 160px; }
 :root { --marker: rgba(245, 197, 24, .38); }
 :root[data-theme="dark"] { --marker: rgba(245, 197, 24, .24); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --marker: rgba(245, 197, 24, .24); }
 }
+:root { --placeholder-stripe: 1.5px; --placeholder-pitch: 8px; }
+:root { --quiz-mark: 20px; --quiz-result-h: 160px; }

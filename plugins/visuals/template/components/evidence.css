@@ -1,12 +1,16 @@
-  .ev .body-text { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
-  .ev.row { grid-template-columns: 16px minmax(0, 1fr) auto; }
+  :root { --opts-tag-w: 88px; }
+
+  .ev.row { grid-template-columns: var(--s4) minmax(0, 1fr) auto; }
   .ev .out { margin: 0; padding: var(--s3); overflow-x: auto; border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--soft);
-    font: 400 12px/1.6 var(--mono); color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; }
+    font: 400 var(--fs-code)/1.6 var(--mono); color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; }
   .ev .state { color: var(--c); }
 
-  .opts .row { position: relative; grid-template-columns: 88px minmax(0, 1fr); }
-  .opts .row .body-text { display: flex; flex-direction: column; gap: var(--s1); }
-  .opts .row.chosen::before { content: ""; position: absolute; inset: 0 auto 0 calc(var(--s3) * -1); width: 2px; background: var(--green); }
+  .opts .row { position: relative; grid-template-columns: var(--opts-tag-w) minmax(0, 1fr); }
+  .opts .row.chosen::before { content: ""; position: absolute; inset: 0 auto 0 calc(var(--s3) * -1); width: var(--hair); background: var(--green); }
   .opts .row.rejected { color: var(--muted); }
   .opts .row .t { font: var(--t-strong); }
-  @media (max-width: 700px) { .opts .row { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 700px) {
+    .ev.row { grid-template-columns: var(--s4) minmax(0, 1fr); }
+    .ev .state { grid-column: 2; }
+    .opts .row { grid-template-columns: minmax(0, 1fr); }
+  }

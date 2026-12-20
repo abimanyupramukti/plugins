@@ -296,7 +296,7 @@ const SCENE_DRAWERS = { layers: layersSvg, flow: flowSvg, nest: nestSvg, free: f
 function sceneSvg(scene) {
   const { viewBox, body } = SCENE_DRAWERS[scene.shape](scene);
   const width = Number(viewBox.split(" ")[2]);
-  return `<svg class="xp-svg" viewBox="${viewBox}" style="max-width: ${round(width * EXPLAIN_MAX_SCALE)}px; min-width: ${round(width * EXPLAIN_MIN_SCALE)}px" role="img" aria-label="${escapeText(scene.title)}">${body}</svg>`;
+  return `<svg class="xp-svg" viewBox="${viewBox}" style="--xp-max-w: ${round(width * EXPLAIN_MAX_SCALE)}px; --xp-min-w: ${round(width * EXPLAIN_MIN_SCALE)}px" role="img" aria-label="${escapeText(scene.title)}">${body}</svg>`;
 }
 
 function explainStepAfter(step, action, total) {
@@ -336,17 +336,17 @@ function explainDetail(part) {
   if (!part.detail && !part.deeper) {
     return "";
   }
-  const body = part.detail ? `<div class="xp-detail-body">${part.detail}</div>` : "";
-  const deeper = part.deeper ? `<button class="btn xp-deeper" data-xp="deeper">Go deeper: ${escapeText(part.deeper.title)} <span aria-hidden="true">›</span></button>` : "";
+  const body = part.detail ? `<div class="xp-detail-body text">${part.detail}</div>` : "";
+  const deeper = part.deeper ? `<button class="btn xp-deeper" data-xp="deeper"><span class="text">Go deeper: ${escapeText(part.deeper.title)}</span> <span aria-hidden="true">›</span></button>` : "";
   return body + deeper;
 }
 
 function explainCrumbs(trail) {
   return trail
     .map((scene, index) => {
-      const separator = index === 0 ? "" : '<span class="xp-sep" aria-hidden="true">›</span>';
       const current = index === trail.length - 1;
-      return `${separator}<button class="xp-crumb" data-level="${index}"${current ? ' aria-current="true" disabled' : ""}>${escapeText(scene.title)}</button>`;
+      const crumb = `<button class="xp-crumb text" data-level="${index}"${current ? ' aria-current="true" disabled' : ""}>${escapeText(scene.title)}</button>`;
+      return index === 0 ? crumb : `<span class="l-media" style="--gap: var(--s2); --align: baseline"><span class="xp-sep" aria-hidden="true">›</span>${crumb}</span>`;
     })
     .join("");
 }
@@ -354,21 +354,21 @@ function explainCrumbs(trail) {
 function explainPrintList(scene) {
   const items = scene.parts.map((part) => {
     const deeper = part.deeper ? explainPrintList(part.deeper) : "";
-    return `<li><b>${escapeText(part.name)}</b> ${part.note}${part.detail ? `<div class="xp-print-detail">${part.detail}</div>` : ""}${deeper}</li>`;
+    return `<li><b>${escapeText(part.name)}</b> ${part.note}${part.detail ? `<div class="text">${part.detail}</div>` : ""}${deeper}</li>`;
   });
-  return `<ol class="xp-print-list">${items.join("")}</ol>`;
+  return `<ol class="xp-print-list text">${items.join("")}</ol>`;
 }
 
 function renderExplainBlock(block) {
   const scene = block.scene;
-  return `<div class="xp" tabindex="0" role="group" aria-roledescription="explainer" aria-label="${escapeText(scene.title)}" data-scene="${escapeText(JSON.stringify(scene))}">` +
-    `<header><nav class="xp-crumbs" aria-label="Explainer levels"><span class="xp-crumb" aria-current="true">${escapeText(scene.title)}</span></nav>` +
-    '<div class="xp-controls">' +
+  return `<div class="xp l-stack" style="--gap: 0" tabindex="0" role="group" aria-roledescription="explainer" aria-label="${escapeText(scene.title)}" data-scene="${escapeText(JSON.stringify(scene))}">` +
+    `<header class="l-split" style="--gap: var(--s3)"><nav class="xp-crumbs l-row" style="--gap: var(--s2)" aria-label="Explainer levels"><span class="xp-crumb text" aria-current="true">${escapeText(scene.title)}</span></nav>` +
+    '<div class="xp-controls l-row">' +
     `<button class="btn icon" data-xp="back" aria-label="Previous part">${BACK_ICON}</button>` +
     `<button class="btn icon" data-xp="play" aria-label="Play">${PLAY_ICON}</button>` +
     `<button class="btn icon" data-xp="next" aria-label="Next part">${NEXT_ICON}</button>` +
     `<span class="label xp-count">${explainCount(-1, scene.parts.length)}</span></div></header>` +
-    '<div class="xp-stage"></div><p class="xp-caption" aria-live="polite"></p><div class="xp-detail" hidden></div>' +
+    '<div class="xp-stage"></div><p class="xp-caption text" aria-live="polite"></p><div class="xp-detail l-stack" style="--gap: var(--s3)" hidden></div>' +
     `${explainPrintList(scene)}</div>`;
 }
 

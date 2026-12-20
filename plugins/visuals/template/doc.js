@@ -1,9 +1,14 @@
+function renderLegendEntry(entry) {
+  const hollow = entry.hollow ? " hollow" : "";
+  return `<span class="dot${hollow}" style="--c: ${toneVar(entry.tone)}"></span><span class="muted text">${escapeText(entry.text)}</span>`;
+}
+
 function renderHelperItem(item) {
   if (item.kind === "copy") {
     return copyButtonHtml(item.value, { shownHtml: `<code>${escapeText(item.shown)}</code>` });
   }
   if (item.kind === "legend") {
-    return `<div class="legend">${item.entries.map((entry) => `<span class="dot${entry.hollow ? " hollow" : ""}" style="--c: ${toneVar(entry.tone)}"></span><span class="muted">${escapeText(entry.text)}</span>`).join("")}</div>`;
+    return `<div class="legend">${item.entries.map(renderLegendEntry).join("")}</div>`;
   }
   if (item.kind === "progress") {
     return `<span class="muted" data-progress="${escapeText(item.ids.join(","))}"></span>`;
@@ -11,7 +16,7 @@ function renderHelperItem(item) {
   if (item.kind === "scores") {
     return `<div class="keys">${item.items.map((lesson) => `<span class="label">${lesson.number === null ? "·" : pad(lesson.number)}</span><span class="muted" data-score-for="${escapeText(lesson.id)}">Not taken</span>`).join("")}</div>`;
   }
-  return `<span>${item.html}</span>`;
+  return `<span class="text">${item.html}</span>`;
 }
 
 function renderHelper(data) {
