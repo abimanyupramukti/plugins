@@ -45,7 +45,7 @@ function renderProseBlock(block) {
 
 function renderCodeBlock(block) {
   const label = block.title ?? (block.language || "text");
-  return `<div class="code"><header><span class="label">${escapeText(label)}</span>${copyButtonHtml(block.raw, undefined, "code")}</header>` +
+  return `<div class="code"><header><span class="label">${escapeText(label)}</span>${copyButtonHtml(block.raw, { label: "code" })}</header>` +
     `<pre${block.shell ? ' class="shell"' : ""}><code>${block.html}</code></pre></div>`;
 }
 
@@ -98,7 +98,7 @@ function renderSourcesBlock(block) {
 }
 
 function promptHtml(row) {
-  return `<div class="prompt"><span>${row.html}</span><button class="btn icon" data-copy="${escapeText(row.prompt)}" title="Copy prompt" aria-label="Copy prompt: ${escapeText(row.label)}">${PROMPT_ICON}</button></div>`;
+  return `<div class="prompt"><span>${row.html}</span>${copyButtonHtml(row.prompt, { label: `prompt: ${row.label}`, icon: PROMPT_ICON, className: "btn icon" })}</div>`;
 }
 
 function renderNextBlock(block) {

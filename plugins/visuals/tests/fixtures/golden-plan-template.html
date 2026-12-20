@@ -209,7 +209,9 @@
   .acts input { flex: 1; min-width: 0; height: var(--ctl); padding: 0 var(--s3); border: var(--bw) solid var(--frame); border-radius: var(--r); background: var(--bg); color: var(--ink); font: var(--t-small); }
   .acts input:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
   #reply { border-top: var(--bw) solid var(--frame); }
-  #reply pre { margin: 0; font: 500 12px/1.6 var(--mono); color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .prompt-box { position: relative; border: var(--bw) solid var(--frame); border-radius: var(--r); background: var(--bg); }
+  .prompt-box > .btn { position: absolute; top: var(--s2); right: var(--s2); }
+  .prompt-box pre { margin: 0; padding: var(--s4) calc(var(--ctl) + var(--s5)) var(--s4) var(--s4); font: 500 12px/1.6 var(--mono); color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; }
   .qs .id, .log .time { font: 600 12px/22px var(--mono); }
   .chg .row { grid-template-columns: 64px minmax(0, 1fr); }
   .log .row { grid-template-columns: 48px 16px minmax(0, 1fr); }
@@ -247,15 +249,20 @@
   .keys { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s3); align-items: center; }
   .kbd { display: inline-flex; justify-content: center; min-width: 20px; font: var(--t-label); color: var(--ink2); border: var(--bw) solid var(--frame);
     border-bottom-width: 2px; border-radius: var(--r); padding: 1px var(--s1); }
+  .copy-icon { display: inline-grid; flex: none; }
+  .copy-icon > svg { grid-area: 1 / 1; width: 14px; height: 14px; transition: opacity .15s, transform .15s; }
+  .copy-icon > svg:last-child { color: var(--green); opacity: 0; transform: scale(.5); }
+  .done > .copy-icon > svg:first-child { opacity: 0; transform: scale(.5); }
+  .done > .copy-icon > svg:last-child { opacity: 1; transform: none; }
   .copy { display: inline-flex; align-items: flex-start; gap: var(--s2); max-width: 100%; padding: 2px var(--s1); margin: -2px calc(-1 * var(--s1));
     border: 0; border-radius: var(--r); background: none; color: inherit; font: inherit; text-align: left; cursor: copy; }
   .copy > span { overflow-wrap: anywhere; }
-  .copy svg { flex: none; width: 12px; height: 12px; margin-top: 2px; color: var(--muted); opacity: 0; transition: opacity .15s; }
+  .copy svg { flex: none; width: 12px; height: 12px; margin-top: 2px; color: var(--muted); }
+  .copy > .copy-icon { opacity: 0; transition: opacity .15s; }
   .copy:hover { background: var(--soft); }
-  .copy:hover svg, .copy.done svg { opacity: 1; }
-  .copy.done svg { color: var(--green); }
+  .copy:hover > .copy-icon, .copy:focus-visible > .copy-icon, .copy.done > .copy-icon, .copy.bare > .copy-icon { opacity: 1; }
   .copy.bare { vertical-align: -2px; }
-  .copy.bare svg { opacity: 1; margin-top: 0; }
+  .copy.bare svg { margin-top: 0; }
   .copy code { padding: 0; background: none; }
   .is-sel { position: relative; z-index: 1; animation: sel-glow 3s ease-in-out; }
   @keyframes sel-glow { 10%, 85% { box-shadow: 0 0 0 1px var(--hl, var(--accent)), 0 0 22px 2px color-mix(in srgb, var(--hl, var(--accent)) 60%, transparent); } }
@@ -377,11 +384,7 @@
   .next .row > .label { line-height: 22px; }
   .next .row p { margin: 0; }
   .prompt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--s3); }
-  .prompt .btn { position: relative; }
   .prompt .btn svg { width: 18px; height: 18px; stroke-width: 1.2; }
-  .prompt .btn.done svg { color: var(--green); }
-  .prompt .btn.done::after { content: "Copied"; position: absolute; right: 0; bottom: calc(100% + var(--s2)); z-index: 20; padding: var(--s1) var(--s2);
-    background: var(--panel); color: var(--ink); border: var(--bw) solid var(--frame); border-radius: var(--r); box-shadow: var(--shadow); font: var(--t-small); text-transform: none; letter-spacing: 0; }
 
   .sources-list { margin: 0; padding-left: var(--s5); display: flex; flex-direction: column; gap: var(--s1); }
   .sources-list a { font: var(--t-small); }
@@ -783,7 +786,7 @@
   <section class="band" id="needs" data-name="Needs you"><div class="sh"><span class="n"></span><h2>Needs you</h2><span class="label" id="needCount"></span></div>
     <div class="cells" id="needGrid"></div>
     <div class="cells" id="questions"><div class="cell"><header><h3>Open questions</h3><span class="label" id="qCount"></span></header><div class="body flush items qs" id="qRows"></div></div></div>
-    <div class="cells" id="reply" aria-live="polite" hidden><div class="cell"><header><h3 id="replyTitle"></h3><button class="btn" id="replyCopy">Copy again</button></header><div class="body"><pre id="replyText"></pre></div></div></div></section>
+    <div class="cells" id="reply" aria-live="polite" hidden><div class="cell"><header><h3>Your reply</h3><span class="label" id="replyHint"></span></header><div class="body"><div class="prompt-box" id="replyBox"><pre id="replyText"></pre></div></div></div></div></section>
 
   <section class="band" id="flow" data-name="Flow"><div class="sh"><span class="n"></span><h2 id="flowTitle"></h2></div>
     <div class="cells"><div class="cell"><div class="body"><div class="flow" id="flowBody"></div></div></div></div></section>
@@ -828,12 +831,14 @@ function escapeText(text) {
   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function copyButtonHtml(value, shownHtml, label) {
-  const name = escapeText(label ?? value);
-  const attributes = `data-copy="${escapeText(value)}" title="Copy ${name}" aria-label="Copy ${name}"`;
-  return shownHtml === undefined
-    ? `<button class="copy bare" ${attributes}>${COPY_ICON}</button>`
-    : `<button class="copy" ${attributes}><span>${shownHtml}</span>${COPY_ICON}</button>`;
+function copyIconHtml(icon = COPY_ICON) {
+  return `<span class="copy-icon" aria-hidden="true">${icon}${CHECK_ICON}</span>`;
+}
+
+function copyButtonHtml(value, { shownHtml, label = value, icon, className } = {}) {
+  const name = escapeText(label);
+  const shown = shownHtml === undefined ? "" : `<span>${shownHtml}</span>`;
+  return `<button type="button" class="${className ?? (shown ? "copy" : "copy bare")}" data-copy="${escapeText(value)}" title="Copy ${name}" aria-label="Copy ${name}">${shown}${copyIconHtml(icon)}</button>`;
 }
 
 function freshness(updatedAt, now) {
@@ -868,6 +873,14 @@ async function copyText(text) {
   }
 }
 
+const copiedTimers = new WeakMap();
+
+function showCopied(button) {
+  clearTimeout(copiedTimers.get(button));
+  button.classList.add("done");
+  copiedTimers.set(button, setTimeout(() => button.classList.remove("done"), COPIED_MS));
+}
+
 function hydrateCopy(root) {
   root.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-copy]");
@@ -875,20 +888,12 @@ function hydrateCopy(root) {
       return;
     }
     event.stopPropagation();
-    if (button.classList.contains("done") || !(await copyText(button.dataset.copy))) {
-      return;
+    if (await copyText(button.dataset.copy)) {
+      showCopied(button);
+    } else {
+      button.dispatchEvent(new CustomEvent("copy-failed", { bubbles: true }));
     }
-    const title = button.title;
-    const icon = button.lastElementChild.outerHTML;
-    button.classList.add("done");
-    button.lastElementChild.outerHTML = CHECK_ICON;
-    button.title = "Copied";
-    setTimeout(() => {
-      button.classList.remove("done");
-      button.lastElementChild.outerHTML = icon;
-      button.title = title;
-    }, COPIED_MS);
-  });
+  }, true);
 }
 
 function hydrateFresh(element, updatedAt) {
@@ -1204,16 +1209,16 @@ function renderQuiz(block) {
     .map((question, index) => `<section class="cell question" data-index="${block.offset + index}">${renderQuestion(question, block.offset + index, null)}</section>`)
     .join("");
   const footer = block.last
-    ? `<div class="cells quiz-end"><div class="cell"><footer><p class="quiz-score"></p><span class="quiz-actions"><button type="button" class="btn" data-copy-result hidden>Copy result</button><button type="button" class="btn" data-retake hidden>Retake</button></span></footer><textarea class="quiz-result" readonly hidden aria-label="Quiz result"></textarea></div></div>`
+    ? `<div class="cells quiz-end"><div class="cell"><footer><p class="quiz-score"></p><span class="quiz-actions"><button type="button" class="btn" data-copy="" data-copy-result hidden><span>Copy result</span>${copyIconHtml()}</button><button type="button" class="btn" data-retake hidden>Retake</button></span></footer><textarea class="quiz-result" readonly hidden aria-label="Quiz result"></textarea></div></div>`
     : "";
   return `${warning}${title}<div class="cells quiz-grid" data-quiz>${questions}</div>${footer}`;
 }
 
-function flashLabel(button, text) {
-  const label = button.textContent;
-  button.textContent = text;
+function flashLabel(element, text) {
+  const label = element.textContent;
+  element.textContent = text;
   setTimeout(() => {
-    button.textContent = label;
+    element.textContent = label;
   }, COPIED_MS);
 }
 
@@ -1245,6 +1250,7 @@ function hydrateQuiz(root, blocks, page, storage, today) {
     scoreElement.textContent = scoreLine(progress, scoresBeforeAttempt(attempt.scores, progress));
     retakeButton.hidden = progress.answered === 0;
     copyButton.hidden = !progress.done;
+    copyButton.dataset.copy = progress.done ? formatQuizResult(page, questions, attempt.answers, today) : "";
     resultField.hidden ||= !progress.done;
   };
 
@@ -1263,15 +1269,11 @@ function hydrateQuiz(root, blocks, page, storage, today) {
     attempt = retakeQuiz(storage, documentId, questions, attempt);
     paint();
   });
-  copyButton.addEventListener("click", async () => {
-    const result = formatQuizResult(page, questions, attempt.answers, today);
-    const copied = await copyText(result);
-    resultField.value = result;
-    resultField.hidden = copied;
-    if (!copied) {
-      resultField.select();
-    }
-    flashLabel(copyButton, copied ? "Copied" : "Selected, press ⌘C");
+  copyButton.addEventListener("copy-failed", () => {
+    resultField.value = copyButton.dataset.copy;
+    resultField.hidden = false;
+    resultField.select();
+    flashLabel(copyButton.firstElementChild, "Selected, press ⌘C");
   });
   hydrateStorageWarning(root, storage, page.url);
   paint();
@@ -1529,7 +1531,7 @@ function readAssets(root) {
 }
 
 function renderViewerNotice(paths) {
-  const expected = paths.map((path) => copyButtonHtml(path, `<code>${escapeText(path)}</code>`)).join("");
+  const expected = paths.map((path) => copyButtonHtml(path, { shownHtml: `<code>${escapeText(path)}</code>` })).join("");
   return paths.length === 0 ? "" : `<span>Original not found next to this page. Expected:</span>${expected}`;
 }
 
@@ -2430,7 +2432,7 @@ function renderProseBlock(block) {
 
 function renderCodeBlock(block) {
   const label = block.title ?? (block.language || "text");
-  return `<div class="code"><header><span class="label">${escapeText(label)}</span>${copyButtonHtml(block.raw, undefined, "code")}</header>` +
+  return `<div class="code"><header><span class="label">${escapeText(label)}</span>${copyButtonHtml(block.raw, { label: "code" })}</header>` +
     `<pre${block.shell ? ' class="shell"' : ""}><code>${block.html}</code></pre></div>`;
 }
 
@@ -2483,7 +2485,7 @@ function renderSourcesBlock(block) {
 }
 
 function promptHtml(row) {
-  return `<div class="prompt"><span>${row.html}</span><button class="btn icon" data-copy="${escapeText(row.prompt)}" title="Copy prompt" aria-label="Copy prompt: ${escapeText(row.label)}">${PROMPT_ICON}</button></div>`;
+  return `<div class="prompt"><span>${row.html}</span>${copyButtonHtml(row.prompt, { label: `prompt: ${row.label}`, icon: PROMPT_ICON, className: "btn icon" })}</div>`;
 }
 
 function renderNextBlock(block) {
@@ -2791,18 +2793,16 @@ const stepName = id => `Step ${num(id)}`;
 const qName = id => `Question ${num(id)}`;
 const shortPath = f => f.split("/").slice(-2).join("/");
 const breakable = path => path.split(/(?<=[/-])/).flatMap((part, i, all) => i < all.length - 1 ? [part, h("wbr")] : [part]);
-const svg = d => new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">${d}</svg>`, "image/svg+xml").documentElement;
-const COPY = '<rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M10.5 5V3a.5.5 0 0 0-.5-.5H3a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h2"/>', CHECK = '<path d="M3 8.5l3 3 7-7"/>';
-function copyButton(value, ...content) {
-  const b = h("button", { class: content.length ? "copy" : "copy bare", title: `Copy ${value}`, "aria-label": `Copy ${value}`, onclick: e => {
-    e.stopPropagation();
-    navigator.clipboard?.writeText(value);
-    b.classList.add("done"); b.lastChild.replaceWith(svg(CHECK)); b.title = "Copied";
-    setTimeout(() => { b.classList.remove("done"); b.lastChild.replaceWith(svg(COPY)); b.title = `Copy ${value}`; }, 1400);
-  } }, ...content, svg(COPY));
-  return b;
-}
-const copyable = (value, shown) => copyButton(value, h("span", null, shown ?? value));
+const copyButton = (value, options) => {
+  const holder = document.createElement("template");
+  holder.innerHTML = copyButtonHtml(value, options);
+  return holder.content.firstElementChild;
+};
+const copyable = (value, shown) => {
+  const button = copyButton(value, { shownHtml: "" });
+  button.firstElementChild.replaceChildren(shown ?? value);
+  return button;
+};
 const tag = (text, c) => h("span", { class: "tag", style: c ? { "--c": c } : null }, text);
 const label = text => h("span", { class: "label" }, text);
 const row = (cls, ...kids) => h("div", { class: `row ${cls || ""}` }, ...kids);
@@ -2833,18 +2833,20 @@ const STACK_ORDER = ["done", "fail", "ask", "blocked", "todo"];
 
 const replies = new Map();
 const replyText = () => [`About the plan "${P.title}" (${P.path}):`, ...[...replies.values()].map(reply => `- ${reply}`)].join("\n");
-async function copyReply() {
-  const copied = await copyText(replyText());
-  const amount = `${replies.size} ${replies.size === 1 ? "reply" : "replies"}`;
-  mount("replyTitle", copied ? `Copied ${amount}. Paste to your agent.` : `${amount}. Select the text below and copy it.`);
-}
+const replyCopy = $("replyBox").appendChild(copyButton("", { label: "your reply", className: "btn icon" }));
+$("reply").addEventListener("copy-failed", () => {
+  getSelection().selectAllChildren($("replyText"));
+  mount("replyHint", "Selected, press ⌘C");
+});
 function chooseReply(key, reply, group, button) {
   const undo = button.getAttribute("aria-pressed") === "true" && replies.get(key) === reply;
   group.querySelectorAll(".btn").forEach(other => other.setAttribute("aria-pressed", String(other === button && !undo)));
   if (undo) replies.delete(key); else replies.set(key, reply);
   $("reply").hidden = replies.size === 0;
   mount("replyText", replyText());
-  if (replies.size) copyReply();
+  mount("replyHint", `${replies.size} ${replies.size === 1 ? "answer" : "answers"} · paste into your agent’s chat`);
+  replyCopy.dataset.copy = replyText();
+  if (replies.size) replyCopy.click();
 }
 function actions(key, options, answer) {
   const group = h("div", { class: "acts" }, options.map(([name, reply]) =>
@@ -2859,12 +2861,17 @@ function actions(key, options, answer) {
   }
   return group;
 }
-$("replyCopy").addEventListener("click", copyReply);
 
+const NEEDS_BY_STATUS = {
+  fail: s => ({ c: "var(--rust)", k: `${stepName(s.id)} failed`, n: "✕", sub: s.result ? rich(s.result) : null,
+    acts: [["Fix it", `${s.id} "${s.title}" failed. Find the cause, fix it and run its check again.`], ["Re-run check", `${s.id} "${s.title}" failed. Run its check again without changing anything.`]] }),
+  ask: s => ({ c: "var(--ochre)", k: `${stepName(s.id)} needs your OK`, n: "OK?", sub: s.result ? rich(s.result) : "Waiting for you to confirm",
+    acts: [["Approve", `${s.id} "${s.title}" is approved.`], ["Not yet", `${s.id} "${s.title}" is not approved yet. Ask me what is missing.`]] }),
+};
 const needs = [
-  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", sub: [h("code", null, breakable(shortPath(f))), " ", copyButton(f)], acts: [["Add to plan", `Add ${f} to the plan step it belongs to.`], ["Ask why", `Tell me why ${f} changed. No step lists it.`]] })),
-  ...P.steps.filter(s => s.status === "fail").map(s => ({ key: `step-${s.id}`, c: "var(--rust)", k: `${stepName(s.id)} failed`, n: "✕", t: s.title, sub: s.result ? rich(s.result) : null, acts: [["Fix it", `${s.id} "${s.title}" failed. Find the cause, fix it and run its check again.`], ["Re-run check", `${s.id} "${s.title}" failed. Run its check again without changing anything.`]] })),
-  ...P.steps.filter(s => s.status === "ask").map(s => ({ key: `step-${s.id}`, c: "var(--ochre)", k: `${stepName(s.id)} needs your OK`, n: "OK?", t: s.title, sub: s.result ? rich(s.result) : "Waiting for you to confirm", acts: [["Approve", `${s.id} "${s.title}" is approved.`], ["Not yet", `${s.id} "${s.title}" is not approved yet. Ask me what is missing.`]] })),
+  ...P.steps.filter(s => NEEDS_BY_STATUS[s.status]).map(s => ({ key: `step-${s.id}`, t: s.title, go: () => openStep(s.id), ...NEEDS_BY_STATUS[s.status](s) })),
+  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", short: shortPath(f), sub: [h("code", null, breakable(shortPath(f))), " ", copyButton(f)],
+    go: () => select(`drift-${f}`, true), acts: [["Add to plan", `Add ${f} to the plan step it belongs to.`], ["Ask why", `Tell me why ${f} changed. No step lists it.`]] })),
 ];
 $("needs").hidden = needs.length + P.open.length === 0;
 $("needGrid").hidden = needs.length === 0;
@@ -2891,7 +2898,7 @@ $("top").innerHTML = renderHero({ title: P.title, hero: {
       STACK_ORDER.map(st => ({ value: count(P, st), tone: STATUS_TONES[st], hatched: st === "todo" || st === "blocked", text: STATUS[st].toLowerCase() }))) : heroFact("Sections", String(P.bands.length)),
     P.steps.length || P.open.length ? heroFact("Needs you", waiting ? `${waiting} ${waiting === 1 ? "item" : "items"}` : "Nothing", waiting ? "ochre" : null) : null,
     P.steps.length ? heroFact("Next step", nextStep ? `${num(nextStep.id).padStart(2, "0")} ${escapeText(nextStep.title)}` : "All done") : null,
-    P.branch ? heroFact("Branch", copyButtonHtml(P.branch, `<code>${escapeText(P.branch)}</code>`)) : null,
+    P.branch ? heroFact("Branch", copyButtonHtml(P.branch, { shownHtml: `<code>${escapeText(P.branch)}</code>` })) : null,
   ].filter(Boolean),
 } });
 mount("needCount", waiting ? `${waiting} ${waiting === 1 ? "item" : "items"}` : null);
@@ -2950,10 +2957,8 @@ function select(key, go) {
 function openStep(id) { openId = id; renderSteps(); select(`step-${id}`, true); }
 
 const waits = [
-  ...P.steps.filter(s => s.status === "fail").map(s => ({ c: "var(--rust)", t: s.title, k: `${stepName(s.id)} failed`, key: `step-${s.id}`, go: () => openStep(s.id) })),
-  ...P.steps.filter(s => s.status === "ask").map(s => ({ c: "var(--ochre)", t: s.title, k: `${stepName(s.id)} · your OK`, key: `step-${s.id}`, go: () => openStep(s.id) })),
-  ...P.drift.map(f => ({ c: "var(--plum)", t: shortPath(f), k: "File not in plan", key: `drift-${f}`, go: () => select(`drift-${f}`, true) })),
-  ...answers.map(q => ({ c: "var(--blue)", t: q.text, k: `${qName(q.id)} · answer`, key: `q-${q.id}`, go: () => select(`q-${q.id}`, true) })),
+  ...needs.map(x => ({ c: x.c, t: x.short ?? x.t, k: x.k, key: x.key, go: x.go })),
+  ...answers.map(q => ({ c: "var(--blue)", t: q.text, k: `Answer ${qName(q.id).toLowerCase()}`, key: `q-${q.id}`, go: () => select(`q-${q.id}`, true) })),
 ];
 mount("hWaitN", String(waits.length));
 mount("hWait", waits.length ? waits.map(w => h("a", { title: w.t, "data-key": w.key, style: { "--hl": w.c }, onclick: w.go },
@@ -2972,7 +2977,7 @@ mount("hLegend", STACK_ORDER.map(st => [icon(st), h("span", { class: "muted" }, 
 
 addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
-  const item = e.target.closest?.(".item[role=button]");
+  const item = e.target.closest?.("button") ? null : e.target.closest?.(".item[role=button]");
   if (item && (e.key === "Enter" || e.key === " ")) {
     e.preventDefault();
     const key = item.dataset.key;
@@ -2989,8 +2994,8 @@ const questionActions = q => actions(`q-${q.id}`,
   { label: `Answer to ${qName(q.id)}`, reply: value => `${q.id} "${q.text}": ${value}` });
 mount("qCount", `${P.open.length} open`);
 mount("qRows", P.open.map(q => h("div", { class: "item", "data-key": `q-${q.id}`, "data-target": "", style: { "--hl": "var(--blue)" } },
-  h("div", { class: "row" }, h("span", { class: "id" }, num(q.id).padStart(2, "0")), h("div", null, text(q.text, `If you skip it: ${q.def}`), questionActions(q)),
-    tag(q.kind === "answer" ? "Answer" : "Assumed", q.kind === "answer" ? "var(--ochre)" : "var(--plum)")))));
+  h("div", { class: "row" }, h("span", { class: "id" }, num(q.id).padStart(2, "0")), h("div", null, text(q.text, q.def === "Not stated" ? "No default" : `Default: ${q.def}`), questionActions(q)),
+    tag(q.kind === "answer" ? "Answer" : "Assumed", q.kind === "answer" ? "var(--blue)" : "var(--plum)")))));
 const kc = { new: "var(--green)", same: "var(--grey)", watch: "var(--ochre)", stops: "var(--rust)" };
 mount("cCount", `${P.changes.length} ${P.changes.length === 1 ? "change" : "changes"}`);
 mount("cRows", P.changes.map(c => row("", h("span", { class: "lead" }, tag(c.kind, kc[c.kind])), h("span", null, rich(c.text)))));

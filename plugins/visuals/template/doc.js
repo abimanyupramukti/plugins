@@ -1,6 +1,6 @@
 function renderHelperItem(item) {
   if (item.kind === "copy") {
-    return copyButtonHtml(item.value, `<code>${escapeText(item.shown)}</code>`);
+    return copyButtonHtml(item.value, { shownHtml: `<code>${escapeText(item.shown)}</code>` });
   }
   if (item.kind === "legend") {
     return `<div class="legend">${item.entries.map((entry) => `<span class="dot${entry.hollow ? " hollow" : ""}" style="--c: ${toneVar(entry.tone)}"></span><span class="muted">${escapeText(entry.text)}</span>`).join("")}</div>`;

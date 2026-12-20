@@ -80,7 +80,7 @@ test("the storage warning is drawn once, before the first quiz block, and starts
   assert.match(first, /^<div class="cells quiz-storage" data-storage-warning hidden>.*<div class="callout warn"><span class="tag">Warning<\/span>/);
   assert.ok(first.includes('<textarea class="quiz-page-path" readonly rows="2" aria-label="Page path" data-page-path></textarea>'));
   assert.ok(!last.includes("data-storage-warning"));
-  assert.ok(last.includes('<button type="button" class="btn" data-copy-result hidden>Copy result</button>'));
+  assert.ok(last.includes('<button type="button" class="btn" data-copy="" data-copy-result hidden><span>Copy result</span>'));
   assert.ok(last.includes('<textarea class="quiz-result" readonly hidden aria-label="Quiz result"></textarea>'));
 });
 

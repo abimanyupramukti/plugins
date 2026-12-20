@@ -74,7 +74,7 @@ test("the lesson page has its terms, code, callout, diagram, compare, steps, pre
   assert.ok(view.bands.includes('<span class="ln marked">'));
   assert.ok(view.bands.includes('<span class="label">OpenShortlistsIntent.swift</span>'));
   assert.equal(count(view.bands, /<pre class="shell">/g), 2);
-  assert.equal(count(view.bands, /data-copy=/g), 4);
+  assert.equal(count(view.bands, /data-copy=/g), 5);
   assert.ok(view.bands.includes('<div class="callout note"><span class="tag">Note</span>'));
   assert.ok(view.bands.includes('<div class="diagram"><header><span class="label">Diagram</span><button class="copy bare" data-expand'));
   assert.ok(view.bands.includes("</header><svg"));
@@ -349,7 +349,7 @@ test("a lesson header shows its abstract, then its ideas as points", async () =>
 
 test("a next row written as prompt: copies the lesson, its file and the question", async () => {
   const { view, source } = await buildLesson("", `${STEPS}\n## Next\n\n\`\`\`next\nThen: Lesson 2\nStuck?: prompt: Why does \`copy()\` **share** storage?\n\`\`\`\n`);
-  assert.equal(count(view.bands, /<button class="btn icon" data-copy=/g), 1);
+  assert.equal(count(view.bands, /<button type="button" class="btn icon" data-copy=/g), 1);
   assert.ok(view.bands.includes(`data-copy="I'm reading &quot;Made &quot;here&quot;&quot; (${source}).\n\nWhy does copy() share storage?"`));
   assert.ok(view.bands.includes("<code>copy()</code> <strong>share</strong> storage?"));
   await assert.rejects(buildLesson("", "## Next\n\n```next\nStuck?: prompt:\n```\n"), /line \d+: next row "Stuck\?" has an empty prompt/);

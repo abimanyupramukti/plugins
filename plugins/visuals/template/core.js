@@ -12,12 +12,14 @@ function escapeText(text) {
   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function copyButtonHtml(value, shownHtml, label) {
-  const name = escapeText(label ?? value);
-  const attributes = `data-copy="${escapeText(value)}" title="Copy ${name}" aria-label="Copy ${name}"`;
-  return shownHtml === undefined
-    ? `<button class="copy bare" ${attributes}>${COPY_ICON}</button>`
-    : `<button class="copy" ${attributes}><span>${shownHtml}</span>${COPY_ICON}</button>`;
+function copyIconHtml(icon = COPY_ICON) {
+  return `<span class="copy-icon" aria-hidden="true">${icon}${CHECK_ICON}</span>`;
+}
+
+function copyButtonHtml(value, { shownHtml, label = value, icon, className } = {}) {
+  const name = escapeText(label);
+  const shown = shownHtml === undefined ? "" : `<span>${shownHtml}</span>`;
+  return `<button type="button" class="${className ?? (shown ? "copy" : "copy bare")}" data-copy="${escapeText(value)}" title="Copy ${name}" aria-label="Copy ${name}">${shown}${copyIconHtml(icon)}</button>`;
 }
 
 function freshness(updatedAt, now) {
@@ -52,6 +54,14 @@ async function copyText(text) {
   }
 }
 
+const copiedTimers = new WeakMap();
+
+function showCopied(button) {
+  clearTimeout(copiedTimers.get(button));
+  button.classList.add("done");
+  copiedTimers.set(button, setTimeout(() => button.classList.remove("done"), COPIED_MS));
+}
+
 function hydrateCopy(root) {
   root.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-copy]");
@@ -59,20 +69,12 @@ function hydrateCopy(root) {
       return;
     }
     event.stopPropagation();
-    if (button.classList.contains("done") || !(await copyText(button.dataset.copy))) {
-      return;
+    if (await copyText(button.dataset.copy)) {
+      showCopied(button);
+    } else {
+      button.dispatchEvent(new CustomEvent("copy-failed", { bubbles: true }));
     }
-    const title = button.title;
-    const icon = button.lastElementChild.outerHTML;
-    button.classList.add("done");
-    button.lastElementChild.outerHTML = CHECK_ICON;
-    button.title = "Copied";
-    setTimeout(() => {
-      button.classList.remove("done");
-      button.lastElementChild.outerHTML = icon;
-      button.title = title;
-    }, COPIED_MS);
-  });
+  }, true);
 }
 
 function hydrateFresh(element, updatedAt) {

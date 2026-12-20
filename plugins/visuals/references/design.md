@@ -120,7 +120,7 @@ A kind adds its own facts, never its own layout. Cells stretch so no row has a g
 | Terms and compare | ```` ```terms ````, ```` ```compare ```` | row, label | `yes` green, `no` grey | Pipe tables; compare cells can start with `yes:` or `no:` |
 | Term tip | `[term]{meaning}` | label | ink and grey only; dotted grey underline | The term in bold ink; its meaning in a small panel above it on hover, keyboard focus or tap; printed in brackets after the term |
 | Cite and sources | `[Label](url){cite}`, ```` ```sources ```` | label | blue | Small `[Label]` links, collected into a Sources list |
-| Next | ```` ```next ```` | row, label, button | none | Read next, Keep, Then, Stuck rows; a `prompt:` row has a brain icon that copies the lesson title, its path and the text, then shows a Copied tooltip for 1.4s; the icon is hidden in print |
+| Next | ```` ```next ```` | row, label, button | none | Read next, Keep, Then, Stuck rows; a `prompt:` row has a brain icon that copies the lesson title, its path and the text; the icon is hidden in print |
 | Options | ```` ```options ```` | row, tag | chosen green, rejected grey | Decision options with their reasons |
 | Evidence | ```` ```evidence ```` | row, code, label | status colours | Claim, proof (text, output or image), status icon |
 | Explain | ```` ```explain ```` with `title:`, `shape:` and one record per part | cell, button, label | ink and grey only; the selected part is tinted, never outlined | The parts play in turn with a one-line caption (play, pause, ← →, Home, End); a click or Enter opens a part's detail and its Go deeper scene, with a breadcrumb back (Esc) to the part it opened from; buttons and keys scroll the stage and page to the selected part, autoplay only the stage; at 700px or less the controls are a sticky bar at the bottom; keys with a modifier, and Enter or Space on a link or button, stay with the browser; focus stays on the explainer when the scene changes; each part shows its job with a look or a drawing that animates only while selected; layers explode apart, flow arrows pulse, nest offset and origin marks show only with their part; starts playing once half of it is in view; no state on reload; printed as a nested list of parts, notes and details; reduced motion turns animation off |
@@ -151,7 +151,11 @@ No per-page CSS: its styles live in `template/components/`. Steps, files, tests 
   waiting step starts open.
 - **Needs you:** each item has buttons, and questions a text field. A click adds that reply to one
   message and copies it, so the user pastes once; a second click takes it back.
-- **Copy:** paths, branches and file names copy on click; the icon turns into a check for 1.4s.
+- **Copy:** every copy action uses `copyButtonHtml` from `core.js`, or `data-copy` with `copyIconHtml` inside
+  the button. Its icon turns into a green check for 1.4s, with no tooltip or label change. Pass
+  `icon` when another picture fits the job better, such as the brain for prompts.
+- **Waiting on you** lists the same items in the same order as Needs you: steps in plan order, files not
+  in the plan, then questions.
 - **Hover:** one even shade across the whole row, edge to edge.
 - Empty sections are hidden, and numbering follows the visible ones.
 

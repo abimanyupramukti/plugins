@@ -63,18 +63,16 @@ const stepName = id => `Step ${num(id)}`;
 const qName = id => `Question ${num(id)}`;
 const shortPath = f => f.split("/").slice(-2).join("/");
 const breakable = path => path.split(/(?<=[/-])/).flatMap((part, i, all) => i < all.length - 1 ? [part, h("wbr")] : [part]);
-const svg = d => new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">${d}</svg>`, "image/svg+xml").documentElement;
-const COPY = '<rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M10.5 5V3a.5.5 0 0 0-.5-.5H3a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h2"/>', CHECK = '<path d="M3 8.5l3 3 7-7"/>';
-function copyButton(value, ...content) {
-  const b = h("button", { class: content.length ? "copy" : "copy bare", title: `Copy ${value}`, "aria-label": `Copy ${value}`, onclick: e => {
-    e.stopPropagation();
-    navigator.clipboard?.writeText(value);
-    b.classList.add("done"); b.lastChild.replaceWith(svg(CHECK)); b.title = "Copied";
-    setTimeout(() => { b.classList.remove("done"); b.lastChild.replaceWith(svg(COPY)); b.title = `Copy ${value}`; }, 1400);
-  } }, ...content, svg(COPY));
-  return b;
-}
-const copyable = (value, shown) => copyButton(value, h("span", null, shown ?? value));
+const copyButton = (value, options) => {
+  const holder = document.createElement("template");
+  holder.innerHTML = copyButtonHtml(value, options);
+  return holder.content.firstElementChild;
+};
+const copyable = (value, shown) => {
+  const button = copyButton(value, { shownHtml: "" });
+  button.firstElementChild.replaceChildren(shown ?? value);
+  return button;
+};
 const tag = (text, c) => h("span", { class: "tag", style: c ? { "--c": c } : null }, text);
 const label = text => h("span", { class: "label" }, text);
 const row = (cls, ...kids) => h("div", { class: `row ${cls || ""}` }, ...kids);
@@ -105,18 +103,20 @@ const STACK_ORDER = ["done", "fail", "ask", "blocked", "todo"];
 
 const replies = new Map();
 const replyText = () => [`About the plan "${P.title}" (${P.path}):`, ...[...replies.values()].map(reply => `- ${reply}`)].join("\n");
-async function copyReply() {
-  const copied = await copyText(replyText());
-  const amount = `${replies.size} ${replies.size === 1 ? "reply" : "replies"}`;
-  mount("replyTitle", copied ? `Copied ${amount}. Paste to your agent.` : `${amount}. Select the text below and copy it.`);
-}
+const replyCopy = $("replyBox").appendChild(copyButton("", { label: "your reply", className: "btn icon" }));
+$("reply").addEventListener("copy-failed", () => {
+  getSelection().selectAllChildren($("replyText"));
+  mount("replyHint", "Selected, press ⌘C");
+});
 function chooseReply(key, reply, group, button) {
   const undo = button.getAttribute("aria-pressed") === "true" && replies.get(key) === reply;
   group.querySelectorAll(".btn").forEach(other => other.setAttribute("aria-pressed", String(other === button && !undo)));
   if (undo) replies.delete(key); else replies.set(key, reply);
   $("reply").hidden = replies.size === 0;
   mount("replyText", replyText());
-  if (replies.size) copyReply();
+  mount("replyHint", `${replies.size} ${replies.size === 1 ? "answer" : "answers"} · paste into your agent’s chat`);
+  replyCopy.dataset.copy = replyText();
+  if (replies.size) replyCopy.click();
 }
 function actions(key, options, answer) {
   const group = h("div", { class: "acts" }, options.map(([name, reply]) =>
@@ -131,12 +131,17 @@ function actions(key, options, answer) {
   }
   return group;
 }
-$("replyCopy").addEventListener("click", copyReply);
 
+const NEEDS_BY_STATUS = {
+  fail: s => ({ c: "var(--rust)", k: `${stepName(s.id)} failed`, n: "✕", sub: s.result ? rich(s.result) : null,
+    acts: [["Fix it", `${s.id} "${s.title}" failed. Find the cause, fix it and run its check again.`], ["Re-run check", `${s.id} "${s.title}" failed. Run its check again without changing anything.`]] }),
+  ask: s => ({ c: "var(--ochre)", k: `${stepName(s.id)} needs your OK`, n: "OK?", sub: s.result ? rich(s.result) : "Waiting for you to confirm",
+    acts: [["Approve", `${s.id} "${s.title}" is approved.`], ["Not yet", `${s.id} "${s.title}" is not approved yet. Ask me what is missing.`]] }),
+};
 const needs = [
-  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", sub: [h("code", null, breakable(shortPath(f))), " ", copyButton(f)], acts: [["Add to plan", `Add ${f} to the plan step it belongs to.`], ["Ask why", `Tell me why ${f} changed. No step lists it.`]] })),
-  ...P.steps.filter(s => s.status === "fail").map(s => ({ key: `step-${s.id}`, c: "var(--rust)", k: `${stepName(s.id)} failed`, n: "✕", t: s.title, sub: s.result ? rich(s.result) : null, acts: [["Fix it", `${s.id} "${s.title}" failed. Find the cause, fix it and run its check again.`], ["Re-run check", `${s.id} "${s.title}" failed. Run its check again without changing anything.`]] })),
-  ...P.steps.filter(s => s.status === "ask").map(s => ({ key: `step-${s.id}`, c: "var(--ochre)", k: `${stepName(s.id)} needs your OK`, n: "OK?", t: s.title, sub: s.result ? rich(s.result) : "Waiting for you to confirm", acts: [["Approve", `${s.id} "${s.title}" is approved.`], ["Not yet", `${s.id} "${s.title}" is not approved yet. Ask me what is missing.`]] })),
+  ...P.steps.filter(s => NEEDS_BY_STATUS[s.status]).map(s => ({ key: `step-${s.id}`, t: s.title, go: () => openStep(s.id), ...NEEDS_BY_STATUS[s.status](s) })),
+  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", short: shortPath(f), sub: [h("code", null, breakable(shortPath(f))), " ", copyButton(f)],
+    go: () => select(`drift-${f}`, true), acts: [["Add to plan", `Add ${f} to the plan step it belongs to.`], ["Ask why", `Tell me why ${f} changed. No step lists it.`]] })),
 ];
 $("needs").hidden = needs.length + P.open.length === 0;
 $("needGrid").hidden = needs.length === 0;
@@ -163,7 +168,7 @@ $("top").innerHTML = renderHero({ title: P.title, hero: {
       STACK_ORDER.map(st => ({ value: count(P, st), tone: STATUS_TONES[st], hatched: st === "todo" || st === "blocked", text: STATUS[st].toLowerCase() }))) : heroFact("Sections", String(P.bands.length)),
     P.steps.length || P.open.length ? heroFact("Needs you", waiting ? `${waiting} ${waiting === 1 ? "item" : "items"}` : "Nothing", waiting ? "ochre" : null) : null,
     P.steps.length ? heroFact("Next step", nextStep ? `${num(nextStep.id).padStart(2, "0")} ${escapeText(nextStep.title)}` : "All done") : null,
-    P.branch ? heroFact("Branch", copyButtonHtml(P.branch, `<code>${escapeText(P.branch)}</code>`)) : null,
+    P.branch ? heroFact("Branch", copyButtonHtml(P.branch, { shownHtml: `<code>${escapeText(P.branch)}</code>` })) : null,
   ].filter(Boolean),
 } });
 mount("needCount", waiting ? `${waiting} ${waiting === 1 ? "item" : "items"}` : null);
@@ -222,10 +227,8 @@ function select(key, go) {
 function openStep(id) { openId = id; renderSteps(); select(`step-${id}`, true); }
 
 const waits = [
-  ...P.steps.filter(s => s.status === "fail").map(s => ({ c: "var(--rust)", t: s.title, k: `${stepName(s.id)} failed`, key: `step-${s.id}`, go: () => openStep(s.id) })),
-  ...P.steps.filter(s => s.status === "ask").map(s => ({ c: "var(--ochre)", t: s.title, k: `${stepName(s.id)} · your OK`, key: `step-${s.id}`, go: () => openStep(s.id) })),
-  ...P.drift.map(f => ({ c: "var(--plum)", t: shortPath(f), k: "File not in plan", key: `drift-${f}`, go: () => select(`drift-${f}`, true) })),
-  ...answers.map(q => ({ c: "var(--blue)", t: q.text, k: `${qName(q.id)} · answer`, key: `q-${q.id}`, go: () => select(`q-${q.id}`, true) })),
+  ...needs.map(x => ({ c: x.c, t: x.short ?? x.t, k: x.k, key: x.key, go: x.go })),
+  ...answers.map(q => ({ c: "var(--blue)", t: q.text, k: `Answer ${qName(q.id).toLowerCase()}`, key: `q-${q.id}`, go: () => select(`q-${q.id}`, true) })),
 ];
 mount("hWaitN", String(waits.length));
 mount("hWait", waits.length ? waits.map(w => h("a", { title: w.t, "data-key": w.key, style: { "--hl": w.c }, onclick: w.go },
@@ -244,7 +247,7 @@ mount("hLegend", STACK_ORDER.map(st => [icon(st), h("span", { class: "muted" }, 
 
 addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
-  const item = e.target.closest?.(".item[role=button]");
+  const item = e.target.closest?.("button") ? null : e.target.closest?.(".item[role=button]");
   if (item && (e.key === "Enter" || e.key === " ")) {
     e.preventDefault();
     const key = item.dataset.key;
@@ -261,8 +264,8 @@ const questionActions = q => actions(`q-${q.id}`,
   { label: `Answer to ${qName(q.id)}`, reply: value => `${q.id} "${q.text}": ${value}` });
 mount("qCount", `${P.open.length} open`);
 mount("qRows", P.open.map(q => h("div", { class: "item", "data-key": `q-${q.id}`, "data-target": "", style: { "--hl": "var(--blue)" } },
-  h("div", { class: "row" }, h("span", { class: "id" }, num(q.id).padStart(2, "0")), h("div", null, text(q.text, `If you skip it: ${q.def}`), questionActions(q)),
-    tag(q.kind === "answer" ? "Answer" : "Assumed", q.kind === "answer" ? "var(--ochre)" : "var(--plum)")))));
+  h("div", { class: "row" }, h("span", { class: "id" }, num(q.id).padStart(2, "0")), h("div", null, text(q.text, q.def === "Not stated" ? "No default" : `Default: ${q.def}`), questionActions(q)),
+    tag(q.kind === "answer" ? "Answer" : "Assumed", q.kind === "answer" ? "var(--blue)" : "var(--plum)")))));
 const kc = { new: "var(--green)", same: "var(--grey)", watch: "var(--ochre)", stops: "var(--rust)" };
 mount("cCount", `${P.changes.length} ${P.changes.length === 1 ? "change" : "changes"}`);
 mount("cRows", P.changes.map(c => row("", h("span", { class: "lead" }, tag(c.kind, kc[c.kind])), h("span", null, rich(c.text)))));
