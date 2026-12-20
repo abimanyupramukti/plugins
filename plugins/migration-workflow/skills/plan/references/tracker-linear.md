@@ -18,7 +18,7 @@ How the tracker-agnostic structure maps onto Linear, and the Linear quirks that 
 - **The MCP can't delete** issues, documents, projects or labels.
   - Deleting needs the GraphQL API with a personal key, revoked afterwards. The key is a secret: collect it into a file that is read only inside the command. Never in chat.
   - Prefer editing over deleting and recreating.
-- **Bulk rewrites:** show the planned tickets before creating them, then ask `Create these` / `Change the structure` / `Stop`, and wait. Rewriting dozens of titles costs an hour of calls.
+- **Bulk rewrites:** show the planned tickets first, then ask `Create these` / `Change the structure` / `Stop`, and wait. Rewriting dozens of titles costs an hour of calls.
 - **Attachments on an issue don't show on its documents.**
   - Put everything the decision needs into the document body.
   - Attach the full report to the ticket as a file, with local paths scrubbed.

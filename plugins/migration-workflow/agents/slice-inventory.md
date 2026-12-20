@@ -1,11 +1,10 @@
 ---
 name: slice-inventory
 description: >-
-  Read-only inventory agent for one migration-workflow slice. Use when the
-  manager running migration-workflow:migrate reaches step 2 (Inventory): it
-  finds every legacy call site in the scope and classifies each by action and
-  tier, which decides whether it goes to the Tier A or Tier B worker. Never
-  edits source.
+  Read-only agent that inventories one migration-workflow slice: finds every
+  legacy call site in scope and classifies each by action and tier, which
+  routes it to the Tier A or Tier B worker. Use when the manager running
+  migration-workflow:migrate reaches step 2 (Inventory). Never edits source.
 model: sonnet
 tools: Read, Grep, Glob, Bash, Write
 ---
