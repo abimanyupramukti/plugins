@@ -241,6 +241,12 @@ test("two quiz blocks draw as one quiz: a titled warm-up, numbering across the p
   assert.deepEqual([...view.toc.matchAll(/href="#([^"]+)"[^>]*><b>[^<]*<\/b><span class="nm"[^>]*>[^<]*<\/span><span class="c">([^<]*)</g)].map((match) => [match[1], match[2]]), [["top", ""], ["warm-up", ""], ["check-yourself", "3"]]);
 });
 
+test("the copy-button grid stays off quiz questions, so code and bold text flow inside the sentence", async () => {
+  const styles = await readFile(join(TEMPLATE_DIR, "components", "doc.css"), "utf8");
+  assert.match(styles, /\.row > \.prompt \{ display: grid;/);
+  assert.doesNotMatch(styles, /^\s*\.prompt \{/m);
+});
+
 test("a quiz question holds code in its prompt and options, highlighted like other code", async () => {
   const lesson = `---\nkind: lesson\nid: l-3\ntitle: Code questions\n---\n\n## Check\n\n\`\`\`\`quiz\nquestion: |\n  What does this print?\n  \`\`\`swift\n  let a = 1\n  \`\`\`\na: One line with \`code\`\nb: |\n  Run \`ls\`:\n  \`\`\`sh\n  ls -la\n  \`\`\`\nanswer: a\nfeedback: f\n\`\`\`\`\n`;
   const { view } = await buildSource(lesson);

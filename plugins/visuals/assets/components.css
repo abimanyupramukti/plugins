@@ -109,6 +109,7 @@ main.wrap > .band:last-of-type { padding-bottom: var(--s7); }
 .steps-list .row p { margin: 0; }
 .row .id { font: 600 12px/22px var(--mono); color: var(--accent); }
 .steps-list .predict .id { color: var(--ochre); }
+.row > .prompt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--s3); }
 .details { border: var(--bw) solid var(--line); border-radius: var(--r); min-width: 0; }
 .details > summary { display: flex; align-items: center; gap: var(--s3); min-height: var(--row); padding: 0 var(--s4); font: var(--t-strong); cursor: pointer; list-style: none; }
 .details > summary::-webkit-details-marker { display: none; }
