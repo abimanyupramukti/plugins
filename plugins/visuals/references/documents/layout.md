@@ -1,7 +1,7 @@
 # Document layout and inline text
 
-How a document file is laid out: sections, cells, frontmatter, inline text, media, and where
-the built page goes.
+Document file layout: sections, cells, frontmatter, inline text, media, and where the built
+page goes.
 Part of the document format: [index.md](index.md) lists every block and where it is.
 
 ## Contents
@@ -31,14 +31,14 @@ Prose and blocks go here.
 ````
 
 - `## ` starts a section (a band with a number and a left-list entry).
-- `### ` starts a cell, a panel with a header, inside the section. Text before the first `###`
-  sits in a cell without a header. `{beside}` at the end puts the cell beside the cell before it
-  (two cells share a row, 5 : 7); it stacks at 1100px or less.
+- `### ` starts a cell (a headed panel) inside the section; text before the first `###` sits in
+  a headerless cell. `{beside}` at the end places the cell beside the previous one (5 : 7 in one
+  row); they stack at 1100px or less.
 - Everything after ` | ` in a heading is a label shown on the right of that heading.
 - Text before the first `## ` is the intro: prose and code blocks only (other blocks go inside a
-  section). Prose alone shows under the title in the hero. When the intro has a code block, or the
-  frontmatter has `win` (lesson) or `mission` (index) to take the hero, the intro shows in its own
-  panel right under the hero, in source order.
+  section). Prose alone shows under the title in the hero; with a code block, or when `win`
+  (lesson) or `mission` (index) in the frontmatter takes the hero, the intro gets its own panel
+  right under the hero, in source order.
 - `# ` headings are ignored: the title comes from the frontmatter. Deeper headings are an error.
 - `<!-- comments -->` are dropped.
 
@@ -70,7 +70,7 @@ Lists are `key:` followed by `- item` lines, or `[a, b]`.
 |---|---|
 | `**bold**`, `*term*` | bold; a term shown in bold ink |
 | `` `code` `` | inline code; `==`, `*` and `[…]` inside it stay as written, also in headings |
-| ``` `` a`b `` ``` | inline code that contains a backtick: wrap it in double backticks (one space of padding is dropped) |
+| ``` `` a`b `` ``` | inline code containing a backtick: wrap in double backticks (one padding space is dropped) |
 | `==marked==` | yellow marker behind the text |
 | `[text](https://…)` | link in a new tab |
 | `[Label](https://…){cite}` | a small `[Label]` source link; collected by ```` ```sources ```` |
@@ -78,11 +78,11 @@ Lists are `key:` followed by `- item` lines, or `[a, b]`.
 | `![caption](shot.png)` | image, GIF or video: a thumbnail on the page, the original in the viewer |
 
 HTML in the text is escaped, not rendered. Lists use `- ` or `1. `. The header row of a `terms` or
-`compare` table renders the same inline markdown as its other rows: code, emphasis and links.
+`compare` table renders inline markdown (code, emphasis, links) like its other rows.
 
 ## Images, GIFs and videos
 
-Prose `![caption](file)`, `gallery`, `diff-images` and the evidence `image` field all take the same
+Prose `![caption](file)`, `gallery`, `diff-images` and the evidence `image` field take the same
 files, which must sit next to the document, never at a URL:
 
 | Type | Extensions | On the page | In the viewer |
@@ -95,15 +95,14 @@ files, which must sit next to the document, never at a URL:
 
 At build time each original is copied to `<page folder>/<page name>.assets/<content hash>.<ext>`,
 so a rebuild never duplicates a file. The page inlines only a thumbnail (longest edge 640px, JPEG,
-PNG when the image has transparency) as a data URI; nothing loads the original until the viewer
+PNG when the image has transparency) as a data URI; the original loads only when the viewer
 opens it. Thumbnails come from macOS `sips` (images, GIF first frame) and `qlmanage` (video
-poster). Without them, an image is inlined as it is and a video gets no poster, a plain play
-tile; each fallback prints one warning, and the build still succeeds. A warning also appears when
-the inlined thumbnails total over 1.5 MB.
+poster). Without them an image is inlined as is and a video gets a plain play tile instead of a
+poster; each fallback prints one warning and the build still succeeds. Inlined thumbnails
+totalling over 1.5 MB also warn.
 
-Keep the `.assets` folder next to the page when you move it. If it is missing, the viewer keeps
-the thumbnail and says "Original not found next to this page" with the expected path and a copy
-button.
+Move the `.assets` folder with the page. If it is missing, the viewer keeps the thumbnail and
+says "Original not found next to this page" with the expected path and a copy button.
 
 ### The viewer
 
@@ -112,15 +111,16 @@ button opens it too. Images, GIFs and diagrams zoom from 0.25× to 8× (wheel or
 `+` `-` zoom and `0` fits. A video opens in the native player and plays at once. ← and → step
 through every asset on the page in document order, with a counter like "3 of 9" and the caption;
 Esc closes and focus returns to what was clicked. A `diff-images` pair opens as one entry with a
-slider and a toggle, and it zooms, pans and fits like an image, both captures sharing one view so
-they stay aligned (Fit uses the larger capture, top-left aligned). `T` still switches the theme while the viewer is open.
+slider and a toggle; it zooms, pans and fits like an image, both captures sharing one view so
+they stay aligned (Fit uses the larger capture, top-left aligned). `T` still switches the theme
+while the viewer is open.
 
 ## Where the page goes
 
-Next to the nearest `.context/` above the source: `.context/visuals/<course or kind>/<name>.html`.
+In the nearest `.context/` above the source: `.context/visuals/<course or kind>/<name>.html`.
 The folder is the course name, or the kind when there is no course, in lowercase with hyphens
 (`course: Shell Scripting` → `visuals/shell-scripting/`). `<name>` is the source file's name without `.md`.
 Without a `.context/` above it, the first folder above holding `.obsidian/` or `.git` gets one.
-Originals sit in `<name>.assets/` next to the page and links to other documents are relative, so
-the whole `visuals/` folder can move as long as each `.assets` folder goes with its page. Pages
-can be deleted and rebuilt: `render.mts --all <folder>`.
+Originals sit in `<name>.assets/` beside the page and links between documents are relative, so
+the `visuals/` folder can move if each `.assets` folder moves with its page. Deleted pages
+rebuild with `render.mts --all <folder>`.

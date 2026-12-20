@@ -1,23 +1,23 @@
 ---
 name: render
 description: >-
-  Turns a plan or a markdown document into one page from a fixed template. A
+  Turns a plan or a markdown document into one page from a fixed template: a
   plan page shows its outcome, what needs the user, steps with proof, open
   questions and activity; a document page renders lessons with quizzes,
   reference sheets, course maps, PR evidence, decision records and notes. Use
   for "/visualize", "show me the plan", "what's left on this plan?", "make a
   lesson page", "I'm new to this, help me learn it", "show the PR evidence",
-  after updating a plan's progress, to
-  check its steps or sync it with the team's issue tracker, or when any other
-  visual output should share the same look.
+  after updating a plan's progress, to check a plan's steps or sync it with the
+  team's issue tracker, or when any other visual output should share the
+  same look.
 ---
 
 # Render a plan or a document
 
 One page per plan or document, always in the same look. You fill data; the template does the rest.
-Never write HTML or CSS for the page and never edit the files in `../../template/` for one page.
-The design rules are in `../../references/design.md` §Look. A plan follows sections 1 to 5. Any
-other document follows section 6. Any other HTML you make follows section 7.
+Never write HTML or CSS for the page or edit `../../template/` files for one page.
+Design rules: `../../references/design.md` §Look. A plan follows sections 1 to 5, any other
+document section 6, any other HTML you make section 7.
 
 ## 1. Build the page
 
@@ -26,14 +26,14 @@ node "<this skill's directory>/../../scripts/render.mts" [plan file]
 ```
 
 Run it from the project root. A file with `kind:` in its frontmatter is a document (section 6);
-any other file is a plan. Without a file it takes the tracked plan (the one whose
-`.progress.json` changed last), else the newest plan in `.context/plans/`. It
-prints the path of the page, `.context/visuals/<plan name>.html`. Show it to the
-user. Say in one line what needs them, if anything.
+any other file is a plan. Without a file it takes the tracked plan (whose
+`.progress.json` changed last), else the newest in `.context/plans/`. It prints the page
+path, `.context/visuals/<plan name>.html`. Show it to the user, and say in one line what needs
+them, if anything.
 
 ## 2. The plan file
 
-The page reads these sections. A plan without them still opens, shown as written.
+The page reads these sections; a plan without them opens as written.
 
 ```
 # <title>
@@ -54,19 +54,19 @@ Type: <Plan|Suggestion>
   run: <the exact shell command that proves it, only for check: auto>
 ```
 
-`Type: Suggestion` when the approach is not backed by evidence yet; `Plan` when it is (measured
-here, official docs, benchmarks or other people's results). IDs are never renumbered.
+`Type: Suggestion` when the approach has no evidence yet; `Plan` when it does (measured here,
+official docs, benchmarks or other people's results). IDs are never renumbered.
 
 Give every `check: auto` step a `run:` command that exits 0 only when `done-when` holds, for
 example `grep -q '"version": "0.6.0"' plugins/a/plugin.json`. Without `run:`, a `done-when`
-holding exactly one command in backticks is used. Steps without a command are never checked
-automatically, so prefer `manual` over an `auto` step you can't express as a command. The
-commands run from the project root as part of the approved plan, so write only commands that
-read and test: no installs, deletes, pushes or network writes. At the end of a turn the harness
-runs only commands built from read-only programs (`grep`, `test`, `cat`, `diff`, `jq`, `find`
-without `-exec` or `-delete`, read-only `git` subcommands, `node --test`, `npm test`,
-`claude plugin validate`), joined by `&&`, `||` or `|`, with no `;`, redirects, `$` or
-backticks. Other commands run only when you call `check.mts`.
+holding exactly one backticked command supplies it. A step without a command is never checked
+automatically: use `manual` when no command fits. Commands run from the project root as part of
+the approved plan, so write only read-and-test commands: no installs, deletes, pushes or network
+writes. At the end of a turn the harness runs only commands built from
+read-only programs (`grep`, `test`, `cat`, `diff`, `jq`, `find` without `-exec` or `-delete`,
+read-only `git` subcommands, `node --test`, `npm test`, `claude plugin validate`), joined by
+`&&`, `||` or `|`, with no `;`, redirects, `$` or backticks. Other commands run only when you
+call `check.mts`.
 
 ## 3. Checks
 
@@ -78,15 +78,15 @@ It runs every step's command, sets `done` or `fail` with the output as proof, li
 on the branch that no step lists (drift), adds activity and rebuilds the page. Without a file it
 takes the plan whose `.progress.json` changed last.
 
-The plugin's `Stop` hook also runs it on its own when you finish a turn, but only for a plan
-this session wrote (its `.md` or `.progress.json`) or checked, and only when the code or the
-plan changed since the last check. A plan another session left in the same checkout stays quiet. It stops you once and tells you why when a step
-marked done fails its check, when new drift appears, or when a board needs syncing. Fix it or say
-why, then finish.
+The plugin's `Stop` hook also runs it when you finish a turn, but only for a plan this session
+wrote (its `.md` or `.progress.json`) or checked, and only when the code or the plan changed
+since the last check; a plan another session left in the same checkout is skipped. It stops you
+once, with the reason, when a done step fails its check, new drift appears, or a board needs
+syncing. Fix it or say why, then finish.
 
 ## 4. Progress
 
-Progress lives next to the plan, never in it: `<plan name>.progress.json`.
+Progress lives beside the plan in `<plan name>.progress.json`, never in it.
 
 ```json
 {
@@ -108,23 +108,24 @@ Progress lives next to the plan, never in it: `<plan name>.progress.json`.
 - `check.mts` sets `done` or `fail` for steps with a command, and finds drift. You write progress
   for the rest: for `check: manual`, set `ask` and wait for the user's OK, asking with the step's
   `done-when` as the question and options Approve / Not yet. Set `done` only on a yes.
-- If you believe a step is done but did not prove it, keep its status and set `claim: true`.
+- A step you believe done but did not prove keeps its status and gets `claim: true`.
 - `why`: a few words shown beside the step in the list.
 - `flow` is optional: add it only when the plan has a decision with several outcomes.
-- Update `updatedAt` on every write, then build the page again.
-- Create the `.progress.json` (even just `{}`) when you start working on a plan: that is what makes
-  it the tracked plan for the checks.
+- Update `updatedAt` on every write, then rebuild the page.
+- Create the `.progress.json` (even just `{}`) when you start working on a plan: that makes it
+  the tracked plan for the checks.
 
 ## 5. Board
 
 If `.context/tracking.json` names a tracker, mirror progress to its board as described in
-`../../references/tracking.md` §Shape. With no file, or `local`, the progress file is the only record.
+`../../references/tracking.md` §Shape. With no file, or `local`, the progress file is the only
+record.
 
 ## 6. Documents
 
-A markdown file with `kind:` in its frontmatter becomes a page in the same look. Write the file
-from `../../references/documents/index.md`: it lists the layout topics and every block with the
-file and section that shows its syntax and an example; read only those. You write markdown and
+A markdown file with `kind:` in its frontmatter becomes a page in the same look. Write it from
+`../../references/documents/index.md`, which lists the layout topics and every block with the
+file and section showing its syntax and an example; read only those. You write markdown and
 `key: value` blocks only; the template draws code colours, quizzes, image viewers, comparison
 sliders and diagrams.
 
@@ -145,7 +146,7 @@ node "<this skill's directory>/../../scripts/render.mts" --all <folder>
 - The page goes to the nearest `.context/visuals/` above the file, created when missing. Without
   a `.context/` above it, the nearest folder holding `.obsidian/` or `.git` gets one. Documents
   land in `visuals/<course or kind>/<name>.html`. `--all` builds every document under a folder
-  and lists the ones that fail.
+  and lists the failures.
 - When you write a course's `index.md`, give it a pixel icon per
   `../../references/documents/icon.md`: an image the user supplies, saved as `icon.png` beside it,
   or an original `icon:` grid you draw by that file's rules. Show the user a drawn one before
@@ -154,31 +155,30 @@ node "<this skill's directory>/../../scripts/render.mts" --all <folder>
   (`../../references/documents/blocks-explain.md`): the topic's own shape at first sight, one
   short note per part, and the rest behind a click or a deeper scene. Follow that file's rules
   for a good scene.
-- A bad block stops the build and names its line. Fix the markdown and build again; never patch
-  the page.
-- Warnings do not stop the build: quiz options with different word counts hint at the answer,
-  and inlined thumbnails over 1.5 MB mean fewer or smaller images. A missing thumbnail tool
-  (not macOS) falls back to inlining the original, with a warning.
-- Pages inline thumbnails; the originals sit in `<name>.assets/` next to each page. Links to other
-  `.md` documents point at their built pages, so the `visuals/` folder keeps working when it
-  moves with its `.assets` folders. Pages are regenerable: rebuild with `--all`.
-- Show the page to the user. A `lesson` with a quiz always opens in the system browser
-  (`open <path>`), where picks are saved. Say what is in it in one line.
+- A bad block stops the build and names its line. Fix the markdown and rebuild; never patch the
+  page.
+- Warnings do not stop the build: quiz options of different word counts hint at the answer, and
+  inlined thumbnails over 1.5 MB mean you need fewer or smaller images. Without a thumbnail tool
+  (not macOS), the original is inlined, with a warning.
+- Pages inline thumbnails; the originals sit in `<name>.assets/` beside each page. Links to other
+  `.md` documents point at their built pages, so `visuals/` keeps working when moved with its
+  `.assets` folders. Pages are regenerable: rebuild with `--all`.
+- Show the page to the user, saying in one line what is in it. A `lesson` with a quiz always opens
+  in the system browser (`open <path>`), where picks are saved.
 
-**When the format has a gap.** If a document needs something no block can express, don't write
+**When the format has a gap.** If no block can express something a document needs, don't write
 HTML, CSS or a template change for that page. Use the closest block so the page still builds, and
-tell the user "needs a <name> composite", with the content it affected and where. Adding the
+tell the user "needs a <name> composite", with the affected content and where. Adding the
 composite is a separate plugin change the user approves, following `../../references/extending.md`
 §Files to touch, in order.
 
 ## 7. Other HTML output
 
-When you make any other HTML for the user (an Artifact, a preview page, a chart), give it the
-same look: inline `../../assets/tokens.css`, then `../../assets/components.css`, in its `<style>`,
-and build it from the components in `../../references/components.md` (cells, rows, tags,
-buttons, labels, dots, status icons) by copying their markup. Write CSS only for layout (grid,
-flex, widths, gaps with `--s1`…`--s7`), never for colour, type, borders or radius; when no
-component fits, use the tokens (`--bg`, `--panel`, `--ink`, `--frame`, the status colours,
-`--t-body`…) instead of choosing new colours, fonts or spacing. Follow `../../references/design.md`
-§Colour means one thing. Light and dark come with the tokens: they follow the system, and
-`data-theme` on `<html>` overrides it.
+Any other HTML you make for the user (an Artifact, a preview page, a chart) gets the same look:
+inline `../../assets/tokens.css`, then `../../assets/components.css`, in its `<style>`, and build
+it by copying markup from the components in `../../references/components.md` (cells, rows, tags,
+buttons, labels, dots, status icons). Write CSS only for layout (grid, flex, widths, gaps with
+`--s1`…`--s7`), never for colour, type, borders or radius; when no component fits, use the tokens
+(`--bg`, `--panel`, `--ink`, `--frame`, the status colours, `--t-body`…) instead of new colours,
+fonts or spacing. Follow `../../references/design.md` §Colour means one thing. Light and dark
+come with the tokens: they follow the system, and `data-theme` on `<html>` overrides it.

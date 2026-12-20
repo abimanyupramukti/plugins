@@ -1,7 +1,7 @@
 # Document format
 
-Write a markdown file, build it with `scripts/render.mts`, and the page appears in the same look
-as a plan. You never write HTML or CSS. Every piece is markdown or a fenced block with
+Write a markdown file and build it with `scripts/render.mts`; the page comes out in the same look
+as a plan. You never write HTML or CSS: every piece is markdown or a fenced block of
 `key: value` lines. A bad block stops the build and names its line.
 
 Read this index, then only the file and section you need.
