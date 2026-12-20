@@ -5,7 +5,8 @@ description: >-
   OK, commit, decisions, owner sync, tracker drafts) becomes an automatic
   choice within the existing rules, logged for review. Use when the user turns
   this on or off ("autopilot on", "keep going until the item is done",
-  "autopilot off"), or when a Stop hook says migration automate is on.
+  "autopilot off"), resumes it ("continue migration automate"), or when a Stop
+  hook says migration automate is on. It never charts: plan does that first.
 ---
 
 # Automating a migration

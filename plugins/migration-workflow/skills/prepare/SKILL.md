@@ -4,7 +4,9 @@ description: >-
   Gets one item of a charted migration ready before its call sites move: audit
   its uses, decide its open questions with the user, send the owner the rename
   list and off-source values, and add the new API, tokens or components in one
-  additive PR. Use when working on any of those four steps.
+  additive PR. Use for "audit the typography item", "decide its open
+  questions", "send the owner list" or "add the new tokens"; moving call sites
+  is migrate.
 ---
 
 # Preparing an item

@@ -2,11 +2,11 @@
 name: plan
 description: >-
   Owns a migration's plan file: charts a new migration from one sentence,
-  routes to the next step, and keeps the records current. Use when starting,
-  scoping or continuing a migration that spans many PRs ("move the app to the
-  design system", "migrate networking to async/await", "what's next for the
-  migration?"), after a migration PR merges, or when the owner answers the
-  rename or owner list.
+  routes to the next step (prepare or migrate), and keeps the records current.
+  Use when starting, scoping or continuing a migration that spans many PRs
+  ("move the app to the design system", "migrate networking to async/await",
+  "what's next for the migration?"), after a migration PR merges, or when the
+  owner answers the rename or owner list.
 ---
 
 # Planning a migration
