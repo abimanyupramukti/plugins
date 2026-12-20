@@ -18,7 +18,7 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Swift and iOS",
+    "displayName": "Swift iOS",
     "shortDescription": "Write and review Swift to the project's conventions and build UIKit or SwiftUI components that fit its architecture",
     "longDescription": "Write and review Swift against one style rule book, read a project's Swift conventions from its AGENTS.md or CLAUDE.md, and build UIKit or SwiftUI components with an architecture that fits the project. In agents that run plugin hooks, a hook lints each edited Swift file with SwiftLint when the repo has a .swiftlint.yml.",
     "developerName": "Abimanyu Pramukti",
