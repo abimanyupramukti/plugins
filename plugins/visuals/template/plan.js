@@ -141,7 +141,7 @@ const NEEDS_BY_STATUS = {
 const needs = [
   ...P.steps.filter(s => NEEDS_BY_STATUS[s.status]).map(s => ({ key: `step-${s.id}`, t: s.title, go: () => openStep(s.id), ...NEEDS_BY_STATUS[s.status](s) })),
   ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", short: shortPath(f), sub: [h("code", null, breakable(shortPath(f))), " ", copyButton(f)],
-    go: () => select(`drift-${f}`, true), acts: [["Add to plan", `Add ${f} to the plan step it belongs to.`], ["Ask why", `Tell me why ${f} changed. No step lists it.`]] })),
+    go: () => goTo(`drift-${f}`), acts: [["Add to plan", `Add ${f} to the plan step it belongs to.`], ["Ask why", `Tell me why ${f} changed. No step lists it.`]] })),
 ];
 $("needs").hidden = needs.length + P.open.length === 0;
 $("needGrid").hidden = needs.length === 0;
@@ -167,10 +167,11 @@ $("top").innerHTML = renderHero({ title: P.title, hero: {
     P.steps.length ? heroFact("Proven", `${done} of ${P.steps.length} steps`, null,
       STACK_ORDER.map(st => ({ value: count(P, st), tone: STATUS_TONES[st], hatched: st === "todo" || st === "blocked", text: STATUS[st].toLowerCase() }))) : heroFact("Sections", String(P.bands.length)),
     P.steps.length || P.open.length ? heroFact("Needs you", waiting ? `${waiting} ${waiting === 1 ? "item" : "items"}` : "Nothing", waiting ? "ochre" : null) : null,
-    P.steps.length ? heroFact("Next step", nextStep ? `${num(nextStep.id).padStart(2, "0")} ${escapeText(nextStep.title)}` : "All done") : null,
+    P.steps.length ? heroFact("Next step", nextStep ? `<button type="button" class="jump" id="nextStep">${num(nextStep.id).padStart(2, "0")} ${escapeText(nextStep.title)} <span aria-hidden="true">→</span></button>` : "All done") : null,
     P.branch ? heroFact("Branch", copyButtonHtml(P.branch, { shownHtml: `<code>${escapeText(P.branch)}</code>` })) : null,
   ].filter(Boolean),
 } });
+$("nextStep")?.addEventListener("click", () => openStep(nextStep.id));
 mount("needCount", waiting ? `${waiting} ${waiting === 1 ? "item" : "items"}` : null);
 mount("needGrid", needs.map((x, i) => { const at = needLayout(i); return h("div", {
     class: ["cell need", at.rowStart && "row-start", at.nextRow && "next-row"].filter(Boolean).join(" "),
@@ -182,7 +183,6 @@ mount("needGrid", needs.map((x, i) => { const at = needLayout(i); return h("div"
 let openId = (P.steps.find(s => s.status === "fail") || P.steps.find(s => s.status === "ask"))?.id ?? null;
 function renderSteps() {
   mount("stepRows", phases.map(phase => [phaseRow(phase), stepsOf(phase).map(renderStep)]));
-  paintSel();
 }
 const phases = [...new Set(P.steps.map(s => s.phase))];
 const stepsOf = phase => P.steps.filter(s => s.phase === phase);
@@ -195,7 +195,7 @@ function renderStep(s) {
     const isOpen = s.id === openId;
     return h("div", { class: `item${isOpen ? " open" : ""}`, "data-key": `step-${s.id}`, "data-target": "", style: { "--hl": `var(--st-${s.status})` },
         tabindex: "0", role: "button", "aria-expanded": String(isOpen),
-        onclick: () => { openId = isOpen ? null : s.id; renderSteps(); select(isOpen ? null : `step-${s.id}`); } },
+        onclick: () => { openId = isOpen ? null : s.id; renderSteps(); } },
       h("div", { class: `row click${isOpen ? " open" : ""}` },
         h("span", null, icon(s.status)), h("span", { class: "id" }, num(s.id).padStart(2, "0")), h("span", { class: "t" }, s.title),
         h("span", { class: "why" }, s.why ?? ""), h("span", { class: "by label" }, s.check === "manual" ? "You check" : "Script checks"),
@@ -209,29 +209,25 @@ function renderStep(s) {
         s.url ? [label("Issue"), h("a", { class: "ext", href: s.url, target: "_blank", rel: "noopener" }, s.url.split("/").pop())] : null) : null);
 }
 
-let selKey = null, selTimer;
-function paintSel() {
-  document.querySelectorAll("[data-key]").forEach(el => {
-    el.classList.remove("is-sel");
-    if (el.dataset.key === selKey) { void el.offsetWidth; el.classList.add("is-sel"); }
-  });
+let glowTimer;
+function goTo(key) {
+  const target = [...document.querySelectorAll("main [data-target]")].find(el => el.dataset.key === key);
+  if (!target) return;
+  clearTimeout(glowTimer);
+  document.querySelectorAll(".is-sel").forEach(el => el.classList.remove("is-sel"));
+  void target.offsetWidth;
+  target.classList.add("is-sel");
+  glowTimer = setTimeout(() => target.classList.remove("is-sel"), 3000);
+  target.scrollIntoView({ block: "center", behavior: "smooth" });
 }
-function select(key, go) {
-  selKey = key; paintSel();
-  clearTimeout(selTimer);
-  selTimer = setTimeout(() => { selKey = null; paintSel(); }, 3000);
-  if (!go || !key) return;
-  const el = [...document.querySelectorAll("main [data-target]")].find(e => e.dataset.key === key);
-  el?.scrollIntoView({ block: "center", behavior: "smooth" });
-}
-function openStep(id) { openId = id; renderSteps(); select(`step-${id}`, true); }
+function openStep(id) { openId = id; renderSteps(); goTo(`step-${id}`); }
 
 const waits = [
-  ...needs.map(x => ({ c: x.c, t: x.short ?? x.t, k: x.k, key: x.key, go: x.go })),
-  ...answers.map(q => ({ c: "var(--blue)", t: q.text, k: `Answer ${qName(q.id).toLowerCase()}`, key: `q-${q.id}`, go: () => select(`q-${q.id}`, true) })),
+  ...needs.map(x => ({ c: x.c, t: x.short ?? x.t, k: x.k, go: x.go })),
+  ...answers.map(q => ({ c: "var(--blue)", t: q.text, k: `Answer ${qName(q.id).toLowerCase()}`, go: () => goTo(`q-${q.id}`) })),
 ];
 mount("hWaitN", String(waits.length));
-mount("hWait", waits.length ? waits.map(w => h("a", { title: w.t, "data-key": w.key, style: { "--hl": w.c }, onclick: w.go },
+mount("hWait", waits.length ? waits.map(w => h("a", { title: w.t, onclick: w.go },
   h("span", { class: "dot", style: { "--c": w.c } }), h("span", { class: "label" }, w.k), h("span", null, w.t))) : h("span", { class: "muted" }, "Nothing"));
 mount("hFile", copyable(P.file, h("code", null, breakable(P.file))));
 $("hBranchK").hidden = !P.branch;

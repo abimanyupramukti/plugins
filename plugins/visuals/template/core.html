@@ -264,6 +264,9 @@
   .copy.bare { vertical-align: -2px; }
   .copy.bare svg { margin-top: 0; }
   .copy code { padding: 0; background: none; }
+  .jump { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .jump > span { color: var(--accent); }
+  .jump:hover { text-decoration: underline; text-underline-offset: 3px; }
   .is-sel { position: relative; z-index: 1; animation: sel-glow 3s ease-in-out; }
   @keyframes sel-glow { 10%, 85% { box-shadow: 0 0 0 1px var(--hl, var(--accent)), 0 0 22px 2px color-mix(in srgb, var(--hl, var(--accent)) 60%, transparent); } }
   @media (max-width: 1360px) { .app { grid-template-columns: 200px minmax(0, 1fr); } aside.help { display: none; } }
