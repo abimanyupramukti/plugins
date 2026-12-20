@@ -56,7 +56,7 @@ Prose and blocks go here.
 | `status` | lesson, reference | `ready` (default) or `planned`; planned rows show but do not link |
 | `win` | lesson | What the reader can do afterwards, shown as "Goals: …" |
 | `ideas` | lesson | List of the new ideas, shown as the header's points when there is no `brief` |
-| `abstract` | lesson | The lesson in two to four sentences, on one line, shown under the goals: the problem it starts from, what it looks at, and its conclusion. It must make sense on its own; don't list the goals or ideas again |
+| `abstract` | lesson | The lesson in two to four sentences, on one line, shown under the goals, below a divider and a centred Abstract title: the problem it starts from, what it looks at, and its conclusion. It must make sense on its own; don't list the goals or ideas again |
 | `example` | lesson | An example file path, shown and copyable in the helper |
 | `links` | lesson, reference, decision, note | List of markdown links: `"[Course map](index.md)"`. Links to `.md` files point at their built pages |
 | `mission` | index | One sentence for the course |

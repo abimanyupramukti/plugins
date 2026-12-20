@@ -17,7 +17,9 @@
   .hero-cells > .cell > .body { padding-top: var(--s6); padding-bottom: var(--s6); }
   .hero .lede strong { color: var(--ink); font-weight: 640; }
   .hero .lede p + p { margin-top: var(--s3); }
-  .hero .lede .abstract { font: var(--t-body); }
+  .hero .lede .abstract { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s5); padding-top: var(--s5); border-top: var(--bw) solid var(--line); font: var(--t-body); }
+  .hero .lede .abstract > .label { text-align: center; }
+  .hero .lede .abstract > p { margin: 0; }
   .hero .cells.strip { display: flex; flex-wrap: wrap; overflow: hidden; border-top: var(--bw) solid var(--frame); background: var(--panel); }
   .hero .strip > .cell { flex: 1 1 var(--w, 150px); border: 0; box-shadow: calc(-1 * var(--bw)) calc(-1 * var(--bw)) 0 var(--frame); }
   .points > .cell > .body { gap: var(--s2); }
