@@ -1,6 +1,6 @@
 # 11. Control Flow
 
-> The **golden path** principle (§11.1) shapes how Swift code reads at every level. Pair with §11.3 (`defer` for cleanup) — together they're the strongest tools for preventing resource leaks on early-return paths.
+> The **golden path** principle (§11.1) shapes how Swift code reads at every level. Pair it with §11.3 (`defer` for cleanup): together they best prevent resource leaks on early-return paths.
 
 ## Contents
 
@@ -60,7 +60,7 @@ guard let user = user else {
 
 ## 11.3 `defer` for cleanup that must run on early exit
 
-Acquiring a resource before a `guard` that can return early leaks the resource on failure. Use `defer` to guarantee cleanup runs on every exit path.
+A resource acquired before a `guard` that can return early leaks on failure; use `defer` to guarantee cleanup on every exit path.
 
 ```swift
 // ✅
@@ -83,7 +83,7 @@ func fetchProducts() {
 
 ## 11.4 Switch — exhaust cases, avoid `default`
 
-When the input is an enum, enumerate every case explicitly. An exhaustive switch will fail to compile when a new case is added — that's the feature.
+When the input is an enum, enumerate every case explicitly. An exhaustive switch fails to compile when a case is added; that's the feature.
 
 ```swift
 // ✅
@@ -104,7 +104,7 @@ default: handleOther()
 
 ## 11.5 Ternary — only for one simple condition
 
-Best use case: assigning a value based on a single boolean.
+Best use: assigning a value based on a single boolean.
 
 ```swift
 // ✅
@@ -114,7 +114,7 @@ let value = condition ? a : b
 let value = condition1 ? (condition2 ? a : b) : c
 ```
 
-If the logic gets more complex than that, switch to `if/else`.
+For more complex logic, use `if/else`.
 
 ## 11.6 Prefer `for-in` over C-style `while`
 

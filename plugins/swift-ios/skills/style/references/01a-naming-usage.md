@@ -1,8 +1,8 @@
 # 2. Naming — Usage
 
-> Apple's API Design Guidelines provide the naming *philosophy*; this section combines them with concrete formatting and prefix rules. The Foundations section in [`../SKILL.md`](../SKILL.md) — clarity at point of use, clarity over brevity — sits above every rule here.
+> Apple's API Design Guidelines provide the naming *philosophy*; this section adds concrete formatting and prefix rules. The Foundations in [`../SKILL.md`](../SKILL.md) (clarity at point of use, clarity over brevity) sit above every rule here.
 
-> §2.1–2.9 are here; §2.10–2.17 (delegate methods, argument labels, type prefix, abbreviations, optional and nested names, closure parameters) continue in `01b-naming-declarations.md`.
+> §2.1–2.9 are here; §2.10–2.17 (delegate methods, argument labels, type prefix, abbreviations, optional and nested names, closure parameters) are in `01b-naming-declarations.md`.
 
 ## Contents
 
@@ -20,8 +20,8 @@
 
 - `UpperCamelCase` for types and protocols.
 - `lowerCamelCase` for everything else: variables, functions, properties, enum cases, global constants.
-- **Exception — Swift Testing test names.** Drop XCTest's `test` prefix; `@Test` marks the function. A single-word name stays `lowerCamelCase` (`func ignition()`). A multi-word name that reads like a sentence is a sentence-case raw identifier: ``func `Engine does not stall`()``. Raw identifiers are for `@Test` functions only. The bundled SwiftLint config exempts names containing a space from `identifier_name` for this reason.
-- Apply uniform casing to acronyms — they're either *all* uppercase or *all* lowercase, never mixed: `userSMTPServer` or `userSmtpServer`, never `userSMTPserver`. Lowercased in the middle: `utf8Bytes`. Uppercased at the start of a type: `URLSession`.
+- **Exception — Swift Testing test names.** Drop XCTest's `test` prefix; `@Test` marks the function. A single-word name stays `lowerCamelCase` (`func ignition()`). A multi-word name that reads like a sentence is a sentence-case raw identifier: ``func `Engine does not stall`()``. Raw identifiers are for `@Test` functions only; the bundled SwiftLint config exempts names containing a space from `identifier_name` for this reason.
+- Acronyms are *all* uppercase or *all* lowercase, never mixed: `userSMTPServer` or `userSmtpServer`, never `userSMTPserver`. Lowercased in the middle: `utf8Bytes`. Uppercased at the start of a type: `URLSession`.
 
 ```swift
 // ✅
@@ -38,11 +38,11 @@ let TopMargin: CGFloat = 10         // no UpperCamelCase for constants
 ## 2.2 Language
 
 - US English only: `color`, not `colour`. `initialize`, not `initialise`.
-- Identifiers contain only 7-bit ASCII characters by default. Unicode identifiers are allowed only when the symbol has clear domain meaning (e.g., `Δx` in math code).
+- Identifiers are 7-bit ASCII by default; Unicode only when the symbol has clear domain meaning (e.g., `Δx` in math code).
 
 ## 2.3 Promote clear usage
 
-**Include all words needed to avoid ambiguity at the call site.** If two methods could both make sense for the same call, the names must distinguish them.
+**Include all words needed to avoid ambiguity at the call site.** If two methods could both fit the same call, their names must distinguish them.
 
 ```swift
 // ✅ — `at:` distinguishes positional removal from value removal
@@ -56,7 +56,7 @@ extension List {
 }
 ```
 
-**Omit needless words.** Drop words whose meaning is already conveyed by the type system or context.
+**Omit needless words.** Drop words whose meaning the type system or context already conveys.
 
 ```swift
 // ✅
@@ -68,7 +68,7 @@ public mutating func removeElement(_ member: Element)
 allViews.removeElement(cancelButton)   // "Element" is redundant
 ```
 
-**Name parameters by role, not by type.** A parameter named after its semantic purpose reads better than one named after its constraint.
+**Name parameters by role, not by type.** A name for the parameter's purpose reads better than one for its constraint.
 
 ```swift
 // ✅
@@ -80,7 +80,7 @@ func restock(from widgetFactory: WidgetFactory)
 var string = "Hello"
 ```
 
-**Compensate for weak type information.** When a parameter type carries little semantic meaning (`Any`, `NSObject`, `Int`, `String`), prepend a noun that describes the role.
+**Compensate for weak type information.** When a parameter type says little (`Any`, `NSObject`, `Int`, `String`), prepend a noun describing the role.
 
 ```swift
 // ✅
@@ -110,7 +110,7 @@ x.nounCapitalize()              // not grammatical
 
 ## 2.5 Booleans — use auxiliary verbs
 
-Boolean properties and methods read as assertions. Begin them with `is`, `has`, `should`, or use a verb like `contains`/`intersects`.
+Boolean properties and methods read as assertions: begin them with `is`, `has`, `should`, or use a verb like `contains`/`intersects`.
 
 ```swift
 // ✅
@@ -126,7 +126,7 @@ func intersection(_ other: Line) -> Bool   // sounds like it returns a value
 
 ## 2.6 Mutating vs. nonmutating pairs
 
-When a method has both a mutating and a nonmutating form, use the conventions:
+When a method has both a mutating and a nonmutating form:
 
 | Operation type | Mutating | Nonmutating |
 |---|---|---|

@@ -16,7 +16,7 @@ Read this after the component spec is ready and before writing UIKit or SwiftUI 
    - Apply its "Rules to apply while writing" to every file you write; open a reference file only for a case the list does not cover.
    - After writing, run its linter step on the files you created or changed (this skill's `SKILL.md`, step 6).
 
-For agents without direct skill invocation, treat `swift-ios:style` as a pointer to `../../style/SKILL.md`; read and apply the relevant sections inline before writing code.
+For agents without direct skill invocation, treat `swift-ios:style` as a pointer to `../../style/SKILL.md`; read and apply its relevant sections before writing code.
 
 ## Framework Decision
 
@@ -28,21 +28,21 @@ Use this order:
 4. SwiftUI for SwiftUI-first projects or iOS 17+ greenfield UI.
 5. UIKit for hybrid or UIKit-primary apps.
 
-Gate `@Observable`, `NavigationStack`, `#Preview`, `registerForTraitChanges`, and modern UIKit configuration APIs against the deployment target in the project-context report. The version floors and fallbacks are listed at the top of `swiftui-patterns.md`.
+Gate `@Observable`, `NavigationStack`, `#Preview`, `registerForTraitChanges`, and modern UIKit configuration APIs on the deployment target in the project-context report. `swiftui-patterns.md` lists the version floors and fallbacks at the top.
 
 ## Implementation Checklist
 
 - Match target-folder imports, base classes, access levels, and dependency style.
 - Reuse existing components before creating new ones — see the reuse search in this skill's `SKILL.md`, step 2.
-- Use design-system colors, fonts, images, spacing tokens, and localization helpers when project context points to them.
-- Use a ViewModel or display-state struct for business decisions; views should render state, not interpret domain models.
+- Use design-system colors, fonts, images, spacing tokens, and localization helpers when the project context points to them.
+- Use a ViewModel or display-state struct for business decisions; views render state, not interpret domain models.
 - Keep public API small: display properties in, explicit events out.
 - Implement all states in the spec, including empty/error/loading when applicable.
 - Add accessibility labels for icon-only controls and preserve minimum tap targets.
 - Put layout numbers in the type's `private enum Constant`, even single-use ones — only `0` and `1` stay inline (`swift-ios:style` rule 5). Font sizes become text styles or design-system fonts, and bar or home-indicator offsets become safe-area constraints, not constants.
-- For nesting constants into a sub-enum by scope, follow the rule owned by `swift-ios:style` → `references/04a-types.md` §5.7.
+- For nesting constants into a sub-enum by scope, follow `swift-ios:style` → `references/04a-types.md` §5.7.
 - Put protocol conformances in their own extensions with `// MARK: -`.
-- Prefer project-local test, snapshot, preview, or fixture patterns when adding verification.
+- Prefer the project's own test, snapshot, preview, or fixture patterns when adding verification.
 
 ## Naming Defaults
 
@@ -54,7 +54,7 @@ Gate `@Observable`, `NavigationStack`, `#Preview`, `registerForTraitChanges`, an
 | Model | `[Prefix][Feature]Model` |
 | Constants enum | `Constant` as a private nested enum |
 
-The prefix rule itself (including the no-prefix-configured case) is owned by `swift-ios:style` → `references/01b-naming-declarations.md` §2.12.
+`swift-ios:style` → `references/01b-naming-declarations.md` §2.12 owns the prefix rule, including the no-prefix case.
 
 ## Verification
 

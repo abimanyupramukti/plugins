@@ -40,7 +40,7 @@ Isolated combining characters (modifier marks not attached to a base character) 
 
 ## 4.19 Numeric literals
 
-Use `_` separators for readability when meaningful groupings exist. Recommended groupings:
+Use `_` separators for readability where meaningful groupings exist. Recommended groupings:
 - Decimal: every 3 digits — `1_000_000`.
 - Hexadecimal: every 4 digits — `0xFFFF_FFFF`.
 - Binary: every 4 or 8 digits — `0b1010_0101`.
@@ -49,8 +49,8 @@ Don't group digits in opaque identifiers (e.g., a tracking ID).
 
 ## 4.20 Attributes
 
-- **Parameterized attributes** (`@available(...)`, `@objc(...)`) on their own line above the declaration. Lexicographic order if multiple. Same indent as declaration.
-- **Non-parameterized attributes** (`@objc`, `@IBOutlet`, `@IBAction`) lexicographic; allowed inline with the declaration if it still fits, otherwise on their own line.
+- **Parameterized attributes** (`@available(...)`, `@objc(...)`) go on their own line above the declaration, at its indent, in lexicographic order if multiple.
+- **Non-parameterized attributes** (`@objc`, `@IBOutlet`, `@IBAction`) in lexicographic order; allowed inline with the declaration if it fits, otherwise on their own line.
 
 ```swift
 // ✅
@@ -65,4 +65,4 @@ private func reloadData() -> Bool { ... }
 
 ## 4.21 No emoji in source
 
-Don't use emoji as identifiers or in code. No `#imageLiteral` or `#colorLiteral` (Xcode playground literals) in production code — use named asset catalog entries instead.
+Don't use emoji as identifiers or in code. No `#imageLiteral` or `#colorLiteral` (Xcode playground literals) in production code; use named asset catalog entries instead.

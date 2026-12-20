@@ -2,7 +2,7 @@
 max_turns: 8
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
-Can you clean up this Swift file for me before I push? Our types use the RX prefix. Just give me the revised file.
+Can you clean up this Swift file before I push? Our types use the RX prefix. Just give me the revised file.
 
 ```swift
 import UIKit

@@ -1,6 +1,6 @@
 # Swift Project Context — Real-World Examples
 
-Three annotated examples showing what the `## Swift Project Context` section looks like for different project types. Use these as reference when helping a project owner write their own `AGENTS.md` section, or when explaining the format to a user. `CLAUDE.md` can use the same section for compatibility, but shared rules should live in `AGENTS.md`.
+Three annotated examples of the `## Swift Project Context` section for different project types, for helping a project owner write their own `AGENTS.md` section or explaining the format. `CLAUDE.md` can use the same section for compatibility, but shared rules belong in `AGENTS.md`.
 
 ---
 
@@ -13,7 +13,7 @@ Three annotated examples showing what the `## Swift Project Context` section loo
 
 ## Example 1: A listings app (full context)
 
-A mature production app with a custom prefix, full design system, and strong network/localization conventions.
+A mature production app with a custom prefix, a full design system, and strong networking and localization conventions.
 
 ```markdown
 ## Swift Project Context
@@ -102,7 +102,7 @@ A mature production app with a custom prefix, full design system, and strong net
 
 ## Example 2: Vanilla UIKit app (minimal context)
 
-A straightforward project — no custom prefix, stock indentation and line length, minimal conventions.
+A plain project: no custom prefix, minimal conventions.
 
 ```markdown
 ## Swift Project Context
@@ -122,10 +122,10 @@ A straightforward project — no custom prefix, stock indentation and line lengt
 ```
 
 **Key differences from the listings app example:**
-- No `Type prefix` key → the style guide's prefix enforcement rule is disabled for this project.
-- No `### Tooling` → tooling paths are not specified; the style guide falls back to "not specified."
-- `Line length: 120` overrides the generic default of 100.
-- `Indentation: 2 spaces` overrides the generic default of 4 spaces.
+- No `Type prefix` key → the style guide's prefix rule is disabled.
+- No `### Tooling` → tooling paths are "not specified".
+- `Line length: 120` overrides the default of 100.
+- `Indentation: 2 spaces` overrides the default of 4 spaces.
 - `Subview lifecycle: init-time` — subviews are created in `init`, not lazily. Other architecture keys omitted → defaults apply (`NSLayoutConstraint`, `delegate`, `closure`).
 
 **Resolved context report (excerpt):**
@@ -155,7 +155,7 @@ A straightforward project — no custom prefix, stock indentation and line lengt
 
 ## Example 3: SwiftUI-first app
 
-A newer project built entirely in SwiftUI with async/await concurrency throughout.
+A newer project built entirely in SwiftUI, with async/await throughout.
 
 ```markdown
 ## Swift Project Context
@@ -185,17 +185,17 @@ A newer project built entirely in SwiftUI with async/await concurrency throughou
 ```
 
 **Key notes for this example:**
-- `AQ` prefix is declared and will be enforced.
-- Only SwiftLint is specified (no swift-format) — `.swift-format` config is not used in this project.
-- `ViewModel binding: @Observable` — declares the iOS 17+ `@Observable` macro as the binding pattern. `swift-ios:build-component` will use this when generating view models.
-- `Layout system`, `Callback style`, and `Subview lifecycle` are omitted — these are UIKit-centric concepts. SwiftUI handles layout declaratively and binding via `@Observable`/`@Binding`; there is no meaningful "layout system" or "callback style" choice to declare.
-- `### Conventions` contains SwiftUI-specific rules that override generic UIKit patterns from the style guide (e.g., struct-only views, `@Observable` instead of `ObservableObject`).
+- The `AQ` prefix is declared and enforced.
+- Only SwiftLint is specified; the project has no `.swift-format` config.
+- `ViewModel binding: @Observable` declares the iOS 17+ `@Observable` macro as the binding pattern; `swift-ios:build-component` uses it when generating view models.
+- `Layout system`, `Callback style`, and `Subview lifecycle` are omitted because they are UIKit-centric: SwiftUI lays out declaratively and binds via `@Observable`/`@Binding`.
+- `### Conventions` holds SwiftUI-specific rules that override the style guide's UIKit patterns (e.g., struct-only views, `@Observable` instead of `ObservableObject`).
 
 ---
 
 ## Partial Context Behavior
 
-If only some subsections are present, the resolver fills missing sections with defaults/not-specified rather than failing:
+If only some subsections are present, the resolver fills the rest with defaults or "not specified" instead of failing:
 
 ```markdown
 ## Swift Project Context
