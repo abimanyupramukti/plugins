@@ -131,6 +131,7 @@ main.wrap > .band:last-of-type { padding-bottom: var(--s7); }
   .band { padding-left: var(--s4); padding-right: var(--s4); }
   .cells { margin-left: calc(-1 * var(--s4)); margin-right: calc(-1 * var(--s4)); }
   .cell > header, .cell > .body, .cell > .body.flush, .cell > footer { padding-left: var(--s4); padding-right: var(--s4); }
+  .cell > .body.items { padding-left: 0; padding-right: 0; }
   .term { grid-template-columns: minmax(0, 1fr); }
   .term .row { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
   .cmp .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -24,7 +24,7 @@ async function buildOne(target: string): Promise<void> {
     if (readDocumentHeader(await readFile(target, "utf8"))) {
       printBuilt(await writeDocumentPage(target));
     } else {
-      console.log(await writePlanPage(cwd, target));
+      printBuilt(await writePlanPage(cwd, target));
     }
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

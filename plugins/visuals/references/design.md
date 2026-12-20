@@ -1,7 +1,8 @@
 # Design rules for visual pages
 
 Every page uses the look in `template/` (`core.html` for the shell, `plan.html` and `plan.js` for
-plans, `doc.html`, `doc.js` and `components/*.css` for documents). Change the template, never one
+plans, `doc.html` and `doc.js` for documents, `blocks.js` and `components/*.css` for the blocks both
+show). Change the template, never one
 page; agents fill data and never write a page's CSS or HTML.
 
 ## Contents

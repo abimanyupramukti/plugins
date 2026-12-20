@@ -27,7 +27,7 @@ const { renderDocument, BLOCK_RENDERERS, tipShift } = await loadTemplateScripts<
   renderDocument: (data: unknown) => View;
   BLOCK_RENDERERS: Record<string, unknown>;
   tipShift: (left: number, right: number, viewportWidth: number) => number;
-}>(["core.js", "quiz.js", "gallery.js", "explain.js", "doc.js"], ["renderDocument", "BLOCK_RENDERERS", "tipShift"]);
+}>(["core.js", "quiz.js", "gallery.js", "explain.js", "blocks.js", "doc.js"], ["renderDocument", "BLOCK_RENDERERS", "tipShift"]);
 
 async function workspace(): Promise<string> {
   const root = await realpath(await mkdtemp(join(tmpdir(), "doc-page-")));
@@ -256,7 +256,7 @@ test("details is closed until opened, quote shows its source, and print opens ev
   assert.ok(!view.bands.includes("<details class=\"details\" open"));
   assert.ok(view.bands.includes('<figure class="quote"><blockquote><p>Plain text.</p></blockquote><figcaption class="label"><a href="https://example.com" target="_blank" rel="noopener">Bash</a></figcaption></figure>'));
   assert.ok(view.bands.includes('<figure class="quote"><blockquote><p>No source.</p></blockquote></figure>'));
-  const docSource = await readFile(join(TEMPLATE_DIR, "doc.js"), "utf8");
+  const docSource = await readFile(join(TEMPLATE_DIR, "blocks.js"), "utf8");
   assert.match(docSource, /addEventListener\("beforeprint", \(\) => \{\s+reopened = \[\.\.\.root\.querySelectorAll\("details:not\(\[open\]\)"\)\];\s+reopened\.forEach\(\(details\) => details\.setAttribute\("open", ""\)\);/);
   assert.match(docSource, /addEventListener\("afterprint"/);
 });

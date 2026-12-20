@@ -86,15 +86,11 @@ const done = count(P, "done");
 
 document.title = `${P.title} · plan`;
 $("steps").hidden = P.steps.length === 0;
-$("needs").hidden = P.steps.length === 0;
 $("prog").hidden = P.steps.length === 0;
-$("more").hidden = P.open.length + P.changes.length === 0;
-$("qCell").hidden = P.open.length === 0;
-$("cCell").hidden = P.changes.length === 0;
-$("moreGrid").style.setProperty("--n", P.open.length && P.changes.length ? 2 : 1);
+$("questions").hidden = P.open.length === 0;
+$("changes").hidden = P.changes.length === 0;
 $("flow").hidden = !P.flow;
 $("activity").hidden = P.activity.length === 0;
-$("source").hidden = !P.text;
 if (P.steps.length === 0) document.querySelector("#top .cells").style.setProperty("--n", 1);
 
 const planName = P.slug.replace(/^\d{4}-\d{2}-\d{2}-/, "");
@@ -108,7 +104,12 @@ if (P.title.length > 36) $("title").classList.add("long");
 mount("outcome", P.outcome);
 if (P.steps.length) mount("meta", [P.branch ? ["Branch", copyable(P.branch)] : null, ["Steps", P.steps.length], ["Questions", P.open.length]]
   .filter(Boolean).map(([k, v]) => h("div", null, label(k), h("span", { class: "t" }, typeof v === "object" ? v : String(v)))));
-if (P.text) mount("raw", P.text);
+
+const BAND_PLACES = [["flow", ["why", "how", "decisions"]], ["activity", ["rest"]]];
+BAND_PLACES.forEach(([before, slots]) => {
+  const bands = slots.flatMap(slot => P.bands.filter(band => band.slot === slot));
+  $(before).insertAdjacentHTML("beforebegin", bands.map(renderBand).join(""));
+});
 
 const STACK_ORDER = ["done", "fail", "ask", "blocked", "todo"];
 const stack = STACK_ORDER.map(st => [st, count(P, st)]).filter(([, n]) => n);
@@ -127,9 +128,9 @@ const needs = [
   ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", sub: [h("code", null, breakable(shortPath(f))), " ", copyButton(f)], act: "Add a step" })),
   ...P.steps.filter(s => s.status === "fail").map(s => ({ key: `step-${s.id}`, c: "var(--rust)", k: `${stepName(s.id)} failed`, n: "✕", t: s.title, sub: s.result ? rich(s.result) : null, act: "Re-run check" })),
   ...P.steps.filter(s => s.status === "ask").map(s => ({ key: `step-${s.id}`, c: "var(--ochre)", k: `${stepName(s.id)} needs your OK`, n: "OK?", t: s.title, sub: s.result ? rich(s.result) : "Waiting for you to confirm", act: "Approve" })),
-  ...(answers.length ? [{ key: "questions", c: "var(--blue)", k: "Questions", n: String(answers.length), t: answers.length === 1 ? "Question needs an answer" : "Questions need an answer", sub: "Defaults apply if you skip", act: "Answer" }] : []),
 ];
-if (!needs.length) $("needs").hidden = true;
+$("needs").hidden = needs.length + P.open.length === 0;
+$("needGrid").hidden = needs.length === 0;
 const NEED_COLUMNS = 12, NEEDS_PER_ROW = 4;
 const needRows = Math.ceil(needs.length / NEEDS_PER_ROW);
 const perRow = Math.ceil(needs.length / needRows);
@@ -139,7 +140,8 @@ const needLayout = i => ({
   rowStart: i % perRow === 0,
   nextRow: i >= perRow,
 });
-mount("needCount", `${needs.length} ${needs.length === 1 ? "item" : "items"}`);
+const waiting = needs.length + answers.length;
+mount("needCount", waiting ? `${waiting} ${waiting === 1 ? "item" : "items"}` : null);
 mount("needGrid", needs.map((x, i) => { const at = needLayout(i); return h("div", {
     class: ["cell need", at.rowStart && "row-start", at.nextRow && "next-row"].filter(Boolean).join(" "),
     "data-key": x.key, "data-target": x.target ? "" : null, style: { "--c": x.c, "--hl": x.c, "--span": at.span } },
@@ -149,7 +151,17 @@ mount("needGrid", needs.map((x, i) => { const at = needLayout(i); return h("div"
 
 let openId = (P.steps.find(s => s.status === "fail") || P.steps.find(s => s.status === "ask"))?.id ?? null;
 function renderSteps() {
-  mount("stepRows", [...P.steps].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)).map(s => {
+  mount("stepRows", phases.map(phase => [phaseRow(phase), stepsOf(phase).sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)).map(renderStep)]));
+  paintSel();
+}
+const phases = [...new Set(P.steps.map(s => s.phase))];
+const stepsOf = phase => P.steps.filter(s => s.phase === phase);
+function phaseRow(phase) {
+  if (phase === null) return null;
+  const steps = stepsOf(phase);
+  return h("div", { class: "phase" }, h("h3", null, phase), label(`${steps.filter(s => s.status === "done").length} / ${steps.length} proven`));
+}
+function renderStep(s) {
     const isOpen = s.id === openId;
     return h("div", { class: `item${isOpen ? " open" : ""}`, "data-key": `step-${s.id}`, "data-target": "", style: { "--hl": `var(--st-${s.status})` },
         tabindex: "0", role: "button", "aria-expanded": String(isOpen),
@@ -165,8 +177,6 @@ function renderSteps() {
         s.proof ? [label("Proof"), h("span", null, rich(s.proof))] : null,
         label("Files"), h("span", { class: "files" }, s.files.length ? s.files.map(f => copyable(f, h("code", null, breakable(f)))) : "None"),
         s.url ? [label("Issue"), h("a", { class: "ext", href: s.url, target: "_blank", rel: "noopener" }, s.url.split("/").pop())] : null) : null);
-  }));
-  paintSel();
 }
 
 let selKey = null, selTimer;
@@ -293,9 +303,9 @@ setInterval(paintFresh, 30000);
 
 const sections = [...document.querySelectorAll("[data-name]")].filter(s => !s.hidden);
 sections.forEach((s, i) => { const n = s.querySelector(".sh .n"); if (n) n.textContent = String(i).padStart(2, "0"); });
-const counts = { needs: needs.length, steps: P.steps.length, more: P.open.length + P.changes.length, flow: P.flow?.branches.length, activity: P.activity.length };
+const counts = { needs: waiting, steps: P.steps.length, changes: P.changes.length, flow: P.flow?.branches.length, activity: P.activity.length };
 mount("toc", sections.map((sec, i) => h("a", { href: `#${sec.id}`, "data-id": sec.id },
-  h("b", null, String(i).padStart(2, "0")), sec.dataset.name,
+  h("b", null, String(i).padStart(2, "0")), h("span", { class: "nm", title: sec.dataset.name }, sec.dataset.name),
   counts[sec.id] != null ? h("span", { class: "c", "data-alert": sec.id === "needs" ? "" : null }, counts[sec.id]) : h("span"))));
 function syncToc() {
   let cur = sections[0];
@@ -323,3 +333,4 @@ $("theme").onclick = () => {
 sysDark.addEventListener("change", paintToggle);
 paintToggle();
 hydrateSidebars($("sidebars"));
+hydrateBlocks(document, P.bands, { id: P.slug, title: P.title, url: P.pageUrl });

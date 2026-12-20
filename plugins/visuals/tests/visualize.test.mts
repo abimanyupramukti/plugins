@@ -92,9 +92,9 @@ test("writes a page from the plan and its progress", async () => {
   assert.equal(page.updatedAt, "2026-11-13T00:30:00Z");
   assert.deepEqual(page.drift, ["a/b.md"]);
   assert.equal(page.steps[0]?.status, "fail");
-  assert.equal(page.text, null);
+  assert.deepEqual(page.bands, []);
 
-  const out = await writePlanPage(cwd, planPath);
+  const { path: out } = await writePlanPage(cwd, planPath);
   assert.equal(out, join(cwd, ".context", "visuals", "2026-10-15-automerge.html"));
   const html = await readFile(out, "utf8");
   assert.ok(!html.includes("__PLAN_DATA__"));
@@ -139,4 +139,81 @@ test("readTracker falls back to local without a usable tracker name", async () =
   for (const contents of [null, "{}", "not json", JSON.stringify({ tracker: "" }), JSON.stringify({ tracker: 4 }), JSON.stringify({ tracker: "Local" })]) {
     assert.equal(await readTracker(await repoWithTracking(contents)), "local", String(contents));
   }
+});
+
+async function writePlan(body: string): Promise<{ cwd: string; planPath: string }> {
+  const cwd = await mkdtemp(join(tmpdir(), "plan-sections-"));
+  const planPath = join(cwd, ".context", "plans", "cache.md");
+  await mkdir(join(cwd, ".context", "plans"), { recursive: true });
+  await writeFile(planPath, body);
+  return { cwd, planPath };
+}
+
+test("every other section becomes a band in its slot", async () => {
+  const { cwd, planPath } = await writePlan(`# Cache
+Outcome: pages open faster
+
+Intro prose.
+
+## Rollback
+| Case | Do |
+|---|---|
+| Bad key | Clear it |
+
+#### Deep heading
+
+## How it works
+\`\`\`explain
+title: A read
+shape: flow
+---
+part: Cache
+note: Answers first.
+---
+part: Disk
+note: Answers on a miss.
+\`\`\`
+
+## Why
+Reads are slow.
+
+## Steps
+- S1 Add the cache
+`);
+  const page = await buildPlanPage(cwd, planPath);
+  assert.deepEqual(page.bands.map(({ slot, title }) => [slot, title]), [["why", "Introduction"], ["rest", "Rollback"], ["how", "How it works"], ["why", "Why"]]);
+  const blockTypes = (title: string) => page.bands.find((band) => band.title === title)?.cells.flatMap((cell) => cell.blocks.map((block) => block.type));
+  assert.ok(blockTypes("How it works")?.includes("explain"));
+  assert.ok(blockTypes("Rollback")?.includes("compare"));
+  assert.ok(!JSON.stringify(page.bands).includes("Outcome:"));
+  assert.deepEqual(page.warnings, []);
+});
+
+test("a section with a broken block is shown as written and warned about", async () => {
+  const { cwd, planPath } = await writePlan("# Cache\n\n## Why\nReads are slow.\n\n## Notes\n```explain\nshape: spiral\n```\n");
+  const page = await buildPlanPage(cwd, planPath);
+  assert.deepEqual(page.bands.map((band) => band.title), ["Why", "Notes"]);
+  assert.match(JSON.stringify(page.bands[1]), /shape: spiral/);
+  assert.equal(page.warnings.length, 1);
+  assert.match(page.warnings[0] ?? "", /^line \d+: .*shown as written: Notes$/);
+});
+
+test("a section named like a fixed one cannot take its id", async () => {
+  const { cwd, planPath } = await writePlan("# Cache\n\n## Flow\nRead, then write.\n\n## Steps\nNo step ids here.\n");
+  const ids = (await buildPlanPage(cwd, planPath)).bands.map((band) => band.id);
+  assert.equal(ids.length, 2);
+  assert.ok(!ids.includes("flow") && !ids.includes("steps"));
+});
+
+test("steps keep their phase, and lines the page leaves out are warned about", async () => {
+  const { cwd, planPath } = await writePlan("# Cache\n\n## Changes for you\n- new: fast reads\n- maybe: later\n\n## Steps\n### Build\n- S1 Add it\n  files: none\n### Ship\n- S2 Release it\n");
+  const page = await buildPlanPage(cwd, planPath);
+  assert.deepEqual(page.steps.map(({ id, phase }) => [id, phase]), [["S1", "Build"], ["S2", "Ship"]]);
+  assert.deepEqual(page.warnings, ["line 5: not shown on the page: - maybe: later"]);
+});
+
+test("frontmatter is not shown as an introduction", async () => {
+  const { cwd, planPath } = await writePlan("---\ntitle: Cache\nstatus: proposed\n---\n\n# Cache\n\n## Why\nReads are slow.\n");
+  const page = await buildPlanPage(cwd, planPath);
+  assert.deepEqual(page.bands.map((band) => band.title), ["Why"]);
 });

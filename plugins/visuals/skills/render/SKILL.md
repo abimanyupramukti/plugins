@@ -2,8 +2,8 @@
 name: render
 description: >-
   Turns a plan or a markdown document into one page from a fixed template: a
-  plan page shows its outcome, what needs the user, steps with proof, open
-  questions and activity; a document page renders lessons with quizzes and
+  plan page shows its outcome, what needs the user, why and how it works, steps
+  with proof and activity; a document page renders lessons with quizzes and
   animated explainers that open part by part, reference sheets, course maps, PR
   evidence, decision records and notes. Use for "/visualize", "show me the
   plan", "what's left on this plan?", "make a lesson page", "I'm new to this,
@@ -34,13 +34,23 @@ them, if anything.
 
 ## 2. The plan file
 
-The page reads these sections; a plan without them opens as written.
+The page shows these sections in this order, with Open moved to the top under "Needs you". Any
+other `##` section keeps its name and comes after Steps. Only the title is required.
 
 ```
 # <title>
 Outcome: <one line: the result for the user, not how it is built>
 Type: <Plan|Suggestion>
 Emoji: <one emoji that fits the topic>
+
+## Why
+<the problem and what it costs the user today>
+
+## How it works
+<an explain block when the plan adds or changes a design, flow or concept, then a short text>
+
+## Decisions
+<each choice with the option it beat>
 
 ## Changes for you
 - <new|same|watch|stops>: <behaviour the user will notice>
@@ -49,6 +59,7 @@ Emoji: <one emoji that fits the topic>
 - Q<n> <needs-answer|assumed>: <question or assumption> → default: <what happens if unanswered>
 
 ## Steps
+### <phase name, only when the steps fall into groups>
 - S<n> <short title>
   files: <comma-separated paths, or none>
   done-when: <a check that proves the step is done>
@@ -58,6 +69,15 @@ Emoji: <one emoji that fits the topic>
 
 `Type: Suggestion` when the approach has no evidence yet; `Plan` when it does (measured here,
 official docs, benchmarks or other people's results). IDs are never renumbered.
+
+Why, How it works, Decisions and your own sections take every document block (section 6). Open How
+it works with an `explain` block (`../../references/documents/blocks-explain.md`) when the plan
+adds or changes a design, flow or concept; a rename or a version bump gets none. Leave out a
+section with nothing to say.
+
+A section with a broken block is shown as written, with a warning naming the line. Changes, Open
+and Steps show only the line formats above: a warning names each line left out. Fix both in the
+plan and rebuild.
 
 Give every `check: auto` step a `run:` command that exits 0 only when `done-when` holds, for
 example `grep -q '"version": "0.6.0"' plugins/a/plugin.json`. Without `run:`, a `done-when`
@@ -158,7 +178,7 @@ node "<this skill's directory>/../../scripts/render.mts" --all <folder>
 - Write with precise terms and verbs instead of describing around them, and give each term its
   meaning the first time a section uses it with `[term]{plain-words meaning}`, which shows on
   hover (`../../references/documents/layout.md` §Inline text).
-- When a lesson introduces a new topic, open with an `explain` block
+- When a document of any kind introduces how something new works, open with an `explain` block
   (`../../references/documents/blocks-explain.md`): the topic's own shape at first sight, one
   short note per part, and the rest behind a click or a deeper scene. Follow that file's rules
   for a good scene.
