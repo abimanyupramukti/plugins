@@ -1,7 +1,7 @@
 {
   "name": "visuals",
   "description": "One look for every visual output: turns plans (with proven progress, step checks and issue-tracker sync) and markdown documents into pages from one fixed template, and ships its design tokens and core components as CSS, with a catalog to copy them from, so any other HTML page matches.",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "author": {
     "name": "Abimanyu Pramukti"
   },
