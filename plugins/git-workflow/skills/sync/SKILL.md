@@ -1,10 +1,10 @@
 ---
 name: sync
 description: >-
-  Catches a branch up with the branch it will merge into, choosing rebase or
-  merge from the branch's state: never pushed, pushed by you alone, or shared
-  with others. Use when a branch or PR is behind its base or "out-of-date with
-  the base branch", or before opening a PR on a stale branch.
+  Catches a branch up with its base branch, choosing rebase or merge from the
+  branch's state: never pushed, pushed by you alone, or shared with others. Use
+  when a branch or PR is behind its base or "out-of-date with the base branch",
+  or before opening a PR on a stale branch.
 ---
 
 # Syncing With the Target Branch
@@ -15,7 +15,7 @@ teammate mid-edit — is stranded, and git will not warn you.
 
 ## Check who else is on the branch, before you decide
 
-`<target>` is the branch this one merges into — the PR's base
+`<target>` is the base branch: the PR's base
 (`gh pr view --json baseRefName -q .baseRefName`), else the repo default
 (`git symbolic-ref --short refs/remotes/origin/HEAD | sed 's@^origin/@@'`; if that
 fails — git older than 2.48, or a remote never fetched — ask the remote:

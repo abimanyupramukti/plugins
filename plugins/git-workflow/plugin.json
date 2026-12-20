@@ -26,7 +26,7 @@
   "interface": {
     "displayName": "Git Workflow",
     "shortDescription": "Atomic commits in each repo's own convention, safe branch syncing, pull requests and merging",
-    "longDescription": "Use Git Workflow to decide commit boundaries before staging and keep every commit atomic, write each message in the repo's own convention (its commitlint config when it has one, else its history), catch a branch up with its target without rewriting history other people hold, open pull requests that are assigned, labelled, filled into the repo's template and free of references reviewers cannot open, and merge them with the repo's usual method when no review, check or protection rule blocks it.",
+    "longDescription": "Use Git Workflow to decide commit boundaries before staging so every commit is atomic, write each message in the repo's convention (its commitlint config, else its history), catch a branch up with its base without rewriting history others hold, open pull requests that are assigned, labelled, filled into the repo's template and free of references reviewers cannot open, and merge them with the repo's usual method once no review, check or protection rule blocks it.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
