@@ -273,8 +273,8 @@ test("a quiz question holds code in its prompt and options, highlighted like oth
   const lesson = `---\nkind: lesson\nid: l-3\ntitle: Code questions\n---\n\n## Check\n\n\`\`\`\`quiz\nquestion: |\n  What does this print?\n  \`\`\`swift\n  let a = 1\n  \`\`\`\na: One line with \`code\`\nb: |\n  Run \`ls\`:\n  \`\`\`sh\n  ls -la\n  \`\`\`\nanswer: a\nfeedback: f\n\`\`\`\`\n`;
   const { view } = await buildSource(lesson);
   assert.ok(view.bands.includes('<div class="prompt"><span class="qn">Question 1</span><div class="qblock"><div class="prose"><p>What does this print?</p></div><div class="code"><pre><code><span class="ln"><span class="tk-kw">let</span> a = <span class="tk-num">1</span></span></code></pre></div></div></div>'));
-  assert.ok(view.bands.includes('<button data-option="a" class="idle">One line with <code>code</code></button>'));
-  assert.ok(view.bands.includes('<button data-option="b" class="idle"><div class="qblock"><div class="prose"><p>Run <code>ls</code>:</p></div><div class="code"><pre class="shell">'));
+  assert.ok(view.bands.includes('<button data-option="a" class="idle"><span class="choice">One line with <code>code</code></span></button>'));
+  assert.ok(view.bands.includes('<button data-option="b" class="idle"><span class="choice"><div class="qblock"><div class="prose"><p>Run <code>ls</code>:</p></div><div class="code"><pre class="shell">'));
 });
 
 test("details is closed until opened, quote shows its source, and print opens every details", async () => {

@@ -339,6 +339,11 @@ test("a question prompt, option and feedback take block html as they are", () =>
   const withCode: Question = { prompt: '<div class="qblock"><div class="prose"><p>Run it</p></div><div class="code"><pre><code>x</code></pre></div></div>', options: [{ key: "a", html: "<code>ls</code>" }, { key: "b", html: '<div class="qblock"><div class="code"><pre><code>ls -la</code></pre></div></div>' }], answer: "b", feedback: '<div class="qblock"><div class="prose"><p>Because</p></div></div>' };
   const html = quiz.renderQuestion(withCode, 0, null);
   assert.ok(html.startsWith('<div class="prompt"><span class="qn">Question 1</span><div class="qblock">'));
-  assert.ok(html.includes('<button data-option="b" class="idle"><div class="qblock"><div class="code"><pre><code>ls -la</code></pre></div></div></button>'));
+  assert.ok(html.includes('<button data-option="b" class="idle"><span class="choice"><div class="qblock"><div class="code"><pre><code>ls -la</code></pre></div></div></span></button>'));
   assert.ok(html.endsWith('<div class="feedback"><div class="qblock"><div class="prose"><p>Because</p></div></div></div>'));
+});
+
+test("an option that mixes text and code is one child of its button, so the button grid cannot split it", () => {
+  const mixed: Question = { prompt: "p", options: [{ key: "a", html: "Use <code>weak</code> here" }, { key: "b", html: "Use unowned here" }], answer: "a", feedback: "f" };
+  assert.ok(quiz.renderQuestion(mixed, 0, null).includes('<button data-option="a" class="idle"><span class="choice">Use <code>weak</code> here</span></button>'));
 });

@@ -513,7 +513,6 @@
   .question button.correct::before { content: "✓"; color: var(--panel); background: var(--green); border-color: var(--green); }
   .question button.wrong { background: color-mix(in srgb, var(--rust) 12%, var(--panel)); box-shadow: inset 2px 0 0 var(--rust); color: var(--rust); }
   .question button.wrong::before { content: "✕"; color: var(--panel); background: var(--rust); border-color: var(--rust); }
-  .question button code { justify-self: start; }
   .question .feedback { display: none; padding: var(--s3) var(--s6) var(--s4); border-top: var(--bw) dashed var(--frame); color: var(--ink2); font: var(--t-small); }
   .question.answered .feedback { display: block; }
   .cell > footer:has(.quiz-score) { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
@@ -1203,7 +1202,7 @@ function renderStorageWarning() {
 
 function renderQuestion(question, index, picked) {
   const buttons = question.options
-    .map((option) => `<button data-option="${option.key}" class="${optionState(question, picked, option.key)}"${picked === null ? "" : " disabled"}>${option.html}</button>`)
+    .map((option) => `<button data-option="${option.key}" class="${optionState(question, picked, option.key)}"${picked === null ? "" : " disabled"}><span class="choice">${option.html}</span></button>`)
     .join("");
   return `<div class="prompt"><span class="qn">Question ${index + 1}</span>${question.prompt}</div>` +
     `<div class="options">${buttons}</div><div class="feedback">${question.feedback}</div>`;
