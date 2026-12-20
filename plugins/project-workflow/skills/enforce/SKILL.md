@@ -4,16 +4,16 @@ description: >-
   Turns a repeated correction into one project rule in CLAUDE.md or AGENTS.md
   plus an automatic check (a static test or lint rule). Use when the user
   corrects the same kind of mistake twice (copied components, one-off styles,
-  raw colours, code comments, forbidden wording) or says "make this
-  mandatory", "enforce this" or "ban X", or when a recorded decision is a rule
-  the code must keep.
+  raw colours, code comments, forbidden wording), says "make this mandatory",
+  "enforce this" or "ban X", or a recorded decision is a rule the code must
+  keep.
 ---
 
 # Enforce a rule
 
 A correction the user has to repeat is a missing rule. Fix the instance, then
 make the whole class of mistake fail the build, so neither you nor any agent
-can make it again and the user never reviews it by hand.
+can repeat it and the user never reviews it by hand.
 
 ## 1. Fix the instance, then the class
 
@@ -57,7 +57,7 @@ Use the cheapest check that reads the source. Examples for each stack are in
 ## 4. Close the loop
 
 - Tell the user: the rule (where), the check (file), and the allowlist, if any.
-- Briefs written by project-workflow:build pick the rule up as a hard rule
+- Briefs written by `project-workflow:build` pick the rule up as a hard rule
   from `CLAUDE.md`.
 - For design-system rules (tokens, components, one look per state), see
-  `build`'s `references/design-system.md`.
+  `project-workflow:build`'s `references/design-system.md`.

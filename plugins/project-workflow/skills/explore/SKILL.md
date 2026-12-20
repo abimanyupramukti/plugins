@@ -1,13 +1,14 @@
 ---
 name: explore
 description: >-
-  Runs a find-out-what's-possible project as a lab notebook and keeps a
-  knowledge base where every claim has a level and evidence. Use for reverse
-  engineering, firmware, unfamiliar systems, "can it…?", "we don't know yet";
-  when asked to record, look up or verify what a project knows ("add it to the
-  knowledge base", "is that confirmed?"); or when a project with a knowledge
-  base learns something. Not for routine command output in an ordinary
-  debugging session.
+  Runs an exploration (finding out what is possible) as a lab notebook and
+  keeps a knowledge base where every claim has a level and evidence. Use for
+  reverse engineering, firmware, unfamiliar systems, "can it…?", "we don't
+  know yet"; when asked to record, look up or verify what a project knows
+  ("add it to the knowledge base", "is that confirmed?"); or when a project
+  with a knowledge base learns something. Not for routine command output in an
+  ordinary debugging session. Once building starts, project-workflow:build
+  takes over.
 ---
 
 # Explore
@@ -55,8 +56,8 @@ Repeat for each open question:
    options and a recommendation, and wait. Record only what the user chooses, with
    `reversible`, `rests on` and, for irreversible steps, `bar`.
 
-Ideas are written down as they come up and stay uncommitted until a question or
-a decision picks one up.
+Ideas are noted as they come up and carry no commitment until a question or a
+decision picks one up.
 
 ## 3. Keep the knowledge base
 
@@ -82,12 +83,13 @@ Capture as soon as a finding has a basis. Don't wait to be asked.
 3. **Fill the entry** from `references/entry-format.md` §Entry fields: level,
    environment, evidence row, and `if wrong` for a guess. Add a `[!verify]`,
    `[!danger]` or `[!undo]` callout when the steps are known.
-4. **Keep sensitive values in.** Device IDs, serials, PINs and codes stay as they
-   are in the knowledge base. Anything that leaves it (a brief to another provider,
-   an artifact, a PR, a published page) uses placeholders such as `<GSF_ID>`.
+4. **Keep sensitive values in.** Device IDs, serials, PINs and codes stay as
+   they are in the knowledge base. Anything that leaves it (a brief to another
+   provider, an artifact, a PR, a published page) uses placeholders such as
+   `<GSF_ID>`.
 5. **Leave a trail.** Report each write in one reply line ("Added UP-3 to Update
-   paths", "UP-5 disproved"). Where the project is in git, the commit message
-   carries the same line. Otherwise append it to the project's Log.
+   paths", "UP-5 disproved"). In a git repo, the commit message carries the same
+   line; otherwise append it to the project's Log.
 
 Using it:
 
@@ -105,11 +107,11 @@ app or dependency version), run the report in `references/health-check.md`.
 ## 4. Research agents
 
 When a question needs reading at scale (decompiled code, firmware, forums), brief
-a research agent as in `../build/references/agent-brief.md` §4. Write the brief.
-Launch it as a read-only agent.
-The brief names the `Q` IDs to answer and asks for each finding back as an entry:
-claim, level, environment and evidence rows. Capture the report in the knowledge
-base (§3) before telling the user what it found.
+a research agent as in `../build/references/agent-brief.md` §4. Write the brief
+and launch it as a read-only agent. The brief names the `Q` IDs to answer and
+asks for each finding back as an entry: claim, level, environment and evidence
+rows. Capture the report in the knowledge base (§3) before telling the user what
+it found.
 
 ## 5. Hand over to building
 

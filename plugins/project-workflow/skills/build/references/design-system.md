@@ -6,10 +6,10 @@ catch drift before the user does.
 
 ## Order of work
 
-1. **Tokens**: colour (named for their role, not their hue), spacing scale,
-   radii, type. One file: a CSS `:root` block, or a Swift `Tokens` file plus
-   the asset catalog. Every colour has the variants the platform needs
-   (dark mode, increased contrast).
+1. **Tokens**: colour (named by role, not hue), spacing scale, radii, type.
+   One file: a CSS `:root` block, or a Swift `Tokens` file plus the asset
+   catalog. Every colour has the variants the platform needs (dark mode,
+   increased contrast).
 2. **Components**: typed components that use only tokens: a component
    module on the web (`ui.ts`), or a `Design/Components/` folder on iOS. A new
    look is a variant of an existing component first.
@@ -56,7 +56,7 @@ tests to the project.
 
 ## Make it stick
 
-When the user catches a design-system slip, use project-workflow:enforce
-to add a static rule test or lint rule (raw colours outside tokens, classes
+When the user catches a design-system slip, use `project-workflow:enforce` to
+add a static rule test or lint rule (raw colours outside tokens, classes
 written outside component files, inline styles, state colours overridden
 locally). For Swift style details, defer to `swift-ios:style`.

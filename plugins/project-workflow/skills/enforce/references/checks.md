@@ -1,10 +1,9 @@
 # Check examples
 
-Short starting points. The paths and file lists below are examples: replace
-them with the project's real stylesheet, component files and folders. If the
-project has no test suite yet, put the test at `test/rules.test.ts` (or
-`.mjs`) and run it with `node --test`; add an `npm test` script when there is
-a `package.json`.
+Starting points; the paths and file lists are examples, so replace them with
+the project's real stylesheet, component files and folders. If the project has
+no test suite yet, put the test at `test/rules.test.ts` (or `.mjs`) and run it
+with `node --test`; add an `npm test` script when there is a `package.json`.
 
 ## Web: static rule test (Node test runner)
 
