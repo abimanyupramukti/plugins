@@ -39,6 +39,9 @@ page; agents fill data and never write a page's CSS or HTML.
 | Light | bg `#d9d8d1`, panel `#e0dfd8`, ink `#121212` (matte, not white) |
 
 Theme follows the system until the user clicks the toggle, then is remembered (`plan-theme`).
+The sidebars button beside it, or `B`, hides both sidebars and lets the content fill the window;
+the choice is remembered (`plan-sidebars`). At 1100px or less both are hidden already, so the
+button is too.
 
 `assets/tokens.css` holds these tokens as CSS custom properties, light and dark, for HTML made
 outside the template. It is generated from the template: after changing a token, run

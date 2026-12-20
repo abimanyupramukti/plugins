@@ -214,6 +214,7 @@ addEventListener("keydown", e => {
     item.click();
     document.querySelector(`main .item[data-key="${CSS.escape(key)}"]`)?.focus();
   } else if (e.key === "t") $("theme").click();
+  else if (e.key === "b") toggleSidebarsIfOffered($("sidebars"));
   else if (e.key === "g") scrollTo({ top: 0, behavior: "smooth" });
 });
 renderSteps();
@@ -319,3 +320,4 @@ $("theme").onclick = () => {
 };
 sysDark.addEventListener("change", paintToggle);
 paintToggle();
+hydrateSidebars($("sidebars"));

@@ -128,13 +128,15 @@ function hydrateToc(sections) {
   sync();
 }
 
-function hydrateKeys(themeButton) {
+function hydrateKeys(themeButton, sidebarsButton) {
   addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey || /input|textarea/i.test(event.target.tagName)) {
       return;
     }
     if (event.key === "t") {
       themeButton.click();
+    } else if (event.key === "b") {
+      toggleSidebarsIfOffered(sidebarsButton);
     } else if (event.key === "g") {
       scrollTo({ top: 0, behavior: "smooth" });
     }

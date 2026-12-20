@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap" rel="stylesheet">
-<script>try { const t = localStorage.getItem("plan-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
+<script>try { const t = localStorage.getItem("plan-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; if (localStorage.getItem("plan-sidebars") === "hidden") document.documentElement.dataset.sidebars = "hidden"; } catch {}</script>
 <style>
   :root {
     --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 32px; --s7: 48px;
@@ -230,9 +230,12 @@
     from { background: color-mix(in srgb, var(--hl, var(--ink)) 16%, var(--panel)); box-shadow: inset 2px 0 0 var(--hl, var(--ink)); }
     to { box-shadow: inset 2px 0 0 transparent; } }
   @media (max-width: 1360px) { .app { grid-template-columns: 200px minmax(0, 1fr); } aside.help { display: none; } }
+  [data-sidebars="hidden"] .app { grid-template-columns: minmax(0, 1fr); overflow-x: clip; }
+  [data-sidebars="hidden"] :is(aside.side, aside.help) { display: none; }
+  [data-sidebars="hidden"] .wrap { max-width: none; }
 
   @media (max-width: 1100px) {
-    .app { grid-template-columns: minmax(0, 1fr); } aside.side { display: none; }
+    .app { grid-template-columns: minmax(0, 1fr); } aside.side, #sidebars { display: none; }
     .cells { --n: 1 !important; } .cell + .cell { border-left: 0; border-top: var(--bw) solid var(--frame); }
     #needGrid { grid-template-columns: minmax(0, 1fr); } #needGrid > .need { grid-column: auto; }
     .steps .row { grid-template-columns: 16px 32px minmax(0, 1fr) 12px; } .steps .why, .steps .by { display: none !important; }
@@ -270,6 +273,7 @@ __COMPONENT_STYLES__</style>
     <span class="label" id="crumb"></span>
     <span class="grow"></span>
     <span class="label fresh" id="fresh"></span>
+    <button class="btn icon" id="sidebars" aria-label="Hide sidebars"></button>
     <button class="btn icon" id="theme" aria-label="Toggle theme"></button>
   </nav>
 

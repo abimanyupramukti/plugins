@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap" rel="stylesheet">
-<script>try { const t = localStorage.getItem("plan-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
+<script>try { const t = localStorage.getItem("plan-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; if (localStorage.getItem("plan-sidebars") === "hidden") document.documentElement.dataset.sidebars = "hidden"; } catch {}</script>
 <style>
   :root {
     --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 32px; --s7: 48px;
@@ -230,9 +230,12 @@
     from { background: color-mix(in srgb, var(--hl, var(--ink)) 16%, var(--panel)); box-shadow: inset 2px 0 0 var(--hl, var(--ink)); }
     to { box-shadow: inset 2px 0 0 transparent; } }
   @media (max-width: 1360px) { .app { grid-template-columns: 200px minmax(0, 1fr); } aside.help { display: none; } }
+  [data-sidebars="hidden"] .app { grid-template-columns: minmax(0, 1fr); overflow-x: clip; }
+  [data-sidebars="hidden"] :is(aside.side, aside.help) { display: none; }
+  [data-sidebars="hidden"] .wrap { max-width: none; }
 
   @media (max-width: 1100px) {
-    .app { grid-template-columns: minmax(0, 1fr); } aside.side { display: none; }
+    .app { grid-template-columns: minmax(0, 1fr); } aside.side, #sidebars { display: none; }
     .cells { --n: 1 !important; } .cell + .cell { border-left: 0; border-top: var(--bw) solid var(--frame); }
     #needGrid { grid-template-columns: minmax(0, 1fr); } #needGrid > .need { grid-column: auto; }
     .steps .row { grid-template-columns: 16px 32px minmax(0, 1fr) 12px; } .steps .why, .steps .by { display: none !important; }
@@ -270,6 +273,7 @@
     <span class="label" id="crumb"></span>
     <span class="grow"></span>
     <span class="label fresh" id="fresh"></span>
+    <button class="btn icon" id="sidebars" aria-label="Hide sidebars"></button>
     <button class="btn icon" id="theme" aria-label="Toggle theme"></button>
   </nav>
 
@@ -317,11 +321,42 @@
   <div class="grow"></div>
   <div><span class="label">Keys</span><div class="keys">
     <span><span class="kbd">T</span></span><span class="muted">Light / dark</span>
+    <span><span class="kbd">B</span></span><span class="muted">Show / hide sidebars</span>
     <span><span class="kbd">G</span></span><span class="muted">Back to top</span></div></div>
 </aside>
 </div>
 
 <script>
+const SIDEBARS_KEY = "plan-sidebars";
+const SIDEBARS_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.75 2.75h12.5v10.5H1.75zM5 2.75v10.5M11 2.75v10.5"/></svg>';
+
+function rememberSidebars(state) {
+  try {
+    localStorage.setItem(SIDEBARS_KEY, state);
+  } catch {}
+}
+
+function hydrateSidebars(button) {
+  const root = document.documentElement;
+  const areHidden = () => root.dataset.sidebars === "hidden";
+  const paint = () => {
+    button.title = areHidden() ? "Show sidebars (B)" : "Hide sidebars (B)";
+    button.setAttribute("aria-pressed", String(areHidden()));
+  };
+  button.innerHTML = SIDEBARS_ICON;
+  button.onclick = () => {
+    root.dataset.sidebars = areHidden() ? "shown" : "hidden";
+    rememberSidebars(root.dataset.sidebars);
+    paint();
+  };
+  paint();
+}
+
+function toggleSidebarsIfOffered(button) {
+  if (button.offsetParent) {
+    button.click();
+  }
+}
 const PLAN = __PLAN_DATA__;
 window.UI = (() => {
   const NS = "http://www.w3.org/2000/svg";
@@ -538,6 +573,7 @@ addEventListener("keydown", e => {
     item.click();
     document.querySelector(`main .item[data-key="${CSS.escape(key)}"]`)?.focus();
   } else if (e.key === "t") $("theme").click();
+  else if (e.key === "b") toggleSidebarsIfOffered($("sidebars"));
   else if (e.key === "g") scrollTo({ top: 0, behavior: "smooth" });
 });
 renderSteps();
@@ -643,6 +679,7 @@ $("theme").onclick = () => {
 };
 sysDark.addEventListener("change", paintToggle);
 paintToggle();
+hydrateSidebars($("sidebars"));
 </script>
 </body>
 </html>

@@ -253,6 +253,7 @@ function renderHelper(data) {
     .join("");
   return `<div><span class="label">Helper</span></div>${sections}<div class="grow"></div>` +
     `<div><span class="label">Keys</span><div class="keys"><span><span class="kbd">T</span></span><span class="muted">Light / dark</span>` +
+    `<span><span class="kbd">B</span></span><span class="muted">Show / hide sidebars</span>` +
     `<span><span class="kbd">G</span></span><span class="muted">Back to top</span></div></div>`;
 }
 
@@ -412,7 +413,8 @@ function start() {
   hydrateFresh(document.getElementById("fresh"), data.updatedAt);
   hydrateTheme(document.getElementById("theme"));
   hydrateToc([...document.querySelectorAll("[data-name]")]);
-  hydrateKeys(document.getElementById("theme"));
+  hydrateSidebars(document.getElementById("sidebars"));
+  hydrateKeys(document.getElementById("theme"), document.getElementById("sidebars"));
 }
 
 if (typeof document !== "undefined") {
