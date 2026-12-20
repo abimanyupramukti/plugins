@@ -1,6 +1,6 @@
 {
   "name": "git-workflow",
-  "description": "Git workflow that follows each repo's own conventions: atomic commits, catching a branch up with its base without rewriting shared history, opening self-contained pull requests, and merging them when nothing blocks. In agents that run plugin hooks, it also reports a commit message the repo's commitlint rejects and a new PR missing its assignee, labels or a valid title; the hooks never block.",
+  "description": "Turns changes into atomic commits in each repo's convention, syncs branches without rewriting shared history, and opens self-contained pull requests. Merges only when unblocked; in agents that run plugin hooks, it reports commitlint-rejected messages and new PRs missing an assignee, labels or valid title.",
   "version": "0.10.1",
   "author": {
     "name": "Abimanyu Pramukti"

@@ -2,10 +2,11 @@
 name: commit
 description: >-
   Splits work into one logical change per commit and writes each message in
-  the repo's own convention (its commitlint config over its git history). Use
-  when writing, amending, splitting or squashing commits, choosing a type or
-  scope, deciding how many commits a mixed working tree should become, or
-  fixing a message rejected by commitlint, a commit-msg hook or CI.
+  the repo's own convention (its commitlint config over its git history), then
+  offers a pull request. Use when writing, amending or splitting commits,
+  committing a mixed working tree, choosing a type or scope, or fixing a
+  message rejected by commitlint, a commit-msg hook or CI. A yes to the pull
+  request goes to git-workflow:open-pr.
 ---
 
 # Commit
