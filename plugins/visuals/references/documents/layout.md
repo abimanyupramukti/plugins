@@ -79,6 +79,7 @@ Lists are `key:` followed by `- item` lines, or `[a, b]`.
 | `[text](https://…)` | link in a new tab |
 | `[Label](https://…){cite}` | a small `[Label]` source link; collected by ```` ```sources ```` |
 | `[Course map](index.md)` | link to another document's built page |
+| `[x](other.md#Some%20Heading)`, `[x](#some-heading)` | link to that `##` section: write the heading text with `%20` for spaces, or its lowercase hyphenated id |
 | `![caption](shot.png)` | image, GIF or video: a thumbnail on the page, the original in the viewer |
 
 Name things by their precise term and verb (*idempotent*, *debounce*, *hoist*), not a roundabout

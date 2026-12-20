@@ -211,3 +211,14 @@ test("the build warns when the inlined thumbnails total over 1.5 MB", () => {
   assert.equal(inlinedSizeWarning(1_000_000), null);
   assert.match(inlinedSizeWarning(2 * 1024 * 1024) ?? "", /2\.0 MB of thumbnails, over the 1\.5 MB limit/);
 });
+
+test("a heading fragment becomes the id its section has on the built page", async () => {
+  const root = await workspace();
+  await mkdir(join(root, ".context"), { recursive: true });
+  await touch(join(root, "Learning", "other.md"), "---\nkind: note\nid: n\ntitle: N\n---\n");
+  const { documentLink } = createResolvers(join(root, "Learning", "one.md"), join(root, ".context", "visuals", "note", "one.html"));
+  assert.equal(documentLink("other.md#Some%20Heading"), "other.html#some-heading");
+  assert.equal(documentLink("other.md#some-heading"), "other.html#some-heading");
+  assert.equal(documentLink("other.md#The%20%60weak%60%20rule%20(again)%20%7C%20a%20label"), "other.html#the-weak-rule-again");
+  assert.equal(documentLink("other.md#%E6%A6%82%E8%A6%81"), "other.html#%E6%A6%82%E8%A6%81");
+});

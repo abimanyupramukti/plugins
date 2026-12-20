@@ -136,6 +136,27 @@ export function renderProse(lines: SourceLine[], context: InlineContext): string
   return html.join("");
 }
 
+export function splitLabel(text: string): [string, string | null] {
+  const at = text.lastIndexOf(" | ");
+  return at === -1 ? [text.trim(), null] : [text.slice(0, at).trim(), text.slice(at + 3).trim()];
+}
+
+export function slugify(text: string): string {
+  return plainText(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+export function decodedUrlPart(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
+export function sectionAnchor(fragment: string): string {
+  return `#${slugify(splitLabel(decodedUrlPart(fragment))[0]) || fragment}`;
+}
+
 export function splitCells(text: string): string[] {
   const inner = text.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "");
   return inner.split(PIPE).map((cell) => cell.replace(/\\\|/g, "|").trim());
@@ -185,7 +206,7 @@ function renderLink(label: string, url: string, cite: boolean, context: InlineCo
   if ((absolute && !/^(https?|mailto):/i.test(url)) || url.startsWith("//")) {
     throw new DocumentError(`link "${url}" is not http, https or mailto`, line);
   }
-  const href = !absolute && /\.md(#.*)?$/i.test(url) ? context.resolvers.documentLink(url) : url;
+  const href = linkTarget(url, absolute, context);
   const external = /^https?:/i.test(url);
   const attributes = `href="${escapeAttribute(href.replace(/"/g, "%22"))}"${external ? ' target="_blank" rel="noopener"' : ""}`;
   if (cite) {
@@ -193,6 +214,13 @@ function renderLink(label: string, url: string, cite: boolean, context: InlineCo
     return `<a class="cite" ${attributes}>[${escapeHtml(label)}]</a>`;
   }
   return `<a ${attributes}>${renderInline(label, context, line)}</a>`;
+}
+
+function linkTarget(url: string, absolute: boolean, context: InlineContext): string {
+  if (url.startsWith("#")) {
+    return sectionAnchor(url.slice(1));
+  }
+  return !absolute && /\.md(#.*)?$/i.test(url) ? context.resolvers.documentLink(url) : url;
 }
 
 function renderTermTip(term: string, meaning: string, context: InlineContext, line: number): string {

@@ -302,3 +302,10 @@ test("a pipe table without outer pipes renders too, and a lone pipe or rule stay
 test("a pipe table row with the wrong number of cells fails with its line", () => {
   assert.equal(lineOfFailure("## S\n\n| A | B |\n|---|---|\n| 1 | 2 | 3 |\n", /this table row has 3 cells but the header has 2/), 10);
 });
+
+test("a link to a heading on the same page points at that section's id", () => {
+  const document = parse("## Some Heading | a label\n\n[x](#Some%20Heading) and [y](#some-heading)\n");
+  const html = (document.bands[0]?.cells[0]?.blocks[0] as { html: string }).html;
+  assert.equal(document.bands[0]?.id, "some-heading");
+  assert.equal(html, '<p><a href="#some-heading">x</a> and <a href="#some-heading">y</a></p>');
+});

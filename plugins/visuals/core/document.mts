@@ -21,7 +21,9 @@ import {
   plainText,
   renderInline,
   renderProse,
+  slugify,
   splitCells,
+  splitLabel,
 } from "./markdown.mts";
 import { BRIEF_SIZE, splitBriefPoint } from "./page-brief.mts";
 import { isSingleEmoji } from "./page-emoji.mts";
@@ -457,11 +459,6 @@ function addCell(band: Band): Cell {
   return cell;
 }
 
-function splitLabel(text: string): [string, string | null] {
-  const at = text.lastIndexOf(" | ");
-  return at === -1 ? [text.trim(), null] : [text.slice(0, at).trim(), text.slice(at + 3).trim()];
-}
-
 function newBand(heading: string, line: number, usedIds: Set<string>, context: ParseContext): Band {
   const [title, label] = splitLabel(heading);
   const base = slugify(title) || "section";
@@ -477,10 +474,6 @@ function newCell(heading: string, line: number, context: ParseContext): Cell {
   const beside = /\s\{beside\}\s*$/.test(heading);
   const [title, label] = splitLabel(heading.replace(/\s*\{beside\}\s*$/, ""));
   return { ...emptyCell(), title: plainText(title), titleHtml: renderInline(title, context, line), label: label === null ? null : renderInline(label, context, line), beside };
-}
-
-function slugify(text: string): string {
-  return plainText(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 function nestedBlocks(lines: SourceLine[], context: ParseContext): Block[] {
