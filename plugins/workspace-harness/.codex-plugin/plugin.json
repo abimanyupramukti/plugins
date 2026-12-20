@@ -1,6 +1,6 @@
 {
   "name": "workspace-harness",
-  "version": "0.17.0+codex.20261215035347",
+  "version": "0.17.1+codex.20261220043454",
   "description": "Gives every agent session the same workspace rules: the branch, base branch, which skills to follow, a git-ignored .context/ folder and no code-describing comments. In agents that run plugin hooks, it saves approved plans; it also installs the visuals plugin to show them as pages.",
   "author": {
     "name": "Abimanyu Pramukti"
