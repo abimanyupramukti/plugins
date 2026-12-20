@@ -226,7 +226,7 @@ test("each shape draws one clickable group per part, with its looks, edges and m
   assert.equal((layers.match(/data-part="/g) ?? []).length, 2);
   assert.ok(layers.indexOf('data-part="calayer"') < layers.indexOf('data-part="uiview"'), "the top slab is drawn last");
   assert.equal((layers.match(/class="xp-motif" transform="matrix\(/g) ?? []).length, 2);
-  assert.match(layers, /style="max-width: 930px; min-width: 465px"/);
+  assert.match(layers, /style="--xp-max-w: 930px; --xp-min-w: 465px"/);
 
   const nest = explain.sceneSvg(stack.parts[0]?.deeper as ExplainScene);
   assert.match(nest, /<rect class="xp-context"/);
@@ -243,7 +243,7 @@ test("each shape draws one clickable group per part, with its looks, edges and m
 
   const [free] = scenes(FREE);
   assert.ok(free);
-  assert.match(explain.sceneSvg(free), /^<svg class="xp-svg" viewBox="0 0 420 160" style="max-width: 630px; min-width: 315px" role="img" aria-label="A round trip">/);
+  assert.match(explain.sceneSvg(free), /^<svg class="xp-svg" viewBox="0 0 420 160" style="--xp-max-w: 630px; --xp-min-w: 315px" role="img" aria-label="A round trip">/);
 });
 
 test("the explainer escapes names and titles it draws", () => {
@@ -273,7 +273,7 @@ test("the caption names the part, and offers a click only when a part has more t
   assert.equal(explain.explainCaption(stack, -1, false), "");
   const plain = { ...stack, parts: stack.parts.map((part) => ({ ...part, detail: null, deeper: null })) };
   assert.equal(explain.explainCaption(plain, 1, true), "<b>CALayer</b> Holds the pixels.");
-  assert.match(explain.explainDetail(stack.parts[0] as ExplainScene["parts"][number]), /<button class="btn xp-deeper" data-xp="deeper">Go deeper: Inside a UIView/);
+  assert.match(explain.explainDetail(stack.parts[0] as ExplainScene["parts"][number]), /<button class="btn xp-deeper" data-xp="deeper"><span class="text">Go deeper: Inside a UIView<\/span>/);
   assert.equal(explain.explainDetail(stack.parts[1] as ExplainScene["parts"][number]), "");
 });
 
@@ -281,16 +281,16 @@ test("the explain block renders its controls, its scene data and a printable lis
   const [block] = blocks(STACK);
   assert.ok(block);
   const html = explain.renderExplainBlock(block);
-  assert.match(html, /^<div class="xp" tabindex="0" role="group" aria-roledescription="explainer" aria-label="What draws a UIView" data-scene="/);
+  assert.match(html, /^<div class="xp l-stack" style="--gap: 0" tabindex="0" role="group" aria-roledescription="explainer" aria-label="What draws a UIView" data-scene="/);
   for (const control of ['data-xp="back" aria-label="Previous part"', 'data-xp="play" aria-label="Play"', 'data-xp="next" aria-label="Next part"']) {
     assert.ok(html.includes(control), control);
   }
   assert.ok(html.includes('<span class="label xp-count">0 / 2</span>'));
-  assert.ok(html.includes('<p class="xp-caption" aria-live="polite"></p><div class="xp-detail" hidden></div>'));
+  assert.ok(html.includes('<p class="xp-caption text" aria-live="polite"></p><div class="xp-detail l-stack" style="--gap: var(--s3)" hidden></div>'));
   const data = /data-scene="([^"]*)"/.exec(html)?.[1] ?? "";
   const scene = JSON.parse(data.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")) as ExplainScene;
   assert.equal(scene.parts[0]?.deeper?.title, "Inside a UIView");
-  assert.match(html, /<ol class="xp-print-list"><li><b>UIView<\/b> Takes <strong>touches<\/strong> and lays out its subviews\.<div class="xp-print-detail">A view draws nothing itself\.<\/div><ol class="xp-print-list"><li><b>frame<\/b>/);
+  assert.match(html, /<ol class="xp-print-list text"><li><b>UIView<\/b> Takes <strong>touches<\/strong> and lays out its subviews\.<div class="text">A view draws nothing itself\.<\/div><ol class="xp-print-list text"><li><b>frame<\/b>/);
 });
 
 test("a lesson with an explain block builds into a page that hydrates it", async () => {

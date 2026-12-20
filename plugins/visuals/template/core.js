@@ -19,8 +19,9 @@ function copyIconHtml(icon = COPY_ICON) {
 
 function copyButtonHtml(value, { shownHtml, label = value, icon, className } = {}) {
   const name = escapeText(label);
-  const shown = shownHtml === undefined ? "" : `<span>${shownHtml}</span>`;
-  return `<button type="button" class="${className ?? (shown ? "copy" : "copy bare")}" data-copy="${escapeText(value)}" title="Copy ${name}" aria-label="Copy ${name}">${shown}${copyIconHtml(icon)}</button>`;
+  const shown = shownHtml === undefined ? "" : `<span class="text">${shownHtml}</span>`;
+  const classes = className ?? (shown ? "copy" : "copy bare");
+  return `<button type="button" class="${classes}" data-copy="${escapeText(value)}" title="Copy ${name}" aria-label="Copy ${name}">${shown}${copyIconHtml(icon)}</button>`;
 }
 
 function freshness(updatedAt, now) {
@@ -81,7 +82,7 @@ function hydrateCopy(root) {
 function hydrateFresh(element, updatedAt) {
   const paint = () => {
     const { ago, when, stale } = freshness(updatedAt, Date.now());
-    element.className = `label fresh${stale ? " stale" : ""}`;
+    element.className = `label fresh l-row${stale ? " stale" : ""}`;
     element.title = stale ? `Updated ${when}. Not updated for over a day, so it may be out of date.` : `Updated ${when}`;
     element.innerHTML = `<span class="dot" style="--c: var(${stale ? "--rust" : "--green"})"></span><span class="when">Updated ${escapeText(when)} ·</span><b>${escapeText(ago)}</b>`;
   };

@@ -1,3 +1,2 @@
-  .metric { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
   .metric .value { font: var(--t-num); font-stretch: 75%; color: var(--ink); font-variant-numeric: tabular-nums; }
   .metric .delta { font: var(--t-small); color: var(--ink2); font-variant-numeric: tabular-nums; }

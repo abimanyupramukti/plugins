@@ -11,8 +11,8 @@ const STYLE_BLOCK = /<style>([\s\S]*?)<\/style>/;
 const FONT_LINK = /<link href="(https:\/\/fonts\.googleapis\.com\/[^"]+)" rel="stylesheet">/;
 const THEME_MEDIA = /^@media \(prefers-color-scheme: dark\)$/;
 const KIT_SELECTOR =
-  /^(?:\.(?:cells|cell|label|muted|tag|btn|row|dot|st|wrap|band|hero|big|callout|callout-body|details|details-body|quote|steps-list|term|cmp|code|ln|tk-[a-z]+|stack|counts|need|table|table-scroll|fact|metric|bars|bar)|main\.wrap|code|html|body|p|\*)(?![\w-])/;
-const KIT_COMPONENT_FILES = ["doc.css", "code.css", "table.css", "placeholder.css", "metric.css", "bars.css"];
+  /^(?:\.(?:cells|cell|label|muted|tag|btn|row|dot|st|wrap|band|hero|big|callout|callout-body|details|details-body|quote|steps-list|term|cmp|code|ln|tk-[a-z]+|l-[a-z]+|text|stack|counts|need|table|table-scroll|fact|metric|bars|bar)|main\.wrap|code|html|body|p|\*)(?![\w-])/;
+const KIT_COMPONENT_FILES = ["layout.css", "doc.css", "code.css", "table.css", "placeholder.css", "metric.css", "bars.css"];
 
 interface CssRule {
   prelude: string;
@@ -60,7 +60,7 @@ function isTokenRule({ prelude, body }: CssRule): boolean {
   if (prelude.startsWith(":root")) {
     return true;
   }
-  return THEME_MEDIA.test(prelude) && topLevelRules(body).every((inner) => inner.prelude.startsWith(":root"));
+  return prelude.startsWith("@media") && topLevelRules(body).every((inner) => inner.prelude.startsWith(":root"));
 }
 
 function formatRule({ prelude, body }: CssRule): string {

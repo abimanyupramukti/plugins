@@ -72,19 +72,19 @@ test("the lesson page has its terms, code, callout, diagram, compare, steps, pre
   assert.equal(count(view.bands, /<div class="term">/g), 1);
   assert.ok(view.bands.includes('<span class="tk-kw">struct</span>'));
   assert.ok(view.bands.includes('<span class="ln marked">'));
-  assert.ok(view.bands.includes('<span class="label">OpenShortlistsIntent.swift</span>'));
+  assert.ok(view.bands.includes('<span class="label text">OpenShortlistsIntent.swift</span>'));
   assert.equal(count(view.bands, /<pre class="shell">/g), 2);
   assert.equal(count(view.bands, /data-copy=/g), 5);
   assert.ok(view.bands.includes('<div class="callout note"><span class="tag">Note</span>'));
-  assert.ok(view.bands.includes('<div class="diagram"><header><span class="label">Diagram</span><button class="copy bare" data-expand'));
+  assert.ok(view.bands.includes('<div class="diagram"><header class="l-split" style="--gap: var(--s3)"><span class="label">Diagram</span><button class="copy bare" data-expand'));
   assert.ok(view.bands.includes("</header><svg"));
   assert.equal(count(view.bands, /<button type="button" class="zoom inline" data-asset data-type="image" data-original="lesson-0001\.assets\//g), 1);
   assert.equal(count(view.bands, /class="cmp"/g), 1);
-  assert.equal(count(view.bands, /<span class="yes">/g), 3);
-  assert.equal(count(view.bands, /<span class="no">/g), 1);
-  assert.equal(count(view.bands, /<div class="row predict">/g), 1);
-  assert.equal(count(view.bands, /<div class="row( predict)?"><span class="id">\d<\/span>/g), 4);
-  assert.equal(count(view.bands, /class="predict-box"/g), 1);
+  assert.equal(count(view.bands, /<span class="text yes">/g), 3);
+  assert.equal(count(view.bands, /<span class="text no">/g), 1);
+  assert.equal(count(view.bands, /<div class="row l-media predict"/g), 1);
+  assert.equal(count(view.bands, /<div class="row l-media( predict)?"[^>]*><span class="id">\d<\/span>/g), 4);
+  assert.equal(count(view.bands, /class="predict-box l-stack"/g), 1);
   assert.equal(count(view.bands, /<section class="cell question"/g), 6);
   assert.equal(count(view.bands, /<button data-option=/g), 24);
   assert.equal(count(view.bands, /class="quiz-score"/g), 1);
@@ -161,14 +161,14 @@ test("every kind labels its summary, and the header facts leave out counts", asy
   ] as const;
   for (const [file, label, facts] of expected) {
     const { view } = await buildView(root, file);
-    assert.ok(view.hero.includes(`<div class="lede"><p><strong>${label}:</strong> `), file);
+    assert.ok(view.hero.includes(`<div class="lede text"><p><strong>${label}:</strong> `), file);
     assert.deepEqual(factLabels(view.hero), [...facts], file);
   }
 });
 
 test("a lesson's quiz fact shows its last score and jumps to the quiz", async () => {
   const { view } = await buildView(await workspace(), "lesson-0001.md");
-  assert.ok(view.hero.includes('<a class="jump" href="#check-yourself"><span data-score-for="app-intents-0001">Not taken</span>'));
+  assert.ok(view.hero.includes('<a class="jump" href="#check-yourself"><span class="text"><span data-score-for="app-intents-0001">Not taken</span>'));
 });
 
 test("the evidence page has a verdict, claim rows with status, images, output and a before-after pair", async () => {
@@ -212,7 +212,7 @@ test("the note page collects its cites into sources and files", async () => {
   assert.ok(view.hero.includes(">Note<"));
   assert.ok(view.hero.includes("Obsidian 1.15 changelog"));
   assert.ok(view.hero.includes("Pele renders <mark>Mermaid syntax to SVG</mark> without a DOM."));
-  assert.equal(count(view.bands, /<ol class="sources-list">/g), 1);
+  assert.equal(count(view.bands, /<ol class="sources-list l-stack"/g), 1);
   assert.equal(count(view.bands, /<li><a href="https:\/\/pele\.run/g), 2);
   assert.ok(view.help.includes("plugins/workspace-harness/core/diagram.mts"));
   assert.ok(view.help.includes(">Sources<"));
@@ -272,18 +272,18 @@ test("the copy-button grid stays off quiz questions, so code and bold text flow 
 test("a quiz question holds code in its prompt and options, highlighted like other code", async () => {
   const lesson = `---\nkind: lesson\nid: l-3\ntitle: Code questions\n---\n\n## Check\n\n\`\`\`\`quiz\nquestion: |\n  What does this print?\n  \`\`\`swift\n  let a = 1\n  \`\`\`\na: One line with \`code\`\nb: |\n  Run \`ls\`:\n  \`\`\`sh\n  ls -la\n  \`\`\`\nanswer: a\nfeedback: f\n\`\`\`\`\n`;
   const { view } = await buildSource(lesson);
-  assert.ok(view.bands.includes('<div class="prompt"><span class="qn">Question 1</span><div class="qblock"><div class="prose"><p>What does this print?</p></div><div class="code"><pre><code><span class="ln"><span class="tk-kw">let</span> a = <span class="tk-num">1</span></span></code></pre></div></div></div>'));
-  assert.ok(view.bands.includes('<button data-option="a" class="idle"><span class="choice">One line with <code>code</code></span></button>'));
-  assert.ok(view.bands.includes('<button data-option="b" class="idle"><span class="choice"><div class="qblock"><div class="prose"><p>Run <code>ls</code>:</p></div><div class="code"><pre class="shell">'));
+  assert.ok(view.bands.includes('<div class="prompt text"><span class="qn">Question 1</span><div class="qblock"><div class="prose"><p>What does this print?</p></div><div class="code"><pre><code><span class="ln"><span class="tk-kw">let</span> a = <span class="tk-num">1</span></span></code></pre></div></div></div>'));
+  assert.ok(view.bands.includes('<button data-option="a" class="idle l-media" style="--gap: var(--s3); --align: center"><span class="text">One line with <code>code</code></span></button>'));
+  assert.ok(view.bands.includes('<button data-option="b" class="idle l-media" style="--gap: var(--s3); --align: center"><span class="text"><div class="qblock"><div class="prose"><p>Run <code>ls</code>:</p></div><div class="code"><pre class="shell">'));
 });
 
 test("details is closed until opened, quote shows its source, and print opens every details", async () => {
   const note = `---\nkind: note\nid: n-3\ntitle: Details\n---\n\n## S\n\n\`\`\`\`details\nsummary: Why \`$IPA\` splits\n\nBody with **bold**.\n\n\`\`\`sh\nls $IPA\n\`\`\`\n\`\`\`\`\n\n\`\`\`quote\nPlain text.\nsource: [Bash](https://example.com)\n\`\`\`\n\n\`\`\`quote\nNo source.\n\`\`\`\n`;
   const { view } = await buildSource(note);
-  assert.ok(view.bands.includes('<details class="details"><summary>Why <code>$IPA</code> splits</summary><div class="details-body"><div class="prose"><p>Body with <strong>bold</strong>.</p></div><div class="code">'));
+  assert.ok(view.bands.includes('<details class="details"><summary class="l-media" style="--gap: var(--s3); --align: center"><span class="text">Why <code>$IPA</code> splits</span></summary><div class="details-body l-stack" style="--gap: var(--s4)"><div class="prose"><p>Body with <strong>bold</strong>.</p></div><div class="code">'));
   assert.ok(!view.bands.includes("<details class=\"details\" open"));
-  assert.ok(view.bands.includes('<figure class="quote"><blockquote><p>Plain text.</p></blockquote><figcaption class="label"><a href="https://example.com" target="_blank" rel="noopener">Bash</a></figcaption></figure>'));
-  assert.ok(view.bands.includes('<figure class="quote"><blockquote><p>No source.</p></blockquote></figure>'));
+  assert.ok(view.bands.includes('<figure class="quote l-stack" style="--gap: var(--s2)"><blockquote class="l-stack" style="--gap: var(--s3)"><p>Plain text.</p></blockquote><figcaption class="label"><a href="https://example.com" target="_blank" rel="noopener">Bash</a></figcaption></figure>'));
+  assert.ok(view.bands.includes('<figure class="quote l-stack" style="--gap: var(--s2)"><blockquote class="l-stack" style="--gap: var(--s3)"><p>No source.</p></blockquote></figure>'));
   const docSource = await readFile(join(TEMPLATE_DIR, "blocks.js"), "utf8");
   assert.match(docSource, /addEventListener\("beforeprint", \(\) => \{\s+reopened = \[\.\.\.root\.querySelectorAll\("details:not\(\[open\]\)"\)\];\s+reopened\.forEach\(\(details\) => details\.setAttribute\("open", ""\)\);/);
   assert.match(docSource, /addEventListener\("afterprint"/);
@@ -292,13 +292,13 @@ test("details is closed until opened, quote shows its source, and print opens ev
 test("quote uses grey and ink only, and details uses no status colour", async () => {
   const css = await readFile(join(TEMPLATE_DIR, "components", "doc.css"), "utf8");
   const rules = css.split("\n").filter((line) => /^\s*\.(quote|details)/.test(line)).join("\n");
-  assert.ok(rules.includes("border-left: 2px solid var(--grey)"));
+  assert.ok(rules.includes("border-left: var(--hair) solid var(--grey)"));
   assert.doesNotMatch(rules, /var\(--(green|rust|ochre|plum|blue)\)/);
 });
 
 test("table headers render inline code, emphasis and links on the page", async () => {
   const { view } = await buildSource("---\nkind: note\nid: n-4\ntitle: Headers\n---\n\n## S\n\n```terms\n| `dirname …` | **Job** |\n| a | b |\n```\n");
-  assert.ok(view.bands.includes('<div class="row head"><span class="label"><code>dirname …</code></span><span class="label"><strong>Job</strong></span></div>'));
+  assert.ok(view.bands.includes('<div class="row head"><span class="label text"><code>dirname …</code></span><span class="label text"><strong>Job</strong></span></div>'));
 });
 
 test("inline code in a section or cell heading stays code, while the table of contents shows plain text", async () => {
@@ -335,7 +335,7 @@ test("an intro with code becomes the first section, in order, with or without a 
   assert.ok(panel.includes("Run this first"));
   assert.ok(panel.indexOf("Run this first") < panel.indexOf('class="code"') && panel.indexOf('class="code"') < panel.indexOf("Then read on"));
   const note = await buildSource(`---\nkind: note\nid: n-7\ntitle: Code intro\n---\n\n${intro}`);
-  assert.ok(!note.view.hero.includes('<div class="lede">'));
+  assert.ok(!note.view.hero.includes('<div class="lede text">'));
   assert.ok(!note.view.hero.includes("Run this first"));
   assert.equal(count(note.view.bands, /Run this first/g), 1);
 });
@@ -351,7 +351,7 @@ test("prose before the first section is the lede, or the first section when a wi
   assert.ok(index.view.hero.includes("<p><strong>Goals:</strong> learn it</p>") && !index.view.hero.includes("The course intro"));
   assert.ok(index.view.bands.indexOf("The course intro") < index.view.bands.indexOf('id="course-map"'));
   const note = await buildSource("---\nkind: note\nid: n-5\ntitle: Intro\n---\n\nThe intro in the lede.\n\n## First\n\nText.\n");
-  assert.ok(note.view.hero.includes('<div class="lede"><p><strong>Summary:</strong> The intro in the lede.</p></div>'));
+  assert.ok(note.view.hero.includes('<div class="lede text"><p><strong>Summary:</strong> The intro in the lede.</p></div>'));
   assert.equal(count(note.view.hero, /intro in the lede/g), 1);
   const bare = await buildSource("---\nkind: lesson\nid: l-6\ntitle: Win only\nwin: do it\n---\n\n## First\n\nText.\n");
   assert.ok(!bare.view.bands.includes("Introduction"));
@@ -470,6 +470,6 @@ test("a link to a note that is never built shows as plain text and warns with it
   assert.deepEqual(built.warnings, [warning(12, "[**long** note](plain.md#Plain)"), warning(12, "[its source](plain.md)"), warning(6, "[Side note](plain.md)")]);
   assert.ok(view.bands.includes("<p>Read the <strong>long</strong> note first, then [its source].</p>"));
   assert.ok(view.bands.includes("No sources cited."));
-  assert.ok(view.help.includes("<span>Side note</span>"));
+  assert.ok(view.help.includes('<span class="text">Side note</span>'));
   assert.doesNotMatch(view.help + view.bands, /plain\.(md|html)/);
 });

@@ -1,4 +1,4 @@
   :root { --marker: rgba(245, 197, 24, .38); }
   :root[data-theme="dark"] { --marker: rgba(245, 197, 24, .24); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --marker: rgba(245, 197, 24, .24); } }
-  mark { padding: 0 2px; border-radius: 1px; background: var(--marker); color: inherit; }
+  mark { padding: 0 var(--hair); border-radius: var(--bw); background: var(--marker); color: inherit; }

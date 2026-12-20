@@ -45,12 +45,12 @@ function renderProseBlock(block) {
 
 function renderCodeBlock(block) {
   const label = block.title ?? (block.language || "text");
-  return `<div class="code"><header><span class="label">${escapeText(label)}</span>${copyButtonHtml(block.raw, { label: "code" })}</header>` +
+  return `<div class="code"><header class="l-split" style="--gap: var(--s3)"><span class="label text">${escapeText(label)}</span>${copyButtonHtml(block.raw, { label: "code" })}</header>` +
     `<pre${block.shell ? ' class="shell"' : ""}><code>${block.html}</code></pre></div>`;
 }
 
 function renderMermaidBlock(block) {
-  return `<div class="diagram"><header><span class="label">Diagram</span>${expandButtonHtml()}</header>${block.svg}</div>`;
+  return `<div class="diagram"><header class="l-split" style="--gap: var(--s3)"><span class="label">Diagram</span>${expandButtonHtml()}</header>${block.svg}</div>`;
 }
 
 function expandButtonHtml() {
@@ -61,29 +61,37 @@ function renderCalloutBlock(block) {
   return `<div class="callout ${block.variant}"><span class="tag">${CALLOUT_LABELS[block.variant]}</span><div class="callout-body">${renderBlocks(block.blocks)}</div></div>`;
 }
 
+function renderStep(step, index) {
+  const predict = step.predict ? " predict" : "";
+  return `<div class="row l-media${predict}" style="--gap: var(--s3)"><span class="id">${index + 1}</span><div class="l-stack" style="--gap: var(--s3)">${renderBlocks(step.blocks)}</div></div>`;
+}
+
 function renderStepsBlock(block) {
-  const rows = block.steps
-    .map((step, index) => `<div class="row${step.predict ? " predict" : ""}"><span class="id">${index + 1}</span><div>${renderBlocks(step.blocks)}</div></div>`)
-    .join("");
+  const rows = block.steps.map(renderStep).join("");
   return `<div class="steps-list">${rows}</div>`;
 }
 
 function renderPredictBlock(block) {
-  return `<div class="predict-box"><span class="label">Predict first</span><p>${block.question}</p>` +
-    `<button class="btn reveal" data-reveal>Show answer</button><div class="predict-answer" hidden>${block.answer}</div></div>`;
+  return `<div class="predict-box l-stack" style="--gap: var(--s3)"><span class="label">Predict first</span><p>${block.question}</p>` +
+    `<button class="btn reveal" data-reveal>Show answer</button><div class="predict-answer text" hidden>${block.answer}</div></div>`;
 }
 
 function renderTermsBlock(block) {
-  const head = `<div class="row head">${block.header.map((cell) => `<span class="label">${cell}</span>`).join("")}</div>`;
-  const rows = block.rows.map((row) => `<div class="row">${row.map((cell) => `<span>${cell}</span>`).join("")}</div>`).join("");
+  const head = `<div class="row head">${block.header.map((cell) => `<span class="label text">${cell}</span>`).join("")}</div>`;
+  const rows = block.rows.map((row) => `<div class="row">${row.map((cell) => `<span class="text">${cell}</span>`).join("")}</div>`).join("");
   return `<div class="term">${head}${rows}</div>`;
 }
 
+function renderCompareCell(cell, index) {
+  if (index === 0) {
+    return `<span class="t text">${cell.html}</span>`;
+  }
+  return cell.tone ? `<span class="text ${cell.tone}">${cell.html}</span>` : `<span class="text">${cell.html}</span>`;
+}
+
 function renderCompareBlock(block) {
-  const head = `<div class="row head">${block.header.map((cell) => (cell ? `<span class="label">${cell}</span>` : "<span></span>")).join("")}</div>`;
-  const rows = block.rows
-    .map((row) => `<div class="row">${row.map((cell, index) => (index === 0 ? `<span class="t">${cell.html}</span>` : `<span${cell.tone ? ` class="${cell.tone}"` : ""}>${cell.html}</span>`)).join("")}</div>`)
-    .join("");
+  const head = `<div class="row head">${block.header.map((cell) => (cell ? `<span class="label text">${cell}</span>` : "<span></span>")).join("")}</div>`;
+  const rows = block.rows.map((row) => `<div class="row">${row.map(renderCompareCell).join("")}</div>`).join("");
   return `<div class="cmp" style="--cols: ${block.header.length - 1}">${head}${rows}</div>`;
 }
 
@@ -94,22 +102,22 @@ function renderSourcesBlock(block) {
   const items = block.sources
     .map((source) => `<li><a href="${escapeText(source.url)}" target="_blank" rel="noopener">${escapeText(source.label)}</a> <span class="muted">${escapeText(hostOf(source.url))}</span></li>`)
     .join("");
-  return `<ol class="sources-list">${items}</ol>`;
+  return `<ol class="sources-list l-stack" style="--gap: var(--s1)">${items}</ol>`;
 }
 
 function promptHtml(row) {
-  return `<div class="prompt"><span>${row.html}</span>${copyButtonHtml(row.prompt, { label: `prompt: ${row.label}`, icon: PROMPT_ICON, className: "btn icon" })}</div>`;
+  return `<div class="prompt"><span class="text">${row.html}</span>${copyButtonHtml(row.prompt, { label: `prompt: ${row.label}`, icon: PROMPT_ICON, className: "btn icon" })}</div>`;
 }
 
 function renderNextBlock(block) {
-  const rows = block.rows.map((row) => `<div class="row"><span class="label">${escapeText(row.label)}</span>${row.prompt ? promptHtml(row) : `<span>${row.html}</span>`}</div>`).join("");
+  const rows = block.rows.map((row) => `<div class="row"><span class="label">${escapeText(row.label)}</span>${row.prompt ? promptHtml(row) : `<span class="text">${row.html}</span>`}</div>`).join("");
   return `<div class="next">${rows}</div>`;
 }
 
 function renderOptionsBlock(block) {
   const rows = block.options
     .map((option) => `<div class="row ${option.status}"><span>${tagHtml(OPTION_LABELS[option.status], OPTION_TONES[option.status])}</span>` +
-      `<div class="body-text"><span class="t">${option.title}</span><span class="muted">${option.reason}</span></div></div>`)
+      `<div class="l-stack" style="--gap: var(--s1)"><span class="t text">${option.title}</span><span class="muted text">${option.reason}</span></div></div>`)
     .join("");
   return `<div class="opts">${rows}</div>`;
 }
@@ -119,20 +127,20 @@ function renderEvidenceBlock(block) {
     .map((row) => {
       const image = row.image ? assetTile(row.image, row.image.caption, true) : "";
       return `<div class="row ev" style="--c: var(--st-${row.status})"><span class="lead">${statusIcon(row.status)}</span>` +
-        `<div class="body-text"><span class="t">${row.claim}</span>${row.proof ? `<span class="muted">${row.proof}</span>` : ""}` +
+        `<div class="l-stack" style="--gap: var(--s2)"><span class="t text">${row.claim}</span>${row.proof ? `<span class="muted text">${row.proof}</span>` : ""}` +
         `${row.output ? `<pre class="out">${escapeText(row.output)}</pre>` : ""}${image}</div><span class="label state">${STATUS_LABELS[row.status]}</span></div>`;
     })
     .join("");
-  return `<div class="evidence">${rows}</div>`;
+  return `<div class="l-stack" style="--gap: 0">${rows}</div>`;
 }
 
 function renderDetailsBlock(block) {
-  return `<details class="details"><summary>${block.summary}</summary><div class="details-body">${renderBlocks(block.blocks)}</div></details>`;
+  return `<details class="details"><summary class="l-media" style="--gap: var(--s3); --align: center"><span class="text">${block.summary}</span></summary><div class="details-body l-stack" style="--gap: var(--s4)">${renderBlocks(block.blocks)}</div></details>`;
 }
 
 function renderQuoteBlock(block) {
   const source = block.source ? `<figcaption class="label">${block.source}</figcaption>` : "";
-  return `<figure class="quote"><blockquote>${block.html}</blockquote>${source}</figure>`;
+  return `<figure class="quote l-stack" style="--gap: var(--s2)"><blockquote class="l-stack" style="--gap: var(--s3)">${block.html}</blockquote>${source}</figure>`;
 }
 
 function renderCourseBlock(block) {
@@ -143,7 +151,8 @@ function renderCourseBlock(block) {
           const planned = item.status === "planned";
           const title = planned ? `<span class="t">${escapeText(item.title)}</span>` : `<a class="t" href="${escapeText(item.href)}">${escapeText(item.title)}</a>`;
           const detail = item.minutes ? `${item.minutes} min` : "";
-          return `<div class="row${planned ? " planned" : ""}"><span class="id">${item.number === null ? "·" : pad(item.number)}</span>${title}` +
+          const state = planned ? " planned" : "";
+          return `<div class="row${state}"><span class="id">${item.number === null ? "·" : pad(item.number)}</span>${title}` +
             `<span class="label" data-score-for="${escapeText(item.id)}" data-detail="${escapeText(detail)}">${escapeText(planned ? "Planned" : detail)}</span></div>`;
         })
         .join("");
@@ -183,7 +192,8 @@ function renderCell(cell) {
   const header = cell.title
     ? `<header><h3>${cell.titleHtml}</h3>${cell.label ? `<span class="label">${cell.label}</span>` : ""}</header>`
     : "";
-  return `<section class="cell">${header}<div class="body${flush ? " flush" : ""}">${renderBlocks(cell.blocks)}</div></section>`;
+  const body = flush ? "body flush" : "body";
+  return `<section class="cell">${header}<div class="${body}">${renderBlocks(cell.blocks)}</div></section>`;
 }
 
 function cellRows(cells) {
@@ -202,7 +212,8 @@ function renderRow(row) {
   if (row[0].wide) {
     return renderBlocks(row[0].blocks);
   }
-  return `<div class="cells${row.length > 1 ? " split" : ""}">${row.map((cell) => renderCell(cell)).join("")}</div>`;
+  const split = row.length > 1 ? " split" : "";
+  return `<div class="cells${split}">${row.map((cell) => renderCell(cell)).join("")}</div>`;
 }
 
 function renderBand(band, index) {
@@ -216,13 +227,13 @@ function renderHeroFact(fact) {
   const bar = parts.length > 0
     ? `<div class="stack" role="img" aria-label="${escapeText(parts.map((part) => `${part.value} ${part.text}`).join(", "))}">${parts.map((part) => `<i${part.hatched ? ' class="hatch"' : ""} title="${escapeText(`${part.value} ${part.text}`)}" style="--n: ${part.value}; --c: ${toneVar(part.tone)}"></i>`).join("")}</div>`
     : "";
-  const value = fact.jump ? `<a class="jump" href="#${escapeText(fact.jump)}">${fact.html}${JUMP_ICON}</a>` : fact.html;
-  return `<div class="cell"><div class="body"><span class="label">${escapeText(fact.label)}</span><span class="t"${fact.tone ? ` style="color: ${toneVar(fact.tone)}"` : ""}>${value}</span>${bar}</div></div>`;
+  const value = fact.jump ? `<a class="jump" href="#${escapeText(fact.jump)}"><span class="text">${fact.html}</span>${JUMP_ICON}</a>` : fact.html;
+  return `<div class="cell"><div class="body"><span class="label">${escapeText(fact.label)}</span><span class="t text"${fact.tone ? ` style="--c: ${toneVar(fact.tone)}"` : ""}>${value}</span>${bar}</div></div>`;
 }
 
 function renderHero({ title, hero }) {
   const note = hero.note ? `<span class="label">${escapeText(hero.note)}</span>` : "";
-  const lede = hero.lede ? `<div class="lede">${hero.lede}</div>` : "";
+  const lede = hero.lede ? `<div class="lede text">${hero.lede}</div>` : "";
   const points = hero.points.length > 0
     ? `<div class="cells strip points" style="--w: ${hero.points.length === 4 ? "40%" : "30%"}">${hero.points.map((point) => `<div class="cell"><div class="body"><span class="label">${escapeText(point.label)}</span><p>${point.html}</p></div></div>`).join("")}</div>`
     : "";

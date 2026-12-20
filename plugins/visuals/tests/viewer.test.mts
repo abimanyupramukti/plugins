@@ -250,7 +250,7 @@ test("a missing original shows the message, the expected path and a copy button"
 
 test("the viewer frame shows caption, counter and steps, zoom controls only where zoom applies", () => {
   const image = viewer.renderViewer(IMAGE, 2, 9, ["data:thumb-a"], null);
-  assert.ok(image.includes('<span class="caption">Tip</span>'));
+  assert.ok(image.includes('<span class="caption text">Tip</span>'));
   assert.ok(image.includes('<span class="label">3 of 9</span>'));
   assert.ok(image.includes('data-action="prev"') && image.includes('data-action="next"') && image.includes('data-action="fit"'));
   assert.ok(image.includes('<img src="data:thumb-a" alt="Tip" draggable="false">'));
@@ -300,11 +300,11 @@ test("the comparison opens in the same viewer with the zoom buttons, a slider an
   assert.ok(slider.includes('aria-checked="true" tabindex="0" data-action="mode" data-value="slider">Slider</button>'));
   assert.ok(slider.includes('aria-checked="false" tabindex="-1" data-action="mode" data-value="toggle">Toggle</button>'));
   assert.ok(!slider.includes('data-action="side"'));
-  assert.ok(slider.includes('<span class="caption">rc / tip</span>'));
+  assert.ok(slider.includes('<span class="caption text">rc / tip</span>'));
   assert.ok(slider.includes('data-action="zoom-in"') && slider.includes('data-action="zoom-out"') && slider.includes('data-action="fit"'));
   assert.ok(!slider.includes('data-action="next"'));
-  assert.ok(slider.includes('<img class="after" src="data:thumb-e" alt="tip" style="width: 300px; height: 300px" draggable="false">'));
-  assert.ok(slider.includes('<div class="compare-clip"><img class="before" src="data:thumb-d" alt="rc" style="width: 400px; height: 200px" draggable="false"></div>'));
+  assert.ok(slider.includes('<img class="after" src="data:thumb-e" alt="tip" style="--w: 300px; --h: 300px" draggable="false">'));
+  assert.ok(slider.includes('<div class="compare-clip"><img class="before" src="data:thumb-d" alt="rc" style="--w: 400px; --h: 200px" draggable="false"></div>'));
   const toggle = viewer.renderViewer(COMPARE, 0, 4, ["data:thumb-d", "p.assets/e.png"], { mode: "toggle", position: 50, side: 1 });
   assert.ok(toggle.includes('<img class="shown" src="p.assets/e.png" alt="tip"'));
   assert.ok(toggle.includes('role="radiogroup" aria-label="Image shown"'));
@@ -317,7 +317,7 @@ test("the comparison opens in the same viewer with the zoom buttons, a slider an
 
 test("the slider sits outside the pannable stage, so dragging it moves the split and never pans", () => {
   const slider = viewer.renderViewer(COMPARE, 0, 1, ["data:thumb-d", "data:thumb-e"], { mode: "slider", position: 50, side: 0 });
-  const stageEnd = slider.indexOf('</span></div></div><div class="compare-controls">');
+  const stageEnd = slider.indexOf('</span></div></div><div class="compare-controls l-row">');
   assert.ok(stageEnd > slider.indexOf('class="viewer-stage"'));
   assert.ok(slider.indexOf('type="range"') > stageEnd);
 });

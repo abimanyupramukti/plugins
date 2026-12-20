@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -8,7 +8,8 @@ import { COMPONENTS_CSS_PATH, buildComponentsCss } from "../core/tokens.mts";
 
 const PLAN_JS = join(dirname(fileURLToPath(import.meta.url)), "..", "template", "plan.js");
 const STATUSES = Object.keys(STATUS_MEANING) as Status[];
-const ALLOWED_VARIABLES = new Set([...Object.keys(MEANINGS), ...STATUSES.map((status) => `st-${status}`), "st-on"]);
+const LAYOUT_TOKENS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "grid-min"];
+const ALLOWED_VARIABLES = new Set([...Object.keys(MEANINGS), ...STATUSES.map((status) => `st-${status}`), "st-on", ...LAYOUT_TOKENS]);
 
 interface FakeNode {
   tag: string;
@@ -59,7 +60,7 @@ test("references/components.md matches the component spec (rebuild with scripts/
 });
 
 test("every class a catalog snippet uses is defined in components.css", async () => {
-  const css = await readFile(COMPONENTS_CSS_PATH, "utf8");
+  const css = await buildComponentsCss();
   const defined = new Set([...css.matchAll(/\.([a-z][\w-]*)/g)].map((match) => match[1]));
   for (const component of COMPONENTS) {
     for (const name of classesIn(component.markup)) {
@@ -72,7 +73,7 @@ test("catalog snippets take colours only from the meaning table", () => {
   for (const component of COMPONENTS) {
     assert.doesNotMatch(component.markup, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, `${component.name} writes a raw colour`);
     for (const name of variablesIn(component.markup)) {
-      assert.ok(ALLOWED_VARIABLES.has(name), `${component.name} uses var(--${name}), which is not a meaning or status colour`);
+      assert.ok(ALLOWED_VARIABLES.has(name), `${component.name} uses var(--${name}), which is not a meaning, status colour or layout token`);
     }
     for (const meaning of component.colours) {
       assert.ok(meaning in MEANINGS, `${component.name} lists ${meaning}`);
@@ -88,7 +89,7 @@ test("statusIcon draws the same SVG as icon() in plan.js", async () => {
 });
 
 test("the data table ships in the kit with label headers and right-aligned numbers", async () => {
-  const css = await readFile(COMPONENTS_CSS_PATH, "utf8");
+  const css = await buildComponentsCss();
   assert.match(css, /\.table th \{[^}]*font: var\(--t-label\)/);
   assert.match(css, /\.table \.numeric \{[^}]*text-align: right/);
   assert.match(css, /\.table-scroll \{[^}]*overflow-x: auto/);
@@ -99,24 +100,24 @@ test("the data table ships in the kit with label headers and right-aligned numbe
 });
 
 test("the key-value list ships in the kit as the document page's fact rows", async () => {
-  const css = await readFile(COMPONENTS_CSS_PATH, "utf8");
+  const css = await buildComponentsCss();
   assert.match(css, /\.fact \{[^}]*border-top: var\(--bw\) solid var\(--line\)/);
   assert.match(css, /\.fact \.t \{[^}]*font: var\(--t-strong\)/);
   const list = COMPONENTS.find((component) => component.name === "Key-value list");
   assert.ok(list, "the catalog lists Key-value list");
-  assert.match(list.markup, /<div class="fact"><span class="label">[^<]+<\/span><span class="t">/);
+  assert.match(list.markup, /<div class="fact l-stack"[^>]*><span class="label">[^<]+<\/span><span class="t">/);
 });
 
 test("the placeholder cell ships in the kit with grey hatching", async () => {
-  const css = await readFile(COMPONENTS_CSS_PATH, "utf8");
-  assert.match(css, /\.cell\.placeholder \{[^}]*repeating-linear-gradient\(-45deg, var\(--frame\) 0 1\.5px, transparent 1\.5px 8px/);
+  const css = await buildComponentsCss();
+  assert.match(css, /\.cell\.placeholder \{[^}]*repeating-linear-gradient\(-45deg, var\(--frame\) 0 var\(--placeholder-stripe\), transparent var\(--placeholder-stripe\) var\(--placeholder-pitch\)/);
   const placeholder = COMPONENTS.find((component) => component.name === "Placeholder");
   assert.ok(placeholder, "the catalog lists Placeholder");
   assert.match(placeholder.markup, /<section class="cell placeholder">/);
 });
 
 test("the metric ships in the kit with its change in ink", async () => {
-  const css = await readFile(COMPONENTS_CSS_PATH, "utf8");
+  const css = await buildComponentsCss();
   assert.match(css, /\.metric \.value \{[^}]*color: var\(--ink\)/);
   assert.match(css, /\.metric \.delta \{[^}]*color: var\(--ink2\)/);
   const metric = COMPONENTS.find((component) => component.name === "Metric");
@@ -126,11 +127,27 @@ test("the metric ships in the kit with its change in ink", async () => {
 });
 
 test("the bar chart ships in the kit as one ink series sized by --v over --max", async () => {
-  const css = await readFile(COMPONENTS_CSS_PATH, "utf8");
+  const css = await buildComponentsCss();
   assert.match(css, /\.bar > i \{[^}]*width: calc\(var\(--v\) \/ var\(--max\) \* 100%\)[^}]*background: var\(--ink\)/);
   const chart = COMPONENTS.find((component) => component.name === "Bar chart");
   assert.ok(chart, "the catalog lists Bar chart");
   assert.deepEqual(chart.colours, []);
   assert.match(chart.markup, /<div class="bars" style="--max: \d+">/);
   assert.match(chart.markup, /<div class="bar" style="--v: \d+">/);
+});
+
+test("code text drops to 11px on screens 700px wide or less, through one shared token", async () => {
+  const tokens = await readFile(join(dirname(fileURLToPath(import.meta.url)), "..", "assets", "tokens.css"), "utf8");
+  assert.match(tokens, /@media \(max-width: 700px\) \{\n  :root \{ --fs-code: 11px; \}\n\}/);
+});
+
+test("no template style sets a monospace size in pixels outside the shared tokens", async () => {
+  const templateDir = join(dirname(fileURLToPath(import.meta.url)), "..", "template");
+  const componentNames = (await readdir(join(templateDir, "components"))).filter((name) => name.endsWith(".css"));
+  const files = ["core.html", ...componentNames.map((name) => join("components", name))];
+  const hardcodedMonoSize = /font:[^;{}]*?(?<![/\d.])\d+(?:\.\d+)?px(?:\/\S+)?\s+var\(--mono\)/g;
+  for (const file of files) {
+    const offenders = (await readFile(join(templateDir, file), "utf8")).match(hardcodedMonoSize) ?? [];
+    assert.deepEqual(offenders, [], `${file} sets a monospace size in px; use --fs-label, --fs-mono or --fs-code`);
+  }
 });

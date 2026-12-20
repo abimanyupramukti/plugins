@@ -50,27 +50,28 @@ function segmentAfterKey(index, key, length) {
 function assetTile(asset, caption, standalone) {
   const attributes = `${standalone ? "data-asset " : ""}data-type="${asset.type}" data-original="${escapeText(asset.original)}" data-caption="${escapeText(caption)}"`;
   const picture = asset.thumb === null ? "" : `<img src="${asset.thumb}" alt="${escapeText(caption)}">`;
-  return `<button type="button" class="zoom${asset.thumb === null ? " plain" : ""}" ${attributes} aria-label="Open ${escapeText(caption || asset.type)}">${picture}</button>`;
+  const tileClass = asset.thumb === null ? "zoom plain" : "zoom";
+  return `<button type="button" class="${tileClass}" ${attributes} aria-label="Open ${escapeText(caption || asset.type)}">${picture}</button>`;
 }
 
 function renderGallery(block) {
   const figures = block.images
-    .map((image) => `<figure>${assetTile(image, image.caption, true)}${image.caption ? `<figcaption>${escapeText(image.caption)}</figcaption>` : ""}</figure>`)
+    .map((image) => `<figure class="l-stack" style="--gap: var(--s2)">${assetTile(image, image.caption, true)}${image.caption ? `<figcaption class="text">${escapeText(image.caption)}</figcaption>` : ""}</figure>`)
     .join("");
-  return `<div class="gallery">${figures}</div>`;
+  return `<div class="gallery l-grid">${figures}</div>`;
 }
 
 function renderDiffImages(block) {
   const [before, after] = block.images;
   const figures = block.images
-    .map((image) => `<figure>${assetTile(image, image.caption, false)}<figcaption>${escapeText(image.caption)}</figcaption></figure>`)
+    .map((image) => `<figure class="l-stack" style="--gap: var(--s2)">${assetTile(image, image.caption, false)}<figcaption class="text">${escapeText(image.caption)}</figcaption></figure>`)
     .join("");
-  return `<div class="diff-block" data-asset data-type="compare"><div class="diff-pair">${figures}</div>` +
-    `<button type="button" class="btn">Compare ${escapeText(before.caption)} and ${escapeText(after.caption)}</button></div>`;
+  return `<div class="diff-block l-stack" data-asset data-type="compare" style="--gap: var(--s3)"><div class="diff-pair l-grid" style="--min: var(--gallery-thumb-min); --gap: var(--s4)">${figures}</div>` +
+    `<button type="button" class="btn"><span class="text">Compare ${escapeText(before.caption)} and ${escapeText(after.caption)}</span></button></div>`;
 }
 
 function compareImage(image, source, name) {
-  return `<img class="${name}" src="${source}" alt="${escapeText(image.caption)}" style="width: ${image.size.width}px; height: ${image.size.height}px" draggable="false">`;
+  return `<img class="${name}" src="${source}" alt="${escapeText(image.caption)}" style="--w: ${image.size.width}px; --h: ${image.size.height}px" draggable="false">`;
 }
 
 function renderCompareImages(images, sources, state) {

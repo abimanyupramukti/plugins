@@ -163,7 +163,7 @@ function readAssets(root) {
 
 function renderViewerNotice(paths) {
   const expected = paths.map((path) => copyButtonHtml(path, { shownHtml: `<code>${escapeText(path)}</code>` })).join("");
-  return paths.length === 0 ? "" : `<span>Original not found next to this page. Expected:</span>${expected}`;
+  return paths.length === 0 ? "" : `<span class="text">Original not found next to this page. Expected:</span>${expected}`;
 }
 
 function renderViewerBar(asset, index, total) {
@@ -176,7 +176,7 @@ function renderViewerBar(asset, index, total) {
   const steps = total > 1
     ? `<button class="btn icon" data-action="prev" aria-label="Previous" title="Previous (←)">‹</button><button class="btn icon" data-action="next" aria-label="Next" title="Next (→)">›</button>`
     : "";
-  return `<div class="lightbox-bar"><span class="caption">${escapeText(asset.caption)}</span>${counter ? `<span class="label">${counter}</span>` : ""}${zoom}${steps}` +
+  return `<div class="lightbox-bar l-row"><span class="caption text">${escapeText(asset.caption)}</span>${counter ? `<span class="label">${counter}</span>` : ""}${zoom}${steps}` +
     `<button class="btn icon" data-action="close" aria-label="Close" title="Close (Esc)">✕</button></div>`;
 }
 
@@ -188,7 +188,7 @@ function renderViewerStage(asset, sources, compareState) {
   }
   if (mode === "compare") {
     return `<div class="viewer-stage"><div class="viewer-canvas compare-canvas" style="--pos: ${compareState.position}%">${renderCompareImages(asset.items, sources, compareState)}</div></div>` +
-      `<div class="compare-controls">${renderCompareControls(asset.items, compareState)}</div>`;
+      `<div class="compare-controls l-row">${renderCompareControls(asset.items, compareState)}</div>`;
   }
   const picture = asset.type === "diagram" ? "" : `<img src="${sources[0]}" alt="${escapeText(asset.caption)}" draggable="false">`;
   return `<div class="viewer-stage"><div class="viewer-canvas">${picture}</div></div>`;
@@ -196,7 +196,7 @@ function renderViewerStage(asset, sources, compareState) {
 
 function renderViewer(asset, index, total, sources, compareState) {
   return `<div class="lightbox" role="dialog" aria-modal="true" aria-label="${escapeText(asset.caption)}, full screen">${renderViewerBar(asset, index, total)}` +
-    `${renderViewerStage(asset, sources, compareState)}<div class="viewer-notice" role="status"></div></div>`;
+    `${renderViewerStage(asset, sources, compareState)}<div class="viewer-notice l-row" role="status"></div></div>`;
 }
 
 function hydrateViewer(root, mount) {

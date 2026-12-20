@@ -76,7 +76,7 @@ const copyable = (value, shown) => {
 const tag = (text, c) => h("span", { class: "tag", style: c ? { "--c": c } : null }, text);
 const label = text => h("span", { class: "label" }, text);
 const row = (cls, ...kids) => h("div", { class: `row ${cls || ""}` }, ...kids);
-const text = (t, sub) => h("div", null, h("div", { class: "t" }, t), sub ? h("div", { class: "muted" }, sub) : null);
+const text = (t, sub) => h("div", { class: "text" }, h("div", { class: "t" }, t), sub ? h("div", { class: "muted" }, sub) : null);
 const labelTone = { Plan: "green", Suggestion: "ochre" };
 const answers = P.open.filter(q => q.kind === "answer");
 const done = count(P, "done");
@@ -119,7 +119,7 @@ function chooseReply(key, reply, group, button) {
   if (replies.size) replyCopy.click();
 }
 function actions(key, options, answer) {
-  const group = h("div", { class: "acts" }, options.map(([name, reply]) =>
+  const group = h("div", { class: "acts l-row", style: { "--gap": "var(--s2)" } }, options.map(([name, reply]) =>
     h("button", { class: "btn", type: "button", "aria-pressed": "false", onclick: e => chooseReply(key, reply, group, e.currentTarget) }, name)));
   if (answer) {
     const input = h("input", { type: "text", placeholder: "Your answer", "aria-label": answer.label });
@@ -166,8 +166,8 @@ $("top").innerHTML = renderHero({ title: P.title, hero: {
   facts: [
     P.steps.length ? heroFact("Proven", `${done} of ${P.steps.length} steps`, null,
       STACK_ORDER.map(st => ({ value: count(P, st), tone: STATUS_TONES[st], hatched: st === "todo" || st === "blocked", text: STATUS[st].toLowerCase() }))) : null,
-    P.steps.length || P.open.length ? heroFact("Needs you", waiting ? `<a class="jump" href="#needs">${waiting} ${waiting === 1 ? "item" : "items"}${JUMP_ICON}</a>` : "Nothing", waiting ? "ochre" : null) : null,
-    P.steps.length ? heroFact("Next step", nextStep ? `<button type="button" class="jump" id="nextStep">${num(nextStep.id).padStart(2, "0")} ${escapeText(nextStep.title)}${JUMP_ICON}</button>` : "All done") : null,
+    P.steps.length || P.open.length ? heroFact("Needs you", waiting ? `<a class="jump" href="#needs"><span class="text">${waiting} ${waiting === 1 ? "item" : "items"}</span>${JUMP_ICON}</a>` : "Nothing", waiting ? "ochre" : null) : null,
+    P.steps.length ? heroFact("Next step", nextStep ? `<button type="button" class="jump" id="nextStep"><span class="text">${num(nextStep.id).padStart(2, "0")} ${escapeText(nextStep.title)}</span>${JUMP_ICON}</button>` : "All done") : null,
     P.branch ? heroFact("Branch", copyButtonHtml(P.branch, { shownHtml: `<code>${escapeText(P.branch)}</code>` })) : null,
   ].filter(Boolean),
 } });
@@ -189,7 +189,7 @@ const stepsOf = phase => P.steps.filter(s => s.phase === phase);
 function phaseRow(phase) {
   if (phase === null) return null;
   const steps = stepsOf(phase);
-  return h("div", { class: "phase" }, h("h3", null, phase), label(`${steps.filter(s => s.status === "done").length} / ${steps.length} proven`));
+  return h("div", { class: "phase l-split" }, h("h3", { class: "text" }, phase), label(`${steps.filter(s => s.status === "done").length} / ${steps.length} proven`));
 }
 function renderStep(s) {
     const isOpen = s.id === openId;
@@ -197,15 +197,15 @@ function renderStep(s) {
         tabindex: "0", role: "button", "aria-expanded": String(isOpen),
         onclick: () => { openId = isOpen ? null : s.id; renderSteps(); } },
       h("div", { class: `row click${isOpen ? " open" : ""}` },
-        h("span", null, icon(s.status)), h("span", { class: "id" }, num(s.id).padStart(2, "0")), h("span", { class: "t" }, s.title),
+        h("span", null, icon(s.status)), h("span", { class: "id" }, num(s.id).padStart(2, "0")), h("span", { class: "t text" }, s.title),
         h("span", { class: "why" }, s.why ?? ""), h("span", { class: "by label" }, s.check === "manual" ? "You check" : "Script checks"),
         h("span", { class: "chev" }, "›")),
       isOpen ? h("div", { class: "detail" },
-        label("Done when"), h("span", null, s.doneWhen ? rich(s.doneWhen) : "Not stated"),
-        s.run ? [label("Check"), h("span", null, copyable(s.run, h("code", null, s.run)))] : null,
-        label("Result"), h("span", { class: s.claim ? "claim" : null }, s.result ? rich(s.result) : "Not checked yet"),
-        s.proof ? [label("Proof"), h("span", null, rich(s.proof))] : null,
-        label("Files"), h("span", { class: "files" }, s.files.length ? s.files.map(f => copyable(f, h("code", null, breakable(f)))) : "None"),
+        label("Done when"), h("span", { class: "text" }, s.doneWhen ? rich(s.doneWhen) : "Not stated"),
+        s.run ? [label("Check"), h("span", { class: "text" }, copyable(s.run, h("code", null, s.run)))] : null,
+        label("Result"), h("span", { class: s.claim ? "claim text" : "text" }, s.result ? rich(s.result) : "Not checked yet"),
+        s.proof ? [label("Proof"), h("span", { class: "text" }, rich(s.proof))] : null,
+        label("Files"), s.files.length ? h("span", { class: "l-row", style: { "--gap": "var(--s1)" } }, s.files.map(f => copyable(f, h("code", null, breakable(f))))) : h("span", null, "None"),
         s.url ? [label("Issue"), h("a", { class: "ext", href: s.url, target: "_blank", rel: "noopener" }, s.url.split("/").pop())] : null) : null);
 }
 
@@ -264,13 +264,13 @@ mount("qRows", P.open.map(q => h("div", { class: "item", "data-key": `q-${q.id}`
     tag(q.kind === "answer" ? "Answer" : "Assumed", q.kind === "answer" ? "var(--blue)" : "var(--plum)")))));
 const kc = { new: "var(--green)", same: "var(--grey)", watch: "var(--ochre)", stops: "var(--rust)" };
 mount("cCount", `${P.changes.length} ${P.changes.length === 1 ? "change" : "changes"}`);
-mount("cRows", P.changes.map(c => row("", h("span", { class: "lead" }, tag(c.kind, kc[c.kind])), h("span", null, rich(c.text)))));
+mount("cRows", P.changes.map(c => row("", h("span", { class: "lead" }, tag(c.kind, kc[c.kind])), h("span", { class: "text" }, rich(c.text)))));
 
 if (P.flow) {
   mount("flowTitle", P.flow.title || "How it’s decided");
-  mount("flowBody", h("div", { class: "node root" }, h("b", null, P.flow.root), P.flow.note ? label(P.flow.note) : null),
-    h("ul", null, P.flow.branches.map(b => h("li", null,
-      h("div", { class: "node when" }, icon(b.status), b.when), h("div", { class: "node then" }, b.then)))));
+  mount("flowBody", h("div", { class: "node root l-stack", style: { "--gap": "var(--s1)" } }, h("b", { class: "text" }, P.flow.root), P.flow.note ? h("span", { class: "label text" }, P.flow.note) : null),
+    h("ul", { class: "l-stack", style: { "--gap": "var(--s2)" } }, P.flow.branches.map(b => h("li", null,
+      h("div", { class: "node when l-media", style: { "--align": "center" } }, icon(b.status), h("span", { class: "text" }, b.when)), h("div", { class: "node then text" }, b.then)))));
   const flow = $("flowBody");
   new ResizeObserver(() => drawWires(flow)).observe(flow);
   document.fonts?.ready.then(() => drawWires(flow));
@@ -321,7 +321,7 @@ function paintFresh() {
   const pad = n => String(n).padStart(2, "0");
   const when = `${at.toLocaleString("en-US", { month: "short", day: "numeric" })}, ${pad(at.getHours())}:${pad(at.getMinutes())}`;
   const stale = mins >= 1440, el = $("fresh");
-  el.className = `label fresh${stale ? " stale" : ""}`;
+  el.className = `label fresh l-row${stale ? " stale" : ""}`;
   el.title = stale ? `Updated ${when}. Not updated for over a day, so progress may be out of date.` : `Updated ${when}`;
   mount("fresh", h("span", { class: "dot", style: { "--c": stale ? "var(--rust)" : "var(--green)" } }), h("span", { class: "when" }, `Updated ${when} ·`), h("b", null, ago));
 }

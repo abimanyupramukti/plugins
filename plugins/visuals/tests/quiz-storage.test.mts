@@ -93,8 +93,9 @@ test("the page embeds its own file URL so the warning can hand it to another bro
   assert.ok(html.includes(`"pageUrl":"${pathToFileURL(path).href}"`));
 });
 
-test("print hides the warning and the quiz buttons, and the footer stacks at 700px", async () => {
+test("print hides the warning and the quiz buttons, and the footer wraps its actions under the score", async () => {
   const css = await readFile(join(COMPONENTS_DIR, "quiz.css"), "utf8");
   assert.match(css, /@media print \{\n    \.quiz-storage, \.quiz-actions, \.quiz-result \{ display: none; \}/);
-  assert.match(css, /@media \(max-width: 700px\) \{[\s\S]*\.cell > footer:has\(\.quiz-score\) \{ flex-direction: column; align-items: flex-start; \}/);
+  assert.match(css, /\.quiz-score \{ flex: 1 1 var\(--grid-min\);/);
+  assert.match(quiz.renderQuiz({ title: null, offset: 0, last: true, questions: [QUESTIONS[0] as Question] }), /<footer class="l-split"/);
 });

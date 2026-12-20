@@ -81,6 +81,8 @@ Every line must hold before you ship.
 - [ ] The gap is real, and the composite is not built for one page.
 - [ ] The syntax follows the `key: value` and fence style; field names are reused.
 - [ ] It uses only the six primitives.
+- [ ] Its layout uses the layout blocks, its text sits in `.text`, and `tests/design-system.test.mts` passes.
+- [ ] `scripts/phone-check.mts` passes on a page that uses it.
 - [ ] Every colour is taken from the meaning table.
 - [ ] Keyboard, reload and print behaviour are defined.
 - [ ] Parser: fence name in `BLOCK_TYPES`, `Block` type, `case`, parse function with line errors.
