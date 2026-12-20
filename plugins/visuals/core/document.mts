@@ -36,7 +36,7 @@ export const BLOCK_TYPES = [
 
 export type EvidenceStatus = "done" | "fail" | "ask" | "todo" | "blocked";
 export type OptionStatus = "chosen" | "rejected" | "open";
-export type CalloutVariant = "note" | "warn" | "win";
+export type CalloutVariant = "note" | "important" | "warn" | "win";
 export type CellTone = "yes" | "no" | null;
 
 export interface QuizQuestion {
@@ -177,7 +177,7 @@ const IMAGE_LINE = /^!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)\s*$/;
 const STEP_START = /^(?:[-*]|\d+[.)])\s+(.*)$/;
 const EVIDENCE_STATUSES: readonly string[] = ["done", "fail", "ask", "todo", "blocked"];
 const OPTION_STATUSES: readonly string[] = ["chosen", "rejected", "open"];
-const CALLOUT_VARIANTS: readonly string[] = ["note", "warn", "win"];
+const CALLOUT_VARIANTS: readonly string[] = ["note", "important", "warn", "win"];
 const VERDICTS: readonly string[] = ["pass", "fail", "mixed"];
 const DECISION_STATUSES: readonly string[] = ["proposed", "accepted", "rejected", "superseded"];
 const COURSE_STATUSES: readonly string[] = ["ready", "planned"];
@@ -763,7 +763,7 @@ function diffImagesBlock(item: Extract<Item, { kind: "fence" }>, context: ParseC
 
 function calloutBlock(item: Extract<Item, { kind: "fence" }>, variant: string, context: ParseContext): Block {
   if (!CALLOUT_VARIANTS.includes(variant)) {
-    throw new DocumentError(`callout must be note, warn or win, found "${variant}"`, item.line);
+    throw new DocumentError(`callout must be note, important, warn or win, found "${variant}"`, item.line);
   }
   return { type: "callout", variant: variant as CalloutVariant, blocks: nestedBlocks(item.body, context) };
 }

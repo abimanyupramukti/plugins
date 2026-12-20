@@ -1,7 +1,7 @@
 const STATUS_LABELS = { done: "Proven", fail: "Failed", ask: "Waiting for you", todo: "Not started", blocked: "Blocked" };
 const OPTION_LABELS = { chosen: "Chosen", rejected: "Rejected", open: "Open" };
 const OPTION_TONES = { chosen: "green", rejected: "grey", open: null };
-const CALLOUT_LABELS = { note: "Note", warn: "Warning", win: "Your win" };
+const CALLOUT_LABELS = { note: "Note", important: "Important", warn: "Warning", win: "Goals" };
 const FLUSH_BLOCKS = ["compare", "steps", "next", "evidence", "options", "course"];
 const TONE_VARS = { green: "var(--green)", rust: "var(--rust)", grey: "var(--grey)", blue: "var(--blue)", ochre: "var(--ochre)", plum: "var(--plum)" };
 

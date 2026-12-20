@@ -89,6 +89,8 @@ main.wrap > .band:last-of-type { padding-bottom: var(--s7); }
 .cmp .no { color: var(--muted); }
 .callout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); align-items: start; padding: var(--s3) var(--s4); border: var(--bw) dashed var(--frame); border-radius: var(--r); color: var(--ink2); font: var(--t-small); }
 .callout .tag { --c: var(--grey); justify-self: start; }
+.callout.important { border-color: var(--plum); }
+.callout.important .tag { --c: var(--plum); }
 .callout.warn { border-color: var(--ochre); }
 .callout.warn .tag { --c: var(--ochre); }
 .callout.win { border-color: var(--green); }

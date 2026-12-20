@@ -323,6 +323,22 @@ test("prose before the first section stays under the hero, in the lede, or below
   assert.ok(!bare.view.hero.includes('class="prose"'));
 });
 
+async function buildLesson(frontmatter: string, body: string) {
+  const root = await workspace();
+  const source = join(root, "course", "made.md");
+  await writeFile(source, `---\nkind: lesson\nid: made\ntitle: Made "here"\n${frontmatter}---\n\n${body}`);
+  const { warnings } = await writeDocumentPage(source);
+  return { ...(await buildView(root, "made.md")), warnings, source };
+}
+
+const STEPS = "## Steps\n\n```steps\n- Run it.\n```\n";
+
+test("an important callout has its own plum colour", async () => {
+  const { view } = await buildLesson("", `${STEPS}\n\`\`\`callout important\nUse iOS 18.\n\`\`\`\n`);
+  assert.ok(view.bands.includes('<div class="callout important"><span class="tag">Important</span>'));
+  assert.match(await readFile(join(TEMPLATE_DIR, "components", "doc.css"), "utf8"), /\.callout\.important \.tag \{ --c: var\(--plum\); \}/);
+});
+
 test("copies of three vault lessons build with their links, quizzes, code and a heading that holds ==", async () => {
   const root = await realpath(await mkdtemp(join(tmpdir(), "vault-lessons-")));
   await mkdir(join(root, ".context"), { recursive: true });

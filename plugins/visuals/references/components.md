@@ -56,7 +56,7 @@ without status use ink and grey only.
 | `var(--green)` | done, proven, new |
 | `var(--rust)` | failed, stops, not proven |
 | `var(--ochre)` | waiting for the user, watch, suggestion |
-| `var(--plum)` | drift, assumed |
+| `var(--plum)` | drift, assumed, important |
 | `var(--blue)` | questions, section numbers |
 | `var(--grey)` | not started, blocked, same, rejected, unanswered |
 
@@ -294,18 +294,19 @@ Colours: green, rust, ochre, grey.
 
 ## Callout
 
-A boxed aside with its variant's tag: a note (grey), a warning (ochre) or a win (green). Goes in a cell body.
+A boxed aside with its variant's tag: a note (grey), something the reader must know (important, plum), a warning (ochre) or a goal (green). Goes in a cell body.
 
 | Prop | Values | Use |
 |---|---|---|
-| `variant` | none, `warn`, `win` | Extra class; the tag text matches it. |
+| `variant` | none, `important`, `warn`, `win` | Extra class; the tag text matches it. |
 
-Colours: grey, ochre, green.
+Colours: grey, plum, ochre, green.
 
 ```html
 <div class="callout"><span class="tag">Note</span><div class="callout-body"><p>The release notes are drafted.</p></div></div>
+<div class="callout important"><span class="tag">Important</span><div class="callout-body"><p>Version 2.4 needs iOS 18 or later.</p></div></div>
 <div class="callout warn"><span class="tag">Warning</span><div class="callout-body"><p>Approving ships 2.4 to every user.</p></div></div>
-<div class="callout win"><span class="tag">Your win</span><div class="callout-body"><p>The build passed on the first try.</p></div></div>
+<div class="callout win"><span class="tag">Goals</span><div class="callout-body"><p>Ship a build without opening the browser.</p></div></div>
 ```
 
 ## Details

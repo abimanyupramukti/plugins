@@ -136,7 +136,7 @@ test("a malformed block fails with its source line", () => {
   assert.equal(lineOfFailure("## S\n\n```quiz\nquestion: Q?\nbogus line\n```\n", /expected "key: value"/), 10);
   assert.equal(lineOfFailure("## S\n\n```mermaid\nflowchart LR\n  A --> B\n  B [[[\n```\n", /mermaid: Parse error/), 11);
   assert.equal(lineOfFailure("## S\n\n```compare\n| a | b |\n| 1 |\n```\n", /row has 1 cells but the header has 2/), 10);
-  assert.equal(lineOfFailure("## S\n\n```callout shout\nx\n```\n", /callout must be note, warn or win/), 8);
+  assert.equal(lineOfFailure("## S\n\n```callout shout\nx\n```\n", /callout must be note, important, warn or win/), 8);
   assert.equal(lineOfFailure("## S\n\n```diff-images\n![a](a.png)\n```\n", /exactly two images, found 1/), 8);
   assert.equal(lineOfFailure("## S\n\n```evidence\nclaim: c\nstatus: maybe\n```\n", /status must be done, fail, ask, todo, blocked/), 10);
 });

@@ -52,7 +52,7 @@ fails while the file is stale.
 | Green | done, proven, `new` |
 | Rust | failed, `stops`, not proven |
 | Ochre | waiting for the user, `watch`, `Suggestion` |
-| Plum | drift (a file no step lists), assumed |
+| Plum | drift (a file no step lists), assumed, an important callout |
 | Blue | questions, section numbers |
 | Grey | not started, blocked, `same`, rejected, unanswered |
 | Marker (yellow wash, `--marker`) | marked text: `==text==` and `mark=` lines; only ever behind text, paler than ochre |
@@ -92,7 +92,7 @@ Every composite is built from the primitives and listed here. Nothing else ships
 | Gallery | ```` ```gallery ```` | cell, button | none | Thumbnails only, a `GIF` or play badge on animated and video tiles; each opens in the viewer |
 | Diff images | ```` ```diff-images ```` | cell, button, label | none | Exactly two captures; one entry in the viewer with Slider and Toggle in a segmented control; in toggle mode a second one picks the capture shown and Space flips it; zoom, pan and Fit like an image |
 | Segmented control | built into the viewer's compare controls | button | selected tint (ink 10% over panel) with an ink underline | Two or more segments share one bordered group at the 28px control height; `role="radiogroup"` with an `aria-label`, each segment a `role="radio"` button with `aria-checked`; ← and → move focus between segments, Space or Enter selects; tested by `renderSegmented` and `segmentAfterKey` in `gallery.test.mts` |
-| Callout | ```` ```callout note ```` | cell, tag | grey note, ochre warn, green win | Dashed box with the variant's tag |
+| Callout | ```` ```callout note ```` | cell, tag | grey note, plum important, ochre warn, green win | Dashed box with the variant's tag |
 | Steps | ```` ````steps ```` | row, code | predict step in ochre | Numbered try-it list; the first step may start with `predict:` |
 | Predict | ```` ```predict ```` | cell, button, label | blue | Hides the answer until clicked |
 | Terms and compare | ```` ```terms ````, ```` ```compare ```` | row, label | `yes` green, `no` grey | Pipe tables; compare cells can start with `yes:` or `no:` |

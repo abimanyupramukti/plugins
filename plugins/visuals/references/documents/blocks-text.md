@@ -6,7 +6,9 @@ Part of the document format: [index.md](index.md) lists every block and where it
 
 ## Callout
 
-Variants: `note` (grey), `warn` (ochre) and `win` (green). The body is markdown and may hold code
+Variants: `note` (grey, good to know), `important` (plum, the reader must know it to succeed), `warn`
+(ochre, something breaks or is lost if ignored) and `win` (green, tagged Goals). Use `important`, not `warn`, when
+nothing goes wrong. The body is markdown and may hold code
 blocks (use four backticks around it then).
 
 ````markdown
