@@ -1,7 +1,8 @@
 # Explain block: an animated picture of a new topic
 
 One block that shows a topic's shape at first sight, then lets the reader open any part and go
-deeper. Use it when a lesson introduces something new, before the text and code.
+deeper. Use it on any page, a plan included, that introduces how something new works, before the
+text and code.
 Part of the document format: [index.md](index.md) lists every block and where it is.
 
 ## Contents

@@ -15,11 +15,11 @@ Each kind has its own hero and helper rail. The blocks listed are the usual ones
 | Kind | Hero shows | Helper rail shows | Usual blocks |
 |---|---|---|---|
 | `lesson` | Lesson number, minutes, the goals, the abstract, the numbered ideas | Course links, example file, quiz colours | explain, callout, code, terms, compare, steps, predict, quiz, next, mermaid |
-| `reference` | Title and what it covers (the intro), counts | Lessons it serves | terms, code, compare, callout |
-| `index` | Course, mission, lesson counts | Progress and last scores, read in the browser | none: the course map is built from the folder |
-| `evidence` | PR, branch, verdict, claim counts | Build and devices | evidence, gallery, diff-images, code |
-| `decision` | Status, date, the chosen option | Options count, links | options, compare, callout |
-| `note` | Date, source, counts | Sources and files | callout, code, sources, steps |
+| `reference` | Title and what it covers (the intro), counts | Lessons it serves | explain, terms, code, compare, callout |
+| `index` | Course, mission, lesson counts | Progress and last scores, read in the browser | explain in an intro section; the course map is built from the folder |
+| `evidence` | PR, branch, verdict, claim counts | Build and devices | evidence, gallery, diff-images, code, explain |
+| `decision` | Status, date, the chosen option | Options count, links | explain, options, compare, callout |
+| `note` | Date, source, counts | Sources and files | explain, callout, code, sources, steps |
 
 An `index` is built from the frontmatter of the `lesson` and `reference` documents under its
 folder: number, title, `status`, minutes and, in the browser, the last quiz score. Write only the
