@@ -5,9 +5,11 @@ description: >-
   knowledge base where every claim has a level and evidence. Use for reverse
   engineering, firmware, unfamiliar systems, "can it…?", "we don't know yet";
   when asked to record, look up or verify what a project knows ("add it to the
-  knowledge base", "is that confirmed?"); or when a project with a knowledge
-  base learns something. Not for routine command output in an ordinary
-  debugging session.
+  knowledge base", "is that confirmed?"); after an environment change such as
+  a firmware update, to check which claims need verifying; or when a project
+  with a knowledge base learns something. Not for routine command output in
+  an ordinary debugging session. When the exploration turns into building,
+  project-workflow:build takes over.
 ---
 
 # Explore

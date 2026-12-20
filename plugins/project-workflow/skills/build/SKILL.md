@@ -6,7 +6,9 @@ description: >-
   provider, build UI from the design system, and review before merging,
   starting at whichever phase the request is in. Use for "let's build X",
   "grill me on this", "change decision N", "brief an agent", "review what the
-  agent did", when an agent reports back, or before a UI change is shown.
+  agent did", feedback on something built or shown, when an agent reports
+  back, or before a UI change is shown. To find out what is possible first,
+  use project-workflow:explore.
 ---
 
 # Build a feature
