@@ -298,26 +298,35 @@ test("heading and label code keeps its case and code font, and every table cell 
   }
 });
 
-test("an intro with code shows as its own panel under the hero, in order, with or without a win", async () => {
+test("an intro with code becomes the first section, in order, with or without a win", async () => {
   const intro = "Run this first:\n\n```sh\nls\n```\n\nThen read on.\n\n## First\n\nText.\n";
   const lesson = await buildSource(`---\nkind: lesson\nid: l-7\ntitle: Code intro\nwin: do it\n---\n\n${intro}`);
-  const panel = lesson.view.hero.slice(lesson.view.hero.lastIndexOf('<div class="cells hero-intro">'));
+  const panel = lesson.view.bands.slice(0, lesson.view.bands.indexOf("<h2>First</h2>"));
+  assert.ok(panel.includes("<h2>Introduction</h2>"));
+  assert.ok(!lesson.view.hero.includes("Run this first"));
+  assert.ok(panel.includes("Run this first"));
   assert.ok(panel.indexOf("Run this first") < panel.indexOf('class="code"') && panel.indexOf('class="code"') < panel.indexOf("Then read on"));
   const note = await buildSource(`---\nkind: note\nid: n-7\ntitle: Code intro\n---\n\n${intro}`);
   assert.ok(!note.view.hero.includes('<div class="lede">'));
-  assert.equal(count(note.view.hero, /Run this first/g), 1);
+  assert.ok(!note.view.hero.includes("Run this first"));
+  assert.equal(count(note.view.bands, /Run this first/g), 1);
 });
 
-test("prose before the first section stays under the hero, in the lede, or below it when a win or mission takes the lede", async () => {
+test("prose before the first section is the lede, or the first section when a win or mission takes the lede", async () => {
   const lesson = "---\nkind: lesson\nid: l-5\ntitle: Intro\nwin: do the thing\n---\n\nThe **intro** before any section.\n\n## First\n\nText.\n";
   const { view } = await buildSource(lesson);
   assert.ok(view.hero.includes("<strong>Goals:</strong> do the thing"));
-  assert.ok(view.hero.endsWith('<div class="cells hero-intro"><section class="cell"><div class="body"><div class="prose"><p>The <strong>intro</strong> before any section.</p></div></div></section></div>'));
+  assert.ok(!view.hero.includes("before any section"));
+  assert.match(view.bands, /^<section class="band" id="page-introduction"[^>]*><div class="sh"><span class="n">01<\/span><h2>Introduction<\/h2>.*?<p>The <strong>intro<\/strong> before any section\.<\/p>/);
+  assert.ok(view.toc.includes('href="#page-introduction"'));
+  const index = await buildSource("---\nkind: index\nid: i-5\ntitle: Intro\nmission: learn it\n---\n\nThe course intro.\n");
+  assert.ok(index.view.hero.includes("<p>learn it</p>") && !index.view.hero.includes("The course intro"));
+  assert.ok(index.view.bands.indexOf("The course intro") < index.view.bands.indexOf('id="course-map"'));
   const note = await buildSource("---\nkind: note\nid: n-5\ntitle: Intro\n---\n\nThe intro in the lede.\n\n## First\n\nText.\n");
   assert.ok(note.view.hero.includes('<div class="lede"><p>The intro in the lede.</p></div>'));
   assert.equal(count(note.view.hero, /intro in the lede/g), 1);
   const bare = await buildSource("---\nkind: lesson\nid: l-6\ntitle: Win only\nwin: do it\n---\n\n## First\n\nText.\n");
-  assert.ok(!bare.view.hero.includes('class="prose"'));
+  assert.ok(!bare.view.bands.includes("Introduction"));
 });
 
 async function buildLesson(frontmatter: string, body: string) {

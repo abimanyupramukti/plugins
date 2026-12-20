@@ -79,7 +79,6 @@ main.wrap > .band:last-of-type { padding-bottom: var(--s7); }
 .row > * { min-width: 0; overflow-wrap: anywhere; }
 .band > .sh h2 code, .cell > header h3 code { font: 500 .8em var(--mono); letter-spacing: 0; text-transform: none; vertical-align: .08em; }
 .label code { letter-spacing: 0; text-transform: none; }
-.band .hero-cells + .hero-intro { border-top: var(--bw) solid var(--frame); box-shadow: none; }
 .hero .lede strong { color: var(--ink); font-weight: 640; }
 .hero .lede p + p { margin-top: var(--s3); }
 .fact { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); padding-top: var(--s4); border-top: var(--bw) solid var(--line); }

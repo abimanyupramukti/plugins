@@ -27,7 +27,6 @@ export interface HeroData {
   tags: { text: string; tone: Tone | null }[];
   note: string | null;
   lede: string;
-  intro: Block[];
   stats: { value: string; label: string }[];
   rows: { label: string; items: string[]; style?: "numbered" | "text" }[];
 }
@@ -143,7 +142,11 @@ interface BuildContext {
 async function buildDocumentPage(parsed: ParsedDocument, context: BuildContext): Promise<DocumentPage> {
   const inline = (text: string) => renderInline(text, { resolvers: context.resolvers, sources: [] }, 1);
   const course = parsed.kind === "index" ? await courseItems(context) : null;
-  const bands = course && course.groups.length > 0 ? [courseBand(course.groups), ...parsed.bands] : parsed.bands;
+  const bands = [
+    ...(introFitsLede(parsed) ? [] : [introductionBand(parsed.intro)]),
+    ...(course && course.groups.length > 0 ? [courseBand(course.groups)] : []),
+    ...parsed.bands,
+  ];
   const kindLabel = KIND_LABELS[parsed.kind];
   const file = relative(context.root, context.sourcePath);
   return {
@@ -188,24 +191,37 @@ function countStat(value: number, label: string): { value: string; label: string
   return value > 0 ? [{ value: String(value), label }] : [];
 }
 
+function headerGoal(parsed: ParsedDocument): string | null {
+  switch (parsed.kind) {
+    case "lesson":
+      return text(parsed.meta, "win");
+    case "index":
+      return text(parsed.meta, "mission");
+    default:
+      return null;
+  }
+}
+
+function introFitsLede(parsed: ParsedDocument): boolean {
+  return parsed.intro.length === 0 || (headerGoal(parsed) === null && parsed.intro.every((block) => block.type === "prose"));
+}
+
 function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], inline: (text: string) => string): HeroData {
   const blocks = allBlocks(bands);
   const kindTag = { text: KIND_LABELS[parsed.kind], tone: "blue" as const };
-  const introHasCode = parsed.intro.some((block) => block.type !== "prose");
-  const ledeOrIntro = (takenLede: string | null): Pick<HeroData, "lede" | "intro"> =>
-    takenLede !== null || introHasCode ? { lede: takenLede ?? "", intro: parsed.intro } : { lede: parsed.lede, intro: [] };
-  const base: HeroData = { tags: [kindTag], note: parsed.course, ...ledeOrIntro(null), stats: [], rows: [] };
+  const goal = headerGoal(parsed);
+  const introLede = introFitsLede(parsed) ? parsed.lede : "";
+  const base: HeroData = { tags: [kindTag], note: parsed.course, lede: introLede, stats: [], rows: [] };
   const evidenceRows = blocks.flatMap((block) => (block.type === "evidence" ? block.rows : []));
   const options = blocks.flatMap((block) => (block.type === "options" ? block.options : []));
   switch (parsed.kind) {
     case "lesson": {
       const ideas = list(parsed.meta, "ideas");
-      const win = text(parsed.meta, "win");
       const abstract = text(parsed.meta, "abstract");
       return {
         tags: [{ text: lessonLabel(parsed.number), tone: "blue" }],
         note: parsed.minutes === null ? null : `About ${parsed.minutes} minutes`,
-        ...ledeOrIntro(win ? `<p><strong>Goals:</strong> ${inline(win)}</p>` : null),
+        lede: goal ? `<p><strong>Goals:</strong> ${inline(goal)}</p>` : introLede,
         stats: [],
         rows: [
           ...(abstract ? [{ label: "Abstract", items: [inline(abstract)], style: "text" as const }] : []),
@@ -214,11 +230,10 @@ function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], i
       };
     }
     case "reference":
-      return { ...base, stats: [...countStat(parsed.bands.length, "Sections"), ...countStat(countOf(blocks, "code"), "Code samples"), ...countStat(countOf(blocks, "terms") + countOf(blocks, "compare"), "Tables")] };
+      return { ...base, stats: [...countStat(bands.length, "Sections"), ...countStat(countOf(blocks, "code"), "Code samples"), ...countStat(countOf(blocks, "terms") + countOf(blocks, "compare"), "Tables")] };
     case "index": {
-      const mission = text(parsed.meta, "mission");
       const planned = lessons.filter((lesson) => lesson.status === "planned").length;
-      return { ...base, ...ledeOrIntro(mission ? `<p>${inline(mission)}</p>` : null), stats: [...countStat(lessons.length, "Lessons"), ...countStat(lessons.length - planned, "Ready"), ...countStat(planned, "Planned")] };
+      return { ...base, lede: goal ? `<p>${inline(goal)}</p>` : introLede, stats: [...countStat(lessons.length, "Lessons"), ...countStat(lessons.length - planned, "Ready"), ...countStat(planned, "Planned")] };
     }
     case "evidence": {
       const verdict = text(parsed.meta, "verdict");
@@ -298,6 +313,16 @@ function helperFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[],
       break;
   }
   return sections.filter((section) => section.items.length > 0);
+}
+
+function introductionBand(blocks: Block[]): Band {
+  return {
+    id: "page-introduction",
+    title: "Introduction",
+    titleHtml: "Introduction",
+    label: null,
+    cells: [{ title: null, titleHtml: null, label: null, beside: false, wide: false, blocks }],
+  };
 }
 
 function courseBand(groups: { title: string; items: CourseItem[] }[]): Band {

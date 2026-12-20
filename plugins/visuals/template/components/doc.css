@@ -16,7 +16,6 @@
   .hero-cells { margin-top: calc(-1 * var(--s6)); border-top: 0; }
   .hero-cells > .cell > .body { padding-top: var(--s6); padding-bottom: var(--s6); }
   .hero-cells > .cell > .body.facts { justify-content: flex-start; }
-  .band .hero-cells + .hero-intro { border-top: var(--bw) solid var(--frame); box-shadow: none; }
   .hero .lede strong { color: var(--ink); font-weight: 640; }
   .hero .lede p + p { margin-top: var(--s3); }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--s4); }
