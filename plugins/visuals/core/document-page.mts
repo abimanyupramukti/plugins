@@ -22,7 +22,7 @@ import { escapeAttribute, renderInline } from "./markdown.mts";
 import { DEFAULT_EMOJIS } from "./page-emoji.mts";
 import { fillTemplate } from "./visualize.mts";
 
-export type Tone = "blue" | "green" | "rust" | "ochre" | "plum" | "grey";
+export type Tone = "accent" | "blue" | "green" | "rust" | "ochre" | "plum" | "grey";
 
 export interface HeroData {
   tags: { text: string; tone: Tone | null }[];
@@ -211,7 +211,7 @@ function introFitsLede(parsed: ParsedDocument): boolean {
 
 function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], inline: (text: string) => string): HeroData {
   const blocks = allBlocks(bands);
-  const kindTag = { text: KIND_LABELS[parsed.kind], tone: "blue" as const };
+  const kindTag = { text: KIND_LABELS[parsed.kind], tone: "accent" as const };
   const goal = headerGoal(parsed);
   const introLede = introFitsLede(parsed) ? parsed.lede : "";
   const base: HeroData = { tags: [kindTag], note: parsed.course, lede: introLede, stats: [], rows: [] };
@@ -222,7 +222,7 @@ function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], i
       const ideas = list(parsed.meta, "ideas");
       const abstract = text(parsed.meta, "abstract");
       return {
-        tags: [{ text: lessonLabel(parsed.number), tone: "blue" }],
+        tags: [{ text: lessonLabel(parsed.number), tone: "accent" }],
         note: parsed.minutes === null ? null : `About ${parsed.minutes} minutes`,
         lede: goal ? `<p><strong>Goals:</strong> ${inline(goal)}</p>` : introLede,
         stats: [],

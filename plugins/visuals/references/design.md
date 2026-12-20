@@ -15,8 +15,9 @@ page; agents fill data and never write a page's CSS or HTML.
 
 ## Look
 
-- Blueprint: a fixed grid behind everything (96px lines plus 16px dots), with solid panels sitting
-  on it and one soft shadow per panel group. No grain, and no glow except on a section title just jumped to; the only gradient is hatching,
+- Cutting mat: a grid behind everything (16px squares, a heavier line every fifth, faint 45° and
+  60° guides, ruler ticks along both rails) that scrolls with the page, with solid panels sitting
+  on it and one soft shadow per panel group. The lines stay faint enough to read a title over. No grain, and no glow except on a section title just jumped to; the only gradient is hatching,
   meaning "nothing here yet": unstarted progress bars and placeholder cells.
 - Content sits between two rails, at most 1120px wide. Each section starts with a full-width rule,
   with a `+` where it crosses a rail. Panels sit edge to edge and share borders.
@@ -37,6 +38,7 @@ page; agents fill data and never write a page's CSS or HTML.
 | Sizes | label 10.5, small 13, body 15, card title 15, section 22, big number 44, page title 56 (40 when long) |
 | Dark | bg `#0a0a0b`, panel `#0e0e10`, ink `#ededed` |
 | Light | bg `#d9d8d1`, panel `#e0dfd8`, ink `#121212` (matte, not white) |
+| Accent | `data-kind` on `<html>` sets `--accent-hue`; `--accent` adds a fixed lightness per theme, so every kind has similar contrast |
 
 Theme follows the system until the user clicks the toggle, then is remembered (`plan-theme`).
 The sidebars button beside it, or `B`, hides both sidebars and lets the content fill the window;
@@ -56,9 +58,14 @@ fails while the file is stale.
 | Rust | failed, `stops`, not proven |
 | Ochre | waiting for the user, `watch`, `Suggestion` |
 | Plum | drift (a file no step lists), assumed, an important callout |
-| Blue | questions, section numbers |
+| Blue | questions |
 | Grey | not started, blocked, `same`, rejected, unanswered |
 | Marker (yellow wash, `--marker`) | marked text: `==text==` and `mark=` lines; only ever behind text, paler than ochre |
+
+The accent (`--accent`) says which kind of page it is: plan teal, reference olive, lesson blue,
+course map violet, decision pink, evidence sky, note gold. It fills the kind tag and colours section and
+row numbers, hero counts, links, the active contents entry, the `+` marks and the ruler ticks;
+never a status, and never the background, which stays neutral.
 
 Code tokens use Xcode's Default (Light) and Default (Dark) syntax colours (`--code-*` in `code.css`):
 keywords bold; strings, numbers, comments, types, function calls, attributes, variables and

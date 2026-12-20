@@ -57,12 +57,12 @@ without status use ink and grey only.
 | `var(--rust)` | failed, stops, not proven |
 | `var(--ochre)` | waiting for the user, watch, suggestion |
 | `var(--plum)` | drift, assumed, important |
-| `var(--blue)` | questions, section numbers |
+| `var(--blue)` | questions |
 | `var(--grey)` | not started, blocked, same, rejected, unanswered |
 
 ## Page
 
-The page between two rails, at most 1120px wide. The body behind it carries the blueprint grid.
+The page between two rails, at most 1120px wide. The body behind it carries the cutting mat.
 
 No props.
 
@@ -107,11 +107,11 @@ A section after the hero: a full-width rule with a + where it meets each rail, a
 
 | Prop | Values | Use |
 |---|---|---|
-| `n` | – | Section number, in blue. |
+| `n` | – | Section number, in the page accent. |
 | `h2` | – | Section title. |
 | `label` | – | Optional note on the right of the heading. |
 
-Colours: blue.
+Colours: none of its own (ink and grey).
 
 ```html
 <section class="band">
@@ -495,7 +495,7 @@ Colours: none of its own (ink and grey).
 
 ## Placeholder
 
-A hatched cell that fills an empty slot in Cells, so a row never shows bare grid. Hatching means nothing here yet, as on unstarted progress; the label is optional.
+A hatched cell that fills an empty slot in Cells, so a row never shows bare mat. Hatching means nothing here yet, as on unstarted progress; the label is optional.
 
 | Prop | Values | Use |
 |---|---|---|

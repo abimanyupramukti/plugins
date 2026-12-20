@@ -3,7 +3,7 @@ const OPTION_LABELS = { chosen: "Chosen", rejected: "Rejected", open: "Open" };
 const OPTION_TONES = { chosen: "green", rejected: "grey", open: null };
 const CALLOUT_LABELS = { note: "Note", important: "Important", warn: "Warning", win: "Goals" };
 const FLUSH_BLOCKS = ["compare", "steps", "next", "evidence", "options", "course"];
-const TONE_VARS = { green: "var(--green)", rust: "var(--rust)", grey: "var(--grey)", blue: "var(--blue)", ochre: "var(--ochre)", plum: "var(--plum)" };
+const TONE_VARS = { accent: "var(--accent)", green: "var(--green)", rust: "var(--rust)", grey: "var(--grey)", blue: "var(--blue)", ochre: "var(--ochre)", plum: "var(--plum)" };
 
 function toneVar(tone) {
   return tone ? TONE_VARS[tone] : null;
@@ -384,6 +384,7 @@ function start() {
   const view = renderDocument(data);
   const storage = browserStorage();
   document.title = view.title;
+  document.documentElement.dataset.kind = data.kind;
   const mark = document.querySelector(".mark i");
   if (data.icon) {
     mark.outerHTML = data.icon;

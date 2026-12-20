@@ -1,9 +1,9 @@
-  a { color: var(--blue); }
+  a { color: var(--accent); }
   strong { font-weight: 640; }
   .app { overflow-x: clip; }
   .band { scroll-margin-top: 56px; }
   .band > .sh h2.glow { animation: title-glow 2s ease-out; }
-  @keyframes title-glow { 0%, 35% { color: var(--blue); text-shadow: 0 0 18px color-mix(in srgb, var(--blue) 75%, transparent); } }
+  @keyframes title-glow { 0%, 35% { color: var(--accent); text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 75%, transparent); } }
   .mark svg { flex: none; width: 14px; height: 14px; color: var(--ink); }
   main.wrap > .band:last-of-type { padding-bottom: var(--s7); }
   .band .cells + .cells { border-top: 0; }
@@ -20,13 +20,13 @@
   .hero .lede p + p { margin-top: var(--s3); }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--s4); }
   .stats > div { display: flex; flex-direction: column; gap: var(--s2); }
-  .stats .num { font: var(--t-num); font-stretch: 75%; color: var(--blue); }
+  .stats .num { font: var(--t-num); font-stretch: 75%; color: var(--accent); }
   .fact { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); padding-top: var(--s4); border-top: var(--bw) solid var(--line); }
   .facts > .fact:first-child { padding-top: 0; border-top: 0; }
   .fact .t { font: var(--t-strong); }
   .fact .text { color: var(--ink2); }
   .fact .numbered { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s1); }
-  .fact .id { font: 600 12px/22px var(--mono); color: var(--blue); }
+  .fact .id { font: 600 12px/22px var(--mono); color: var(--accent); }
 
   .prose { display: flex; flex-direction: column; gap: var(--s4); max-width: 68ch; }
   #page-introduction .prose { max-width: none; }
@@ -70,7 +70,7 @@
   .steps-list .row { grid-template-columns: 32px minmax(0, 1fr); }
   .steps-list .row > div { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
   .steps-list .row p { margin: 0; }
-  .row .id { font: 600 12px/22px var(--mono); color: var(--blue); }
+  .row .id { font: 600 12px/22px var(--mono); color: var(--accent); }
   .steps-list .predict .id { color: var(--ochre); }
 
   .predict-box { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); padding: var(--s4); border: var(--bw) solid var(--blue); border-radius: var(--r); }

@@ -6,7 +6,7 @@
   .band .quiz-grid + .cells:not(.quiz-end) { border-top: var(--bw) solid var(--frame); }
   .qblock { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
   .question .prompt { padding: var(--s5) var(--s6) var(--s4); font: var(--t-body); }
-  .question .prompt .qn { display: block; margin-bottom: var(--s2); font: var(--t-label); letter-spacing: .08em; color: var(--blue); }
+  .question .prompt .qn { display: block; margin-bottom: var(--s2); font: var(--t-label); letter-spacing: .08em; color: var(--accent); }
   .question .options { display: flex; flex-direction: column; border-top: var(--bw) solid var(--line); }
   .question button { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--s3); align-items: center; min-height: var(--row);
     padding: var(--s2) var(--s6); border: 0; border-top: var(--bw) solid var(--line); background: none; color: var(--ink); font: var(--t-small);

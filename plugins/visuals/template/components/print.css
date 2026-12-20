@@ -5,7 +5,7 @@
       --blue: #2453c7; --green: #16794f; --rust: #c2410c; --ochre: #a16207; --plum: #86198f; --grey: #8a8a85;
       --code-plain: rgba(0, 0, 0, .85); --code-kw: #9b2393; --code-str: #c41a16; --code-num: #1c00cf; --code-com: #5d6c79;
       --code-ty: #3900a0; --code-fn: #6c36a9; --code-attr: #815f03; --code-var: #326d74; --code-key: #0f68a0;
-      --marker: rgba(245, 197, 24, .45); --shadow: none; --grid: transparent; --dot: transparent;
+      --marker: rgba(245, 197, 24, .45); --shadow: none; --grid: transparent; --accent: oklch(.44 .13 var(--accent-hue)); --grid-major: transparent; --tick: transparent;
     }
     body { background: #fff; color: #000; }
     aside.side, aside.help, nav.top, .lightbox, .copy, .prompt .btn, .reveal { display: none; }
