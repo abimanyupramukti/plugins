@@ -3,6 +3,7 @@ import { cp, mkdir, mkdtemp, readFile, readdir, realpath, writeFile } from "node
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { briefFromBands } from "../core/page-brief.mts";
 import { fileURLToPath } from "node:url";
 import { assembleDocumentTemplate } from "../core/assemble.mts";
 import { writeAllDocuments, writeDocumentPage } from "../core/document-page.mts";
@@ -27,7 +28,7 @@ const { renderDocument, BLOCK_RENDERERS, tipShift } = await loadTemplateScripts<
   renderDocument: (data: unknown) => View;
   BLOCK_RENDERERS: Record<string, unknown>;
   tipShift: (left: number, right: number, viewportWidth: number) => number;
-}>(["core.js", "quiz.js", "gallery.js", "explain.js", "doc.js"], ["renderDocument", "BLOCK_RENDERERS", "tipShift"]);
+}>(["core.js", "quiz.js", "gallery.js", "explain.js", "blocks.js", "doc.js"], ["renderDocument", "BLOCK_RENDERERS", "tipShift"]);
 
 async function workspace(): Promise<string> {
   const root = await realpath(await mkdtemp(join(tmpdir(), "doc-page-")));
@@ -61,7 +62,6 @@ test("the lesson fixture builds into a page with every section of the reference 
   assert.ok(view.hero.includes("Lesson 0001"));
   assert.ok(view.hero.includes("About 12 minutes"));
   assert.ok(view.hero.includes("<strong>Goals:</strong> read and write the smallest useful intent"));
-  assert.ok(!view.hero.includes('class="stats"'));
   assert.ok(view.hero.includes("An intent is a struct the compiler describes for the system"));
 });
 
@@ -74,7 +74,7 @@ test("the lesson page has its terms, code, callout, diagram, compare, steps, pre
   assert.ok(view.bands.includes('<span class="ln marked">'));
   assert.ok(view.bands.includes('<span class="label">OpenShortlistsIntent.swift</span>'));
   assert.equal(count(view.bands, /<pre class="shell">/g), 2);
-  assert.equal(count(view.bands, /data-copy=/g), 4);
+  assert.equal(count(view.bands, /data-copy=/g), 5);
   assert.ok(view.bands.includes('<div class="callout note"><span class="tag">Note</span>'));
   assert.ok(view.bands.includes('<div class="diagram"><header><span class="label">Diagram</span><button class="copy bare" data-expand'));
   assert.ok(view.bands.includes("</header><svg"));
@@ -124,8 +124,8 @@ test("the reference sheet has its hero, helper and cross-link", async () => {
   assert.ok(view.hero.includes(">Reference<"));
   assert.ok(view.hero.includes("The members, the shortcut and the rules, on one printable page."));
   assert.deepEqual(
-    [...view.hero.matchAll(/<span class="num">(\d+)<\/span><span class="label">([^<]+)</g)].map((match) => match[2]),
-    ["Sections", "Code samples", "Tables"],
+    factLabels(view.hero),
+    [],
   );
   assert.ok(view.help.includes("Lessons it serves"));
   assert.ok(view.help.includes('<a href="lesson-0001.html">Lesson 0001</a>'));
@@ -144,9 +144,31 @@ test("the course map is built from the folder's frontmatter", async () => {
   assert.ok(view.bands.includes('data-score-for="app-intents-0001"'));
   assert.ok(view.help.includes('data-progress="app-intents-0001,app-intents-0002"'));
   assert.deepEqual(
-    [...view.hero.matchAll(/<span class="num">(\d+)<\/span><span class="label">([^<]+)</g)].map((match) => [match[1], match[2]]),
-    [["2", "Lessons"], ["1", "Ready"], ["1", "Planned"]],
+    factLabels(view.hero),
+    ["Lessons ready", "Total time"],
   );
+});
+
+test("every kind labels its summary, and the header facts leave out counts", async () => {
+  const root = await workspace();
+  const expected = [
+    ["lesson-0001.md", "Goals", ["Time", "Quiz"]],
+    ["reference-anatomy.md", "Scope", []],
+    ["index.md", "Goals", ["Lessons ready", "Total time"]],
+    ["evidence-pr.md", "Claim", ["Verdict", "Claims proven", "Pull request", "Branch"]],
+    ["decision-pele.md", "Context", ["Status", "Chosen", "Date"]],
+    ["note-research.md", "Summary", ["Source", "Date", "Reading time"]],
+  ] as const;
+  for (const [file, label, facts] of expected) {
+    const { view } = await buildView(root, file);
+    assert.ok(view.hero.includes(`<div class="lede"><p><strong>${label}:</strong> `), file);
+    assert.deepEqual(factLabels(view.hero), [...facts], file);
+  }
+});
+
+test("a lesson's quiz fact shows its last score and jumps to the quiz", async () => {
+  const { view } = await buildView(await workspace(), "lesson-0001.md");
+  assert.ok(view.hero.includes('<a class="jump" href="#check-yourself"><span data-score-for="app-intents-0001">Not taken</span>'));
 });
 
 test("the evidence page has a verdict, claim rows with status, images, output and a before-after pair", async () => {
@@ -199,7 +221,7 @@ test("the note page collects its cites into sources and files", async () => {
 test("every block type has a renderer, and the print layout hides the rails", async () => {
   assert.deepEqual(Object.keys(BLOCK_RENDERERS).sort(), [...BLOCK_TYPES].sort());
   const template = await assembleDocumentTemplate();
-  assert.match(template, /@media print \{[\s\S]*aside\.side, aside\.help, nav\.top, \.lightbox, \.copy, \.prompt \.btn, \.reveal \{ display: none; \}/);
+  assert.match(template, /@media print \{[\s\S]*aside\.side, aside\.help, nav\.top, \.lightbox, \.copy, \.prompt \.btn, \.reveal, \.acts, #reply \{ display: none; \}/);
   assert.match(template, /\.band \{ break-before: page; \}/);
 });
 
@@ -241,6 +263,12 @@ test("two quiz blocks draw as one quiz: a titled warm-up, numbering across the p
   assert.deepEqual([...view.toc.matchAll(/href="#([^"]+)"[^>]*><b>[^<]*<\/b><span class="nm"[^>]*>[^<]*<\/span><span class="c">([^<]*)</g)].map((match) => [match[1], match[2]]), [["top", ""], ["warm-up", ""], ["check-yourself", "3"]]);
 });
 
+test("the copy-button grid stays off quiz questions, so code and bold text flow inside the sentence", async () => {
+  const styles = await readFile(join(TEMPLATE_DIR, "components", "doc.css"), "utf8");
+  assert.match(styles, /\.row > \.prompt \{ display: grid;/);
+  assert.doesNotMatch(styles, /^\s*\.prompt \{/m);
+});
+
 test("a quiz question holds code in its prompt and options, highlighted like other code", async () => {
   const lesson = `---\nkind: lesson\nid: l-3\ntitle: Code questions\n---\n\n## Check\n\n\`\`\`\`quiz\nquestion: |\n  What does this print?\n  \`\`\`swift\n  let a = 1\n  \`\`\`\na: One line with \`code\`\nb: |\n  Run \`ls\`:\n  \`\`\`sh\n  ls -la\n  \`\`\`\nanswer: a\nfeedback: f\n\`\`\`\`\n`;
   const { view } = await buildSource(lesson);
@@ -256,7 +284,7 @@ test("details is closed until opened, quote shows its source, and print opens ev
   assert.ok(!view.bands.includes("<details class=\"details\" open"));
   assert.ok(view.bands.includes('<figure class="quote"><blockquote><p>Plain text.</p></blockquote><figcaption class="label"><a href="https://example.com" target="_blank" rel="noopener">Bash</a></figcaption></figure>'));
   assert.ok(view.bands.includes('<figure class="quote"><blockquote><p>No source.</p></blockquote></figure>'));
-  const docSource = await readFile(join(TEMPLATE_DIR, "doc.js"), "utf8");
+  const docSource = await readFile(join(TEMPLATE_DIR, "blocks.js"), "utf8");
   assert.match(docSource, /addEventListener\("beforeprint", \(\) => \{\s+reopened = \[\.\.\.root\.querySelectorAll\("details:not\(\[open\]\)"\)\];\s+reopened\.forEach\(\(details\) => details\.setAttribute\("open", ""\)\);/);
   assert.match(docSource, /addEventListener\("afterprint"/);
 });
@@ -298,26 +326,35 @@ test("heading and label code keeps its case and code font, and every table cell 
   }
 });
 
-test("an intro with code shows as its own panel under the hero, in order, with or without a win", async () => {
+test("an intro with code becomes the first section, in order, with or without a win", async () => {
   const intro = "Run this first:\n\n```sh\nls\n```\n\nThen read on.\n\n## First\n\nText.\n";
   const lesson = await buildSource(`---\nkind: lesson\nid: l-7\ntitle: Code intro\nwin: do it\n---\n\n${intro}`);
-  const panel = lesson.view.hero.slice(lesson.view.hero.lastIndexOf('<div class="cells hero-intro">'));
+  const panel = lesson.view.bands.slice(0, lesson.view.bands.indexOf("<h2>First</h2>"));
+  assert.ok(panel.includes("<h2>Introduction</h2>"));
+  assert.ok(!lesson.view.hero.includes("Run this first"));
+  assert.ok(panel.includes("Run this first"));
   assert.ok(panel.indexOf("Run this first") < panel.indexOf('class="code"') && panel.indexOf('class="code"') < panel.indexOf("Then read on"));
   const note = await buildSource(`---\nkind: note\nid: n-7\ntitle: Code intro\n---\n\n${intro}`);
   assert.ok(!note.view.hero.includes('<div class="lede">'));
-  assert.equal(count(note.view.hero, /Run this first/g), 1);
+  assert.ok(!note.view.hero.includes("Run this first"));
+  assert.equal(count(note.view.bands, /Run this first/g), 1);
 });
 
-test("prose before the first section stays under the hero, in the lede, or below it when a win or mission takes the lede", async () => {
+test("prose before the first section is the lede, or the first section when a win or mission takes the lede", async () => {
   const lesson = "---\nkind: lesson\nid: l-5\ntitle: Intro\nwin: do the thing\n---\n\nThe **intro** before any section.\n\n## First\n\nText.\n";
   const { view } = await buildSource(lesson);
   assert.ok(view.hero.includes("<strong>Goals:</strong> do the thing"));
-  assert.ok(view.hero.endsWith('<div class="cells hero-intro"><section class="cell"><div class="body"><div class="prose"><p>The <strong>intro</strong> before any section.</p></div></div></section></div>'));
+  assert.ok(!view.hero.includes("before any section"));
+  assert.match(view.bands, /^<section class="band" id="page-introduction"[^>]*><div class="sh"><span class="n">01<\/span><h2>Introduction<\/h2>.*?<p>The <strong>intro<\/strong> before any section\.<\/p>/);
+  assert.ok(view.toc.includes('href="#page-introduction"'));
+  const index = await buildSource("---\nkind: index\nid: i-5\ntitle: Intro\nmission: learn it\n---\n\nThe course intro.\n");
+  assert.ok(index.view.hero.includes("<p><strong>Goals:</strong> learn it</p>") && !index.view.hero.includes("The course intro"));
+  assert.ok(index.view.bands.indexOf("The course intro") < index.view.bands.indexOf('id="course-map"'));
   const note = await buildSource("---\nkind: note\nid: n-5\ntitle: Intro\n---\n\nThe intro in the lede.\n\n## First\n\nText.\n");
-  assert.ok(note.view.hero.includes('<div class="lede"><p>The intro in the lede.</p></div>'));
+  assert.ok(note.view.hero.includes('<div class="lede"><p><strong>Summary:</strong> The intro in the lede.</p></div>'));
   assert.equal(count(note.view.hero, /intro in the lede/g), 1);
   const bare = await buildSource("---\nkind: lesson\nid: l-6\ntitle: Win only\nwin: do it\n---\n\n## First\n\nText.\n");
-  assert.ok(!bare.view.hero.includes('class="prose"'));
+  assert.ok(!bare.view.bands.includes("Introduction"));
 });
 
 async function buildLesson(frontmatter: string, body: string) {
@@ -330,19 +367,17 @@ async function buildLesson(frontmatter: string, body: string) {
 
 const STEPS = "## Steps\n\n```steps\n- Run it.\n```\n";
 
-test("a lesson header shows its abstract, then its numbered ideas, and no counts", async () => {
+test("a lesson header shows its abstract, then its ideas as points", async () => {
   const { view } = await buildLesson("abstract: Follow a **tap** to the screen.\nideas:\n  - First idea\n  - Second idea\n", STEPS);
-  assert.ok(!view.hero.includes('class="stats"'));
-  assert.equal(count(view.hero, /<span class="label">Ideas</g), 1);
-  assert.ok(view.hero.includes('<span class="id">1</span><span>First idea</span>'));
-  assert.ok(view.hero.includes('<span class="id">2</span><span>Second idea</span>'));
-  assert.ok(view.hero.includes('<span class="label">Abstract</span><span class="text">Follow a <strong>tap</strong> to the screen.</span>'));
-  assert.ok(view.hero.indexOf("Abstract") < view.hero.indexOf("First idea"));
+  assert.ok(view.hero.includes('<span class="label">Idea 1</span><p>First idea</p>'));
+  assert.ok(view.hero.includes('<span class="label">Idea 2</span><p>Second idea</p>'));
+  assert.ok(view.hero.includes('<p class="abstract">Follow a <strong>tap</strong> to the screen.</p>'));
+  assert.ok(view.hero.indexOf("Follow a") < view.hero.indexOf("First idea"));
 });
 
 test("a next row written as prompt: copies the lesson, its file and the question", async () => {
   const { view, source } = await buildLesson("", `${STEPS}\n## Next\n\n\`\`\`next\nThen: Lesson 2\nStuck?: prompt: Why does \`copy()\` **share** storage?\n\`\`\`\n`);
-  assert.equal(count(view.bands, /<button class="btn icon" data-copy=/g), 1);
+  assert.equal(count(view.bands, /<button type="button" class="btn icon" data-copy=/g), 1);
   assert.ok(view.bands.includes(`data-copy="I'm reading &quot;Made &quot;here&quot;&quot; (${source}).\n\nWhy does copy() share storage?"`));
   assert.ok(view.bands.includes("<code>copy()</code> <strong>share</strong> storage?"));
   await assert.rejects(buildLesson("", "## Next\n\n```next\nStuck?: prompt:\n```\n"), /line \d+: next row "Stuck\?" has an empty prompt/);
@@ -384,4 +419,37 @@ test("a tooltip that would run past the viewport edge shifts back inside a 16px 
   assert.equal(tipShift(230, 510, 390), -136);
   assert.equal(tipShift(4, 200, 390), 12);
   assert.equal(tipShift(10, 500, 390), 6);
+});
+
+function factLabels(hero: string): string[] {
+  return [...hero.slice(hero.indexOf("strip facts")).matchAll(/<span class="label">([^<]+)</g)].map((match) => match[1] ?? "");
+}
+
+test("every kind has the same header: title, up to three points, then facts if it has any", async () => {
+  const root = await workspace();
+  for (const file of ["lesson-0001.md", "reference-anatomy.md", "index.md", "evidence-pr.md", "decision-pele.md", "note-research.md"]) {
+    const { hero } = (await buildView(root, file)).view;
+    assert.ok(hero.indexOf("<h1") < hero.indexOf("strip points"), file);
+    assert.ok(!hero.includes("strip facts") || hero.indexOf("strip points") < hero.indexOf("strip facts"), file);
+  }
+});
+
+test("a written brief replaces the automatic points, and a wrong one stops the build", async () => {
+  const brief = "brief:\n  - The question: Is it **fast**?\n  - The answer: Yes.\n  - The catch: It needs memory.\n";
+  const { view } = await buildLesson(`${brief}ideas:\n  - First idea\n`, STEPS);
+  assert.ok(view.hero.includes('<span class="label">The question</span><p>Is it <strong>fast</strong>?</p>'));
+  assert.ok(!view.hero.includes("First idea"));
+  await assert.rejects(buildLesson("brief:\n  - Only one: point\n", STEPS), /brief must be a list of 3 points, each "Label: text"/);
+});
+
+test("automatic points are the first sentence of each section that has one", () => {
+  const band = (title: string, html: string) => ({ id: title, title, titleHtml: title, label: null, cells: [{ title: null, titleHtml: null, label: null, beside: false, wide: false, blocks: [{ type: "prose" as const, html }] }] });
+  assert.deepEqual(
+    briefFromBands([
+      band("A", '<p>Reads are <span class="tip" tabindex="0"><dfn>slow</dfn><span class="tip-text" role="tooltip">over 1 s</span></span> &amp; costly. More.</p>'),
+      band("B", "<p>Rules:</p><ul><li>Keep it small</li></ul>"),
+      band("C", ""),
+    ]),
+    [{ label: "A", html: "Reads are slow &amp; costly." }, { label: "B", html: "Keep it small" }],
+  );
 });

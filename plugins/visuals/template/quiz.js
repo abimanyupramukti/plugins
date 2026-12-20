@@ -214,16 +214,16 @@ function renderQuiz(block) {
     .map((question, index) => `<section class="cell question" data-index="${block.offset + index}">${renderQuestion(question, block.offset + index, null)}</section>`)
     .join("");
   const footer = block.last
-    ? `<div class="cells quiz-end"><div class="cell"><footer><p class="quiz-score"></p><span class="quiz-actions"><button type="button" class="btn" data-copy-result hidden>Copy result</button><button type="button" class="btn" data-retake hidden>Retake</button></span></footer><textarea class="quiz-result" readonly hidden aria-label="Quiz result"></textarea></div></div>`
+    ? `<div class="cells quiz-end"><div class="cell"><footer><p class="quiz-score"></p><span class="quiz-actions"><button type="button" class="btn" data-copy="" data-copy-result hidden><span>Copy result</span>${copyIconHtml()}</button><button type="button" class="btn" data-retake hidden>Retake</button></span></footer><textarea class="quiz-result" readonly hidden aria-label="Quiz result"></textarea></div></div>`
     : "";
   return `${warning}${title}<div class="cells quiz-grid" data-quiz>${questions}</div>${footer}`;
 }
 
-function flashLabel(button, text) {
-  const label = button.textContent;
-  button.textContent = text;
+function flashLabel(element, text) {
+  const label = element.textContent;
+  element.textContent = text;
   setTimeout(() => {
-    button.textContent = label;
+    element.textContent = label;
   }, COPIED_MS);
 }
 
@@ -255,7 +255,9 @@ function hydrateQuiz(root, blocks, page, storage, today) {
     scoreElement.textContent = scoreLine(progress, scoresBeforeAttempt(attempt.scores, progress));
     retakeButton.hidden = progress.answered === 0;
     copyButton.hidden = !progress.done;
+    copyButton.dataset.copy = progress.done ? formatQuizResult(page, questions, attempt.answers, today) : "";
     resultField.hidden ||= !progress.done;
+    hydrateScores(root, storage);
   };
 
   containers.forEach((container) => {
@@ -273,15 +275,11 @@ function hydrateQuiz(root, blocks, page, storage, today) {
     attempt = retakeQuiz(storage, documentId, questions, attempt);
     paint();
   });
-  copyButton.addEventListener("click", async () => {
-    const result = formatQuizResult(page, questions, attempt.answers, today);
-    const copied = await copyText(result);
-    resultField.value = result;
-    resultField.hidden = copied;
-    if (!copied) {
-      resultField.select();
-    }
-    flashLabel(copyButton, copied ? "Copied" : "Selected, press ⌘C");
+  copyButton.addEventListener("copy-failed", () => {
+    resultField.value = copyButton.dataset.copy;
+    resultField.hidden = false;
+    resultField.select();
+    flashLabel(copyButton.firstElementChild, "Selected, press ⌘C");
   });
   hydrateStorageWarning(root, storage, page.url);
   paint();

@@ -8,7 +8,7 @@ export const MEANINGS: Record<Meaning, string> = {
   rust: "failed, stops, not proven",
   ochre: "waiting for the user, watch, suggestion",
   plum: "drift, assumed, important",
-  blue: "questions, section numbers",
+  blue: "questions",
   grey: "not started, blocked, same, rejected, unanswered",
 };
 
@@ -54,7 +54,7 @@ export function statusIcon(status: Status, size = 14): string {
 export const COMPONENTS: readonly ComponentSpec[] = [
   {
     name: "Page",
-    description: "The page between two rails, at most 1120px wide. The body behind it carries the blueprint grid.",
+    description: "The page between two rails, at most 1120px wide. The body behind it carries the cutting mat.",
     props: [],
     colours: [],
     markup: `<body>
@@ -87,11 +87,11 @@ export const COMPONENTS: readonly ComponentSpec[] = [
     name: "Section",
     description: "A section after the hero: a full-width rule with a + where it meets each rail, a heading line, then its content (usually Cells).",
     props: [
-      { name: "n", description: "Section number, in blue." },
+      { name: "n", description: "Section number, in the page accent." },
       { name: "h2", description: "Section title." },
       { name: "label", description: "Optional note on the right of the heading." },
     ],
-    colours: ["blue"],
+    colours: [],
     markup: `<section class="band">
   <div class="sh"><span class="n">01</span><h2>Checklist</h2><span class="label">3 items</span></div>
   <div class="cells">…</div>
@@ -298,7 +298,7 @@ export const COMPONENTS: readonly ComponentSpec[] = [
     <footer><span class="label">Next: Re-run check</span></footer>
   </section>
   <section class="cell need" style="--c: var(--ochre)">
-    <header><span class="tag" style="--c: var(--ochre)">Release needs your OK</span></header>
+    <header><span class="tag" style="--c: var(--ochre)">Release needs approval</span></header>
     <div class="body"><span class="num">OK?</span><div><div class="t">App Store release</div><div class="muted">Waiting for you to approve it.</div></div></div>
     <footer><span class="label">Next: Approve</span></footer>
   </section>
@@ -334,7 +334,7 @@ export const COMPONENTS: readonly ComponentSpec[] = [
   },
   {
     name: "Placeholder",
-    description: "A hatched cell that fills an empty slot in Cells, so a row never shows bare grid. Hatching means nothing here yet, as on unstarted progress; the label is optional.",
+    description: "A hatched cell that fills an empty slot in Cells, so a row never shows bare mat. Hatching means nothing here yet, as on unstarted progress; the label is optional.",
     props: [{ name: "label", description: "Optional centred note, such as what will go here." }],
     colours: ["grey"],
     markup: `<div class="cells" style="--n: 3">

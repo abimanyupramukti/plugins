@@ -25,4 +25,6 @@ if (report.outcomes.length === 0) {
 for (const file of report.drift) {
   console.log(`drift ${file}`);
 }
-console.log(await writePlanPage(cwd, plan));
+const page = await writePlanPage(cwd, plan);
+console.log(page.path);
+page.warnings.forEach((warning) => console.error(`warning: ${warning}`));

@@ -3,6 +3,7 @@ const COPIED_MS = 1400;
 const ICON_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">';
 const COPY_ICON = `${ICON_OPEN}<rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M10.5 5V3a.5.5 0 0 0-.5-.5H3a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h2"/></svg>`;
 const EXPAND_ICON = `${ICON_OPEN}<path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5L9 7M2.5 13.5L7 9"/></svg>`;
+const JUMP_ICON = `${ICON_OPEN}<path d="M8 2.5v11M3.5 9L8 13.5 12.5 9"/></svg>`;
 const PROMPT_ICON = `${ICON_OPEN}<path d="M8 3.6a2 2 0 0 0-3.9-.5A2.2 2.2 0 0 0 2.5 6.5a2.4 2.4 0 0 0 .4 3.9 2.3 2.3 0 0 0 2.7 2.9A2 2 0 0 0 8 12.4zM8 3.6a2 2 0 0 1 3.9-.5 2.2 2.2 0 0 1 1.6 3.4 2.4 2.4 0 0 1-.4 3.9 2.3 2.3 0 0 1-2.7 2.9A2 2 0 0 1 8 12.4M5.4 6.2q0 1.7-1.6 1.9M10.6 6.2q0 1.7 1.6 1.9"/></svg>`;
 const CHECK_ICON = `${ICON_OPEN}<path d="M3 8.5l3 3 7-7"/></svg>`;
 const SUN_ICON = `${ICON_OPEN}<circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg>`;
@@ -12,12 +13,14 @@ function escapeText(text) {
   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function copyButtonHtml(value, shownHtml, label) {
-  const name = escapeText(label ?? value);
-  const attributes = `data-copy="${escapeText(value)}" title="Copy ${name}" aria-label="Copy ${name}"`;
-  return shownHtml === undefined
-    ? `<button class="copy bare" ${attributes}>${COPY_ICON}</button>`
-    : `<button class="copy" ${attributes}><span>${shownHtml}</span>${COPY_ICON}</button>`;
+function copyIconHtml(icon = COPY_ICON) {
+  return `<span class="copy-icon" aria-hidden="true">${icon}${CHECK_ICON}</span>`;
+}
+
+function copyButtonHtml(value, { shownHtml, label = value, icon, className } = {}) {
+  const name = escapeText(label);
+  const shown = shownHtml === undefined ? "" : `<span>${shownHtml}</span>`;
+  return `<button type="button" class="${className ?? (shown ? "copy" : "copy bare")}" data-copy="${escapeText(value)}" title="Copy ${name}" aria-label="Copy ${name}">${shown}${copyIconHtml(icon)}</button>`;
 }
 
 function freshness(updatedAt, now) {
@@ -52,6 +55,14 @@ async function copyText(text) {
   }
 }
 
+const copiedTimers = new WeakMap();
+
+function showCopied(button) {
+  clearTimeout(copiedTimers.get(button));
+  button.classList.add("done");
+  copiedTimers.set(button, setTimeout(() => button.classList.remove("done"), COPIED_MS));
+}
+
 function hydrateCopy(root) {
   root.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-copy]");
@@ -59,20 +70,12 @@ function hydrateCopy(root) {
       return;
     }
     event.stopPropagation();
-    if (button.classList.contains("done") || !(await copyText(button.dataset.copy))) {
-      return;
+    if (await copyText(button.dataset.copy)) {
+      showCopied(button);
+    } else {
+      button.dispatchEvent(new CustomEvent("copy-failed", { bubbles: true }));
     }
-    const title = button.title;
-    const icon = button.lastElementChild.outerHTML;
-    button.classList.add("done");
-    button.lastElementChild.outerHTML = CHECK_ICON;
-    button.title = "Copied";
-    setTimeout(() => {
-      button.classList.remove("done");
-      button.lastElementChild.outerHTML = icon;
-      button.title = title;
-    }, COPIED_MS);
-  });
+  }, true);
 }
 
 function hydrateFresh(element, updatedAt) {
@@ -128,13 +131,15 @@ function hydrateToc(sections) {
   sync();
 }
 
-function hydrateKeys(themeButton) {
+function hydrateKeys(themeButton, sidebarsButton) {
   addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey || /input|textarea/i.test(event.target.tagName)) {
       return;
     }
     if (event.key === "t") {
       themeButton.click();
+    } else if (event.key === "b") {
+      toggleSidebarsIfOffered(sidebarsButton);
     } else if (event.key === "g") {
       scrollTo({ top: 0, behavior: "smooth" });
     }

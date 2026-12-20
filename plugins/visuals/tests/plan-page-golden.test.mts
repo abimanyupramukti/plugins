@@ -8,7 +8,7 @@ import { assemblePlanTemplate } from "../core/assemble.mts";
 import { buildPlanPage, renderPage } from "../core/visualize.mts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const BASELINE_TEMPLATE = join(HERE, "fixtures", "template-0.11.5.html");
+const BASELINE_TEMPLATE = join(HERE, "fixtures", "golden-plan-template.html");
 
 async function buildFixturePage(template: string): Promise<string> {
   const cwd = join(await mkdtemp(join(tmpdir(), "golden-")), "golden-repo");
@@ -20,7 +20,7 @@ async function buildFixturePage(template: string): Promise<string> {
   return renderPage(template, await buildPlanPage(cwd, planPath)).replaceAll(cwd, "<cwd>");
 }
 
-test("a plan page built from the live template equals the 0.11.5 page byte for byte", async () => {
+test("a plan page built from the live template equals the golden page byte for byte", async () => {
   const baseline = await buildFixturePage(await readFile(BASELINE_TEMPLATE, "utf8"));
   const live = await buildFixturePage(await assemblePlanTemplate());
   assert.ok(baseline.includes("Golden plan for the plan page"));

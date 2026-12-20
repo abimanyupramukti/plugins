@@ -304,7 +304,7 @@ test("a lesson with an explain block builds into a page that hydrates it", async
   const explainBlocks = data.bands.flatMap((band) => band.cells.flatMap((cell) => cell.blocks)).filter((block) => block.type === "explain");
   assert.equal(explainBlocks.length, 1);
   assert.match(html, /function hydrateExplain\(root\)/);
-  assert.match(html, /hydrateExplain\(document\);/);
+  assert.match(html, /hydrateExplain\(root\);/);
   assert.match(html, /\.xp-print-list \{ display: none; \}/);
 });
 

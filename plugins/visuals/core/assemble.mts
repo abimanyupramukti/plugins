@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 
 const TEMPLATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "template");
 
-const DOCUMENT_STYLES = ["marker", "doc", "code", "diagram", "quiz", "gallery", "evidence", "table", "placeholder", "metric", "bars", "explain", "print"];
-const DOCUMENT_SCRIPTS = ["core.js", "quiz.js", "gallery.js", "viewer.js", "explain.js", "doc.js"];
+const BLOCK_STYLES = ["marker", "doc", "code", "diagram", "quiz", "gallery", "evidence", "table", "placeholder", "metric", "bars", "explain", "print"];
+const BLOCK_SCRIPTS = ["core.js", "sidebars.js", "quiz.js", "gallery.js", "viewer.js", "explain.js", "blocks.js"];
 
 interface TemplateParts {
   mark: string;
@@ -14,18 +14,21 @@ interface TemplateParts {
   script: string;
 }
 
-export async function assemblePlanTemplate(): Promise<string> {
-  const [page, script] = await Promise.all([readPart("plan.html"), readPart("plan.js")]);
-  return fillShell({ mark: "plan", componentStyles: "", page, script });
+export function assemblePlanTemplate(): Promise<string> {
+  return assembleTemplate("plan", "plan");
 }
 
-export async function assembleDocumentTemplate(): Promise<string> {
+export function assembleDocumentTemplate(): Promise<string> {
+  return assembleTemplate("doc", "");
+}
+
+async function assembleTemplate(name: "plan" | "doc", mark: string): Promise<string> {
   const [page, styles, scripts] = await Promise.all([
-    readPart("doc.html"),
-    Promise.all(DOCUMENT_STYLES.map((name) => readPart(join("components", `${name}.css`)))),
-    Promise.all(DOCUMENT_SCRIPTS.map(readPart)),
+    readPart(`${name}.html`),
+    Promise.all(BLOCK_STYLES.map((style) => readPart(join("components", `${style}.css`)))),
+    Promise.all([...BLOCK_SCRIPTS, `${name}.js`].map(readPart)),
   ]);
-  return fillShell({ mark: "", componentStyles: styles.join(""), page, script: scripts.join("") });
+  return fillShell({ mark, componentStyles: styles.join(""), page, script: scripts.join("") });
 }
 
 async function fillShell(parts: TemplateParts): Promise<string> {

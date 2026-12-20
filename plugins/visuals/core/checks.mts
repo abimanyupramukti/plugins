@@ -145,7 +145,7 @@ export async function runChecks(cwd: string, planPath: string, options: CheckOpt
         text: `Step ${outcome.id.replace(/\D/g, "")} check ${outcome.after === "done" ? "passed" : "failed"}`,
         detail: outcome.falseClaim ? `It was ${claimWording(outcome)} before` : outcome.command,
       })),
-    ...newDrift.map((file) => ({ at, status: "drift" as const, text: "File not in plan", detail: file })),
+    ...newDrift.map((file) => ({ at, status: "drift" as const, text: "Not in plan", detail: file })),
   ];
 
   const next: PlanProgress = {

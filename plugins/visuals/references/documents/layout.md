@@ -37,8 +37,8 @@ Prose and blocks go here.
 - Everything after ` | ` in a heading is a label shown on the right of that heading.
 - Text before the first `## ` is the intro: prose and code blocks only (other blocks go inside a
   section). Prose alone shows under the title in the hero; with a code block, or when `win`
-  (lesson) or `mission` (index) in the frontmatter takes the hero, the intro gets its own panel
-  right under the hero, in source order.
+  (lesson) or `mission` (index) in the frontmatter takes the hero, the intro becomes the page's
+  first section, "Introduction", at full panel width, in source order.
 - `# ` headings are ignored: the title comes from the frontmatter. Deeper headings are an error.
 - `<!-- comments -->` are dropped.
 
@@ -49,12 +49,14 @@ Prose and blocks go here.
 | `kind` | all | `lesson`, `reference`, `index`, `evidence`, `decision` or `note`. Without it the file is a plan |
 | `id` | all | Stable name; a quiz score is stored under it, so never change it |
 | `title` | all | The page title |
+| `emoji` | all | One emoji that fits the page's topic, shown before the name in the sidebar. The reader's device draws it, so any emoji that device knows works. Without it the page shows its kind's default; a course icon wins over both |
+| `brief` | all | The whole document in exactly three points, a list of `Label: text`, each at most 25 words, shown in the header. Labels that fit each kind: [kinds.md](kinds.md). Without it the header takes the first sentence of the first three sections |
 | `course` | all | Groups pages: the output folder, the crumb and the course map |
 | `number`, `minutes` | lesson | Lesson number and minutes |
 | `status` | lesson, reference | `ready` (default) or `planned`; planned rows show but do not link |
 | `win` | lesson | What the reader can do afterwards, shown as "Goals: …" |
-| `ideas` | lesson | List of the new ideas, shown numbered |
-| `abstract` | lesson | The lesson in two to four sentences, on one line, shown above the ideas: the problem it starts from, what it looks at, and its conclusion. It must make sense on its own; don't list the goals or ideas again |
+| `ideas` | lesson | List of the new ideas, shown as the header's points when there is no `brief` |
+| `abstract` | lesson | The lesson in two to four sentences, on one line, shown under the goals: the problem it starts from, what it looks at, and its conclusion. It must make sense on its own; don't list the goals or ideas again |
 | `example` | lesson | An example file path, shown and copyable in the helper |
 | `links` | lesson, reference, decision, note | List of markdown links: `"[Course map](index.md)"`. Links to `.md` files point at their built pages |
 | `mission` | index | One sentence for the course |

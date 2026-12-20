@@ -75,7 +75,7 @@ test("checks set status from the command, keep manual steps and flag false claim
   assert.equal(progress.steps?.S3?.status, "ask");
   assert.deepEqual(progress.drift, ["README.md", "src/new.ts"]);
   assert.equal(progress.updatedAt, new Date("2026-11-13T10:05:00").toISOString());
-  assert.deepEqual(progress.activity?.map((item) => item.text), ["Step 1 check failed", "Step 2 check passed", "File not in plan"]);
+  assert.deepEqual(progress.activity?.map((item) => item.text), ["Step 1 check failed", "Step 2 check passed", "Not in plan"]);
 });
 
 test("a failing claimed step is reported as claimed, not marked done", async () => {

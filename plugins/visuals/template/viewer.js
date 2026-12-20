@@ -162,7 +162,7 @@ function readAssets(root) {
 }
 
 function renderViewerNotice(paths) {
-  const expected = paths.map((path) => copyButtonHtml(path, `<code>${escapeText(path)}</code>`)).join("");
+  const expected = paths.map((path) => copyButtonHtml(path, { shownHtml: `<code>${escapeText(path)}</code>` })).join("");
   return paths.length === 0 ? "" : `<span>Original not found next to this page. Expected:</span>${expected}`;
 }
 

@@ -22,6 +22,8 @@ import {
   renderInline,
   renderProse,
 } from "./markdown.mts";
+import { BRIEF_SIZE, splitBriefPoint } from "./page-brief.mts";
+import { isSingleEmoji } from "./page-emoji.mts";
 
 export { DocumentError } from "./markdown.mts";
 export type { AssetType, CiteSource, ImageAsset, Resolvers } from "./markdown.mts";
@@ -222,7 +224,16 @@ export function parseDocument(text: string, resolvers: Resolvers = IDENTITY_RESO
   const bodyStart = lines.findIndex((line, index) => index > 0 && line.text.trim() === "---") + 1;
   const promptOrigin = `I'm reading "${header.title}"${sourcePath === null ? "" : ` (${sourcePath})`}.`;
   const context: ParseContext = { promptOrigin, resolvers, sources: [], warnings: [], sourcesBlocks: [], quizBlocks: [], explainScenes: [] };
-  const body = parseBody(lines.slice(bodyStart), context);
+  return { ...header, ...parseContent(lines.slice(bodyStart), context), warnings: context.warnings };
+}
+
+export function parseSections(lines: SourceLine[], options: { resolvers: Resolvers; promptOrigin: string; reservedIds: string[] }): { bands: Band[]; warnings: string[] } {
+  const context: ParseContext = { promptOrigin: options.promptOrigin, resolvers: options.resolvers, sources: [], warnings: [], sourcesBlocks: [], quizBlocks: [], explainScenes: [] };
+  return { bands: parseContent(lines, context, options.reservedIds).bands, warnings: context.warnings };
+}
+
+function parseContent(lines: SourceLine[], context: ParseContext, reservedIds: string[] = []): Pick<ParsedDocument, "lede" | "intro" | "bands" | "sources"> {
+  const body = parseBody(lines, context, reservedIds);
   const nested = linkExplainScenes(context.explainScenes);
   const { lede, intro, bands } = withoutNestedScenes(body, nested);
   const sources = uniqueSources(context.sources);
@@ -230,7 +241,7 @@ export function parseDocument(text: string, resolvers: Resolvers = IDENTITY_RESO
     block.sources = sources;
   }
   markQuizPositions(context.quizBlocks);
-  return { ...header, lede, intro, bands, sources, warnings: context.warnings };
+  return { lede, intro, bands, sources };
 }
 
 function markQuizPositions(quizBlocks: Extract<Block, { type: "quiz" }>[]): void {
@@ -307,6 +318,14 @@ function buildHeader(fields: Map<string, { value: string | string[]; line: numbe
   if (!id || !title) {
     throw new DocumentError(`frontmatter needs ${!id ? "id" : "title"}`, firstLine);
   }
+  const emoji = fields.get("emoji");
+  if (emoji && emoji.value !== "" && !(typeof emoji.value === "string" && isSingleEmoji(emoji.value))) {
+    throw new DocumentError(`emoji must be one emoji, found "${emoji.value}"`, emoji.line);
+  }
+  const brief = fields.get("brief");
+  if (brief && brief.value !== "" && !(Array.isArray(brief.value) && brief.value.length === BRIEF_SIZE && brief.value.every((point) => splitBriefPoint(point) !== null))) {
+    throw new DocumentError(`brief must be a list of ${BRIEF_SIZE} points, each "Label: text"`, brief.line);
+  }
   oneOf("verdict", VERDICTS);
   if (kind === "decision") {
     oneOf("status", DECISION_STATUSES);
@@ -323,11 +342,11 @@ function unquote(value: string): string {
   return /^(["']).*\1$/.test(trimmed) ? trimmed.slice(1, -1) : trimmed;
 }
 
-function parseBody(lines: SourceLine[], context: ParseContext): { lede: string; intro: Block[]; bands: Band[] } {
+function parseBody(lines: SourceLine[], context: ParseContext, reservedIds: string[]): { lede: string; intro: Block[]; bands: Band[] } {
   const ledeLines: SourceLine[] = [];
   const intro: Block[] = [];
   const bands: Band[] = [];
-  const usedIds = new Set<string>(["top"]);
+  const usedIds = new Set<string>(["top", ...reservedIds]);
   let band: Band | null = null;
   let cell: Cell | null = null;
 

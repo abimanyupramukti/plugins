@@ -1,7 +1,8 @@
 # Design rules for visual pages
 
 Every page uses the look in `template/` (`core.html` for the shell, `plan.html` and `plan.js` for
-plans, `doc.html`, `doc.js` and `components/*.css` for documents). Change the template, never one
+plans, `doc.html` and `doc.js` for documents, `blocks.js` and `components/*.css` for the blocks both
+show). Change the template, never one
 page; agents fill data and never write a page's CSS or HTML.
 
 ## Contents
@@ -15,8 +16,9 @@ page; agents fill data and never write a page's CSS or HTML.
 
 ## Look
 
-- Blueprint: a fixed grid behind everything (96px lines plus 16px dots), with solid panels sitting
-  on it and one soft shadow per panel group. No grain, and no glow except on a section title just jumped to; the only gradient is hatching,
+- Cutting mat: a grid behind everything (16px squares, a heavier line every fifth, faint 45° and
+  60° guides, ruler ticks along both rails) that scrolls with the page, with solid panels sitting
+  on it and one soft shadow per panel group. The lines stay faint enough to read a title over. No grain, and no glow except on a section title just jumped to; the only gradient is hatching,
   meaning "nothing here yet": unstarted progress bars and placeholder cells.
 - Content sits between two rails, at most 1120px wide. Each section starts with a full-width rule,
   with a `+` where it crosses a rail. Panels sit edge to edge and share borders.
@@ -37,8 +39,12 @@ page; agents fill data and never write a page's CSS or HTML.
 | Sizes | label 10.5, small 13, body 15, card title 15, section 22, big number 44, page title 56 (40 when long) |
 | Dark | bg `#0a0a0b`, panel `#0e0e10`, ink `#ededed` |
 | Light | bg `#d9d8d1`, panel `#e0dfd8`, ink `#121212` (matte, not white) |
+| Accent | `data-kind` on `<html>` sets `--accent-hue`; `--accent` adds a fixed lightness per theme, so every kind has similar contrast |
 
 Theme follows the system until the user clicks the toggle, then is remembered (`plan-theme`).
+The sidebars button beside it, or `B`, hides both sidebars and lets the content fill the window;
+the choice is remembered (`plan-sidebars`). At 1100px or less both are hidden already, so the
+button is too.
 
 `assets/tokens.css` holds these tokens as CSS custom properties, light and dark, for HTML made
 outside the template. It is generated from the template: after changing a token, run
@@ -53,9 +59,14 @@ fails while the file is stale.
 | Rust | failed, `stops`, not proven |
 | Ochre | waiting for the user, `watch`, `Suggestion` |
 | Plum | drift (a file no step lists), assumed, an important callout |
-| Blue | questions, section numbers |
+| Blue | questions |
 | Grey | not started, blocked, `same`, rejected, unanswered |
 | Marker (yellow wash, `--marker`) | marked text: `==text==` and `mark=` lines; only ever behind text, paler than ochre |
+
+The accent (`--accent`) says which kind of page it is: plan teal, reference olive, lesson blue,
+course map violet, decision pink, evidence sky, note gold. It fills the kind tag and colours section and
+row numbers, hero counts, links, the active contents entry, the `+` marks and the ruler ticks;
+never a status, and never the background, which stays neutral.
 
 Code tokens use Xcode's Default (Light) and Default (Dark) syntax colours (`--code-*` in `code.css`):
 keywords bold; strings, numbers, comments, types, function calls, attributes, variables and
@@ -78,12 +89,25 @@ status icons differ from `template/plan.js`.
 
 Every composite is built from the primitives and listed here. Nothing else ships.
 
+### Page header
+
+The header is the gateway to the page: reading only it tells the reader what the whole document
+says. Every kind has the same three rows, full width, drawn by `renderHero` in `blocks.js`:
+
+1. Kind tag with an optional note, title, and a summary that starts with a label for the kind:
+   Outcome on a plan, Goals on a lesson.
+2. Up to three points that give the document in short.
+3. Facts that help the reader decide something: status, progress, dates and links, with a bar
+   where something is part done. No counts of what the page holds; a kind with no such fact has no row.
+
+A kind adds its own facts, never its own layout. Cells stretch so no row has a gap.
+
 ### Composites
 
 | Composite | Block syntax | Primitives | Colour use | Behaviour |
 |---|---|---|---|---|
-| Steps proven | plan data | cell, label, tag | status colours | One stacked bar, a segment per status sized by count (done first; not started and blocked hatched), counts with icons under it |
-| Needs card | plan data | cell, tag | status colours | Big number or symbol on the left; title and description wrap under it like a news column |
+| Header fact with a bar | plan steps, evidence claims, course lessons | label, stack | status colours | A label, "1 of 3", and one stacked bar, a segment per status sized by count (done first; not started and blocked hatched); hover names each segment |
+| Needs card | plan data | cell, tag | status colours | Big number or symbol on the left; title and description wrap under it like a news column; reply buttons in the footer |
 | Decision flow | plan `flow` | cell, label | status icons | Root box, a box per outcome, a dashed box for what happens then; SVG connectors redrawn on resize; a tree at 700px or less |
 | Code | ```` ```swift title="…" mark=3-5 ```` | code, label, button | Xcode code hues; diff green and rust; marker | Coloured at build time, copy button, shell blocks wrap |
 | Quiz | ```` ```quiz ````, optional `title:`, values written `key: \|` for text and code | cell, row, label, code, tag, button | green right, rust wrong pick, grey unanswered, ochre warning that saving is blocked | One try, feedback; several blocks share one score and number questions across the page; each pick is saved per document id, block and question (`q1.2`) so a reload restores it (old flat keys still read on a single-quiz page); one Retake button and score line after the last block; score history kept, last score shown; when the browser cannot save (a sandboxed page), an ochre Warning callout above the first block with the page path in a read-only field, shown once, never when saving works; once finished, a Copy result button beside Retake copies title, id, score, each question marked right or wrong and the date as plain text, falling back to a selected field; warning and buttons hidden in print; two columns becoming one at 700px, where the footer stacks |
@@ -98,7 +122,7 @@ Every composite is built from the primitives and listed here. Nothing else ships
 | Terms and compare | ```` ```terms ````, ```` ```compare ```` | row, label | `yes` green, `no` grey | Pipe tables; compare cells can start with `yes:` or `no:` |
 | Term tip | `[term]{meaning}` | label | ink and grey only; dotted grey underline | The term in bold ink; its meaning in a small panel above it on hover, keyboard focus or tap; printed in brackets after the term |
 | Cite and sources | `[Label](url){cite}`, ```` ```sources ```` | label | blue | Small `[Label]` links, collected into a Sources list |
-| Next | ```` ```next ```` | row, label, button | none | Read next, Keep, Then, Stuck rows; a `prompt:` row has a brain icon that copies the lesson title, its path and the text, then shows a Copied tooltip for 1.4s; the icon is hidden in print |
+| Next | ```` ```next ```` | row, label, button | none | Read next, Keep, Then, Stuck rows; a `prompt:` row has a brain icon that copies the lesson title, its path and the text; the icon is hidden in print |
 | Options | ```` ```options ```` | row, tag | chosen green, rejected grey | Decision options with their reasons |
 | Evidence | ```` ```evidence ```` | row, code, label | status colours | Claim, proof (text, output or image), status icon |
 | Explain | ```` ```explain ```` with `title:`, `shape:` and one record per part | cell, button, label | ink and grey only; the selected part is tinted, never outlined | The parts play in turn with a one-line caption (play, pause, ← →, Home, End); a click or Enter opens a part's detail and its Go deeper scene, with a breadcrumb back (Esc) to the part it opened from; buttons and keys scroll the stage and page to the selected part, autoplay only the stage; at 700px or less the controls are a sticky bar at the bottom; keys with a modifier, and Enter or Space on a link or button, stay with the browser; focus stays on the explainer when the scene changes; each part shows its job with a look or a drawing that animates only while selected; layers explode apart, flow arrows pulse, nest offset and origin marks show only with their part; starts playing once half of it is in view; no state on reload; printed as a nested list of parts, notes and details; reduced motion turns animation off |
@@ -121,18 +145,26 @@ No per-page CSS: its styles live in `template/components/`. Steps, files, tests 
 
 ## Behaviour
 
-- **Selection:** one item at a time. Every place that shows it (step row, needs card, helper
-  entry) gets the same tint and left bar, fading out over 3 seconds; selecting again restarts it.
+- **Jump glow:** going to an item from somewhere else (Waiting on you, Next step in the header) scrolls to it and makes
+  only that item glow in its status colour for 3 seconds. The thing the user tapped never glows, and
+  neither does a step opened by tapping its own row. Header facts that jump carry a down arrow.
 - **Jumps:** a link to a section on the same page makes its title glow blue, fading over 2 seconds; jumping
   again restarts it.
-- **Steps** expand in place and collapse on a second click. Failed and waiting steps sort first.
-- **Copy:** paths, branches and file names copy on click; the icon turns into a check for 1.4s.
+- **Steps** expand in place and collapse on a second click. They keep the plan's order; the first failed or
+  waiting step starts open.
+- **Needs you:** each item has buttons, and questions a text field. A click adds that reply to one
+  message and copies it, so the user pastes once; a second click takes it back.
+- **Copy:** every copy action uses `copyButtonHtml` from `core.js`, or `data-copy` with `copyIconHtml` inside
+  the button. Its icon turns into a green check for 1.4s, with no tooltip or label change. Pass
+  `icon` when another picture fits the job better, such as the brain for prompts.
+- **Waiting on you** lists the same items in the same order as Needs you: steps in plan order, files not
+  in the plan, then questions.
 - **Hover:** one even shade across the whole row, edge to edge.
 - Empty sections are hidden, and numbering follows the visible ones.
 
 ## Words
 
-- Say what it means for the user: "Step 2 failed", "File not in plan", "Question 1". No internal IDs
+- Say what it means for the user: "Step 2 failed", "Not in plan", "Question 1". No internal IDs
   like `S2` in text.
 - Done means proven: a step is only green when its `done-when` was checked. A claim without proof
   shows in ochre italics.

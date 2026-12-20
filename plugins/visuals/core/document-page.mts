@@ -19,17 +19,31 @@ import {
 } from "./document.mts";
 import { escapeHtml } from "./highlight.mts";
 import { escapeAttribute, renderInline } from "./markdown.mts";
+import { type BriefPoint, briefFromBands, splitBriefPoint } from "./page-brief.mts";
+import { DEFAULT_EMOJIS } from "./page-emoji.mts";
 import { fillTemplate } from "./visualize.mts";
 
-export type Tone = "blue" | "green" | "rust" | "ochre" | "plum" | "grey";
+export type Tone = "accent" | "blue" | "green" | "rust" | "ochre" | "plum" | "grey";
+
+export interface HeroTag {
+  text: string;
+  tone: Tone | null;
+}
+
+export interface HeroFact {
+  label: string;
+  html: string;
+  tone: Tone | null;
+  bar: { value: number; tone: Tone; hatched: boolean; text: string }[];
+  jump: string | null;
+}
 
 export interface HeroData {
-  tags: { text: string; tone: Tone | null }[];
+  tags: HeroTag[];
   note: string | null;
   lede: string;
-  intro: Block[];
-  stats: { value: string; label: string }[];
-  rows: { label: string; items: string[]; style?: "numbered" | "text" }[];
+  points: BriefPoint[];
+  facts: HeroFact[];
 }
 
 export type HelperItem =
@@ -45,6 +59,7 @@ export interface DocumentPage {
   title: string;
   mark: string;
   icon: string | null;
+  emoji: string;
   crumb: { path: string; name: string };
   hero: HeroData;
   bands: Band[];
@@ -61,6 +76,8 @@ export interface BuiltDocument {
 }
 
 const PLACEHOLDER = "__DOC_DATA__";
+const INTRODUCTION_ID = "page-introduction";
+const WORDS_PER_MINUTE = 200;
 const KIND_LABELS: Record<DocumentKind, string> = {
   lesson: "Lesson",
   reference: "Reference",
@@ -68,6 +85,14 @@ const KIND_LABELS: Record<DocumentKind, string> = {
   evidence: "Evidence",
   decision: "Decision",
   note: "Note",
+};
+const LEDE_LABELS: Record<DocumentKind, string> = {
+  lesson: "Summary",
+  reference: "Scope",
+  index: "Summary",
+  evidence: "Claim",
+  decision: "Context",
+  note: "Summary",
 };
 const VERDICT_TONES: Record<string, Tone> = { pass: "green", fail: "rust", mixed: "ochre" };
 const DECISION_TONES: Record<string, Tone> = { accepted: "green", proposed: "ochre", rejected: "rust", superseded: "grey" };
@@ -96,7 +121,7 @@ export async function writeDocumentPage(sourcePath: string): Promise<BuiltDocume
     if (!parsed) {
       throw notADocument(sourcePath);
     }
-    const page = await buildDocumentPage(parsed, { sourcePath, pagePath, root, resolvers });
+    const page = await buildDocumentPage(parsed, { readingMinutes: Math.ceil(text.split(/\s+/).length / WORDS_PER_MINUTE), sourcePath, pagePath, root, resolvers });
     const html = fillTemplate(await assembleDocumentTemplate(), PLACEHOLDER, page);
     await ensureContextDir(root);
     await mkdir(dirname(pagePath), { recursive: true });
@@ -134,6 +159,7 @@ function capitalize(word: string): string {
 }
 
 interface BuildContext {
+  readingMinutes: number;
   sourcePath: string;
   pagePath: string;
   root: string;
@@ -143,7 +169,11 @@ interface BuildContext {
 async function buildDocumentPage(parsed: ParsedDocument, context: BuildContext): Promise<DocumentPage> {
   const inline = (text: string) => renderInline(text, { resolvers: context.resolvers, sources: [] }, 1);
   const course = parsed.kind === "index" ? await courseItems(context) : null;
-  const bands = course && course.groups.length > 0 ? [courseBand(course.groups), ...parsed.bands] : parsed.bands;
+  const bands = [
+    ...(introFitsLede(parsed) ? [] : [introductionBand(parsed.intro)]),
+    ...(course && course.groups.length > 0 ? [courseBand(course.groups)] : []),
+    ...parsed.bands,
+  ];
   const kindLabel = KIND_LABELS[parsed.kind];
   const file = relative(context.root, context.sourcePath);
   return {
@@ -152,8 +182,9 @@ async function buildDocumentPage(parsed: ParsedDocument, context: BuildContext):
     title: parsed.title,
     mark: parsed.course ?? kindLabel,
     icon: parsed.course === null ? null : await readCourseIcon(context.sourcePath, context.root),
+    emoji: text(parsed.meta, "emoji") ?? DEFAULT_EMOJIS[parsed.kind],
     crumb: { path: `${parsed.course ?? kindLabel} / `, name: parsed.kind === "lesson" ? lessonLabel(parsed.number) : parsed.title },
-    hero: heroFor(parsed, bands, course?.lessons ?? [], inline),
+    hero: heroFor(parsed, bands, course?.lessons ?? [], inline, context.readingMinutes),
     bands,
     helper: [{ label: "Source file", items: [{ kind: "copy", value: context.sourcePath, shown: file }] }, ...helperFor(parsed, bands, course?.lessons ?? [], inline)],
     source: { file, path: context.sourcePath },
@@ -184,71 +215,138 @@ function text(meta: ParsedDocument["meta"], key: string): string | null {
   return typeof value === "string" && value !== "" ? value : null;
 }
 
-function countStat(value: number, label: string): { value: string; label: string }[] {
-  return value > 0 ? [{ value: String(value), label }] : [];
+function fact(label: string, html: string | null, tone: Tone | null = null): HeroFact[] {
+  return html === null ? [] : [{ label, html, tone, bar: [], jump: null }];
 }
 
-function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], inline: (text: string) => string): HeroData {
+function quizFact(id: string, bands: Band[]): HeroFact[] {
+  const band = bands.find(({ cells }) => countOf(cells.flatMap((cell) => cell.blocks), "quiz") > 0);
+  return fact("Quiz", band ? `<span data-score-for="${escapeAttribute(id)}">Not taken</span>` : null).map((quiz) => ({ ...quiz, jump: band?.id ?? null }));
+}
+
+function labelledLede(label: string, lede: string): string {
+  const lead = `<strong>${label}:</strong>`;
+  return lede === "" ? "" : lede.startsWith("<p>") ? lede.replace("<p>", `<p>${lead} `) : `<p>${lead}</p>${lede}`;
+}
+
+function escapedFact(label: string, value: string | null): HeroFact[] {
+  return fact(label, value === null ? null : escapeHtml(value));
+}
+
+function headerGoal(parsed: ParsedDocument): string | null {
+  switch (parsed.kind) {
+    case "lesson":
+      return text(parsed.meta, "win");
+    case "index":
+      return text(parsed.meta, "mission");
+    default:
+      return null;
+  }
+}
+
+function introFitsLede(parsed: ParsedDocument): boolean {
+  return parsed.intro.length === 0 || (headerGoal(parsed) === null && parsed.intro.every((block) => block.type === "prose"));
+}
+
+function heroFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[], inline: (text: string) => string, readingMinutes: number): HeroData {
   const blocks = allBlocks(bands);
-  const kindTag = { text: KIND_LABELS[parsed.kind], tone: "blue" as const };
-  const introHasCode = parsed.intro.some((block) => block.type !== "prose");
-  const ledeOrIntro = (takenLede: string | null): Pick<HeroData, "lede" | "intro"> =>
-    takenLede !== null || introHasCode ? { lede: takenLede ?? "", intro: parsed.intro } : { lede: parsed.lede, intro: [] };
-  const base: HeroData = { tags: [kindTag], note: parsed.course, ...ledeOrIntro(null), stats: [], rows: [] };
-  const evidenceRows = blocks.flatMap((block) => (block.type === "evidence" ? block.rows : []));
-  const options = blocks.flatMap((block) => (block.type === "options" ? block.options : []));
+  const goal = headerGoal(parsed);
+  const summary = goal ? `<p>${inline(goal)}</p>` : introFitsLede(parsed) ? parsed.lede : "";
+  const brief = list(parsed.meta, "brief").flatMap((point) => {
+    const parts = splitBriefPoint(point);
+    return parts ? [{ label: parts.label, html: inline(parts.text) }] : [];
+  });
+  const base: HeroData = {
+    tags: [{ text: KIND_LABELS[parsed.kind], tone: "accent" }],
+    note: parsed.course,
+    lede: labelledLede(goal ? "Goals" : LEDE_LABELS[parsed.kind], summary),
+    points: brief.length > 0 ? brief : briefFromBands(bands.filter((band) => band.id !== INTRODUCTION_ID)),
+    facts: [],
+  };
   switch (parsed.kind) {
     case "lesson": {
-      const ideas = list(parsed.meta, "ideas");
-      const win = text(parsed.meta, "win");
+      const ideas = list(parsed.meta, "ideas").map((idea, index) => ({ label: `Idea ${index + 1}`, html: inline(idea) }));
       const abstract = text(parsed.meta, "abstract");
       return {
-        tags: [{ text: lessonLabel(parsed.number), tone: "blue" }],
-        note: parsed.minutes === null ? null : `About ${parsed.minutes} minutes`,
-        ...ledeOrIntro(win ? `<p><strong>Goals:</strong> ${inline(win)}</p>` : null),
-        stats: [],
-        rows: [
-          ...(abstract ? [{ label: "Abstract", items: [inline(abstract)], style: "text" as const }] : []),
-          ...(ideas.length > 0 ? [{ label: "Ideas", items: ideas.map(inline), style: "numbered" as const }] : []),
-        ],
+        ...base,
+        tags: [{ text: lessonLabel(parsed.number), tone: "accent" }],
+        lede: `${base.lede}${abstract ? `<p class="abstract">${inline(abstract)}</p>` : ""}`,
+        points: brief.length > 0 ? brief : ideas.length > 0 ? ideas : base.points,
+        facts: [...fact("Time", parsed.minutes === null ? null : `About ${parsed.minutes} minutes`), ...quizFact(parsed.id, bands)],
       };
     }
     case "reference":
-      return { ...base, stats: [...countStat(parsed.bands.length, "Sections"), ...countStat(countOf(blocks, "code"), "Code samples"), ...countStat(countOf(blocks, "terms") + countOf(blocks, "compare"), "Tables")] };
+      return base;
     case "index": {
-      const mission = text(parsed.meta, "mission");
       const planned = lessons.filter((lesson) => lesson.status === "planned").length;
-      return { ...base, ...ledeOrIntro(mission ? `<p>${inline(mission)}</p>` : null), stats: [...countStat(lessons.length, "Lessons"), ...countStat(lessons.length - planned, "Ready"), ...countStat(planned, "Planned")] };
+      const ready = lessons.length - planned;
+      const minutes = lessons.reduce((total, lesson) => total + (lesson.minutes ?? 0), 0);
+      return {
+        ...base,
+        facts: [
+          {
+            label: "Lessons ready",
+            html: `${ready} of ${lessons.length}`,
+            tone: null,
+            bar: [
+              { value: ready, tone: "accent", hatched: false, text: "ready" },
+              { value: planned, tone: "grey", hatched: true, text: "planned" },
+            ],
+            jump: null,
+          },
+          ...fact("Total time", minutes > 0 ? `About ${minutes} minutes` : null),
+        ],
+      };
     }
     case "evidence": {
       const verdict = text(parsed.meta, "verdict");
       const pr = text(parsed.meta, "pr");
       const branch = text(parsed.meta, "branch");
+      const claims = blocks.flatMap((block) => (block.type === "evidence" ? block.rows : []));
+      const proven = claims.filter((row) => row.status === "done").length;
+      const failed = claims.filter((row) => row.status === "fail").length;
       return {
         ...base,
-        tags: [kindTag, ...(verdict ? [{ text: capitalize(verdict), tone: VERDICT_TONES[verdict] ?? null }] : [])],
-        stats: [...countStat(evidenceRows.length, "Claims"), ...countStat(evidenceRows.filter((row) => row.status === "done").length, "Proven"), ...countStat(evidenceRows.filter((row) => row.status === "fail").length, "Failed")],
-        rows: [...(pr ? [{ label: "Pull request", items: [prLink(pr)] }] : []), ...(branch ? [{ label: "Branch", items: [`<code>${escapeHtml(branch)}</code>`] }] : [])],
+        facts: [
+          ...fact("Verdict", verdict ? capitalize(verdict) : null, verdict ? (VERDICT_TONES[verdict] ?? null) : null),
+          {
+            label: "Claims proven",
+            html: `${proven} of ${claims.length}`,
+            tone: null,
+            bar: [
+              { value: proven, tone: "green", hatched: false, text: "proven" },
+              { value: failed, tone: "rust", hatched: false, text: "failed" },
+              { value: claims.length - proven - failed, tone: "grey", hatched: true, text: "not proven" },
+            ],
+            jump: null,
+          },
+          ...fact("Pull request", pr ? prLink(pr) : null),
+          ...fact("Branch", branch ? `<code>${escapeHtml(branch)}</code>` : null),
+        ],
       };
     }
     case "decision": {
       const status = text(parsed.meta, "status");
-      const chosen = options.filter((option) => option.status === "chosen");
+      const options = blocks.flatMap((block) => (block.type === "options" ? block.options : []));
+      const chosen = options.filter((option) => option.status === "chosen").map((option) => option.title);
       return {
         ...base,
-        tags: [kindTag, ...(status ? [{ text: capitalize(status), tone: DECISION_TONES[status] ?? null }] : [])],
-        note: text(parsed.meta, "date"),
-        stats: countStat(options.length, "Options"),
-        rows: chosen.length > 0 ? [{ label: "Chosen", items: chosen.map((option) => option.title) }] : [],
+        facts: [
+          ...fact("Status", status ? capitalize(status) : null, status ? (DECISION_TONES[status] ?? null) : null),
+          ...fact("Chosen", chosen.length > 0 ? chosen.join(", ") : null),
+          ...escapedFact("Date", text(parsed.meta, "date")),
+        ],
       };
     }
     case "note": {
       const source = text(parsed.meta, "source");
       return {
         ...base,
-        note: text(parsed.meta, "date"),
-        stats: [...countStat(parsed.sources.length, "Sources"), ...countStat(countOf(blocks, "code"), "Code samples")],
-        rows: source ? [{ label: "Source", items: [inline(source)] }] : [],
+        facts: [
+          ...fact("Source", source ? inline(source) : null),
+          ...escapedFact("Date", text(parsed.meta, "date")),
+          ...fact("Reading time", `${readingMinutes} ${readingMinutes === 1 ? "minute" : "minutes"}`),
+        ],
       };
     }
   }
@@ -298,6 +396,16 @@ function helperFor(parsed: ParsedDocument, bands: Band[], lessons: CourseItem[],
       break;
   }
   return sections.filter((section) => section.items.length > 0);
+}
+
+function introductionBand(blocks: Block[]): Band {
+  return {
+    id: INTRODUCTION_ID,
+    title: "Introduction",
+    titleHtml: "Introduction",
+    label: null,
+    cells: [{ title: null, titleHtml: null, label: null, beside: false, wide: false, blocks }],
+  };
 }
 
 function courseBand(groups: { title: string; items: CourseItem[] }[]): Band {

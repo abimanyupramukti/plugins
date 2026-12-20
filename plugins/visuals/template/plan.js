@@ -4,7 +4,6 @@ window.UI = (() => {
   const STATUS = {
     fail: "Failed", ask: "Waiting for you", todo: "Not started", blocked: "Blocked", done: "Done",
   };
-  const ORDER = ["fail", "ask", "blocked", "todo", "done"];
 
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
@@ -54,9 +53,9 @@ window.UI = (() => {
   const count = (plan, s) => plan.steps.filter(x => x.status === s).length;
   const mount = (id, ...nodes) => document.getElementById(id).replaceChildren(...nodes.flat(Infinity).filter(n => n != null && n !== false));
 
-  return { h, rich, icon, mount, count, STATUS, ORDER };
+  return { h, rich, icon, mount, count, STATUS };
 })();
-const { h, rich, icon, mount, count, STATUS, ORDER } = UI;
+const { h, rich, icon, mount, count, STATUS } = UI;
 const P = PLAN;
 const $ = id => document.getElementById(id);
 const num = id => id.replace(/\D/g, "");
@@ -64,70 +63,88 @@ const stepName = id => `Step ${num(id)}`;
 const qName = id => `Question ${num(id)}`;
 const shortPath = f => f.split("/").slice(-2).join("/");
 const breakable = path => path.split(/(?<=[/-])/).flatMap((part, i, all) => i < all.length - 1 ? [part, h("wbr")] : [part]);
-const svg = d => new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">${d}</svg>`, "image/svg+xml").documentElement;
-const COPY = '<rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M10.5 5V3a.5.5 0 0 0-.5-.5H3a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h2"/>', CHECK = '<path d="M3 8.5l3 3 7-7"/>';
-function copyButton(value, ...content) {
-  const b = h("button", { class: content.length ? "copy" : "copy bare", title: `Copy ${value}`, "aria-label": `Copy ${value}`, onclick: e => {
-    e.stopPropagation();
-    navigator.clipboard?.writeText(value);
-    b.classList.add("done"); b.lastChild.replaceWith(svg(CHECK)); b.title = "Copied";
-    setTimeout(() => { b.classList.remove("done"); b.lastChild.replaceWith(svg(COPY)); b.title = `Copy ${value}`; }, 1400);
-  } }, ...content, svg(COPY));
-  return b;
-}
-const copyable = (value, shown) => copyButton(value, h("span", null, shown ?? value));
+const copyButton = (value, options) => {
+  const holder = document.createElement("template");
+  holder.innerHTML = copyButtonHtml(value, options);
+  return holder.content.firstElementChild;
+};
+const copyable = (value, shown) => {
+  const button = copyButton(value, { shownHtml: "" });
+  button.firstElementChild.replaceChildren(shown ?? value);
+  return button;
+};
 const tag = (text, c) => h("span", { class: "tag", style: c ? { "--c": c } : null }, text);
 const label = text => h("span", { class: "label" }, text);
 const row = (cls, ...kids) => h("div", { class: `row ${cls || ""}` }, ...kids);
 const text = (t, sub) => h("div", null, h("div", { class: "t" }, t), sub ? h("div", { class: "muted" }, sub) : null);
-const labelColor = { Plan: "var(--green)", Suggestion: "var(--ochre)" };
+const labelTone = { Plan: "green", Suggestion: "ochre" };
 const answers = P.open.filter(q => q.kind === "answer");
 const done = count(P, "done");
 
 document.title = `${P.title} · plan`;
 $("steps").hidden = P.steps.length === 0;
-$("needs").hidden = P.steps.length === 0;
-$("prog").hidden = P.steps.length === 0;
-$("more").hidden = P.open.length + P.changes.length === 0;
-$("qCell").hidden = P.open.length === 0;
-$("cCell").hidden = P.changes.length === 0;
-$("moreGrid").style.setProperty("--n", P.open.length && P.changes.length ? 2 : 1);
+$("questions").hidden = P.open.length === 0;
+$("changes").hidden = P.changes.length === 0;
 $("flow").hidden = !P.flow;
 $("activity").hidden = P.activity.length === 0;
-$("source").hidden = !P.text;
-if (P.steps.length === 0) document.querySelector("#top .cells").style.setProperty("--n", 1);
 
 const planName = P.slug.replace(/^\d{4}-\d{2}-\d{2}-/, "");
+document.documentElement.dataset.kind = "plan";
+document.querySelector(".mark i").textContent = P.emoji;
 $("crumb").title = `${P.repo} / plans / ${planName}`;
 mount("crumb", h("span", { class: "path" }, `${P.repo} / plans / `), planName);
-mount("kicker", P.label ? tag(P.label, labelColor[P.label]) : null);
-mount("title", P.title);
-if (P.title.length > 36) $("title").classList.add("long");
-mount("outcome", P.outcome);
-if (P.steps.length) mount("meta", [P.branch ? ["Branch", copyable(P.branch)] : null, ["Steps", P.steps.length], ["Questions", P.open.length]]
-  .filter(Boolean).map(([k, v]) => h("div", null, label(k), h("span", { class: "t" }, typeof v === "object" ? v : String(v)))));
-if (P.text) mount("raw", P.text);
+const BAND_PLACES = [["flow", ["why", "how", "decisions"]], ["activity", ["rest"]]];
+BAND_PLACES.forEach(([before, slots]) => {
+  const bands = slots.flatMap(slot => P.bands.filter(band => band.slot === slot));
+  $(before).insertAdjacentHTML("beforebegin", bands.map(renderBand).join(""));
+});
 
 const STACK_ORDER = ["done", "fail", "ask", "blocked", "todo"];
-const stack = STACK_ORDER.map(st => [st, count(P, st)]).filter(([, n]) => n);
-const hatched = st => st === "todo" || st === "blocked";
-const allDone = P.steps.length > 0 && done === P.steps.length;
-mount("prog",
-  h("header", null, h("h3", null, "Steps proven"), allDone ? tag("All proven", "var(--green)") : tag("Not proven yet", "var(--rust)")),
-  h("div", { class: "body" },
-    h("div", { class: "big" }, h("span", { class: "num" }, String(done), h("small", null, ` / ${P.steps.length}`)),
-      h("span", { class: "muted" }, "steps have proof they’re done")),
-    h("div", { class: "stack", role: "img", "aria-label": stack.map(([st, n]) => `${n} ${STATUS[st]}`).join(", ") },
-      stack.map(([st, n]) => h("i", { class: hatched(st) ? "hatch" : null, title: `${n} ${STATUS[st]}`, style: { "--n": n, "--c": `var(--st-${st})` } }))),
-    h("div", { class: "counts" }, stack.map(([st, n]) => h("span", null, icon(st, 12), h("b", null, String(n)), h("span", { class: "muted" }, STATUS[st]))))));
 
+const replies = new Map();
+const replyText = () => [`About the plan "${P.title}" (${P.path}):`, ...[...replies.values()].map(reply => `- ${reply}`)].join("\n");
+const replyCopy = $("replyBox").appendChild(copyButton("", { label: "your reply", className: "btn icon" }));
+$("reply").addEventListener("copy-failed", () => {
+  getSelection().selectAllChildren($("replyText"));
+  mount("replyHint", "Selected, press ⌘C");
+});
+function chooseReply(key, reply, group, button) {
+  const undo = button.getAttribute("aria-pressed") === "true" && replies.get(key) === reply;
+  group.querySelectorAll(".btn").forEach(other => other.setAttribute("aria-pressed", String(other === button && !undo)));
+  if (undo) replies.delete(key); else replies.set(key, reply);
+  $("reply").hidden = replies.size === 0;
+  mount("replyText", replyText());
+  mount("replyHint", `${replies.size} ${replies.size === 1 ? "answer" : "answers"} · paste into your agent’s chat`);
+  replyCopy.dataset.copy = replyText();
+  if (replies.size) replyCopy.click();
+}
+function actions(key, options, answer) {
+  const group = h("div", { class: "acts" }, options.map(([name, reply]) =>
+    h("button", { class: "btn", type: "button", "aria-pressed": "false", onclick: e => chooseReply(key, reply, group, e.currentTarget) }, name)));
+  if (answer) {
+    const input = h("input", { type: "text", placeholder: "Your answer", "aria-label": answer.label });
+    const send = h("button", { class: "btn", type: "submit", "aria-pressed": "false" }, "Answer");
+    group.append(h("form", { onsubmit: e => {
+      e.preventDefault();
+      if (input.value.trim()) chooseReply(key, answer.reply(input.value.trim()), group, send); else input.focus();
+    } }, input, send));
+  }
+  return group;
+}
+
+const NEEDS_BY_STATUS = {
+  fail: s => ({ c: "var(--rust)", k: `${stepName(s.id)} failed`, n: "✕", sub: s.result ? rich(s.result) : null,
+    acts: [["Fix it", `${s.id} "${s.title}" failed. Find the cause, fix it and run its check again.`], ["Re-run check", `${s.id} "${s.title}" failed. Run its check again without changing anything.`]] }),
+  ask: s => ({ c: "var(--ochre)", k: `${stepName(s.id)} needs approval`, n: "OK?", sub: s.result ? rich(s.result) : "Waiting for you to confirm",
+    acts: [["Approve", `${s.id} "${s.title}" is approved.`], ["Not yet", `${s.id} "${s.title}" is not approved yet. Ask me what is missing.`]] }),
+};
 const needs = [
-  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "File not in plan", n: "1", t: "Changed, but no step lists it", sub: [h("code", null, breakable(shortPath(f))), " ", copyButton(f)], act: "Add a step" })),
-  ...P.steps.filter(s => s.status === "fail").map(s => ({ key: `step-${s.id}`, c: "var(--rust)", k: `${stepName(s.id)} failed`, n: "✕", t: s.title, sub: s.result ? rich(s.result) : null, act: "Re-run check" })),
-  ...P.steps.filter(s => s.status === "ask").map(s => ({ key: `step-${s.id}`, c: "var(--ochre)", k: `${stepName(s.id)} needs your OK`, n: "OK?", t: s.title, sub: s.result ? rich(s.result) : "Waiting for you to confirm", act: "Approve" })),
-  ...(answers.length ? [{ key: "questions", c: "var(--blue)", k: "Questions", n: String(answers.length), t: answers.length === 1 ? "Question needs an answer" : "Questions need an answer", sub: "Defaults apply if you skip", act: "Answer" }] : []),
+  ...P.steps.filter(s => NEEDS_BY_STATUS[s.status]).map(s => ({ key: `step-${s.id}`, t: s.title, go: () => openStep(s.id), ...NEEDS_BY_STATUS[s.status](s) })),
+  ...P.drift.map(f => ({ key: `drift-${f}`, target: true, c: "var(--plum)", k: "Not in plan", n: "1", t: "Changed, but no step lists it", short: shortPath(f), sub: [h("code", null, breakable(shortPath(f))), " ", copyButton(f)],
+    go: () => goTo(`drift-${f}`), acts: [["Add to plan", `Add ${f} to the plan step it belongs to.`], ["Ask why", `Tell me why ${f} changed. No step lists it.`]] })),
 ];
-if (!needs.length) $("needs").hidden = true;
+$("needs").hidden = needs.length + P.open.length === 0;
+$("needGrid").hidden = needs.length === 0;
 const NEED_COLUMNS = 12, NEEDS_PER_ROW = 4;
 const needRows = Math.ceil(needs.length / NEEDS_PER_ROW);
 const perRow = Math.ceil(needs.length / needRows);
@@ -137,21 +154,48 @@ const needLayout = i => ({
   rowStart: i % perRow === 0,
   nextRow: i >= perRow,
 });
-mount("needCount", `${needs.length} ${needs.length === 1 ? "item" : "items"}`);
+const waiting = needs.length + answers.length;
+const STATUS_TONES = { done: "green", fail: "rust", ask: "ochre", blocked: "grey", todo: "grey" };
+const nextStep = P.steps.find(s => s.status !== "done");
+const heroFact = (label, html, tone = null, bar = []) => ({ label, html, tone, bar });
+$("top").innerHTML = renderHero({ title: P.title, hero: {
+  tags: [{ text: P.label ?? "Plan", tone: P.label ? labelTone[P.label] : "accent" }],
+  note: null,
+  lede: P.outcome ? `<p><strong>Outcome:</strong> ${escapeText(P.outcome)}</p>` : "",
+  points: P.brief,
+  facts: [
+    P.steps.length ? heroFact("Proven", `${done} of ${P.steps.length} steps`, null,
+      STACK_ORDER.map(st => ({ value: count(P, st), tone: STATUS_TONES[st], hatched: st === "todo" || st === "blocked", text: STATUS[st].toLowerCase() }))) : null,
+    P.steps.length || P.open.length ? heroFact("Needs you", waiting ? `<a class="jump" href="#needs">${waiting} ${waiting === 1 ? "item" : "items"}${JUMP_ICON}</a>` : "Nothing", waiting ? "ochre" : null) : null,
+    P.steps.length ? heroFact("Next step", nextStep ? `<button type="button" class="jump" id="nextStep">${num(nextStep.id).padStart(2, "0")} ${escapeText(nextStep.title)}${JUMP_ICON}</button>` : "All done") : null,
+    P.branch ? heroFact("Branch", copyButtonHtml(P.branch, { shownHtml: `<code>${escapeText(P.branch)}</code>` })) : null,
+  ].filter(Boolean),
+} });
+$("nextStep")?.addEventListener("click", () => openStep(nextStep.id));
+mount("needCount", waiting ? `${waiting} ${waiting === 1 ? "item" : "items"}` : null);
 mount("needGrid", needs.map((x, i) => { const at = needLayout(i); return h("div", {
     class: ["cell need", at.rowStart && "row-start", at.nextRow && "next-row"].filter(Boolean).join(" "),
     "data-key": x.key, "data-target": x.target ? "" : null, style: { "--c": x.c, "--hl": x.c, "--span": at.span } },
   h("header", null, tag(x.k, x.c)),
   h("div", { class: "body" }, h("span", { class: "num" }, x.n), text(x.t, x.sub)),
-  h("footer", null, h("span", { class: "label" }, `Next: ${x.act}`))); }));
+  h("footer", null, actions(x.key, x.acts))); }));
 
 let openId = (P.steps.find(s => s.status === "fail") || P.steps.find(s => s.status === "ask"))?.id ?? null;
 function renderSteps() {
-  mount("stepRows", [...P.steps].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)).map(s => {
+  mount("stepRows", phases.map(phase => [phaseRow(phase), stepsOf(phase).map(renderStep)]));
+}
+const phases = [...new Set(P.steps.map(s => s.phase))];
+const stepsOf = phase => P.steps.filter(s => s.phase === phase);
+function phaseRow(phase) {
+  if (phase === null) return null;
+  const steps = stepsOf(phase);
+  return h("div", { class: "phase" }, h("h3", null, phase), label(`${steps.filter(s => s.status === "done").length} / ${steps.length} proven`));
+}
+function renderStep(s) {
     const isOpen = s.id === openId;
     return h("div", { class: `item${isOpen ? " open" : ""}`, "data-key": `step-${s.id}`, "data-target": "", style: { "--hl": `var(--st-${s.status})` },
         tabindex: "0", role: "button", "aria-expanded": String(isOpen),
-        onclick: () => { openId = isOpen ? null : s.id; renderSteps(); select(isOpen ? null : `step-${s.id}`); } },
+        onclick: () => { openId = isOpen ? null : s.id; renderSteps(); } },
       h("div", { class: `row click${isOpen ? " open" : ""}` },
         h("span", null, icon(s.status)), h("span", { class: "id" }, num(s.id).padStart(2, "0")), h("span", { class: "t" }, s.title),
         h("span", { class: "why" }, s.why ?? ""), h("span", { class: "by label" }, s.check === "manual" ? "You check" : "Script checks"),
@@ -163,41 +207,33 @@ function renderSteps() {
         s.proof ? [label("Proof"), h("span", null, rich(s.proof))] : null,
         label("Files"), h("span", { class: "files" }, s.files.length ? s.files.map(f => copyable(f, h("code", null, breakable(f)))) : "None"),
         s.url ? [label("Issue"), h("a", { class: "ext", href: s.url, target: "_blank", rel: "noopener" }, s.url.split("/").pop())] : null) : null);
-  }));
-  paintSel();
 }
 
-let selKey = null, selTimer;
-function paintSel() {
-  document.querySelectorAll("[data-key]").forEach(el => {
-    el.classList.remove("is-sel");
-    if (el.dataset.key === selKey) { void el.offsetWidth; el.classList.add("is-sel"); }
-  });
+let glowTimer;
+function goTo(key) {
+  const target = [...document.querySelectorAll("main [data-target]")].find(el => el.dataset.key === key);
+  if (!target) return;
+  clearTimeout(glowTimer);
+  document.querySelectorAll(".is-sel").forEach(el => el.classList.remove("is-sel"));
+  void target.offsetWidth;
+  target.classList.add("is-sel");
+  glowTimer = setTimeout(() => target.classList.remove("is-sel"), 3000);
+  target.scrollIntoView({ block: "center", behavior: "smooth" });
 }
-function select(key, go) {
-  selKey = key; paintSel();
-  clearTimeout(selTimer);
-  selTimer = setTimeout(() => { selKey = null; paintSel(); }, 3000);
-  if (!go || !key) return;
-  const el = [...document.querySelectorAll("main [data-target]")].find(e => e.dataset.key === key);
-  el?.scrollIntoView({ block: "center", behavior: "smooth" });
-}
-function openStep(id) { openId = id; renderSteps(); select(`step-${id}`, true); }
+function openStep(id) { openId = id; renderSteps(); goTo(`step-${id}`); }
 
 const waits = [
-  ...P.steps.filter(s => s.status === "fail").map(s => ({ c: "var(--rust)", t: s.title, k: `${stepName(s.id)} failed`, key: `step-${s.id}`, go: () => openStep(s.id) })),
-  ...P.steps.filter(s => s.status === "ask").map(s => ({ c: "var(--ochre)", t: s.title, k: `${stepName(s.id)} · your OK`, key: `step-${s.id}`, go: () => openStep(s.id) })),
-  ...P.drift.map(f => ({ c: "var(--plum)", t: shortPath(f), k: "File not in plan", key: `drift-${f}`, go: () => select(`drift-${f}`, true) })),
-  ...answers.map(q => ({ c: "var(--blue)", t: q.text, k: `${qName(q.id)} · answer`, key: `q-${q.id}`, go: () => select(`q-${q.id}`, true) })),
+  ...needs.map(x => ({ c: x.c, t: x.short ?? x.t, k: x.k, go: x.go })),
+  ...answers.map(q => ({ c: "var(--blue)", t: q.text, k: `Answer ${qName(q.id).toLowerCase()}`, go: () => goTo(`q-${q.id}`) })),
 ];
 mount("hWaitN", String(waits.length));
-mount("hWait", waits.length ? waits.map(w => h("a", { title: w.t, "data-key": w.key, style: { "--hl": w.c }, onclick: w.go },
+mount("hWait", waits.length ? waits.map(w => h("a", { title: w.t, onclick: w.go },
   h("span", { class: "dot", style: { "--c": w.c } }), h("span", { class: "label" }, w.k), h("span", null, w.t))) : h("span", { class: "muted" }, "Nothing"));
 mount("hFile", copyable(P.file, h("code", null, breakable(P.file))));
 $("hBranchK").hidden = !P.branch;
 if (P.branch) mount("hBranch", copyable(P.branch, h("code", null, P.branch)));
 $("hTypeK").hidden = !P.label;
-if (P.label) mount("hType", tag(P.label, labelColor[P.label]));
+if (P.label) mount("hType", tag(P.label, toneVar(labelTone[P.label])));
 const hasBoard = Boolean(P.board.tracker) && P.board.tracker !== "local";
 $("hBoardK").hidden = !hasBoard;
 if (hasBoard) mount("hBoard", P.board.url
@@ -207,21 +243,25 @@ mount("hLegend", STACK_ORDER.map(st => [icon(st), h("span", { class: "muted" }, 
 
 addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
-  const item = e.target.closest?.(".item[role=button]");
+  const item = e.target.closest?.("button") ? null : e.target.closest?.(".item[role=button]");
   if (item && (e.key === "Enter" || e.key === " ")) {
     e.preventDefault();
     const key = item.dataset.key;
     item.click();
     document.querySelector(`main .item[data-key="${CSS.escape(key)}"]`)?.focus();
   } else if (e.key === "t") $("theme").click();
+  else if (e.key === "b") toggleSidebarsIfOffered($("sidebars"));
   else if (e.key === "g") scrollTo({ top: 0, behavior: "smooth" });
 });
 renderSteps();
 
+const questionActions = q => actions(`q-${q.id}`,
+  q.def === "Not stated" ? [] : [[q.kind === "answer" ? "Use default" : "Keep it", `${q.id} "${q.text}": go with ${q.def}`]],
+  { label: `Answer to ${qName(q.id)}`, reply: value => `${q.id} "${q.text}": ${value}` });
 mount("qCount", `${P.open.length} open`);
-mount("qRows", P.open.map(q => h("div", { class: "item", "data-key": `q-${q.id}`, "data-target": "", style: { "--hl": "var(--blue)" }, tabindex: "0", role: "button", onclick: () => select(`q-${q.id}`) },
-  h("div", { class: "row" }, h("span", { class: "id" }, num(q.id).padStart(2, "0")), text(q.text, `If you skip it: ${q.def}`),
-    tag(q.kind === "answer" ? "Answer" : "Assumed", q.kind === "answer" ? "var(--ochre)" : "var(--plum)")))));
+mount("qRows", P.open.map(q => h("div", { class: "item", "data-key": `q-${q.id}`, "data-target": "", style: { "--hl": "var(--blue)" } },
+  h("div", { class: "row" }, h("span", { class: "id" }, num(q.id).padStart(2, "0")), h("div", null, text(q.text, q.def === "Not stated" ? "No default" : `Default: ${q.def}`), questionActions(q)),
+    tag(q.kind === "answer" ? "Answer" : "Assumed", q.kind === "answer" ? "var(--blue)" : "var(--plum)")))));
 const kc = { new: "var(--green)", same: "var(--grey)", watch: "var(--ochre)", stops: "var(--rust)" };
 mount("cCount", `${P.changes.length} ${P.changes.length === 1 ? "change" : "changes"}`);
 mount("cRows", P.changes.map(c => row("", h("span", { class: "lead" }, tag(c.kind, kc[c.kind])), h("span", null, rich(c.text)))));
@@ -290,9 +330,9 @@ setInterval(paintFresh, 30000);
 
 const sections = [...document.querySelectorAll("[data-name]")].filter(s => !s.hidden);
 sections.forEach((s, i) => { const n = s.querySelector(".sh .n"); if (n) n.textContent = String(i).padStart(2, "0"); });
-const counts = { needs: needs.length, steps: P.steps.length, more: P.open.length + P.changes.length, flow: P.flow?.branches.length, activity: P.activity.length };
+const counts = { needs: waiting, steps: P.steps.length, changes: P.changes.length, flow: P.flow?.branches.length, activity: P.activity.length };
 mount("toc", sections.map((sec, i) => h("a", { href: `#${sec.id}`, "data-id": sec.id },
-  h("b", null, String(i).padStart(2, "0")), sec.dataset.name,
+  h("b", null, String(i).padStart(2, "0")), h("span", { class: "nm", title: sec.dataset.name }, sec.dataset.name),
   counts[sec.id] != null ? h("span", { class: "c", "data-alert": sec.id === "needs" ? "" : null }, counts[sec.id]) : h("span"))));
 function syncToc() {
   let cur = sections[0];
@@ -319,3 +359,5 @@ $("theme").onclick = () => {
 };
 sysDark.addEventListener("change", paintToggle);
 paintToggle();
+hydrateSidebars($("sidebars"));
+hydrateBlocks(document, P.bands, { id: P.slug, title: P.title, url: P.pageUrl });
