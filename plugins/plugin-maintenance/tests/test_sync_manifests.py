@@ -22,13 +22,13 @@ NEUTRAL = {
     "keywords": ["demo"],
     "interface": {"displayName": "Demo", "longDescription": "Neutral text."},
 }
-CLAUDE = {**{key: NEUTRAL[key] for key in sync_manifests.SHARED_FIELDS}, "homepage": "https://example.com", "agents": ["./agents/a.md"]}
+CLAUDE = {**{key: NEUTRAL[key] for key in sync_manifests.SHARED_FIELDS}, "displayName": "Demo", "homepage": "https://example.com", "agents": ["./agents/a.md"]}
 CODEX = {
     **{key: NEUTRAL[key] for key in sync_manifests.SHARED_FIELDS},
     "version": "0.1.0+codex.20260101000000",
     "interface": {"displayName": "Demo", "longDescription": "Codex text."},
 }
-CATALOG = {"name": "demo-market", "plugins": [{"name": "demo", "description": "A demo plugin.", "keywords": ["demo"], "path": "./plugins/demo"}]}
+CATALOG = {"name": "demo-market", "plugins": [{"name": "demo", "displayName": "Demo", "description": "A demo plugin.", "keywords": ["demo"], "path": "./plugins/demo"}]}
 
 
 def write(path, data):
@@ -83,6 +83,19 @@ class SyncManifestsTest(unittest.TestCase):
         self.assertEqual(claude["agents"], ["./agents/a.md"])
         self.assertEqual(codex["interface"]["longDescription"], "Codex text.")
         self.assertEqual(codex["version"], CODEX["version"])
+
+    def test_display_name_reaches_every_manifest(self):
+        write(self.plugin / "plugin.json", {**NEUTRAL, "interface": {**NEUTRAL["interface"], "displayName": "Demo iOS"}})
+        write(self.plugin / ".claude-plugin" / "plugin.json", {key: CLAUDE[key] for key in CLAUDE if key != "displayName"})
+        code, output = run("--check", self.root)
+        self.assertEqual(code, 1)
+        self.assertIn(".claude-plugin/plugin.json: displayName", output)
+        run(self.root)
+        codex = read(self.plugin / ".codex-plugin" / "plugin.json")
+        self.assertEqual(read(self.plugin / ".claude-plugin" / "plugin.json")["displayName"], "Demo iOS")
+        self.assertEqual(codex["interface"], {"displayName": "Demo iOS", "longDescription": "Codex text."})
+        self.assertNotIn("displayName", codex)
+        self.assertEqual(read(self.root / "marketplace.json")["plugins"][0]["displayName"], "Demo iOS")
 
     def test_bump_updates_every_manifest_and_refreshes_codex_timestamp(self):
         code, _ = run("--bump", "demo=minor", self.root)

@@ -133,7 +133,7 @@ run `pr-lint` by hand. Its logic is tested with `node --test plugins/migration-w
 
 - `marketplace.json` defines the neutral marketplace catalog.
 - `plugins/<plugin-name>/` contains each plugin source.
-- `plugins/<plugin-name>/plugin.json` defines neutral plugin metadata. It is the only manifest edited by hand: `plugins/plugin-maintenance/scripts/sync_manifests.py` copies its shared fields (name, version, description, author, repository, license, keywords) to the adapters and catalogs.
+- `plugins/<plugin-name>/plugin.json` defines neutral plugin metadata. It is the only manifest edited by hand: `plugins/plugin-maintenance/scripts/sync_manifests.py` copies its shared fields (name, display name, version, description, author, repository, license, keywords) to the adapters and catalogs.
 - `.agents/plugins/marketplace.json` is the Codex marketplace adapter.
 - `plugins/<plugin-name>/.codex-plugin/plugin.json` is the Codex plugin adapter.
 - `.claude-plugin/marketplace.json` is the Claude Code marketplace adapter.

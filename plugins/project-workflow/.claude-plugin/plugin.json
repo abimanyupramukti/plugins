@@ -1,5 +1,6 @@
 {
   "name": "project-workflow",
+  "displayName": "Project Workflow",
   "description": "Takes a project from idea to merge: settles choices in a decision log, briefs and reviews coding agents of any provider, and builds UI from the design system. It turns repeated corrections into enforced rules, runs evidence-graded explorations, and tidies .context/ only on your approval.",
   "version": "0.10.3",
   "author": {

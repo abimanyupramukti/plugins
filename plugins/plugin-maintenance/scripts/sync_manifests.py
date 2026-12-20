@@ -46,6 +46,18 @@ def plugin_dirs(root):
     return sorted(path for path in (root / "plugins").iterdir() if (path / "plugin.json").is_file())
 
 
+def display_name(neutral):
+    return neutral.get("interface", {}).get("displayName")
+
+
+def with_display_name(adapter, rel, name):
+    if name is None:
+        return adapter
+    if rel == CODEX_ADAPTER:
+        return {**adapter, "interface": {**adapter.get("interface", {}), "displayName": name}}
+    return {**adapter, "displayName": name}
+
+
 def synced_adapter(neutral, adapter, rel, now):
     result = dict(adapter)
     for field in SHARED_FIELDS:
@@ -55,7 +67,7 @@ def synced_adapter(neutral, adapter, rel, now):
             result[field] = codex_version(neutral["version"], adapter.get("version"), now)
         else:
             result[field] = neutral[field]
-    return result
+    return with_display_name(result, rel, display_name(neutral))
 
 
 def synced_catalog(catalog, neutrals):
@@ -67,6 +79,8 @@ def synced_catalog(catalog, neutrals):
         for field in CATALOG_FIELDS:
             if field in entry and field in neutral:
                 entry[field] = neutral[field]
+        if "displayName" in entry and display_name(neutral) is not None:
+            entry["displayName"] = display_name(neutral)
     return result
 
 
@@ -128,7 +142,7 @@ def bump(root, spec, parser):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Copy the fields every adapter manifest and marketplace catalog shares "
-        "(name, version, description, author, repository, license, keywords) from each "
+        "(name, display name, version, description, author, repository, license, keywords) from each "
         "plugin's neutral plugin.json. The Codex version gets a fresh +codex.<UTC timestamp> "
         "only when the version changes."
     )
