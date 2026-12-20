@@ -36,7 +36,8 @@
     padding: var(--s2) var(--s3); background: var(--panel); color: var(--ink); border: var(--bw) solid var(--frame); border-radius: var(--r);
     box-shadow: var(--shadow); font: var(--t-small); text-transform: none; letter-spacing: 0; white-space: normal;
     visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .12s; }
-  .tip:hover > .tip-text, .tip:focus > .tip-text { visibility: visible; opacity: 1; }
+  .tip:hover > .tip-text, .tip:focus-visible > .tip-text { visibility: visible; opacity: 1; }
+  @media (hover: none) { .tip:focus > .tip-text { visibility: visible; opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .tip-text { transition: none; } }
 
   .term { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--s3); }
