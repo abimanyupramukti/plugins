@@ -59,11 +59,8 @@ test("the lesson fixture builds into a page with every section of the reference 
   assert.ok(view.toc.includes('<a href="#top" data-id="top"><b>·</b>'));
   assert.ok(view.hero.includes("Lesson 0001"));
   assert.ok(view.hero.includes("About 12 minutes"));
-  assert.ok(view.hero.includes("<strong>Your win:</strong> read and write the smallest useful intent"));
-  assert.deepEqual(
-    [...view.hero.matchAll(/<span class="num">(\d+)<\/span><span class="label">([^<]+)</g)].map((match) => [match[1], match[2]]),
-    [["2", "New ideas"], ["4", "Try-it steps"], ["6", "Questions"]],
-  );
+  assert.ok(view.hero.includes("<strong>Goals:</strong> read and write the smallest useful intent"));
+  assert.ok(!view.hero.includes('class="stats"'));
   assert.ok(view.hero.includes("An intent is a struct the compiler describes for the system"));
 });
 
@@ -201,7 +198,7 @@ test("the note page collects its cites into sources and files", async () => {
 test("every block type has a renderer, and the print layout hides the rails", async () => {
   assert.deepEqual(Object.keys(BLOCK_RENDERERS).sort(), [...BLOCK_TYPES].sort());
   const template = await assembleDocumentTemplate();
-  assert.match(template, /@media print \{[\s\S]*aside\.side, aside\.help, nav\.top, \.lightbox, \.copy, \.reveal \{ display: none; \}/);
+  assert.match(template, /@media print \{[\s\S]*aside\.side, aside\.help, nav\.top, \.lightbox, \.copy, \.prompt \.btn, \.reveal \{ display: none; \}/);
   assert.match(template, /\.band \{ break-before: page; \}/);
 });
 
@@ -240,7 +237,6 @@ test("two quiz blocks draw as one quiz: a titled warm-up, numbering across the p
   assert.equal(count(view.bands, /class="quiz-score"/g), 1);
   assert.equal(count(view.bands, /data-retake hidden/g), 1);
   assert.ok(view.bands.indexOf("quiz-score") > view.bands.lastIndexOf('data-index="2"'));
-  assert.deepEqual([...view.hero.matchAll(/<span class="num">(\d+)<\/span><span class="label">([^<]+)</g)].map((match) => [match[1], match[2]]), [["3", "Questions"]]);
   assert.deepEqual([...view.toc.matchAll(/href="#([^"]+)"[^>]*><b>[^<]*<\/b><span class="nm"[^>]*>[^<]*<\/span><span class="c">([^<]*)</g)].map((match) => [match[1], match[2]]), [["top", ""], ["warm-up", ""], ["check-yourself", "3"]]);
 });
 
@@ -314,13 +310,47 @@ test("an intro with code shows as its own panel under the hero, in order, with o
 test("prose before the first section stays under the hero, in the lede, or below it when a win or mission takes the lede", async () => {
   const lesson = "---\nkind: lesson\nid: l-5\ntitle: Intro\nwin: do the thing\n---\n\nThe **intro** before any section.\n\n## First\n\nText.\n";
   const { view } = await buildSource(lesson);
-  assert.ok(view.hero.includes("<strong>Your win:</strong> do the thing"));
+  assert.ok(view.hero.includes("<strong>Goals:</strong> do the thing"));
   assert.ok(view.hero.endsWith('<div class="cells"><section class="cell"><div class="body"><div class="prose"><p>The <strong>intro</strong> before any section.</p></div></div></section></div>'));
   const note = await buildSource("---\nkind: note\nid: n-5\ntitle: Intro\n---\n\nThe intro in the lede.\n\n## First\n\nText.\n");
   assert.ok(note.view.hero.includes('<div class="lede"><p>The intro in the lede.</p></div>'));
   assert.equal(count(note.view.hero, /intro in the lede/g), 1);
   const bare = await buildSource("---\nkind: lesson\nid: l-6\ntitle: Win only\nwin: do it\n---\n\n## First\n\nText.\n");
   assert.ok(!bare.view.hero.includes('class="prose"'));
+});
+
+async function buildLesson(frontmatter: string, body: string) {
+  const root = await workspace();
+  const source = join(root, "course", "made.md");
+  await writeFile(source, `---\nkind: lesson\nid: made\ntitle: Made "here"\n${frontmatter}---\n\n${body}`);
+  const { warnings } = await writeDocumentPage(source);
+  return { ...(await buildView(root, "made.md")), warnings, source };
+}
+
+const STEPS = "## Steps\n\n```steps\n- Run it.\n```\n";
+
+test("a lesson header shows its abstract, then its numbered ideas, and no counts", async () => {
+  const { view } = await buildLesson("abstract: Follow a **tap** to the screen.\nideas:\n  - First idea\n  - Second idea\n", STEPS);
+  assert.ok(!view.hero.includes('class="stats"'));
+  assert.equal(count(view.hero, /<span class="label">Ideas</g), 1);
+  assert.ok(view.hero.includes('<span class="id">1</span><span>First idea</span>'));
+  assert.ok(view.hero.includes('<span class="id">2</span><span>Second idea</span>'));
+  assert.ok(view.hero.includes('<span class="label">Abstract</span><span class="text">Follow a <strong>tap</strong> to the screen.</span>'));
+  assert.ok(view.hero.indexOf("Abstract") < view.hero.indexOf("First idea"));
+});
+
+test("a next row written as prompt: copies the lesson, its file and the question", async () => {
+  const { view, source } = await buildLesson("", `${STEPS}\n## Next\n\n\`\`\`next\nThen: Lesson 2\nStuck?: prompt: Why does \`copy()\` **share** storage?\n\`\`\`\n`);
+  assert.equal(count(view.bands, /<button class="btn icon" data-copy=/g), 1);
+  assert.ok(view.bands.includes(`data-copy="I'm reading &quot;Made &quot;here&quot;&quot; (${source}).\n\nWhy does copy() share storage?"`));
+  assert.ok(view.bands.includes("<code>copy()</code> <strong>share</strong> storage?"));
+  await assert.rejects(buildLesson("", "## Next\n\n```next\nStuck?: prompt:\n```\n"), /line \d+: next row "Stuck\?" has an empty prompt/);
+});
+
+test("an important callout has its own plum colour", async () => {
+  const { view } = await buildLesson("", `${STEPS}\n\`\`\`callout important\nUse iOS 18.\n\`\`\`\n`);
+  assert.ok(view.bands.includes('<div class="callout important"><span class="tag">Important</span>'));
+  assert.match(await readFile(join(TEMPLATE_DIR, "components", "doc.css"), "utf8"), /\.callout\.important \.tag \{ --c: var\(--plum\); \}/);
 });
 
 test("copies of three vault lessons build with their links, quizzes, code and a heading that holds ==", async () => {
@@ -338,7 +368,7 @@ test("copies of three vault lessons build with their links, quizzes, code and a 
   };
   const intents = await questions("0001-intents-and-app-shortcuts.md");
   assert.equal(intents.questions, 6);
-  assert.ok(intents.view.hero.includes("<strong>Your win:</strong>"));
+  assert.ok(intents.view.hero.includes("<strong>Goals:</strong>"));
   assert.ok(intents.view.help.includes('<a href="../reference/anatomy-of-an-intent.html">Anatomy of an intent</a>'));
   const shell = await questions("0011-parameter-expansion.md");
   assert.ok(shell.questions >= 1);

@@ -30,6 +30,8 @@ block has a copy button. Shell blocks wrap their lines.
 
 ## Quiz
 
+Put a lesson's quiz in a section titled `## Questions`. A warm-up quiz keeps its own section title.
+
 A document may hold any number of `quiz` blocks (say, a one-question warm-up and the final check)
 sharing one score: the left list shows the total count (on the last quiz's section), questions are
 numbered across the page, and the score line and Retake button appear once, after the last quiz.
@@ -144,6 +146,10 @@ feedback: |
 
 ## Steps and predict
 
+When the reader can try the lesson, put the exercise in one `steps` block in a `## Steps` section.
+A lesson that can't be tried, such as a concept or a history, leaves the section out; never invent
+steps to fill it.
+
 Use four backticks around `steps` when a step holds a code block. A step starts with `- `; start
 the first one with `predict:` for the "predict first" step. Indent what belongs to a step by two
 spaces. `predict` hides its answer until the reader clicks.
@@ -167,12 +173,16 @@ answer: The type does not conform to `AppIntent`.
 
 ## Next
 
-One `Label: text` row per line. The labels are yours (Read next, Keep, Then, Stuck?).
+One `Label: text` row per line. The labels are yours (Read next, Keep, Then, Stuck?). Start the text
+with `prompt:` when the row is something to ask an agent: it gets a brain icon that copies
+the lesson's title and file path, then the text. Write the real question or task, never "Ask your
+teacher".
 
 ````markdown
 ```next
 Read next: [Creating your first app intent](https://developer.apple.com/documentation/appintents/creating-your-first-app-intent)
 Keep: [Anatomy of an intent](reference-anatomy.md)
-Stuck?: Ask your teacher (Claude).
+Then: prompt: Compare App Intents with Android AppFunctions in one table.
+Stuck?: prompt: Why does Siri know this intent before the app was ever opened?
 ```
 ````

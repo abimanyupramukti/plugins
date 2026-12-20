@@ -36,7 +36,7 @@ export const BLOCK_TYPES = [
 
 export type EvidenceStatus = "done" | "fail" | "ask" | "todo" | "blocked";
 export type OptionStatus = "chosen" | "rejected" | "open";
-export type CalloutVariant = "note" | "warn" | "win";
+export type CalloutVariant = "note" | "important" | "warn" | "win";
 export type CellTone = "yes" | "no" | null;
 
 export interface QuizQuestion {
@@ -103,7 +103,7 @@ export type Block =
   | { type: "terms"; header: string[]; rows: string[][] }
   | { type: "compare"; header: string[]; rows: { tone: CellTone; html: string }[][] }
   | { type: "sources"; sources: CiteSource[] }
-  | { type: "next"; rows: { label: string; html: string }[] }
+  | { type: "next"; rows: { label: string; html: string; prompt: string | null }[] }
   | { type: "options"; options: { title: string; status: OptionStatus; reason: string }[] }
   | { type: "evidence"; rows: { claim: string; status: EvidenceStatus; proof: string | null; output: string | null; image: GalleryImage | null }[] }
   | { type: "course"; groups: { title: string; items: CourseItem[] }[] }
@@ -152,6 +152,7 @@ type Item =
   | { kind: "heading"; level: number; text: string; line: number };
 
 interface ParseContext extends InlineContext {
+  promptOrigin: string;
   warnings: string[];
   sourcesBlocks: Extract<Block, { type: "sources" }>[];
   quizBlocks: Extract<Block, { type: "quiz" }>[];
@@ -174,10 +175,11 @@ const FENCE = /^\s*(`{3,}|~{3,})\s*(.*)$/;
 const HEADING = /^(#{1,6})\s+(.*?)\s*$/;
 const KEY_VALUE = /^([^\s:][^:]*?)\s*:\s*(.*)$/;
 const IMAGE_LINE = /^!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)\s*$/;
+const PROMPT_VALUE = /^prompt:(.*)$/i;
 const STEP_START = /^(?:[-*]|\d+[.)])\s+(.*)$/;
 const EVIDENCE_STATUSES: readonly string[] = ["done", "fail", "ask", "todo", "blocked"];
 const OPTION_STATUSES: readonly string[] = ["chosen", "rejected", "open"];
-const CALLOUT_VARIANTS: readonly string[] = ["note", "warn", "win"];
+const CALLOUT_VARIANTS: readonly string[] = ["note", "important", "warn", "win"];
 const VERDICTS: readonly string[] = ["pass", "fail", "mixed"];
 const DECISION_STATUSES: readonly string[] = ["proposed", "accepted", "rejected", "superseded"];
 const COURSE_STATUSES: readonly string[] = ["ready", "planned"];
@@ -211,14 +213,15 @@ export function documentHeaderOrNull(text: string): DocumentHeader | null {
   }
 }
 
-export function parseDocument(text: string, resolvers: Resolvers = IDENTITY_RESOLVERS): ParsedDocument | null {
+export function parseDocument(text: string, resolvers: Resolvers = IDENTITY_RESOLVERS, sourcePath: string | null = null): ParsedDocument | null {
   const header = readDocumentHeader(text);
   if (!header) {
     return null;
   }
   const lines = toLines(text);
   const bodyStart = lines.findIndex((line, index) => index > 0 && line.text.trim() === "---") + 1;
-  const context: ParseContext = { resolvers, sources: [], warnings: [], sourcesBlocks: [], quizBlocks: [], explainScenes: [] };
+  const promptOrigin = `I'm reading "${header.title}"${sourcePath === null ? "" : ` (${sourcePath})`}.`;
+  const context: ParseContext = { promptOrigin, resolvers, sources: [], warnings: [], sourcesBlocks: [], quizBlocks: [], explainScenes: [] };
   const body = parseBody(lines.slice(bodyStart), context);
   const nested = linkExplainScenes(context.explainScenes);
   const { lede, intro, bands } = withoutNestedScenes(body, nested);
@@ -763,7 +766,7 @@ function diffImagesBlock(item: Extract<Item, { kind: "fence" }>, context: ParseC
 
 function calloutBlock(item: Extract<Item, { kind: "fence" }>, variant: string, context: ParseContext): Block {
   if (!CALLOUT_VARIANTS.includes(variant)) {
-    throw new DocumentError(`callout must be note, warn or win, found "${variant}"`, item.line);
+    throw new DocumentError(`callout must be note, important, warn or win, found "${variant}"`, item.line);
   }
   return { type: "callout", variant: variant as CalloutVariant, blocks: nestedBlocks(item.body, context) };
 }
@@ -857,7 +860,19 @@ function nextBlock(item: Extract<Item, { kind: "fence" }>, context: ParseContext
   if (!record) {
     throw new DocumentError("the next block has no rows", item.line);
   }
-  return { type: "next", rows: record.fields.map((row) => ({ label: row.key, html: renderInline(row.lines.join(" ").trim(), context, row.line) })) };
+  return { type: "next", rows: record.fields.map((row) => nextRow(row, context)) };
+}
+
+function nextRow(row: Field, context: ParseContext): { label: string; html: string; prompt: string | null } {
+  const value = row.lines.join(" ").trim();
+  const prompt = PROMPT_VALUE.exec(value)?.[1]?.trim();
+  if (prompt === undefined) {
+    return { label: row.key, html: renderInline(value, context, row.line), prompt: null };
+  }
+  if (prompt === "") {
+    throw new DocumentError(`next row "${row.key}" has an empty prompt:`, row.line);
+  }
+  return { label: row.key, html: renderInline(prompt, context, row.line), prompt: `${context.promptOrigin}\n\n${plainText(prompt)}` };
 }
 
 function optionsBlock(item: Extract<Item, { kind: "fence" }>, context: ParseContext): Block {

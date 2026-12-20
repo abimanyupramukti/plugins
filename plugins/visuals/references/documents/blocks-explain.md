@@ -17,7 +17,9 @@ Part of the document format: [index.md](index.md) lists every block and where it
 
 The first record names the scene; each record after `---` is one part, in the order it plays.
 On the page the parts appear one by one with a one-line caption (play, pause, ← →). A click on a
-part, or Enter, opens its detail; Esc climbs back up a level. Printed, the scene becomes a
+part, or Enter, opens its detail; Esc climbs back up to the part it
+came from. The buttons and keys scroll to the selected part; at 700px or less the buttons sit in a bar at
+the bottom. Printed, the scene becomes a
 numbered list of every part, note and detail, deeper levels nested.
 
 ````markdown

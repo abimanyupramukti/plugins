@@ -52,8 +52,9 @@ Prose and blocks go here.
 | `course` | all | Groups pages: the output folder, the crumb and the course map |
 | `number`, `minutes` | lesson | Lesson number and minutes |
 | `status` | lesson, reference | `ready` (default) or `planned`; planned rows show but do not link |
-| `win` | lesson | The win, shown as "Your win: …" |
-| `ideas` | lesson | List of the new ideas |
+| `win` | lesson | What the reader can do afterwards, shown as "Goals: …" |
+| `ideas` | lesson | List of the new ideas, shown numbered |
+| `abstract` | lesson | The lesson in two to four sentences, on one line, shown above the ideas: the problem it starts from, what it looks at, and its conclusion. It must make sense on its own; don't list the goals or ideas again |
 | `example` | lesson | An example file path, shown and copyable in the helper |
 | `links` | lesson, reference, decision, note | List of markdown links: `"[Course map](index.md)"`. Links to `.md` files point at their built pages |
 | `mission` | index | One sentence for the course |

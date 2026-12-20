@@ -31,7 +31,7 @@ Read this index, then only the file and section you need.
 | Quiz | `quiz` | `blocks-lesson.md` §Quiz |
 | Steps and predict | `steps`, `predict` | `blocks-lesson.md` §Steps and predict |
 | Next | `next` | `blocks-lesson.md` §Next |
-| Callout | `callout note`, `callout warn`, `callout win` | `blocks-text.md` §Callout |
+| Callout | `callout note`, `callout important`, `callout warn`, `callout win` | `blocks-text.md` §Callout |
 | Details | `details` | `blocks-text.md` §Details |
 | Quote | `quote` | `blocks-text.md` §Quote |
 | Terms and compare | `terms`, `compare` | `blocks-text.md` §Terms and compare |

@@ -7,7 +7,7 @@ export const MEANINGS: Record<Meaning, string> = {
   green: "done, proven, new",
   rust: "failed, stops, not proven",
   ochre: "waiting for the user, watch, suggestion",
-  plum: "drift, assumed",
+  plum: "drift, assumed, important",
   blue: "questions, section numbers",
   grey: "not started, blocked, same, rejected, unanswered",
 };
@@ -202,12 +202,13 @@ export const COMPONENTS: readonly ComponentSpec[] = [
   },
   {
     name: "Callout",
-    description: "A boxed aside with its variant's tag: a note (grey), a warning (ochre) or a win (green). Goes in a cell body.",
-    props: [{ name: "variant", description: "Extra class; the tag text matches it.", values: ["", "warn", "win"] }],
-    colours: ["grey", "ochre", "green"],
+    description: "A boxed aside with its variant's tag: a note (grey), something the reader must know (important, plum), a warning (ochre) or a goal (green). Goes in a cell body.",
+    props: [{ name: "variant", description: "Extra class; the tag text matches it.", values: ["", "important", "warn", "win"] }],
+    colours: ["grey", "plum", "ochre", "green"],
     markup: `<div class="callout"><span class="tag">Note</span><div class="callout-body"><p>The release notes are drafted.</p></div></div>
+<div class="callout important"><span class="tag">Important</span><div class="callout-body"><p>Version 2.4 needs iOS 18 or later.</p></div></div>
 <div class="callout warn"><span class="tag">Warning</span><div class="callout-body"><p>Approving ships 2.4 to every user.</p></div></div>
-<div class="callout win"><span class="tag">Your win</span><div class="callout-body"><p>The build passed on the first try.</p></div></div>`,
+<div class="callout win"><span class="tag">Goals</span><div class="callout-body"><p>Ship a build without opening the browser.</p></div></div>`,
   },
   {
     name: "Details",

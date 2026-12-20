@@ -16,7 +16,7 @@ page; agents fill data and never write a page's CSS or HTML.
 ## Look
 
 - Blueprint: a fixed grid behind everything (96px lines plus 16px dots), with solid panels sitting
-  on it and one soft shadow per panel group. No grain or glow; the only gradient is hatching,
+  on it and one soft shadow per panel group. No grain, and no glow except on a section title just jumped to; the only gradient is hatching,
   meaning "nothing here yet": unstarted progress bars and placeholder cells.
 - Content sits between two rails, at most 1120px wide. Each section starts with a full-width rule,
   with a `+` where it crosses a rail. Panels sit edge to edge and share borders.
@@ -52,7 +52,7 @@ fails while the file is stale.
 | Green | done, proven, `new` |
 | Rust | failed, `stops`, not proven |
 | Ochre | waiting for the user, `watch`, `Suggestion` |
-| Plum | drift (a file no step lists), assumed |
+| Plum | drift (a file no step lists), assumed, an important callout |
 | Blue | questions, section numbers |
 | Grey | not started, blocked, `same`, rejected, unanswered |
 | Marker (yellow wash, `--marker`) | marked text: `==text==` and `mark=` lines; only ever behind text, paler than ochre |
@@ -92,16 +92,16 @@ Every composite is built from the primitives and listed here. Nothing else ships
 | Gallery | ```` ```gallery ```` | cell, button | none | Thumbnails only, a `GIF` or play badge on animated and video tiles; each opens in the viewer |
 | Diff images | ```` ```diff-images ```` | cell, button, label | none | Exactly two captures; one entry in the viewer with Slider and Toggle in a segmented control; in toggle mode a second one picks the capture shown and Space flips it; zoom, pan and Fit like an image |
 | Segmented control | built into the viewer's compare controls | button | selected tint (ink 10% over panel) with an ink underline | Two or more segments share one bordered group at the 28px control height; `role="radiogroup"` with an `aria-label`, each segment a `role="radio"` button with `aria-checked`; ← and → move focus between segments, Space or Enter selects; tested by `renderSegmented` and `segmentAfterKey` in `gallery.test.mts` |
-| Callout | ```` ```callout note ```` | cell, tag | grey note, ochre warn, green win | Dashed box with the variant's tag |
+| Callout | ```` ```callout note ```` | cell, tag | grey note, plum important, ochre warn, green win | Dashed box with the variant's tag |
 | Steps | ```` ````steps ```` | row, code | predict step in ochre | Numbered try-it list; the first step may start with `predict:` |
 | Predict | ```` ```predict ```` | cell, button, label | blue | Hides the answer until clicked |
 | Terms and compare | ```` ```terms ````, ```` ```compare ```` | row, label | `yes` green, `no` grey | Pipe tables; compare cells can start with `yes:` or `no:` |
 | Term tip | `[term]{meaning}` | label | ink and grey only; dotted grey underline | The term in bold ink; its meaning in a small panel above it on hover, keyboard focus or tap; printed in brackets after the term |
 | Cite and sources | `[Label](url){cite}`, ```` ```sources ```` | label | blue | Small `[Label]` links, collected into a Sources list |
-| Next | ```` ```next ```` | row, label | none | Read next, Keep, Then, Stuck rows |
+| Next | ```` ```next ```` | row, label, button | none | Read next, Keep, Then, Stuck rows; a `prompt:` row has a brain icon that copies the lesson title, its path and the text, then shows a Copied tooltip for 1.4s; the icon is hidden in print |
 | Options | ```` ```options ```` | row, tag | chosen green, rejected grey | Decision options with their reasons |
 | Evidence | ```` ```evidence ```` | row, code, label | status colours | Claim, proof (text, output or image), status icon |
-| Explain | ```` ```explain ```` with `title:`, `shape:` and one record per part | cell, button, label | ink and grey only; the selected part is tinted, never outlined | The parts play in turn with a one-line caption (play, pause, ← →, Home, End); a click or Enter opens a part's detail and its Go deeper scene, with a breadcrumb back (Esc); keys with a modifier, and Enter or Space on a link or button, stay with the browser; focus stays on the explainer when the scene changes; each part shows its job with a look or a drawing that animates only while selected; layers explode apart, flow arrows pulse, nest offset and origin marks show only with their part; starts playing once half of it is in view; no state on reload; printed as a nested list of parts, notes and details; reduced motion turns animation off |
+| Explain | ```` ```explain ```` with `title:`, `shape:` and one record per part | cell, button, label | ink and grey only; the selected part is tinted, never outlined | The parts play in turn with a one-line caption (play, pause, ← →, Home, End); a click or Enter opens a part's detail and its Go deeper scene, with a breadcrumb back (Esc) to the part it opened from; buttons and keys scroll the stage and page to the selected part, autoplay only the stage; at 700px or less the controls are a sticky bar at the bottom; keys with a modifier, and Enter or Space on a link or button, stay with the browser; focus stays on the explainer when the scene changes; each part shows its job with a look or a drawing that animates only while selected; layers explode apart, flow arrows pulse, nest offset and origin marks show only with their part; starts playing once half of it is in view; no state on reload; printed as a nested list of parts, notes and details; reduced motion turns animation off |
 | Diagram | ```` ```mermaid ```` | label, button | tokens only | Rendered to SVG at build time; light and dark follow the page; its header button, or a click on it, opens the viewer |
 | Viewer | any image, GIF, video or diagram | button, label | tokens only | One full-screen overlay for every asset: the thumbnail shows until the original loads from `<page>.assets/`; images, GIFs, diagrams and the diff-images pair (both captures in one view, Fit to the larger) zoom 0.25× to 8× (wheel or pinch), drag pans, `+` `-` zoom, `0` fits; a video uses the native player; ← and → step through all assets in document order ("3 of 9"); Esc closes and returns focus; a missing original keeps the thumbnail and shows the expected path with copy |
 | Table | none; component kit only (`references/components.md`), ported from OpenUI's Table | cell, label | none of its own; status in a cell is a tag or dot | A real `<table>` in a flush cell body: label-style headers over a frame rule, rows at row height divided by line rules, `numeric` cells right-aligned with tabular figures; scrolls sideways inside `table-scroll` when too wide; no sorting |
@@ -123,6 +123,8 @@ No per-page CSS: its styles live in `template/components/`. Steps, files, tests 
 
 - **Selection:** one item at a time. Every place that shows it (step row, needs card, helper
   entry) gets the same tint and left bar, fading out over 3 seconds; selecting again restarts it.
+- **Jumps:** a link to a section on the same page makes its title glow blue, fading over 2 seconds; jumping
+  again restarts it.
 - **Steps** expand in place and collapse on a second click. Failed and waiting steps sort first.
 - **Copy:** paths, branches and file names copy on click; the icon turns into a check for 1.4s.
 - **Hover:** one even shade across the whole row, edge to edge.

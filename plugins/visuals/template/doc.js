@@ -1,7 +1,7 @@
 const STATUS_LABELS = { done: "Proven", fail: "Failed", ask: "Waiting for you", todo: "Not started", blocked: "Blocked" };
 const OPTION_LABELS = { chosen: "Chosen", rejected: "Rejected", open: "Open" };
 const OPTION_TONES = { chosen: "green", rejected: "grey", open: null };
-const CALLOUT_LABELS = { note: "Note", warn: "Warning", win: "Your win" };
+const CALLOUT_LABELS = { note: "Note", important: "Important", warn: "Warning", win: "Goals" };
 const FLUSH_BLOCKS = ["compare", "steps", "next", "evidence", "options", "course"];
 const TONE_VARS = { green: "var(--green)", rust: "var(--rust)", grey: "var(--grey)", blue: "var(--blue)", ochre: "var(--ochre)", plum: "var(--plum)" };
 
@@ -95,8 +95,12 @@ function renderSourcesBlock(block) {
   return `<ol class="sources-list">${items}</ol>`;
 }
 
+function promptHtml(row) {
+  return `<div class="prompt"><span>${row.html}</span><button class="btn icon" data-copy="${escapeText(row.prompt)}" title="Copy prompt" aria-label="Copy prompt: ${escapeText(row.label)}">${PROMPT_ICON}</button></div>`;
+}
+
 function renderNextBlock(block) {
-  const rows = block.rows.map((row) => `<div class="row"><span class="label">${escapeText(row.label)}</span><span>${row.html}</span></div>`).join("");
+  const rows = block.rows.map((row) => `<div class="row"><span class="label">${escapeText(row.label)}</span>${row.prompt ? promptHtml(row) : `<span>${row.html}</span>`}</div>`).join("");
   return `<div class="next">${rows}</div>`;
 }
 
@@ -205,6 +209,13 @@ function renderBand(band, index) {
     `${cellRows(band.cells).map((row) => renderRow(row)).join("")}</section>`;
 }
 
+function renderFactItem(row, item, index) {
+  if (row.style === "numbered") {
+    return `<span class="t numbered"><span class="id">${index + 1}</span><span>${item}</span></span>`;
+  }
+  return `<span class="${row.style === "text" ? "text" : "t"}">${item}</span>`;
+}
+
 function renderHero(data) {
   const { hero } = data;
   const note = hero.note ? `<span class="label">${escapeText(hero.note)}</span>` : "";
@@ -213,7 +224,7 @@ function renderHero(data) {
     ? `<div class="stats">${hero.stats.map((stat) => `<div><span class="num">${escapeText(stat.value)}</span><span class="label">${escapeText(stat.label)}</span></div>`).join("")}</div>`
     : "";
   const rows = hero.rows
-    .map((row) => `<div class="fact"><span class="label">${escapeText(row.label)}</span>${row.items.map((item) => `<span class="t">${item}</span>`).join("")}</div>`)
+    .map((row) => `<div class="fact"><span class="label">${escapeText(row.label)}</span>${row.items.map((item, index) => renderFactItem(row, item, index)).join("")}</div>`)
     .join("");
   const facts = stats || rows ? `<section class="cell"><div class="body facts">${stats}${rows}</div></section>` : "";
   const intro = hero.intro.length > 0 ? `<div class="cells"><section class="cell"><div class="body">${renderBlocks(hero.intro)}</div></section></div>` : "";
@@ -282,6 +293,26 @@ function browserStorage() {
   }
 }
 
+function glowTitle(root, hash) {
+  const title = hash.length > 1 ? root.getElementById(decodeURIComponent(hash.slice(1)))?.querySelector(".sh h2") : null;
+  if (!title) {
+    return;
+  }
+  title.classList.remove("glow");
+  void title.offsetWidth;
+  title.classList.add("glow");
+}
+
+function hydrateJumps(root) {
+  root.addEventListener("click", (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link) {
+      glowTitle(root, link.getAttribute("href"));
+    }
+  });
+  glowTitle(root, location.hash);
+}
+
 function hydrateReveals(root) {
   root.addEventListener("click", (event) => {
     const button = event.target.closest("[data-reveal]");
@@ -347,6 +378,7 @@ function start() {
   hydrateExplain(document);
   hydrateCopy(document);
   hydrateReveals(document);
+  hydrateJumps(document);
   hydratePrintDetails(document);
   hydrateScores(document, storage);
   hydrateFresh(document.getElementById("fresh"), data.updatedAt);

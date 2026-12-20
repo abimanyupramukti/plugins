@@ -4,6 +4,7 @@ const EXPLAIN_DEEPER_MS = 700;
 const EXPLAIN_MAX_SCALE = 1.5;
 const EXPLAIN_MIN_SCALE = 0.75;
 const EXPLAIN_VISIBLE_SHARE = 0.5;
+const EXPLAIN_PAGE_MARGIN = 12;
 const LAYER = { width: 240, rise: 72, depth: 9, gap: 84, top: 40, cx: 150, labelX: 300, viewWidth: 620 };
 const FLOW = { minWidth: 96, height: 52, gap: 56, top: 40 };
 const NEST = { x: 64, y: 48, width: 340, height: 250, pad: 34, view: [420, 312], edge: 4 };
@@ -361,6 +362,19 @@ function explainInView(entries) {
   return entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= EXPLAIN_VISIBLE_SHARE);
 }
 
+function centeredScrollLeft(part, stage) {
+  const centre = part.left - stage.left + stage.scrollLeft + part.width / 2;
+  return Math.max(0, Math.min(centre - stage.clientWidth / 2, stage.scrollWidth - stage.clientWidth));
+}
+
+function pageScrollDelta(part, visible) {
+  const fits = part.bottom - part.top <= visible.bottom - visible.top;
+  if (part.top < visible.top || (!fits && part.top > visible.top)) {
+    return part.top - visible.top;
+  }
+  return Math.max(0, part.bottom - visible.bottom);
+}
+
 function hydrateExplain(root) {
   root.querySelectorAll(".xp[data-scene]").forEach((element) => hydrateExplainOne(element));
 }
@@ -373,7 +387,9 @@ function hydrateExplainOne(element) {
   const crumbs = element.querySelector(".xp-crumbs");
   const count = element.querySelector(".xp-count");
   const playButton = element.querySelector('[data-xp="play"]');
+  const controls = element.querySelector(".xp-controls");
   const trail = [JSON.parse(element.dataset.scene)];
+  const openedFrom = [];
   let step = -1;
   let opened = false;
   let timer = null;
@@ -415,6 +431,32 @@ function hydrateExplainOne(element) {
     paint();
   }
 
+  function visiblePage() {
+    const sticky = getComputedStyle(controls).position === "sticky";
+    const nav = document.querySelector("nav.top")?.offsetHeight ?? 0;
+    return { top: nav + EXPLAIN_PAGE_MARGIN, bottom: innerHeight - (sticky ? controls.offsetHeight : 0) - EXPLAIN_PAGE_MARGIN };
+  }
+
+  function centrePart() {
+    const node = stage.querySelector("[data-part].on");
+    if (!node) {
+      return null;
+    }
+    const box = node.getBoundingClientRect();
+    const { left } = stage.getBoundingClientRect();
+    const { scrollLeft, scrollWidth, clientWidth } = stage;
+    stage.scrollTo({ left: centeredScrollLeft(box, { left, scrollLeft, scrollWidth, clientWidth }), behavior: reduced ? "auto" : "smooth" });
+    return box;
+  }
+
+  function revealPart() {
+    const box = centrePart();
+    const delta = box ? pageScrollDelta(box, visiblePage()) : 0;
+    if (delta !== 0) {
+      scrollBy({ top: delta, behavior: reduced ? "auto" : "smooth" });
+    }
+  }
+
   function stop() {
     clearInterval(timer);
     clearTimeout(pending);
@@ -439,6 +481,7 @@ function hydrateExplainOne(element) {
         return;
       }
       show(step + 1, false);
+      centrePart();
     };
     timer = setInterval(tick, reduced ? EXPLAIN_STEP_MS * 1.5 : EXPLAIN_STEP_MS);
     tick();
@@ -467,6 +510,7 @@ function hydrateExplainOne(element) {
 
   function descend(part) {
     stop();
+    openedFrom.push(step);
     trail.push(part.deeper);
     build("deeper");
     pending = setTimeout(play, reduced ? 0 : EXPLAIN_DEEPER_MS);
@@ -474,9 +518,12 @@ function hydrateExplainOne(element) {
 
   function climb(level) {
     stop();
+    const from = openedFrom[level];
+    openedFrom.length = level;
     trail.length = level + 1;
     build("shallower");
-    show(0, false);
+    show(from, true);
+    revealPart();
   }
 
   element.addEventListener("click", (event) => {
@@ -501,6 +548,7 @@ function hydrateExplainOne(element) {
     } else {
       stop();
       show(explainStepAfter(step, action, total()), opened);
+      revealPart();
     }
   });
 
@@ -512,6 +560,7 @@ function hydrateExplainOne(element) {
     if (next !== null) {
       stop();
       show(next, opened);
+      revealPart();
     } else if (event.key === " ") {
       play();
     } else if (event.key === "Enter" && step >= 0) {

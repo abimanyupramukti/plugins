@@ -74,12 +74,14 @@ interface Explain {
   explainStepAfter: (step: number, action: string, total: number) => number | null;
   explainCaption: (scene: ExplainScene, step: number, finished: boolean) => string;
   explainDetail: (part: ExplainScene["parts"][number]) => string;
+  centeredScrollLeft: (part: { left: number; width: number }, stage: { left: number; scrollLeft: number; scrollWidth: number; clientWidth: number }) => number;
+  pageScrollDelta: (part: { top: number; bottom: number }, visible: { top: number; bottom: number }) => number;
   MOTIFS: Record<string, () => string>;
 }
 
 const explain = await loadTemplateScripts<Explain & Record<string, unknown>>(
   ["core.js", "explain.js"],
-  ["sceneSvg", "renderExplainBlock", "explainStepAfter", "explainCaption", "explainDetail", "MOTIFS"],
+  ["sceneSvg", "renderExplainBlock", "explainStepAfter", "explainCaption", "explainDetail", "centeredScrollLeft", "pageScrollDelta", "MOTIFS"],
 );
 
 const keys = await loadTemplateScripts<{ explainKeyIgnored: (event: unknown) => boolean; explainInView: (entries: unknown[]) => boolean }>(
@@ -426,4 +428,19 @@ test("fitExplainNames squeezes only a name that renders wider than its room", ()
   assert.equal(wide.attributes.get("textLength"), "100");
   assert.equal(wide.attributes.get("lengthAdjust"), "spacingAndGlyphs");
   assert.equal(narrow.attributes.has("textLength"), false);
+});
+
+test("a selected part is centred in the stage without scrolling past either end", () => {
+  const stage = { left: 10, scrollLeft: 100, scrollWidth: 900, clientWidth: 300 };
+  assert.equal(explain.centeredScrollLeft({ left: 210, width: 100 }, stage), 200);
+  assert.equal(explain.centeredScrollLeft({ left: -80, width: 40 }, stage), 0);
+  assert.equal(explain.centeredScrollLeft({ left: 780, width: 100 }, stage), 600);
+});
+
+test("the page scrolls only as far as it takes to show the selected part", () => {
+  const visible = { top: 60, bottom: 500 };
+  assert.equal(explain.pageScrollDelta({ top: 100, bottom: 200 }, visible), 0);
+  assert.equal(explain.pageScrollDelta({ top: 20, bottom: 120 }, visible), -40);
+  assert.equal(explain.pageScrollDelta({ top: 450, bottom: 560 }, visible), 60);
+  assert.equal(explain.pageScrollDelta({ top: 100, bottom: 700 }, visible), 40);
 });

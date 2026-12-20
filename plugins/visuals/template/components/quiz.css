@@ -28,7 +28,7 @@
   .quiz-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
   .quiz-page-path { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: var(--s2) var(--s3); border: var(--bw) solid var(--line);
     border-radius: var(--r); background: var(--panel); color: var(--ink); font: 500 12px/1.6 var(--mono); resize: none; field-sizing: content; overflow-wrap: anywhere; }
-  .quiz-copy-buffer { position: fixed; top: 0; left: 0; opacity: 0; pointer-events: none; }
+  .copy-buffer { position: fixed; top: 0; left: 0; opacity: 0; pointer-events: none; }
   .band .quiz-storage + .cells { border-top: var(--bw) solid var(--frame); }
   .quiz-result { display: block; box-sizing: border-box; width: 100%; min-height: 160px; margin: 0; padding: var(--s3) var(--s6); border: 0;
     border-top: var(--bw) solid var(--line); background: var(--panel); color: var(--ink); font: 500 12px/1.6 var(--mono); resize: vertical; }
