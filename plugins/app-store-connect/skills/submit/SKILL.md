@@ -4,7 +4,7 @@ description: >-
   Prepares and submits an App Store version for App Review: version, release
   notes, build, screenshots, age rating, review details and phased release.
   Use when the user wants to submit to the App Store, create a version such as
-  2.4, or cancel a submission.
+  2.4, check a submission's state, cancel it or release an approved version.
 ---
 
 # Submit a version to App Review

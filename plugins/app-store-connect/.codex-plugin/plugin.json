@@ -1,7 +1,7 @@
 {
   "name": "app-store-connect",
   "version": "0.6.1+codex.20261215035347",
-  "description": "Ships iOS apps through App Store Connect: API setup, App Review submissions, Xcode Cloud builds for testers, failed-build diagnosis, workflow changes, TestFlight testers and code signing. Every write shows a dry run first, and in Claude Code a hook asks you to confirm it before it is sent; includes a read-only MCP server for App Store Connect and Xcode Cloud data.",
+  "description": "Ships iOS apps through App Store Connect: API setup, App Review, Xcode Cloud builds, diagnosis, workflows, TestFlight and signing. Every write shows a dry run and, in agents that run plugin hooks, a confirmation prompt; a read-only MCP server reads app and Xcode Cloud data.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -35,8 +35,8 @@
   },
   "interface": {
     "displayName": "App Store Connect",
-    "shortDescription": "App Store Connect jobs: set up, submit to App Review, build for testers, diagnose, configure Xcode Cloud, manage TestFlight and signing",
-    "longDescription": "Use App Store Connect for the jobs around shipping an app: get API access working (setup), send a version to App Review with its release notes, build, media, age rating and review details (submit), make an Xcode Cloud build and deliver it to TestFlight groups (build), explain why a build failed (diagnose), change or sync Xcode Cloud workflows without losing settings the API cannot see (configure-ci), manage TestFlight groups, testers and beta review (manage-testers), and manage certificates, profiles, bundle IDs and devices (manage-signing). Each skill reads shared references checked against Apple's docs, and sends every write through a request helper that shows a dry run before anything is applied. A read-only MCP server gives the agent App Store Connect and Xcode Cloud data.",
+    "shortDescription": "Ships iOS apps through App Store Connect: App Review, Xcode Cloud builds and diagnosis, TestFlight testers and signing",
+    "longDescription": "Use App Store Connect for the jobs around shipping an app: get API access working (setup), send a version to App Review with its release notes, build, media, age rating and review details (submit), make an Xcode Cloud build and follow it to a valid TestFlight build (build), explain why a build failed (diagnose), change or sync Xcode Cloud workflows without losing settings the API cannot see (configure-ci), manage TestFlight groups, testers, builds given to groups and beta review (manage-testers), and manage certificates, profiles, bundle IDs and devices (manage-signing). Each skill reads shared references checked against Apple's docs, and sends every write through a request helper that shows a dry run before anything is applied. A read-only MCP server gives the agent App Store Connect and Xcode Cloud data.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [

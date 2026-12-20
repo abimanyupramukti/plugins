@@ -1,10 +1,11 @@
 ---
 name: manage-testers
 description: >-
-  Manages TestFlight groups and testers and submits builds for beta review.
-  Use when the user wants to create or delete a beta group, add or remove
-  testers, or give an existing build to a group. To start a new build, use
-  app-store-connect:build.
+  Manages TestFlight groups and testers, gives builds to groups with their
+  test notes, and submits external builds for beta review. Use when the user
+  wants to create or delete a beta group, add or remove testers, give an
+  existing build to a group, write what to test, send a build to beta review
+  or expire a build. To start a new build, use app-store-connect:build.
 ---
 
 # Manage TestFlight groups and testers
