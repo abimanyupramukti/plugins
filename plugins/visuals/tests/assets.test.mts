@@ -47,6 +47,16 @@ test("with no .context above, the nearest vault or repo root is used", async () 
   assert.equal(findContextRoot(join(repo, "docs", "a.md")), repo);
 });
 
+test("a vault keeps its pages in a visible Visuals folder, even with a .context", async () => {
+  const vault = await workspace();
+  await mkdir(join(vault, ".obsidian"), { recursive: true });
+  await mkdir(join(vault, ".context"), { recursive: true });
+  await touch(join(vault, "Learning", "a.md"));
+  const root = findContextRoot(join(vault, "Learning", "a.md"));
+  assert.equal(root, vault);
+  assert.equal(visualsDirOf(root), join(vault, "Visuals"));
+});
+
 test("a source with no .context, vault or repo above it has nowhere to go", async () => {
   const bare = await workspace();
   await touch(join(bare, "a.md"));

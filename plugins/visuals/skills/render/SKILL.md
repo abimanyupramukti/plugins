@@ -175,8 +175,10 @@ node "<this skill's directory>/../../scripts/render.mts" --all <folder>
 ```
 
 - The page goes to the nearest `.context/visuals/` above the file, created when missing. Without
-  a `.context/` above it, the nearest folder holding `.obsidian/` or `.git` gets one. Documents
-  land in `visuals/<course or kind>/<name>.html`. `--all` builds every document under a folder
+  a `.context/` above it, the nearest folder holding `.obsidian/` or `.git` gets one. In an
+  Obsidian vault (that folder holds `.obsidian/`), pages go to a visible `Visuals/` at the vault
+  root instead, since Obsidian hides dot-folders. Documents land in
+  `<visuals folder>/<course or kind>/<name>.html`. `--all` builds every document under a folder
   and lists the failures.
 - When you write a course's `index.md`, give it a pixel icon per
   `../../references/documents/icon.md`: an image the user supplies, saved as `icon.png` beside it,

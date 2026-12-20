@@ -8,7 +8,9 @@ import { ASSET_TYPES, type ToolRunner, assetTypeOf, inlineOriginal, makeThumbnai
 export const INLINED_LIMIT_BYTES = 1.5 * 1024 * 1024;
 
 const CONTEXT_DIR = ".context";
-const ROOT_MARKERS = [".obsidian", ".git"];
+const VAULT_MARKER = ".obsidian";
+const VAULT_VISUALS_DIR = "Visuals";
+const ROOT_MARKERS = [VAULT_MARKER, ".git"];
 
 export interface PageIdentity {
   kind: DocumentKind;
@@ -26,7 +28,7 @@ export function findContextRoot(sourcePath: string): string {
 }
 
 export function visualsDirOf(root: string): string {
-  return join(root, CONTEXT_DIR, "visuals");
+  return isDirectory(join(root, VAULT_MARKER)) ? join(root, VAULT_VISUALS_DIR) : join(root, CONTEXT_DIR, "visuals");
 }
 
 export function documentPagePath(visualsDir: string, sourcePath: string, identity: PageIdentity | null): string {
