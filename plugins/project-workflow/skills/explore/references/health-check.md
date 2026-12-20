@@ -1,8 +1,8 @@
 # Health check
 
-A pass over the knowledge base, and the notebook if there is one, that reports
-what needs attention. It changes nothing: it writes a report, and the user decides
-what to verify or fix.
+A read-only pass over the knowledge base, and the notebook if there is one, that
+reports what needs attention. It writes a report; the user decides what to
+verify or fix.
 
 Run it when the user asks, and offer it after an environment change (a firmware
 update, a factory reset, a new app version, a new dependency version).

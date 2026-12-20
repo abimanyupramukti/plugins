@@ -6,34 +6,34 @@ description: >-
   or refactoring Swift code, and for naming, formatting, class versus struct,
   [weak self], force unwraps, SwiftLint or swift-format setup, or what a
   project's Swift conventions are, even when the style guide is not named.
+  For building UIKit or SwiftUI components, swift-ios:build-component takes
+  over.
 ---
 
 # Swift Style
 
 ## Before applying any rule
 
-**Read the project context first:** run `python3 <this-skill-dir>/../../scripts/resolve_project_context.py <project-root>` as `../../references/project-context.md` §Run the resolver now describes, and use its report to fill in project-specific values referenced throughout the topic files. Asked only what a project's Swift conventions are? Answer with that report and write no code. Three values are overridable by the project — everything else is non-negotiable correctness, applied uniformly.
+**Read the project context first:** run `python3 <this-skill-dir>/../../scripts/resolve_project_context.py <project-root>` as `../../references/project-context.md` §Run the resolver now describes, and use its report for the project-specific values the topic files reference. If asked only what a project's Swift conventions are, answer with that report and write no code. The project can override three values; everything else is non-negotiable correctness, applied uniformly.
 
-**Overridable defaults** (substituted from the project-context report when set):
+**Overridable defaults** (from the project-context report when set):
 
 | Placeholder | Default | Project context key | Rationale |
 |---|---|---|---|
-| `<PREFIX>` | *(none — prefix enforcement disabled)* | `Type prefix` in `### Style` | Prefix enforcement requires a project-established convention; without one, the rule is meaningless |
+| `<PREFIX>` | *(none — prefix enforcement disabled)* | `Type prefix` in `### Style` | Enforcement needs a project-established convention; without one the rule is meaningless |
 | `<LINE_LENGTH>` | `100` (§4.2) | `Line length` in `### Style` | Matches Google Swift Style Guide; tighter than RMR's 120 but widely adopted |
 | `<INDENT>` | `4 spaces` (§4.1) | `Indentation` in `### Style` | Apple's convention; matches UIKit/SwiftUI framework source |
 
-Everything else applies to every Swift project regardless of project context.
-
-If the project-context report opens with a warning, prepend it to your response. When it says a context file has no `## Swift Project Context` section, read that file and follow its conventions over the defaults above; only when no context file exists do the defaults apply as-is. The warning wording is owned by `../../references/project-context.md`; edit it there.
+If the project-context report opens with a warning, prepend it to your response. When it says a context file has no `## Swift Project Context` section, read that file and follow its conventions over the defaults above; the defaults apply as-is only when no context file exists. The warning wording is owned by `../../references/project-context.md`; edit it there.
 
 ---
 
 ## Writing or editing Swift
 
-The guide has about 130 rules — more than anyone holds in mind while writing. So it splits them by who checks them:
+The guide has about 130 rules, too many to hold in mind while writing, so it splits them by who checks them:
 
-1. **While writing, apply the rules below.** They are the ones generated Swift most often breaks and a linter cannot fully check. Open a reference file only when a case is not covered here or you are unsure how a rule applies.
-2. **After writing, run the linter** on every file you created or changed, and fix what it reports. It enforces the mechanical rules so you do not have to track them — formatting and line length with any linter, plus force operators, `final`, abbreviations, and emoji with this skill's bundled SwiftLint config.
+1. **While writing, apply the rules below.** They are the ones generated Swift most often breaks and a linter cannot fully check. Open a reference file only when a case is not covered here or a rule's application is unclear.
+2. **After writing, run the linter** on every file you created or changed, and fix what it reports. It enforces the mechanical rules: formatting and line length (any linter), plus force operators, `final`, abbreviations, and emoji (this skill's bundled SwiftLint config).
 
 ### Rules to apply while writing
 
@@ -41,7 +41,7 @@ The guide has about 130 rules — more than anyone holds in mind while writing. 
 2. **Most restrictive access that works** — subviews, helpers, and internal state are `private`; expose only display inputs and event callbacks. §9.1
 3. **`struct` by default; `final class`** only when you need reference semantics or subclass a framework type. §8.1–8.2
 4. **No `!`, `try!`, or `as!`** — except `@IBOutlet`; tests use `try #require` (Swift Testing) or `try XCTUnwrap` (XCTest). §6.1
-5. **Numbers go in the type's `private enum Constant`** with semantic names — spacing, sizes, radii, durations, line counts. Only `0` and `1` stay inline. This includes SwiftUI modifier arguments: `VStack(spacing: Constant.rowSpacing)`, not `VStack(spacing: 16)`. Two kinds of number don't get a name, because they shouldn't be fixed numbers at all: a font size becomes a text style (`.body`, `.headline`) or the design-system font, and a status-bar, navigation-bar, tab-bar, or home-indicator offset (`20`, `44`, `64`, `88`, `34`, `49`, `83`) becomes a constraint to the safe area. §5.7
+5. **Numbers go in the type's `private enum Constant`** with semantic names — spacing, sizes, radii, durations, line counts. Only `0` and `1` stay inline. SwiftUI modifier arguments too: `VStack(spacing: Constant.rowSpacing)`, not `VStack(spacing: 16)`. Two kinds of number get no name, because they shouldn't be fixed numbers: a font size becomes a text style (`.body`, `.headline`) or the design-system font; a status-bar, navigation-bar, tab-bar, or home-indicator offset (`20`, `44`, `64`, `88`, `34`, `49`, `83`) becomes a constraint to the safe area. §5.7
 6. **MARK sections in this order**, skipping empty ones: Types, Constants, Subviews, Public Callbacks, Public Properties, Private Properties, Initializers, `<Superclass>`, Public Methods, IBAction, Private Methods. §3.4
 7. **Each protocol conformance in its own extension** with a matching `// MARK: - <Protocol>` — not on the type declaration. §3.6
 8. **`@MainActor` on the type** for ViewModels, view controllers, and coordinators; on the method for UI updates from async code. §13.1–13.2
@@ -54,7 +54,7 @@ The guide has about 130 rules — more than anyone holds in mind while writing. 
 
 ### Run the linter after writing
 
-Use the project's own tool when it has one. Check `Tooling Paths` in the project-context report:
+Use the project's own tool, per `Tooling Paths` in the project-context report:
 
 | The project has | Run on the files you created or changed |
 |---|---|
@@ -62,34 +62,34 @@ Use the project's own tool when it has one. Check `Tooling Paths` in the project
 | A swift-format config, and no SwiftLint config | `swift-format lint --configuration <that path> <files>` |
 | Neither | `swiftlint lint --config <this-skill-dir>/assets/.swiftlint.yml <files>` |
 
-Don't add this skill's bundled SwiftLint config to a project that lints with swift-format: its rules aren't the team's, so it reports problems nobody enforces. `<this-skill-dir>` is the directory containing this `SKILL.md` (Claude Code shows it as the skill's base directory).
+Don't add this skill's bundled SwiftLint config to a project that lints with swift-format: its rules aren't the team's, so it reports violations nobody enforces. `<this-skill-dir>` is the directory containing this `SKILL.md` (Claude Code shows it as the skill's base directory).
 
-**Always pass the config.** Without `--config` / `--configuration` both tools fall back to their default rules — a clean result from a run without it proves nothing.
+**Always pass the config.** Without `--config` / `--configuration` both tools fall back to their default rules, so a clean result without it proves nothing.
 
-Fix every violation on lines you wrote or changed, and run it again until those lines are clean. Leave violations that were already in the file on lines you didn't touch — fixing them turns a focused change into a reformat that reviewers can't read. End your response with the command you ran and its final result. If the tool is not installed, say so in your response and skip this step — do not install tools without asking.
+Fix every violation on lines you wrote or changed, rerunning until those lines are clean. Leave violations on untouched lines: fixing them turns a focused change into an unreviewable reformat. End your response with the command you ran and its final result. If the tool is not installed, say so and skip this step; don't install tools without asking.
 
 ## Reviewing a change
 
-Checking one rule at a time against a finite diff is more reliable than holding ~130 rules in mind. Follow `references/review.md`: pick the mode (after writing: review, fix every `FAIL`, review again, stop after two passes; standalone: report only), run the lint step first, then go through its checklist for every changed file and end with its summary.
+Checking one rule at a time against a finite diff is more reliable than holding ~130 rules in mind. Follow `references/review.md`: pick the mode (after writing: review, fix every `FAIL`, review again, stop after two passes; standalone: report only), run the lint step first, go through its checklist for every changed file, and end with its summary.
 
 ## Looking up a rule
 
 The `references/` files are the source of truth; the list above summarizes them.
 
-- **Auditing a rule family in depth**: read the references for every rule family the change touches — for broad audits, all of them. See [Standard reference sets](#standard-reference-sets).
+- **Auditing a rule family in depth**: read the references for every rule family the change touches (all of them for a broad audit). See [Standard reference sets](#standard-reference-sets).
 - **Quick rule lookup**: use the [Topic index](#topic-index) to jump to the right reference file.
 - **Resolving a code-review disagreement** → see `references/appendix.md` Appendix A. It records every contested rule and why it landed where it did.
-- **New contributor onboarding** → read Foundations below, then skim the naming and whitespace references. Load the rest when applying those rule families.
+- **New contributor onboarding** → read Foundations below, then skim the naming and whitespace references; load the rest when applying those rule families.
 
 ---
 
 ## Foundations
 
-These principles override every specific rule in the reference files. When a rule conflicts with a foundation, the foundation wins.
+These principles override every specific rule in the reference files; when they conflict, the foundation wins.
 
 ### F.1 Clarity at the point of use
 
-Optimize for clarity at the *call site*, not the declaration site. A declaration is written once but read and used many times.
+Optimize for clarity at the *call site*, not the declaration site: a declaration is written once but read and used many times.
 
 ```swift
 // ✅ — clear at call site
@@ -101,23 +101,23 @@ employees.remove(position)
 
 ### F.2 Clarity over brevity
 
-Concise code is a side-effect of careful design, not a goal. Never sacrifice readability for fewer characters.
+Concise code is a side effect of careful design, not a goal. Never sacrifice readability for fewer characters.
 
 ### F.3 Descriptive code over documentation
 
-Write code that explains itself through naming, structure, and types, with no descriptive or doc comments. When you feel the urge to explain *what* the code does, change the code: a better name, an extracted function or constant whose name states the constraint, or a type that makes the wrong use impossible. Comments drift from the code they describe; names are checked by the compiler at every call site. A reason goes into a name too (§15.1).
+Write self-explaining code through naming, structure, and types, with no descriptive or doc comments. To explain *what* the code does, change the code: a better name, an extracted function or constant whose name states the constraint, or a type that makes the wrong use impossible. Comments drift from the code; the compiler checks names at every call site. A reason goes into a name too (§15.1).
 
 ### F.4 Code must compile without warnings
 
-Warnings are errors held back by a deadline. Either fix the underlying issue or, if a deprecation is genuinely unavoidable, isolate it behind a well-named wrapper, with a `// FIXME:` that says what removes it.
+Warnings are errors held back by a deadline. Fix the underlying issue or, if a deprecation is genuinely unavoidable, isolate it behind a well-named wrapper with a `// FIXME:` that says what removes it.
 
-One kind of warning is intended: when a migration keeps an old method as an `@available(*, deprecated, message:)` wrapper that forwards to its replacement, every caller not yet migrated gets a warning that points it at the new API. Migrate the callers that are in scope; don't delete the wrapper or suppress the warning for the rest.
+One kind of warning is intended: when a migration keeps an old method as an `@available(*, deprecated, message:)` wrapper forwarding to its replacement, every unmigrated caller gets a warning pointing at the new API. Migrate the callers in scope; don't delete the wrapper or suppress the warning for the rest.
 
-Soft-deprecated SwiftUI APIs (`NavigationView`, `cornerRadius(_:)`, `navigationBarTitle(_:)`, `alert(isPresented:content:)`, and others Apple marks with a placeholder deprecation version) produce **no** warning, so this foundation can't catch them. Don't write them in new code.
+Soft-deprecated SwiftUI APIs (`NavigationView`, `cornerRadius(_:)`, `navigationBarTitle(_:)`, `alert(isPresented:content:)`, and others Apple marks with a placeholder deprecation version) produce **no** warning, so this foundation can't catch them; don't write them in new code.
 
 ### F.5 Fail at compile time, not runtime
 
-Prefer compile-time-checked constructs over string-based ones. Use `#selector(method)` over `Selector("method")`. Use `#keyPath(Person.name)` over string key paths. Use exhaustive `switch` over `default:` so adding a new enum case forces a compile error.
+Prefer compile-time-checked constructs over string-based ones: `#selector(method)` over `Selector("method")`, `#keyPath(Person.name)` over string key paths, and exhaustive `switch` over `default:` so a new enum case forces a compile error.
 
 ```swift
 // ✅
@@ -131,7 +131,7 @@ button.addTarget(self, action: Selector("refreshTapped"), for: .touchUpInside)
 
 ## Standard reference sets
 
-Use these as loading bundles when reviewing Swift, or when a case you are writing is not covered by [Rules to apply while writing](#rules-to-apply-while-writing):
+Load these bundles when reviewing Swift or when a case you're writing isn't covered by [Rules to apply while writing](#rules-to-apply-while-writing):
 
 | Work type | Read before applying |
 |---|---|
@@ -146,7 +146,7 @@ Use these as loading bundles when reviewing Swift, or when a case you are writin
 
 ## Topic index
 
-Each reference file is a complete chapter. Cross-references within the guide use section numbers (e.g., §4.14) — search for those to jump directly.
+Each reference file is a complete chapter; cross-references use section numbers (e.g., §4.14), searchable to jump directly.
 
 | File | Sections covered |
 |---|---|
@@ -188,19 +188,19 @@ Each reference file is a complete chapter. Cross-references within the guide use
 
 ## Bundled tooling configs
 
-When the user needs to configure SwiftLint or swift-format for a project (not for a code review), read or copy the relevant asset:
+To configure SwiftLint or swift-format for a project (not for a code review), read or copy the relevant asset (both are generic starter templates to copy and customize):
 
-- `assets/.swiftlint.yml` — fully commented SwiftLint config; references guide §-numbers inline. Generic starter template — copy to your project and customize.
-- `assets/.swift-format` — JSON swift-format config with `lineLength: 100`, 4-space indent, and inline rationale comments. Generic starter template — copy to your project and customize.
+- `assets/.swiftlint.yml` — fully commented SwiftLint config; references guide §-numbers inline.
+- `assets/.swift-format` — JSON swift-format config with `lineLength: 100`, 4-space indent, and inline rationale comments.
 
-Only surface these when the user is configuring tooling — do not paste config contents during a code review. If the project-context report lists existing tooling paths, inspect those project-local configs first and patch them instead of replacing them with the generic assets.
+Surface these only when configuring tooling; never paste config contents during a code review. If the project-context report lists existing tooling paths, inspect and patch those project-local configs rather than replacing them with the generic assets.
 
 ---
 
 ## Sibling skill
 
-For creating new UIKit/SwiftUI components (views, screens, cells), use the `swift-ios:build-component` skill — it handles architecture, design-to-code translation, and component generation. This skill (`swift-ios:style`) handles style only: writing, reviewing, and tooling.
+For creating new UIKit/SwiftUI components (views, screens, cells), use `swift-ios:build-component` (architecture, design-to-code translation, component generation). This skill handles style only: writing, reviewing, and tooling.
 
 ## When a framework skill also applies
 
-A SwiftUI or UIKit framework skill, if one is installed, may load alongside this one. They decide *which API* to call and *how it behaves* — correctness, availability, deprecations, performance. This skill decides *how the code is written* — naming, MARK order, `Constant`, access control, `[weak self]`. When the two seem to disagree, apply the framework skill's API choice and write it in this skill's style.
+An installed SwiftUI or UIKit framework skill may load alongside this one. It decides *which API* to call and *how it behaves* (correctness, availability, deprecations, performance); this skill decides *how the code is written* (naming, MARK order, `Constant`, access control, `[weak self]`). When they seem to disagree, apply the framework skill's API choice and write it in this skill's style.

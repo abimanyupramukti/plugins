@@ -1,7 +1,7 @@
 # Adding a composite
 
 Read this only when the user has approved a plugin change that adds a composite. Building a page
-never needs it: a page uses the blocks listed in `documents/index.md`.
+never needs it: a page uses the blocks in `documents/index.md`.
 
 All paths below are under `plugins/visuals/`.
 
@@ -17,16 +17,16 @@ All paths below are under `plugins/visuals/`.
 
 ## When to add one
 
-- Add a composite only for a gap: a document needs something the format cannot express and no
-  existing block comes close. If a block already fits, use it.
-- A composite is general. It serves any page of its kind, never one page. If only one page needs
-  it, use the closest block and report the gap as "needs a <name> composite".
+- Add a composite only for a gap: the format cannot express what a document needs and no
+  block comes close.
+- A composite is general: it serves any page of its kind. If only one page needs it, use the
+  closest block and report the gap as "needs a <name> composite".
 - The user approves the addition before you start. It is a plugin change on its own branch or
   commit, not part of building a page.
 
 ## Design first
 
-Decide these four things, in this order, before writing code.
+Decide these four, in order, before writing code.
 
 1. **Block syntax.** A fenced block with `key: value` lines, like `options` or `evidence`: a
    lowercase fence name, one record per `---`, a `|` value for several lines. Reuse the field
@@ -35,7 +35,7 @@ Decide these four things, in this order, before writing code.
 2. **Primitives.** List the ones it is made of: label, tag, button, code, cell, row. If you need a
    seventh primitive, stop and ask: that is a design change, not a composite.
 3. **Colour.** Take every colour from the meaning table in `design.md`. Never give a colour a new
-   meaning. A composite with no status uses ink and grey only.
+   meaning; a composite with no status uses ink and grey only.
 4. **Behaviour.** Write down what a click, Enter, Space, Esc and the arrow keys do, what a reload
    restores, and how it looks printed (`components/print.css`) and at 700px or less. A composite
    with no behaviour says so.
@@ -43,8 +43,9 @@ Decide these four things, in this order, before writing code.
 ## Files to touch, in order
 
 1. `core/document.mts`: add the fence name to `BLOCK_TYPES`, the block's type to the `Block`
-   union, a `case` in `blockFromFence`, and a parse function that fails with the line (`DocumentError`) on
-   a missing or unknown field. Skip this file for a composite with no block syntax.
+   union, a `case` in `blockFromFence`, and a parse function that fails with the line
+   (`DocumentError`) on a missing or unknown field. Skip this file for a composite with no block
+   syntax.
 2. `template/doc.js`: add a `render<Name>Block(block)` function and its entry in `BLOCK_RENDERERS`.
    Build the markup from the primitives' classes. Skip it for a composite with no block syntax.
 3. `template/components/<name>.css`: its styles, using the tokens (`--s1`…, `--ink`, `--frame`).
@@ -57,8 +58,8 @@ Decide these four things, in this order, before writing code.
 6. `references/documents/blocks-<group>.md`: a `## <Name>` section with a fenced example in
    `markdown`, in the file whose group fits (or a new `blocks-<group>.md` under 250 lines), and a
    row in `references/documents/index.md` §Blocks. The example is built by a test, so it must parse.
-7. `references/design.md`: one row in the Composites table, with the block syntax, primitives, colour use
-   and behaviour.
+7. `references/design.md`: one row in the Composites table, with the block syntax, primitives,
+   colour use and behaviour.
 
 ## Tests
 
@@ -71,11 +72,11 @@ Decide these four things, in this order, before writing code.
 - `tests/composites.test.mts` already checks that the design.md row has a section in a
   `documents/blocks-*.md` file, a parser block type and a renderer in the assembled page, that
   `documents/index.md` lists every block section, that every stylesheet is assembled and that every
-  example in the documents references parses. Run it; do not copy it.
+  example in the documents references parses. Run it; don't copy it.
 
 ## Checklist
 
-Every line must be true before you ship.
+Every line must hold before you ship.
 
 - [ ] The gap is real, and the composite is not built for one page.
 - [ ] The syntax follows the `key: value` and fence style; field names are reused.
@@ -96,13 +97,13 @@ Every line must be true before you ship.
 
 ## Worked example: the segmented control
 
-It has no block syntax, so steps 1, 2 and 6 did not apply. Commit `9563a83f`, then `8ae10cb5`.
+No block syntax, so steps 1, 2 and 6 did not apply. Commit `9563a83f`, then `8ae10cb5`.
 
 - **Design:** one bordered group of buttons, of which one is selected. Primitives: button. Colour:
   ink tint on the selected segment, no status colour. Behaviour: `role="radiogroup"`, each segment
   `role="radio"` with `aria-checked`, ← and → move focus, Space or Enter selects.
 - `template/components/gallery.css`: `.segmented` and its segment rules (step 3). No new file, so
-  `assemble.mts` stayed as it was (step 4).
+  `assemble.mts` was unchanged (step 4).
 - `template/gallery.js`: `renderSegmented(label, action, segments, selected)` builds the markup
   and `segmentAfterKey(index, key, length)` is the pure arrow-key logic (step 5).
 - `tests/gallery.test.mts`: one test for the markup, with one checked segment and one tab stop,

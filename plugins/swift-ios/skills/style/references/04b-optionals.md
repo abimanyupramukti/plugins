@@ -1,6 +1,6 @@
 # 6. Optionals
 
-> §6 covers what to do when something might be nil. Force operators (§6.1) is one of the most-cited rules — it's the strict policy that touches `!`, `try!`, `as!`, and `T!` (IUO). Declarations and types are §5, in `04a-types.md`.
+> §6 covers optionals. §6.1 (force operators) is one of the most-cited rules: the strict policy on `!`, `try!`, `as!`, and `T!` (IUO). Declarations and types are §5, in `04a-types.md`.
 
 ## Contents
 
@@ -14,11 +14,11 @@
 
 The force operators `!`, `try!`, and `as!` are **forbidden** everywhere except:
 
-- **`@IBOutlet` properties** may be declared as implicitly unwrapped optionals (`UILabel!`). UIKit's lifecycle guarantees outlets are populated before `viewDidLoad` returns; the IBOutlet contract is the established Apple pattern. This is the only structural exception.
+- **`@IBOutlet` properties** may be declared as implicitly unwrapped optionals (`UILabel!`). UIKit guarantees outlets are populated before `viewDidLoad` returns: an established Apple pattern and the only structural exception.
 
 **In production code**, use optional binding (`if let`, `guard let`), optional chaining, `do/catch`, or `as?` — never force operators.
 
-**In test code**, use safer alternatives even though the test frameworks allow force operators:
+**In test code**, use safer alternatives even though test frameworks allow force operators:
 - Optional unwrap: `try #require(value)` in Swift Testing, `try XCTUnwrap(value)` in XCTest — instead of `value!`.
 - Throwing call: write the test function `throws` and use plain `try`, instead of `try!`.
 - Type cast: `try #require(value as? Type)` in Swift Testing, `try XCTUnwrap(value as? Type)` in XCTest — instead of `value as! Type`.
@@ -74,17 +74,17 @@ let regex = try! NSRegularExpression(pattern: "a*b+c?")
 let nav = parent as! UINavigationController
 ```
 
-**Why no exception for "literal-input" `try!`?** The compile-time-safe regex argument (`try! NSRegularExpression(pattern: literal)`) is real but the strict rule is easier to enforce mechanically and removes a category of "I thought it was safe" mistakes. If a literal regex is genuinely compile-time-safe, the cost of writing `do { try ... } catch { fatalError("bug: literal regex must compile") }` is one extra block — and the explicit `fatalError` makes the assumption auditable.
+**Why no exception for "literal-input" `try!`?** A compile-time-safe regex argument (`try! NSRegularExpression(pattern: literal)`) is real, but the strict rule is easier to enforce mechanically and removes a category of "I thought it was safe" mistakes. For a genuinely safe literal regex, `do { try ... } catch { fatalError("bug: literal regex must compile") }` costs one extra block, and the explicit `fatalError` makes the assumption auditable.
 
 ## 6.2 Implicitly unwrapped optionals (`T!`) — `@IBOutlet` only
 
-`T!` properties are inherently unsafe — every access is an implicit force-unwrap that crashes on nil. Permitted **only** for `@IBOutlet` properties (the same structural exception as §6.1).
+`T!` is inherently unsafe: every access is an implicit force-unwrap that crashes on nil. Permitted **only** for `@IBOutlet` (the §6.1 exception).
 
-**For test fixtures** used across test functions, never declare them as `T!`:
+**Test fixtures** shared across test functions are never `T!`:
 - **Swift Testing**: make the suite a `struct` and the fixture a non-optional `let`, initialized in place or in `init()` (which can be `async throws`). Swift Testing creates a fresh suite instance for every test, so this replaces `setUp()`. Use a `final class` or an `actor` only when you need `deinit` for teardown.
 - **XCTest**: declare the fixture as optional `T?`, set it in `setUp()`, and unwrap it with `try XCTUnwrap(property)` at the start of each test — or set up the value as a local and pass it to helper methods.
 
-**For ObjC bridging** where an old API has no nullability annotation and returns a notionally non-null value: still use `T?` and `guard let` (or `#require` / `XCTUnwrap` in tests). The cost is one extra unwrap per call site; the safety win is real.
+**For ObjC bridging**, where an API lacks nullability annotations and returns a notionally non-null value, still use `T?` and `guard let` (or `#require` / `XCTUnwrap` in tests): one extra unwrap per call site buys real safety.
 
 ```swift
 // ✅ — only acceptable use
@@ -126,7 +126,7 @@ guard let result = legacyAPI.fetchData() else { return }
 
 ## 6.3 Nil checks — compare to `nil`, don't pattern-match
 
-When you only need to know whether an optional is non-nil (and don't need the wrapped value), compare to `nil` directly.
+When you only need to know whether an optional is non-nil, not the wrapped value, compare to `nil` directly.
 
 ```swift
 // ✅

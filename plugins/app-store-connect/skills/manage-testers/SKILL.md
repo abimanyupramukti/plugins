@@ -23,10 +23,10 @@ review handled when a group needs it. `asc` means
   `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
   them under the facts it reads from the request and asks the user to confirm. If they
   decline, don't send it again; ask what to change.
-- Ask separately, naming the consequence, before: deleting a group (testers lose access
-  to its builds), deleting a tester (they lose access to every app), submitting a build
-  for beta review (it goes to Apple), and expiring a build.
-  Put the consequence in the question, and wait.
+- Ask separately, naming the consequence in the question, and wait, before: deleting a
+  group (testers lose access to its builds), deleting a tester (they lose access to
+  every app), submitting a build for beta review (it goes to Apple), and expiring a
+  build.
 - Take endpoints, fields and enum values from the references. If one is missing, look
   it up with `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
 - Name the app and group back to the user before the first write. Group names repeat
@@ -43,8 +43,8 @@ review handled when a group needs it. `asc` means
 3. **Create or change a group.** §Groups lists the settings: public link, feedback,
    access to all builds. Internal or external is set at creation and cannot be patched.
 4. **Add or remove testers.** `../../references/testflight.md` §Testers. Ask for the
-   emails if the user did not give them, show the list, then the review table. Removing from a
-   group is different from deleting the tester; confirm which one is meant
+   emails if the user did not give them, show the list, then the review table. Removing a
+   tester from a group is not deleting the tester; confirm which is meant
    (`Remove from <group>` / `Delete the tester (every app)`), and wait.
 5. **Give a build to a group.** `../../references/testflight.md` §Give a build to a
    group.

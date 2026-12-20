@@ -15,6 +15,6 @@ Every legacy row in the migration map gets exactly one action. The profile defin
 
 ## Rules
 - **A row's tier comes from what the user sees**, not from how big the diff is. A row that only loses a variant the app never shows (for example, a dark appearance while the app is locked to light) is Tier A. Note it in the PR.
-- **A composite moves whole or not at all.** Examples: a gradient, a component's state set, a request and its response model. If some parts have no near match, defer the whole thing to the owner list rather than shipping half of it.
+- **A composite moves whole or not at all.** Examples: a gradient, a component's state set, a request and its response model. If some parts have no near match, defer all of it to the owner list instead of shipping half.
 - **Map candidates come only from the core set.** The plan file's never-map targets (brand, transit, a feature's private values) are never offered as replacements.
 - **Fixture rows** carry old name, old value, new name and tier. A test asserts that Tier A rows keep their value and that every new name exists.

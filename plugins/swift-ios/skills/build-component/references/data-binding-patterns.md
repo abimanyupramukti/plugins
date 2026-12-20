@@ -1,6 +1,6 @@
 # Data Binding Patterns — Code
 
-> The five binding patterns with code, from `data-binding.md` (which holds the defaults for new code, the decision variables and the conflict signals).
+> The five binding patterns with code. `data-binding.md` holds the defaults for new code, the decision variables and the conflict signals.
 
 ## Contents
 
@@ -49,7 +49,7 @@ Call `bindViewModel()` from the owning view controller's `viewDidLoad`, or from 
 - State updates are infrequent or coarse-grained
 
 **Breaks down when:**
-- 3+ async data sources update independently at different rates (network, user events, real-time feed) — managing multiple closure calls and partial-state renders becomes fragile
+- 3+ async data sources update independently at different rates (network, user events, real-time feed): multiple closure calls and partial-state renders become fragile
 - Multiple objects need to observe the same ViewModel state
 
 ---
@@ -74,7 +74,7 @@ final class <PREFIX>[Name]ViewController: UIViewController {
 }
 ```
 
-One subscription, one `configure(with:)` call. The view always reacts to the full state — no partial-state render problem.
+One subscription, one `configure(with:)` call: the view always reacts to the full state, so there are no partial-state renders.
 
 **Fits when:**
 - The ViewModel has a single source-of-truth state enum/struct that drives the entire view
@@ -83,7 +83,7 @@ One subscription, one `configure(with:)` call. The view always reacts to the ful
 - The state is naturally representable as a flat enum or struct
 
 **Breaks down when:**
-- The state struct becomes a dumping ground with 15+ properties — signals the model is too coarse
+- The state struct grows to 15+ properties, a sign the model is too coarse
 
 **Anti-pattern to avoid: fine-grained `@Published` in UIKit**
 
@@ -132,8 +132,8 @@ Mark the class `@MainActor` (§13.2 of `swift-ios:style`'s `08-memory-and-concur
 - You want to move away from `ObservableObject` / `@Published` boilerplate
 
 **Breaks down when:**
-- Deployment target is below iOS 17 — use `ObservableObject` + `@Published` instead
-- UIKit integration — `@Observable` requires `withObservationTracking` for UIKit; Combine-based `@Published` is simpler
+- Deployment target is below iOS 17: use `ObservableObject` + `@Published` instead
+- UIKit integration: `@Observable` requires `withObservationTracking`; Combine-based `@Published` is simpler
 
 **`@Observable` vs `ObservableObject`:**
 
@@ -173,14 +173,14 @@ viewModel.statePublisher
 ```
 
 **Fits when:**
-- **3+ async data sources** update independently (user state, network status, live pricing feed) — `CombineLatest` / `merge` gives a single coherent state emission point
-- **Event transformation** needed before view update (debounce, throttle, distinctUntilChanged)
+- **3+ async data sources** update independently (user state, network status, live pricing feed): `CombineLatest` / `merge` gives one coherent state emission point
+- **Event transformation** needed before the view updates (debounce, throttle, distinctUntilChanged)
 - **Multiple subscribers** need the same state stream
 
 **Breaks down when:**
-- Single data source — Combine overhead is not justified
-- Team is not comfortable with Combine operators — the mental model cost is real
-- Simple synchronous updates — closure-based VM is cleaner
+- Single data source: Combine overhead is not justified
+- Team is not comfortable with Combine operators: the mental model cost is real
+- Simple synchronous updates: a closure-based VM is cleaner
 
 ---
 
@@ -205,10 +205,10 @@ struct <PREFIX>[Name]View: View {
 }
 ```
 
-Multiple `@Published` properties are the normal shape *in SwiftUI*, but they don't give fine-grained updates: any `@Published` change fires the object's `objectWillChange`, and every view observing the object re-renders, whichever property it read. Per-property tracking is what `@Observable` adds. Avoid this shape in UIKit (see anti-pattern above).
+Multiple `@Published` properties are the normal shape *in SwiftUI*, but they don't give fine-grained updates: any `@Published` change fires the object's `objectWillChange`, and every view observing the object re-renders, whichever property it read. `@Observable` adds per-property tracking. Avoid this shape in UIKit (see the anti-pattern above).
 
 **Fits when:**
 - SwiftUI app targeting iOS 13–16, where `@Observable` isn't available
 - The ViewModel is observed by one view or a small subtree, so whole-object re-renders stay cheap
 
-**Prefer `@Observable` if targeting iOS 17+** — it has better performance and less boilerplate.
+**Prefer `@Observable` when targeting iOS 17+**: it performs better and needs less boilerplate.

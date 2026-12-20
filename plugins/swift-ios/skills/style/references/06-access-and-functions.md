@@ -1,6 +1,6 @@
 # 9. Access Control, 10. Functions, Methods & Closures
 
-> §9 includes §9.4 — the **red-flag rule** about not loosening access modifiers during refactors. This is one of the most-cited rules during code review.
+> §9.4 is the **red-flag rule** against loosening access modifiers during refactors, one of the most-cited rules in code review.
 
 # 9. Access Control
 
@@ -99,11 +99,11 @@ final class Manager {
 }
 ```
 
-If loosening visibility is genuinely the point of the refactor, do it deliberately and consider a narrower helper (`internal static func makeForTesting(...)`) instead of opening the primary `init`.
+If loosening visibility is the point of the refactor, do it deliberately and consider a narrower helper (`internal static func makeForTesting(...)`) over opening the primary `init`.
 
 ## 9.5 Information hiding via access control, not naming conventions
 
-Use `private` to hide. Do not use leading-underscore conventions to imply privacy — they're a holdover from languages without real access control.
+Hide with `private`, not leading underscores: that convention is a holdover from languages without real access control.
 
 ---
 
@@ -118,7 +118,7 @@ Free functions are appropriate only when:
 - The function is unconstrained generic (`print(x)`).
 - It's an established domain notation (`sin(x)`).
 
-If you're tempted to write a new free function, look hard for a type that should own it first.
+Before writing a new free function, look hard for a type that should own it.
 
 ```swift
 // ✅

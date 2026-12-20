@@ -1,6 +1,6 @@
 # App Store versions: create, localize, attach a build, release
 
-How to create an App Store version, set its release notes and other text, attach a build, choose how it is released and phase the rollout. All facts `[docs 2026-11-09]` unless tagged. Read from: `app-store-versions`, `post-v1-appstoreversions`, `patch-v1-appstoreversions-_id_`, `appstoreversion/attributes-data.dictionary`, `appstoreversionstate`, `appversionstate`, `app-store-version-localizations`, `appstoreversionlocalization/attributes-data.dictionary`, `patch-v1-appstoreversions-_id_-relationships-build`, `app-store-version-phased-releases`, `post-v1-appstoreversionreleaserequests`.
+How to create an App Store version, set its release notes and other text, attach a build, choose its release type and phase the rollout. All facts `[docs 2026-11-09]` unless tagged. Read from: `app-store-versions`, `post-v1-appstoreversions`, `patch-v1-appstoreversions-_id_`, `appstoreversion/attributes-data.dictionary`, `appstoreversionstate`, `appversionstate`, `app-store-version-localizations`, `appstoreversionlocalization/attributes-data.dictionary`, `patch-v1-appstoreversions-_id_-relationships-build`, `app-store-version-phased-releases`, `post-v1-appstoreversionreleaserequests`.
 
 ## Find or create the version
 
@@ -25,9 +25,9 @@ Read `attributes.appVersionState`; `appStoreState` is deprecated. Values: `PREPA
 `READY_FOR_REVIEW`, `WAITING_FOR_REVIEW`, `IN_REVIEW`, `PENDING_APPLE_RELEASE`,
 `PENDING_DEVELOPER_RELEASE`, `PROCESSING_FOR_DISTRIBUTION`, `READY_FOR_DISTRIBUTION`,
 `ACCEPTED`, `REJECTED`, `METADATA_REJECTED`, `INVALID_BINARY`, `DEVELOPER_REJECTED`,
-`WAITING_FOR_EXPORT_COMPLIANCE`, `REPLACED_WITH_NEW_VERSION`. Apple says a placement cannot be added to an App
-Store version that is already approved (`placing-assets-on-your-app-store-surfaces`), so
-edit a version only while it is `PREPARE_FOR_SUBMISSION` `[inferred]`.
+`WAITING_FOR_EXPORT_COMPLIANCE`, `REPLACED_WITH_NEW_VERSION`. Apple says a placement
+cannot be added to an already approved App Store version
+(`placing-assets-on-your-app-store-surfaces`), so edit a version only while it is `PREPARE_FOR_SUBMISSION` `[inferred]`.
 
 ## Localizations
 
@@ -65,8 +65,8 @@ install. Pick a build with `processingState` `VALID` (`get-v1-builds`).
 
 `POST /v1/appStoreVersionPhasedReleases` with `relationships.appStoreVersion` (and optional
 `attributes.phasedReleaseState`) enables it. `PATCH /v1/appStoreVersionPhasedReleases/{id}`
-with `phasedReleaseState` pauses, resumes or releases to everyone immediately; states are
+with `phasedReleaseState` pauses, resumes or releases to all users immediately; states are
 `INACTIVE`, `ACTIVE`, `PAUSED`, `COMPLETE`. `DELETE` cancels a phased release. Attributes
 read back: `currentDayNumber`, `startDate`, `totalPauseDuration`. Which `phasedReleaseState`
-value maps to pause, resume or release-now is not spelled out `[inferred]`: `PAUSED`,
-`ACTIVE`, `COMPLETE` respectively.
+value pauses, resumes or releases immediately is not spelled out: `PAUSED`,
+`ACTIVE`, `COMPLETE` respectively `[inferred]`.

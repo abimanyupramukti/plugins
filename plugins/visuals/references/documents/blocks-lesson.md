@@ -21,46 +21,45 @@ struct OpenShortlistsIntent: AppIntent {
 ```
 ````
 
-Coloured languages: `swift`, `objc` (also `m`, `mm`, `objective-c`), `sh`, `bash`, `zsh`, `json`, `ts`, `js`, `diff`. Any other
-language gets a generic colouring of strings, numbers, comments, common keywords and calls; `text`,
+Coloured languages: `swift`, `objc` (also `m`, `mm`, `objective-c`), `sh`, `bash`, `zsh`, `json`,
+`ts`, `js`, `diff`. Any other language gets a generic colouring of strings, numbers, comments,
+common keywords and calls; `text`,
 `txt`, `plain`, `output`, `console`, `log` and a fence with no language stay plain.
 `title="…"` and `mark=3-5,8` (lines to highlight) go on the first line; both are optional. Every
 block has a copy button. Shell blocks wrap their lines.
 
 ## Quiz
 
-A document may hold any number of `quiz` blocks, for example a one-question warm-up and the final
-check. They share one score: the left list shows the total count (on the section of the last
-quiz), questions are numbered across the page, and the score line and the Retake button appear once,
-after the last quiz.
+A document may hold any number of `quiz` blocks (say, a one-question warm-up and the final check)
+sharing one score: the left list shows the total count (on the last quiz's section), questions are
+numbered across the page, and the score line and Retake button appear once, after the last quiz.
 
 Questions are separated by `---`. Each has `question`, options `a:` to `d:` (two or more),
 `answer` (the letter) and `feedback`. The first question of a block may start with `title:`, shown as
 the block's header (for example `title: Warm-up · from lesson 0002`). Keep the options the same
 length: the build warns when their word counts differ.
 
-The browser saves each pick as it happens, so reloading the page restores the answers, the right
-and wrong marks, the feedback and the running score. Picks are saved under `quiz-answers:<id>`
-keyed by block and question (`q1.2` is the second question of the first quiz block), so adding
-questions to one block never moves the picks of another; inserting or reordering whole blocks does
-shift the block numbers. A page with one quiz block also accepts the old keys (`0`, `1`, …).
-Picks that no longer match the quiz are ignored. The finished attempt goes into the score history
-once. One Retake button in the score footer clears the saved picks of every quiz and reopens every
-question; the history stays, so the last finished score still shows, and a retake left unfinished
-adds nothing to it.
+The browser saves each pick as it happens; a reload restores answers, right and wrong marks,
+feedback and the running score. Picks are saved under `quiz-answers:<id>`, keyed by
+block and question (`q1.2` is the second question of the first quiz block): adding questions to
+one block never moves another block's picks, but inserting or reordering whole blocks shifts the
+block numbers. A page with one quiz block also accepts the old keys (`0`, `1`, …). Picks that no
+longer match the quiz are ignored. A finished attempt enters the score history once. The Retake
+button in the score footer clears the saved picks of every quiz and reopens every question; the
+history stays, so the last finished score still shows, and an unfinished retake adds nothing.
 
-Some viewers cannot save. T3 Code's in-app browser serves a page with `content-security-policy:
+Some viewers cannot save: T3 Code's in-app browser serves a page with `content-security-policy:
 sandbox allow-scripts …` and no `allow-same-origin`, so `localStorage` throws and picks and scores
-vanish on reload. The page checks once, by writing and reading back a probe key, and when that fails
-it shows an ochre Warning callout above the first quiz block, with the tag on its own line above the
-text: saving is blocked here, so answers and scores are lost on reload. Under the text, a read-only
-field holds the page's own `file://` URL (written into the page at build time); clicking it selects
-the whole path, to paste into the address bar of a normal browser, where the page saves. A direct
-"open in browser" link is not offered: Chromium and T3's preview both refuse to open a `file://` URL
-from a sandboxed page. When saving works, nothing is shown.
+vanish on reload. The page checks once by writing and reading back a probe key. On failure it
+shows an ochre Warning callout above the first quiz block, the tag on its own line above the text:
+saving is blocked here, so answers and scores are lost on reload. Under the text, a read-only field
+holds the page's own `file://` URL (written at build time); clicking selects the whole path, to
+paste into a normal browser's address bar, where the page saves. There is no "open in browser" link:
+Chromium and T3's preview both refuse to open a `file://` URL from a sandboxed page.
+When saving works, nothing is shown.
 
-When the quiz is finished, a **Copy result** button sits next to Retake. It copies plain text to
-paste to a teacher in chat, whether or not saving works:
+A finished quiz shows a **Copy result** button next to Retake. It copies plain text to paste to a
+teacher in chat, whether or not saving works:
 
 ```text
 Running in the app or in the background (app-intents-0002)
@@ -108,10 +107,10 @@ feedback: `perform()` does the action and returns a result.
 ### Code in a question
 
 A question, an option or the feedback can hold several lines and fenced code. Write `key: |` and
-indent what follows by two spaces; the lines are markdown, so they can mix text, inline code and
-fenced code blocks (highlighted like other code, without a title or copy button). Put four
+indent the following lines by two spaces; they are markdown and can mix text, inline code and
+fenced code (highlighted like other code, without a title or copy button). Put four
 backticks around the `quiz` block when a value holds a fence. A line like `a: text` stays a
-one-line value, exactly as before.
+one-line value.
 
 `````markdown
 ````quiz

@@ -1,6 +1,6 @@
 # Legacy Patterns
 
-When existing patterns from older UIKit idioms are acceptable to keep, and when to migrate. Read this when working in an existing codebase that uses storyboards, XIBs, `@IBOutlet`, or `UIViewRepresentable` for bridging.
+When to keep legacy UIKit idioms, and when to migrate. Read this when working in an existing codebase that uses storyboards, XIBs, `@IBOutlet`, or `UIViewRepresentable` for bridging.
 
 ---
 
@@ -16,19 +16,19 @@ When existing patterns from older UIKit idioms are acceptable to keep, and when 
 
 ### When to keep them
 
-- The component is in a **module that already uses storyboards** — mixing programmatic layout with storyboard-based layout in the same module creates inconsistency without clear benefit
-- The component is **maintained but not actively developed** — the migration cost exceeds the benefit
-- The team has an explicit policy to migrate incrementally — don't change storyboard components as a side effect of a feature change
+- The component is in a **module that already uses storyboards**: mixing programmatic and storyboard layout in one module adds inconsistency for no clear benefit
+- The component is **maintained but not actively developed**: migration costs more than it returns
+- The team has an explicit policy to migrate incrementally: don't change storyboard components as a side effect of a feature change
 
 ### When to migrate
 
-- Starting a **new component** in a module that uses storyboards — new code goes programmatic; the existing module migrates over time
-- The component has **frequent layout changes** — programmatic Auto Layout is faster to iterate than storyboard constraint editing
-- The component **needs to be tested** with snapshot tests — storyboard-based views are harder to instantiate in test targets
+- Starting a **new component** in a module that uses storyboards: new code goes programmatic; the module migrates over time
+- The component has **frequent layout changes**: programmatic Auto Layout iterates faster than storyboard constraint editing
+- The component **needs snapshot tests**: storyboard-based views are harder to instantiate in test targets
 
 ### `@IBOutlet` and `@IBAction` in legacy code
 
-Keep them as-is in existing storyboard/XIB components. Do not convert to programmatic layout as a refactor unless it's the explicit goal of the change.
+Keep them as-is in existing storyboard/XIB components. Don't convert to programmatic layout as a refactor unless that is the explicit goal of the change.
 
 ```swift
 // Acceptable in existing storyboard-based components:
@@ -63,7 +63,7 @@ struct WebContentView: UIViewRepresentable {
 }
 ```
 
-**Keep the wrapper thin** — `UIViewRepresentable` should only bridge the UIKit view. No business logic, no state management.
+**Keep the wrapper thin**: `UIViewRepresentable` only bridges the UIKit view, with no business logic or state management.
 
 ---
 
@@ -73,7 +73,7 @@ When a UIKit component must be accessible to Objective-C:
 
 - Use `@objc` on methods and properties that need exposure
 - Prefer `NSObject` subclass over pure Swift `class` when full Objective-C compatibility is needed
-- Avoid Swift-only features in the public API (`enum` with associated values, generics, `some`, `any`) — they cannot be bridged
+- Avoid Swift-only features in the public API (`enum` with associated values, generics, `some`, `any`); they cannot be bridged
 
 ```swift
 // Exposing a callback to Objective-C:
@@ -95,7 +95,7 @@ Before migrating a legacy component, evaluate:
 | Component stability | Actively developed | Rarely touched |
 | Storyboard complexity | Simple layout | Many constraints, references to other scenes |
 
-Migrate high-risk components only when there is a clear product reason (feature development that touches the component) or an explicit refactor sprint.
+Migrate high-risk components only for a clear product reason (feature work that touches the component) or in an explicit refactor sprint.
 
 ---
 

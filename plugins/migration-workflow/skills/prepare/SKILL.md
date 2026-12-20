@@ -1,10 +1,11 @@
 ---
 name: prepare
 description: >-
-  Gets one item of a charted migration ready before its call sites move: audit
-  its uses, decide its open questions with the user, send the owner the rename
-  list and off-source values, and add the new API, tokens or components in one
-  additive PR. Use when working on any of those four steps.
+  Gets one item of a charted migration ready before its call sites move: audits
+  its uses, decides its open questions with the user, sends the owner the rename
+  list and off-source values, and adds the new API, tokens or components in one
+  additive PR. Use when working on an item's audit, decide, owner sync or add
+  step. To move call sites or delete the old API, use migration-workflow:migrate.
 ---
 
 # Preparing an item
@@ -29,13 +30,13 @@ Each step has a completion criterion. Stop at it.
 3. **Owner sync.** Send the owner the rename list (source names → code word order) and the **owner list** (off-source values, each awaiting map / add / drop), as `../../references/owner-sync.md` describes. Until the owner answers, off-source values stay exactly where they are; when answers arrive, `migration-workflow:plan` §6 records them. *Done when* the owner has answered and the answers are recorded on the ticket.
 4. **Add.** One additive PR puts the new API in the destination module, with value tests against the source. No call site changes in this step. Hand the edits to the `tier-a-worker` role (fast tier) with the decided entries, and spot-check its patch. After verify and before shipping, run the review gate below, then ship it as `migration-workflow:migrate` §Shipping says (not stacked). *Done when* the PR merges with the review results in its Evidence section.
 
-Steps 3 and 4 can run side by side: step 4 is blocked only by the decisions that change which entries exist or how they're spelled, and by the module skeleton, not by the owner's answers.
+Steps 3 and 4 can run in parallel: step 4 is blocked only by the decisions that change which entries exist or how they're spelled, and by the module skeleton, not by the owner's answers.
 
 ## Review gate (step 4)
 Run the Review step exactly as `migration-workflow:migrate` step 8 defines it: style review on the diff, fix every FAIL, at most two passes; then a correctness review. This PR isn't stacked, so the correctness-review base is `origin/<base branch>`. Re-run both after any change made after the style passes, including correctness fixes. You run it yourself on the combined diff; the worker doesn't review its own patch.
 
 ## Ask before adding to the destination
-Any new token, colour, API or catalog entry needs the user's OK and a decision record, because the code would otherwise start defining its own truth. Collect the candidates and present them in one batch. When automating, see `migration-workflow:automate`: it never adds.
+Any new token, colour, API or catalog entry needs the user's OK and a decision record, because the code would otherwise start defining its own truth. Present the candidates in one batch. When automating, see `migration-workflow:automate`: it never adds.
 
 ## Records
 At the end of every step, sync the tracker: close or advance the ticket, update the item's living plan comment, and add the decision to the map's "Decisions so far" (`migration-workflow:plan` §6). Propose the living-plan edit before saving it. When automating, see `migration-workflow:automate`.

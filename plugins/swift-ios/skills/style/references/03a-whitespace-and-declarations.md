@@ -1,8 +1,8 @@
 # 4. Formatting — Whitespace & Declarations
 
-> §4.1–4.10 of the Swift Style Guide. Covers indentation, line length, brace style, whitespace, alignment, parentheses, and multi-line declaration wrapping. For control-flow / statement formatting (§4.11–4.17), see `03b-statements.md`; for literals and attributes (§4.18–4.21), `03c-literals-and-attributes.md`.
+> §4.1–4.10 of the Swift Style Guide: indentation, line length, brace style, whitespace, alignment, parentheses, and multi-line declaration wrapping. For statement formatting (§4.11–4.17) see `03b-statements.md`; for literals and attributes (§4.18–4.21), `03c-literals-and-attributes.md`.
 >
-> Most of these rules are mechanical and should be enforced by your formatter (`swift-format` and SwiftLint cover ~90%). Configure your tools to do the work; this file documents the rules that apply.
+> Most of these rules are mechanical; let your formatter enforce them (`swift-format` and SwiftLint cover ~90%). This file documents the rules that apply.
 >
 > See [`10-uikit-and-tooling.md`](10-uikit-and-tooling.md) §17 for SwiftLint and `swift-format` configuration aligned with these rules.
 
@@ -21,7 +21,7 @@
 - [4.10.1 Multi-line type inheritance and conformance lists](#4101-multi-line-type-inheritance-and-conformance-lists)
 - [4.10.2 Multi-line `for-in-where`](#4102-multi-line-for-in-where)
 
-→ §4.11–4.21 (collections, switch, enum cases, guard/if-let, closures, strings, numerics, attributes) live in `03b-statements.md` (§4.11–4.17) and `03c-literals-and-attributes.md` (§4.18–4.21)
+→ §4.11–4.21 (collections, switch, enum cases, guard/if-let, closures, strings, numerics, attributes) are in `03b-statements.md` (§4.11–4.17) and `03c-literals-and-attributes.md` (§4.18–4.21)
 
 ## 4.1 Indentation
 
@@ -31,9 +31,9 @@ Four (4) spaces. No tabs.
 
 Maximum **100 characters**. Configure Xcode's page guide and SwiftLint accordingly.
 
-**Migration note.** If the project's current `<LINE_LENGTH>` (from the project-context report) differs from the codebase's historical limit, adopting this guide will produce a reflow diff — many delegate signatures, generic constraints, and chained method calls may need wrapping. Recommend running `swift-format --in-place` (or SwiftLint's `--fix`) on a single isolated commit so reviewers can ignore the mechanical reformat and focus on subsequent semantic changes. Some declarations may require manual restructuring (e.g., breaking long type-inheritance lists across multiple lines, see §4.10).
+**Migration note.** If the project's `<LINE_LENGTH>` (from the project-context report) differs from the codebase's historical limit, adopting this guide produces a reflow diff: many delegate signatures, generic constraints, and chained method calls may need wrapping. Recommend running `swift-format --in-place` (or SwiftLint's `--fix`) in a single isolated commit so reviewers can skip the mechanical reformat and focus on the semantic changes. Some declarations may need manual restructuring (e.g., breaking long type-inheritance lists across lines, see §4.10).
 
-**Exceptions** (still try to break, but allowed if unavoidable):
+**Exceptions** (still try to break, but allowed when unavoidable):
 - Long URLs in comments.
 - Import statements (never wrapped).
 - Generated code.
@@ -106,9 +106,9 @@ let value = condition ? a : b
 
 ## 4.8 Horizontal alignment is forbidden in declarations
 
-Don't column-align identifiers, types, or `=` signs across declarations. It's a maintenance trap — every rename realigns everything.
+Don't column-align identifiers, types, or `=` signs across declarations: it's a maintenance trap, since every rename realigns everything.
 
-**Scope:** this rule applies to **declarations**. Control-flow continuations (`guard`, `if let`) follow a different rule — see §4.14.
+**Scope:** declarations only. Control-flow continuations (`guard`, `if let`) follow §4.14.
 
 ```swift
 // ❌
@@ -130,7 +130,7 @@ struct Account {
 
 ## 4.9 Parentheses — omit around top-level conditions
 
-Swift doesn't require parens around `if`, `guard`, `while`, or `switch` conditions. Drop them.
+Swift doesn't require parentheses around `if`, `guard`, `while`, or `switch` conditions; drop them.
 
 ```swift
 // ✅
@@ -143,11 +143,11 @@ if (selectedTag != nil) { ... }
 guard (user.isActive) else { return }
 ```
 
-Use parens to group sub-expressions where operator precedence is non-obvious.
+Use parentheses to group sub-expressions where operator precedence is non-obvious.
 
 ## 4.10 Multi-line function declarations and calls
 
-When a signature or call exceeds 100 chars, wrap with each argument on its own line, indented +4 (one indent level), closing paren on a new line at the original indent.
+When a signature or call exceeds 100 chars, put each argument on its own line indented +4 (one indent level), with the closing parenthesis on a new line at the original indent.
 
 ```swift
 // ✅ — declaration
@@ -171,7 +171,7 @@ let user = try await getUser(for: userID,
 
 ## 4.10.1 Multi-line type inheritance and conformance lists
 
-When a type's inheritance list (superclass + protocols) exceeds the line, place the colon on a new line followed by each conformance on its own line indented +4. The opening brace goes on its own line aligned with the type keyword.
+When a type's inheritance list (superclass + protocols) exceeds the line, break after the colon and put each conformance on its own line indented +4. The opening brace goes on its own line, aligned with the type keyword.
 
 ```swift
 // ✅

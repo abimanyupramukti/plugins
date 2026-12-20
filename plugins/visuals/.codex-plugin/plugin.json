@@ -1,6 +1,6 @@
 {
   "name": "visuals",
-  "version": "0.4.2+codex.20261215035347",
+  "version": "0.4.3+codex.20261220030336",
   "description": "One look for every visual output: turns plans (with proven progress, step checks and issue-tracker sync) and markdown documents into pages from one fixed template, and ships its design tokens and core components as CSS, with a catalog to copy them from, so any other HTML page matches.",
   "author": {
     "name": "Abimanyu Pramukti"

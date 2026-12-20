@@ -2,8 +2,10 @@
 name: diagnose
 description: >-
   Finds the failing action of an Xcode Cloud build, its errors or failing
-  tests, and the likely cause. Use when a build or workflow failed and the
-  user wants to know why, which tests failed, or what the build log says.
+  tests, and the likely cause, without changing anything. Use when a build or
+  workflow failed and the user wants to know why, which tests failed, or what
+  the build log says. To change the workflow, use app-store-connect:configure-ci;
+  to rebuild, app-store-connect:build.
 ---
 
 # Explain why an Xcode Cloud build failed

@@ -1,6 +1,6 @@
 # 3. File & Code Organization
 
-> See also: [`03a-whitespace-and-declarations.md`](03a-whitespace-and-declarations.md) [`03b-statements.md`](03b-statements.md) and [`03c-literals-and-attributes.md`](03c-literals-and-attributes.md) for whitespace and formatting rules inside a file. This file covers what goes where; the formatting files cover how it looks once placed.
+> See also: [`03a-whitespace-and-declarations.md`](03a-whitespace-and-declarations.md), [`03b-statements.md`](03b-statements.md) and [`03c-literals-and-attributes.md`](03c-literals-and-attributes.md) for whitespace and formatting inside a file. This file covers what goes where.
 
 ## Contents
 
@@ -22,12 +22,12 @@
 - Single primary type → `MyType.swift`.
 - One type's protocol conformance in its own file → `MyType+MyProtocol.swift`.
 - Multiple extensions of one type → `MyType+Additions.swift`.
-- Group of related declarations with no common type → descriptive name like `Math.swift`.
-- Most files contain one top-level type. Exceptions: a class with its delegate protocol, a type with tightly-coupled helpers.
+- Related declarations with no common type → a descriptive name like `Math.swift`.
+- Most files hold one top-level type; exceptions: a class with its delegate protocol, a type with tightly coupled helpers.
 
 ## 3.2 File encoding
 
-UTF-8. The only whitespace character permitted in source is `U+0020` (the regular space). Tabs are forbidden in indentation and source text. Tab/newline literals in strings use escape sequences (`\t`, `\n`).
+UTF-8. The only whitespace character permitted in source is `U+0020` (the regular space); no tabs, in indentation or elsewhere. Tab and newline in strings use escape sequences (`\t`, `\n`).
 
 ## 3.3 Imports
 
@@ -49,7 +49,7 @@ import func Darwin.C.isatty
 
 ## 3.4 MARK section ordering inside a type
 
-Use `// MARK: -` to organize a type's members. Skip any section with no members — don't leave empty MARKs.
+Use `// MARK: -` to organize a type's members. Skip empty sections; leave no empty MARKs.
 
 ```
 // MARK: - Types
@@ -65,7 +65,7 @@ Use `// MARK: -` to organize a type's members. Skip any section with no members 
 // MARK: - Private Methods
 ```
 
-`Subviews` is one combined section for all view-layer properties — `@IBOutlet` declarations and programmatically created subviews both live here, so the visual structure of the file mirrors the visual structure of the screen. Within this section, **place programmatic subviews before `@IBOutlet` declarations**: programmatic declarations carry substantive code-authored setup (often multi-line closure-initialized views), while IBOutlets are one-line declarations whose substance lives in the XIB. Surfacing the code-authored declarations first matches what's actually defined in the file.
+`Subviews` is one section for all view-layer properties, `@IBOutlet` declarations and programmatic subviews alike, so the file's structure mirrors the screen's. Within it, **place programmatic subviews before `@IBOutlet` declarations**: programmatic declarations carry the code-authored setup (often multi-line closure-initialized views), while IBOutlets are one-liners whose substance lives in the XIB.
 
 ```swift
 // MARK: - Subviews
@@ -77,14 +77,13 @@ private let titleLabel: UILabel = { … }()
 @IBOutlet private weak var legacyButton: UIButton!
 ```
 
-`Public Callbacks` is a distinct section for closure-based event outputs (`var onTap: (() -> Void)?`) — grouped separately from data-bearing public properties so the external event surface is easy to scan. It appears before `Public Properties` because call-site readers typically care about outputs (events) before inputs (data).
+`Public Callbacks` holds closure-based event outputs (`var onTap: (() -> Void)?`), separate from data-bearing public properties so the external event surface is easy to scan. It precedes `Public Properties` because call-site readers usually care about outputs (events) before inputs (data).
 
-- One blank line between methods.
-- One blank line after each `// MARK: -` comment.
+- One blank line between methods and after each `// MARK: -` comment.
 
 ## 3.5 Property ordering within a section
 
-Order by mutability: computed first, then `let`, then `var`. Group related properties with a blank line.
+Order by mutability: computed, then `let`, then `var`; group related properties with a blank line.
 
 ```swift
 // MARK: - Private Properties
@@ -104,14 +103,14 @@ private var avatarObserver: NSObjectProtocol?
 
 ## 3.5.1 Macro-annotated properties
 
-Properties annotated with macros (`@Published`, `@State`, `@Binding`, `@Observable`, `@StateObject`, `@ObservedObject`, `@EnvironmentObject`) appear at the **top** of the property group, before any unmacro'd properties — they define the type's reactive surface.
+Properties annotated with macros (`@Published`, `@State`, `@Binding`, `@Observable`, `@StateObject`, `@ObservedObject`, `@EnvironmentObject`) go at the **top** of the property group, before unmacro'd properties, because they define the type's reactive surface.
 
 Within the macro'd group, order by external mutability — most writable first:
 
 1. `@Published var` — read-write (e.g., SwiftUI two-way bindings via `$viewModel.x`)
 2. `@Published private(set) var` — read-only externally, set internally
 
-> ⚠️ `@Published` cannot be applied to `let`. The wrapper's setter is what fires `objectWillChange.send()`, so it requires mutable storage; the compiler rejects `@Published let` with *"Property wrapper cannot be applied to a let constant"*. The same holds for every property attribute in this list — `@State`, `@StateObject`, `@Binding` all require `var`. (From the iOS 27 SDK, `@State` is a macro rather than a property wrapper; it still rejects `let`.)
+> ⚠️ `@Published` cannot be applied to `let`. The wrapper's setter fires `objectWillChange.send()`, so it requires mutable storage; the compiler rejects `@Published let` with *"Property wrapper cannot be applied to a let constant"*. Every attribute in this list requires `var` (`@State`, `@StateObject` and `@Binding` too). (From the iOS 27 SDK, `@State` is a macro rather than a property wrapper; it still rejects `let`.)
 
 ```swift
 @Published var selectedTab: Tab = .home           // bound from view via `$selectedTab`
@@ -124,9 +123,9 @@ let serviceId: String                              // unmacro'd properties follo
 private let maxItems = 50
 ```
 
-This overrides §3.5's "computed → let → var" ordering *within the macro'd group only*. Unmacro'd properties below still follow §3.5.
+This overrides §3.5's "computed → let → var" ordering *within the macro'd group only*.
 
-**Rationale**: Macros — especially `@Published` and `@State` — declare the *reactive contract* of the type. Grouping them at the top makes that contract obvious to readers. Ordering by mutability mirrors call-site usage: inputs (bindings the view writes) first, outputs (read-only state the view consumes) second.
+**Rationale**: Macros, especially `@Published` and `@State`, declare the type's *reactive contract*, so grouping them at the top makes it obvious. Ordering by mutability mirrors call-site usage: inputs (bindings the view writes), then outputs (read-only state the view consumes).
 
 ## 3.6 Protocol conformance — separate extensions
 
@@ -146,27 +145,27 @@ extension MyViewController: UIScrollViewDelegate {
 }
 ```
 
-**Exception:** `@objc` methods that override a superclass method or are in a generic class can't live in an extension — keep them in the main type.
+**Exception:** `@objc` methods that override a superclass method or sit in a generic class stay in the main type; they can't live in an extension.
 
 ## 3.7 Vertical whitespace
 
-- One blank line between methods.
 - One blank line between consecutive type members (properties, methods, nested types).
+  - Always between methods.
   - Optional between consecutive simple stored properties or enum cases (logical groupings).
   - Optional between a private stored property and its public computed counterpart.
 - Blank lines as needed to separate logical sub-blocks within a method body.
-- Multiple blank lines never required; if used, use consistently.
+- Multiple consecutive blank lines are never required; if used, use them consistently.
 - Single newline at end of file.
 
 ## 3.8 Overloaded declarations
 
-Multiple `init`s, subscripts, or same-base-name methods appear consecutively with no other code between them.
+Multiple `init`s, subscripts, or same-base-name methods sit consecutively, with no other code between them.
 
 ## 3.9 Setup and configure methods
 
-Extract view-setup into dedicated methods rather than writing all configuration inline in `init` or `viewDidLoad`.
+Extract view setup into dedicated methods, not inline in `init` or `viewDidLoad`.
 
-**One-time setup** — call once, from `init(frame:)` in a `UIView` or from `viewDidLoad` in a `UIViewController`. Don't touch a view controller's `view` in `init`: that forces the view to load before the controller is presented.
+**One-time setup** — call once, from `init(frame:)` in a `UIView` or `viewDidLoad` in a `UIViewController`. Don't touch a view controller's `view` in `init`: that forces the view to load before presentation.
 - `setupViews()` — add and configure subviews.
 - `setupConstraints()` — activate Auto Layout constraints.
 
@@ -213,11 +212,11 @@ private func setupConstraints() {
 }
 ```
 
-Pin a screen's content to `safeAreaLayoutGuide`, not to `view`'s edges, so it clears the status bar, navigation bar, and home indicator. Pin to the superview's edges only for backgrounds meant to extend under the bars, or for a component inside another view.
+Pin a screen's content to `safeAreaLayoutGuide`, not `view`'s edges, so it clears the status bar, navigation bar, and home indicator. Pin to the superview's edges only for backgrounds extending under the bars, or a component inside another view.
 
-Single-view configuration that fits in `init` doesn't need a separate `setupViews()` call — only extract when multiple subviews need setup or when configuration can't run at init time.
+Single-view configuration that fits in `init` needs no `setupViews()`; extract only when several subviews need setup or configuration can't run at init time.
 
-**Runtime / reusable configuration** — for components called more than once, or for reusable views like table/collection cells and supplementary views, use `configure(with:)`:
+**Runtime / reusable configuration** — for components configured more than once and reusable views (table/collection cells, supplementary views), use `configure(with:)`:
 
 ```swift
 func configure(with item: ListingItem) {
@@ -226,7 +225,7 @@ func configure(with item: ListingItem) {
 }
 ```
 
-The label `with:` is the default. Use a different preposition (`for:`, `as:`) when it reads more naturally at the call site.
+`with:` is the default label; use another preposition (`for:`, `as:`) when it reads better at the call site.
 
 ## 3.10 Remove dead code
 
@@ -238,5 +237,5 @@ Delete:
 - Unused imports.
 
 Two things look like dead code but aren't:
-- **A migration TODO** that can't be resolved in this change — for example a hardware or screen assumption with no safe replacement yet. It stays if it says why the change is needed, what the replacement looks like, and any lifecycle or threading concern, on its own line above the code. A bare `// TODO: fix` is still dead code.
-- **A deprecated forwarding wrapper** — the old method kept with `@available(*, deprecated, message:)` and forwarding to its replacement, so callers not yet migrated get a warning that leads them to the new API. Keep it even if nothing in the diff calls it.
+- **A migration TODO** that can't be resolved in this change, for example a hardware or screen assumption with no safe replacement yet. It stays if, on its own line above the code, it says why the change is needed, what the replacement looks like, and any lifecycle or threading concern. A bare `// TODO: fix` is dead code.
+- **A deprecated forwarding wrapper** — the old method kept with `@available(*, deprecated, message:)`, forwarding to its replacement, so unmigrated callers get a warning pointing to the new API. Keep it even if nothing in the diff calls it.

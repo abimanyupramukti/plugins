@@ -41,7 +41,7 @@ https://developer.apple.com/tutorials/data/documentation/<framework>/<path>.json
 | `appstoreconnectapi` | Every endpoint, object, and enum of the REST API |
 | `xcode` | Xcode Cloud articles: workflow reference, custom build scripts, environment variables |
 
-`fetch-doc.mts` takes the bare page path (App Store Connect API is assumed),
+`fetch-doc.mts` takes a bare page path (App Store Connect API assumed),
 `xcode/<path>`, or any developer.apple.com documentation URL. Every type in the output
 is followed by `-> <slug>` for its own page, so you can walk from an endpoint to its
 response to its attributes.
@@ -86,5 +86,5 @@ or a topic index and follow the `->` slugs.
 ## Release notes
 
 `app-store-connect-api-release-notes` lists what each API version added or deprecated.
-Check it when a field seems missing: it may be newer than the code or the tool you are
+Check it when a field seems missing: the field may be newer than the code or tool you are
 reading, or deprecated. Latest is 4.6 `[docs 2026-11-09]`.

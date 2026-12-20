@@ -23,12 +23,12 @@ The target layout is in `project-workflow:build`'s
    "also safe to delete" items, and nothing on its "never pruned" list. The
    rules live there once so the review step and this skill can't drift apart.
 4. **Ask** before moving or deleting anything, and wait for the user's picks:
-   one question per plan (move, delete), several may be picked, each option a
-   group with its size, split into more questions past four groups.
+   one multi-select question per plan (move, delete), each option a group with
+   its size, split into more questions past four groups.
 5. **Apply**, then fix every reference to a moved path anywhere in `.context`:
-   the decision files, `NOTEBOOK.md`, `knowledge/` and `plans/`, and also scripts (`.mjs`, `.js`, `.py`,
-   `.sh`, `package.json`), which hard-code their input and output folders and
-   break silently otherwise. Find them with
+   the decision files, `NOTEBOOK.md`, `knowledge/`, `plans/`, and scripts
+   (`.mjs`, `.js`, `.py`, `.sh`, `package.json`), which hard-code their input
+   and output folders and break silently otherwise. Find them with
    `grep -rln --exclude-dir=node_modules '<old path>' .context`, rewrite
    one file at a time, and grep again until nothing is left. If you deleted a
    `node_modules`, say which scripts need an install before they run again.

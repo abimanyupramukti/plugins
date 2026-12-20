@@ -1,10 +1,10 @@
 ---
 name: auditor
 description: >-
-  Read-only counting agent for a migration-workflow item audit. Use when
+  Read-only agent that audits one migration-workflow item: counts its uses
+  and compares source values with code values. Use when
   migration-workflow:plan fans out one audit per item, or when
-  migration-workflow:prepare runs step 1 (Audit) for one item. Counts uses
-  and compares source values with code values. Never edits.
+  migration-workflow:prepare runs step 1 (Audit) for one item. Never edits.
 model: haiku
 tools: Read, Grep, Glob, Bash
 ---

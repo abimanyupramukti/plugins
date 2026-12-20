@@ -1,6 +1,6 @@
 # Swift Project Context — Canonical Format Specification
 
-This file defines the authoritative format for the `## Swift Project Context` section that project owners add to a supported project context file. Prefer `AGENTS.md` for shared cross-agent context. `CLAUDE.md` is supported for compatibility with existing Claude projects. The project-context resolver (`project-context.md`, `scripts/resolve_project_context.py`) uses this spec to parse, validate, and generate context blocks.
+This file defines the authoritative format for the `## Swift Project Context` section that project owners add to a supported project context file. Prefer `AGENTS.md` for shared cross-agent context; `CLAUDE.md` is supported for compatibility with existing Claude projects. The project-context resolver (`project-context.md`, `scripts/resolve_project_context.py`) uses this spec to parse, validate, and generate context blocks.
 
 ---
 
@@ -17,7 +17,7 @@ This file defines the authoritative format for the `## Swift Project Context` se
 
 ## Placement in Context Files
 
-Add the section at any location in `AGENTS.md` unless you are maintaining a Claude-only legacy project. The heading must be exactly `## Swift Project Context` (two hashes, exact casing). The section ends at the next `##`-level heading or end of file.
+Add the section anywhere in `AGENTS.md`, unless the project is Claude-only legacy. The heading must be exactly `## Swift Project Context` (two hashes, exact casing). The section ends at the next `##`-level heading or end of file.
 
 ```markdown
 ## Swift Project Context
@@ -37,13 +37,13 @@ Add the section at any location in `AGENTS.md` unless you are maintaining a Clau
 
 All four subsections are optional — include only the ones that differ from the generic defaults.
 
-When both `AGENTS.md` and `CLAUDE.md` exist, `AGENTS.md` wins for duplicate structured keys. Use `CLAUDE.md` only as a compatibility source; migrate shared rules into `AGENTS.md`.
+When both `AGENTS.md` and `CLAUDE.md` exist, `AGENTS.md` wins on duplicate structured keys. Treat `CLAUDE.md` as a compatibility source only; migrate shared rules into `AGENTS.md`.
 
 ---
 
 ## `### Style`
 
-**Purpose**: Declarative style values that override the generic defaults in the style guide.
+**Purpose**: Style values that override the style guide's generic defaults.
 
 **Format**: Markdown bullet list, one key-value pair per line:
 
@@ -70,13 +70,13 @@ When both `AGENTS.md` and `CLAUDE.md` exist, `AGENTS.md` wins for duplicate stru
 
 Additional project-specific keys are allowed and will be surfaced verbatim in the context report.
 
-**Note on `Swift version` and `Deployment target`**: These two keys are normally auto-discovered from source files (`Package.swift`, `*.pbxproj`, `.swift-version`). Add them to a context file only when you need to **override** the auto-discovered value — typical reason: the Package.swift floor is artificially low for SPM compatibility but production targets a higher version. When present, the manual value wins; the skill reports both the resolved value and the source in Discovery Notes.
+**Note on `Swift version` and `Deployment target`**: These two keys are normally auto-discovered from source files (`Package.swift`, `*.pbxproj`, `.swift-version`). Add them to a context file only to **override** the discovered value, typically because the `Package.swift` floor is artificially low for SPM compatibility while production targets a higher version. When present, the manual value wins; Discovery Notes report the resolved value and its source.
 
 ---
 
 ## `### Tooling`
 
-**Purpose**: File paths to project-local SwiftLint and swift-format configs, relative to the directory containing the context file.
+**Purpose**: Paths to the project's SwiftLint and swift-format configs, relative to the directory containing the context file.
 
 **Format**: Markdown bullet list, one key-value pair per line:
 
@@ -93,13 +93,13 @@ Additional project-specific keys are allowed and will be surfaced verbatim in th
 | `SwiftLint config` | Relative path (backtick-wrapped recommended) |
 | `swift-format config` | Relative path (backtick-wrapped recommended) |
 
-The project-context resolver resolves these to absolute paths when reporting.
+The resolver reports them as absolute paths.
 
 ---
 
 ## `### Codebase`
 
-**Purpose**: Pointers to key codebase locations — base classes, design system, helpers, assets — so Swift skills know where to look without scanning the full repo.
+**Purpose**: Pointers to key codebase locations (base classes, design system, helpers, assets) so Swift skills need not scan the whole repo.
 
 **Format**: Markdown bullet list. Each entry is a key-value pair. Values may include both a Swift symbol name and a path, separated by ` at `:
 
@@ -132,9 +132,9 @@ Paths are relative to the directory containing the context file.
 
 ## `### Conventions`
 
-**Purpose**: Free-form prose rules that don't fit a structured format. Consumer skills use these verbatim — they are the project's "law of the land."
+**Purpose**: Free-form prose rules that don't fit a structured format. Consumer skills apply them verbatim as the project's binding rules.
 
-**Format**: Bullet list or plain prose. Keep each point self-contained.
+**Format**: Bullet list or plain prose; each point self-contained.
 
 ```markdown
 ### Conventions
@@ -150,17 +150,17 @@ Paths are relative to the directory containing the context file.
 ## Syntax Rules
 
 1. **Heading level**: `## Swift Project Context` is a `##` heading. Subsections are `###`. Never use `####` inside a subsection — it will be ignored by the parser.
-2. **Key names**: Keys in `### Style`, `### Tooling`, and `### Codebase` are matched case-insensitively by the parser (e.g., `Type Prefix:` and `type prefix:` are equivalent).
-3. **Backtick wrapping**: Recommended for symbol names and file paths (prevents markdown rendering issues), but the parser strips backticks when extracting values.
-4. **Trailing content**: Content between `## Swift Project Context` and the first `###` heading is ignored by the parser.
-5. **Missing subsections**: Absent subsections are reported as "not specified" — they do not fall back to values from other subsections.
+2. **Key names**: Keys in `### Style`, `### Tooling`, and `### Codebase` are matched case-insensitively (`Type Prefix:` equals `type prefix:`).
+3. **Backtick wrapping**: Recommended for symbol names and file paths (prevents Markdown rendering issues); the parser strips backticks from values.
+4. **Trailing content**: Content between `## Swift Project Context` and the first `###` heading is ignored.
+5. **Missing subsections**: Reported as "not specified"; they do not fall back to values from other subsections.
 6. **Ordering**: Subsections may appear in any order.
 
 ---
 
 ## Minimal Example
 
-A project that only needs to declare its type prefix and base class:
+A project that declares only its type prefix and base class:
 
 ```markdown
 ## Swift Project Context
@@ -176,4 +176,4 @@ A project that only needs to declare its type prefix and base class:
 
 ## Full Example (reference)
 
-See `project-context-examples.md` for three annotated real-world examples: a listings app (full context), vanilla UIKit (minimal), and SwiftUI-first.
+See `project-context-examples.md` for three annotated examples: a listings app (full context), vanilla UIKit (minimal), and SwiftUI-first.

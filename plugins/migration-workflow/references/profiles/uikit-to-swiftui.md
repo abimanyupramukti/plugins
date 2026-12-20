@@ -1,9 +1,9 @@
 # Profile: UIKit to SwiftUI (unproven draft)
 
-Rewriting screens or components from UIKit (view controllers, XIBs, storyboards) to SwiftUI, hosted back into the existing navigation. This draft hasn't been run end to end. Refine it the first time this kind is charted, and remove this line once it's proven.
+Rewriting screens or components from UIKit (view controllers, XIBs, storyboards) to SwiftUI, hosted back into the existing navigation. This draft hasn't been run end to end: refine it the first time this kind is charted, and remove this line once proven.
 
 - **Source of truth:** the screen's current behaviour plus its design spec. Behaviour (states, navigation, analytics events, accessibility) must match; appearance follows the spec.
-- **Legacy surface:** per screen, the view controller, its XIBs and storyboards, cells, delegates and data sources, and the navigation entry points. Order the screens leaf-first: those with no children go before containers.
+- **Legacy surface:** per screen, the view controller, its XIBs and storyboards, cells, delegates and data sources, and the navigation entry points. Order the screens leaf-first, containers last.
 - **The add step** may be a SwiftUI component inside the design-system module, or none when a screen is rewritten in place. The rest of the red line still applies.
 - **Tier A proof:** the view model or state layer is unchanged and its tests pass, the same analytics events fire, and the accessibility identifiers are kept. Rendering is never assumed identical, so nearly every UI change here is Tier B.
 - **Tier B evidence:** before/after per screen state (empty, loading, loaded, error, long content, Dynamic Type at the largest size), from previews of the new view next to screenshots of the old one.
