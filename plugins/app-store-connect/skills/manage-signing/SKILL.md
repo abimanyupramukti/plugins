@@ -54,8 +54,9 @@ profiles that work for the intended certificates and devices. `asc` means
    certificates and devices in the review table. To fix an invalid profile, replace it as
    that section describes.
 7. **Revoke or delete.** Before revoking a certificate, list the profiles that use it and
-   show them, then ask separately. The same for a profile or bundle ID that an app still
-   uses.
+   show them, then ask separately. The same for a profile an app still
+   uses. A bundle ID that an app in App Store Connect uses can't be deleted: say so
+   instead of asking.
 8. **Verify.** Read the resource again after each write and report its state and
    expiry.
 
