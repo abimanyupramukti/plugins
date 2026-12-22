@@ -40,7 +40,8 @@ For each item, record whether it comes back on its own:
   support for iOS versions no connected device runs. The cost is one slower build.
 - **Can't come back:** a worktree with uncommitted changes
   (`git status --porcelain` prints anything) or commits on no remote
-  (`git log --branches --not --remotes` prints anything), traces and results the user may still want, agent history that holds work not yet saved
+  (`git log HEAD --branches --not --remotes`, run in that worktree, prints
+  anything), traces and results the user may still want, agent history that holds work not yet saved
   elsewhere.
 
 Always keep what is in use: a booted simulator, a simulator another tool has
