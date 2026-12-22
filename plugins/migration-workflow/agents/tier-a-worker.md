@@ -8,6 +8,7 @@ description: >-
   migration-workflow:prepare runs step 4 (Add). Not for inventory, Tier B
   sites, evidence, or talking to the user.
 model: haiku
+effort: medium
 ---
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/roles/tier-a-worker.md` first and follow it. In it, paths relative to the plugin root mean `${CLAUDE_PLUGIN_ROOT}/`.

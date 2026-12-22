@@ -105,9 +105,10 @@ wait", the role or tier that does a step, what is secret, what done looks like.
 The user's agent-usage rules say **how**: which tool asks, waits, tracks, shows
 or delegates, the fallback, and which model a tier is. Keep both out of skills.
 
-- Name no agent tool, model or fallback. Exceptions: the `model:` line of a file
-  in `agents/` (Claude Code reads it only there), and the plugin's own MCP tools
-  and scripts.
+- Name no agent tool, model or fallback. Exceptions: the `model:` and `effort:`
+  lines of a file in `agents/` (Claude Code reads them only there), and the
+  plugin's own MCP tools and scripts. Set both on a subagent, because one that
+  sets no effort inherits the session's.
 - Name a tier (fast, standard, strong) when a step needs one.
 - A step that needs the user's yes says so, and never runs in a subagent.
 - Keep the literal word or phrase a gate or grader keys on ("commit", "wait",
