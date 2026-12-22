@@ -12,22 +12,15 @@ description: >-
 
 # Build a Swift Component
 
-Create production-ready UIKit or SwiftUI components from a design, screenshot, rough idea, or existing spec, with an architecture that fits both the project's conventions and the component.
+Create production-ready UIKit or SwiftUI components that fit both the project's conventions and the component.
 
 ## Responsibilities
 
-This skill owns the component workflow and its architecture decisions:
+This skill owns the component workflow and its architecture decisions. It does not define style rules or project facts. Use:
 
-- Gather enough intent to write a buildable spec.
-- Verify data, API, visibility, design-system, and target-folder assumptions against the repo.
-- Decide the component's architecture (anatomy, communication, data binding, layout) and surface conflicts with the project's conventions before generating code.
-- Generate or patch Swift code using project conventions.
-
-It does not define style rules or project facts. Use:
-
-- The project-context report (`../../references/project-context.md`, resolver `../../scripts/resolve_project_context.py`) for type prefix, line length, indentation, tooling, design-system paths, layout system, callback style, ViewModel binding, subview lifecycle, deployment target, and Swift version.
-- `references/architecture.md` for component anatomy, communication, data binding, layout, SwiftUI patterns, and conflict detection, including *where* the `Constant` enum sits in a component's shell.
-- `swift-ios:style` for naming, formatting, MARK ordering, access control, `[weak self]` discipline, force-operator restrictions, and tooling guidance, including the `Constant` scoping, nesting and naming rule itself, and its review procedure for checking the finished code rule by rule.
+- The project-context report (`../../references/project-context.md`, resolver `../../scripts/resolve_project_context.py`) for project facts: style values, UI conventions, design-system paths, tooling, deployment target and Swift version.
+- `references/architecture.md` for component anatomy (including *where* the `Constant` enum sits), communication, data binding, layout, SwiftUI patterns and conflict detection.
+- `swift-ios:style` for the style rules (including how `Constant` is scoped, nested and named), tooling guidance, and the rule-by-rule review of the finished code.
 
 If your agent cannot invoke namespaced skills directly, read `../style/SKILL.md` and follow the relevant section inline.
 
@@ -37,11 +30,8 @@ If your agent cannot invoke namespaced skills directly, read `../style/SKILL.md`
 
 Track steps 2–7 as tasks.
 
-1. Detect the entry point.
-   - Figma URL, image, or screenshot: read `references/intake-and-spec.md`.
-   - Rough idea or brainstorming request: read `references/intake-and-spec.md`.
-   - Existing spec: read `references/intake-and-spec.md` only to confirm unresolved assumptions.
-2. Search the codebase before designing anything.
+1. Detect the entry point. For a Figma URL, image, screenshot, rough idea or brainstorming request, read `references/intake-and-spec.md`; for an existing spec, read it only to confirm unresolved assumptions.
+2. Search the codebase before designing anything, and verify data, API, visibility, design-system and target-folder assumptions against it.
    - **Data**: existing models, network responses, feature flags, and localization keys the spec needs.
    - **Reuse**: for every piece the spec needs — icon, badge, tag, tooltip, row, button, cell — search the whole codebase for an existing implementation, not only the design-system package. Grep for the behavior (`Tooltip`, `PopTip`, `Tag`, `Badge`, `Chip`) and read how neighbouring features on the same screen are built. Reuse or extend what exists; create a new type only when nothing fits. Your final response lists each new type and what you searched before creating it.
    - **Assets**: match the format of recently added image assets — `git log --diff-filter=A --name-only --format= -- '*.imageset/*' | head -40`. If they are PNGs, export `@2x` and `@3x` PNGs from the design; don't add SVG or PDF just because the design tool exports it.
@@ -53,7 +43,7 @@ Track steps 2–7 as tasks.
 
    Skip them only when the user asks for generic sample code outside a project.
 5. Read `references/codegen-workflow.md` for what to take from each of those steps, the UIKit/SwiftUI decision, and the implementation checklist.
-6. Generate code, run `swift-ios:style`'s lint step (the project's own linter or formatter, as that skill specifies) on every file you created or changed and fix what it reports on the lines you wrote or changed, then run the narrowest available verification. Your final response states the lint command and its result — a component isn't done until that's reported.
+6. Generate code, run `swift-ios:style`'s lint step (the project's own linter or formatter, as that skill specifies) on every file you created or changed and fix what it reports on the lines you wrote or changed, then run the narrowest available verification (`references/codegen-workflow.md` §Verification). Your final response states the lint command and its result — a component isn't done until that's reported.
 7. Review the files with `swift-ios:style`'s review procedure (its `references/review.md`) in after-writing mode: fix every `FAIL`, review again, and stop after two passes. Include its summary in your final response.
 
 ## Ambiguity Policy
