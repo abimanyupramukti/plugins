@@ -128,7 +128,7 @@ main.wrap > .band:last-of-type { padding-bottom: var(--s7); }
 .details > summary:focus-visible { outline: var(--hair) solid var(--ink2); outline-offset: calc(-1 * var(--hair)); }
 .details-body { padding: var(--s4); border-top: var(--bw) dashed var(--frame); }
 .details-body p { margin: 0; }
-.quote { max-width: 68ch; margin: 0; padding-left: var(--s4); border-left: var(--hair) solid var(--grey); overflow-wrap: break-word; }
+.quote { margin: 0; padding-left: var(--s4); border-left: var(--hair) solid var(--grey); overflow-wrap: break-word; }
 .quote blockquote { margin: 0; color: var(--ink2); }
 .quote blockquote p { margin: 0; }
 .quote figcaption { text-transform: none; }

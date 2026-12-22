@@ -193,3 +193,10 @@ test("panel shadows never darken the row above", async () => {
     assert.ok(blur + spread <= offsetY, `"${layer}" reaches ${blur + spread - offsetY}px above its panel`);
   }
 });
+
+test("text and quotes fill their panel", async () => {
+  const offenders = (await allDeclarations())
+    .filter((declaration) => /\.(?:prose|quote)(?! img)\b/.test(declaration.selector) && declaration.property === "max-width")
+    .map(show);
+  assert.deepEqual(offenders, [], `Remove the width limit:\n${offenders.join("\n")}`);
+});
