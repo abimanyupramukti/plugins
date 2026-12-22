@@ -16,7 +16,7 @@ A **slice** is one stacked PR: one scope (a package, a feature, or one legacy AP
 Before starting, read the plan file, the item's living plan comment and the profile (`../../references/profiles/<kind>.md`), each once. With no plan file there's nothing to migrate against: use `migration-workflow:plan` first. `../../references/item-steps.md` says which step this is and what blocks it.
 
 ## Orchestration
-- **You are the manager**, the `lead` role (standard tier): you decide, talk to the user and write PR text. Subagents do the inventory, edits, builds, evidence and owner-list file (`../../references/roles.md`).
+- **You are the manager**, the `lead` role (standard tier): you decide, talk to the user and write PR text. Subagents do the inventory, edits, builds, evidence and owner-list file (`../../references/roles.md`). A slice of a few sites in a few files you do yourself, with the same steps, stops and review.
 - **Route by step and tier.** The inventory goes to `slice-inventory` (standard, read-only), since its tiers route everything after it. After the inventory OK, Tier A sites go to `tier-a-worker` (fast) and Tier B sites (edits plus evidence) to `tier-b-worker` (standard), after Tier A, since its patch sits on top.
 - **Evidence and the owner-list file can run in parallel.** Builds need **one simulator per agent**: parallel builds on one simulator produce spurious failures.
 

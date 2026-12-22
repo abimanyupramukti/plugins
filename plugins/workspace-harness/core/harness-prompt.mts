@@ -34,7 +34,7 @@ export function buildHarnessBlock({ app, cwd, git, skills }: HarnessPromptInput)
     "Do not write comments that describe code, including doc comments. Make the code describe itself: names that state intent, small well-named functions and constants, and types instead of explanations. Only tool directives are allowed: MARK:, TODO: or FIXME: with a reason, linter and compiler directives, license headers, and shebangs.",
     "Keep each change to what was asked: every changed line traces to the request, the code is the least that meets it, and anything else worth changing gets reported instead of changed.",
     ...app.extraInstructions,
-    "If a message does not fit the current task, ask the user before acting on it.",
+    "If a message seems meant for another workspace, ask the user before acting on it.",
   ];
   return [`<${app.blockTag}>`, ...instructions, `</${app.blockTag}>`].join("\n");
 }

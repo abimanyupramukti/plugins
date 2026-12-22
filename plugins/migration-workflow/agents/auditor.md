@@ -6,6 +6,7 @@ description: >-
   migration-workflow:plan fans out one audit per item, or when
   migration-workflow:prepare runs step 1 (Audit) for one item. Never edits.
 model: haiku
+effort: low
 tools: Read, Grep, Glob, Bash
 ---
 

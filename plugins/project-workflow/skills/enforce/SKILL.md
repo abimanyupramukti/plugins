@@ -34,6 +34,10 @@ Memory then holds only **why** the rule exists and a pointer to it:
 Don't copy the rule text into memory, briefs or other docs; they point at
 `CLAUDE.md`. Copies drift.
 
+The rule and the memory note steer every later session, so before writing
+either, show the full diff of both, ask `Apply` / `Change the wording`, and
+wait. A request to enforce something doesn't approve the wording.
+
 ## 3. Add the check
 
 Use the cheapest check that reads the source. Examples for each stack are in

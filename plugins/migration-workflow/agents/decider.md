@@ -6,6 +6,7 @@ description: >-
   when migration-workflow:automate reaches a Decide-step (grilling) question or
   an owner-sync value. Never edits, never talks to the user.
 model: opus
+effort: high
 tools: Read, Grep, Glob, Bash
 ---
 

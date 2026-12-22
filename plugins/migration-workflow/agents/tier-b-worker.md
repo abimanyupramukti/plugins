@@ -7,6 +7,7 @@ description: >-
   evidence for, build and verify. Not for inventory, Tier A sites, or talking
   to the user.
 model: sonnet
+effort: medium
 ---
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/roles/tier-b-worker.md` first and follow it. In it, paths relative to the plugin root mean `${CLAUDE_PLUGIN_ROOT}/`.

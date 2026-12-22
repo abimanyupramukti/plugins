@@ -74,8 +74,8 @@ gh pr view <n> --json mergeStateStatus,mergeable,reviewDecision,isDraft,statusCh
 ```
 
 GitHub computes `mergeStateStatus` in the background, so right after a push it
-is often `UNKNOWN`. Before deciding, poll it every few seconds for up to about
-half a minute, in one bounded loop.
+is often `UNKNOWN`. Before deciding, wait until it is something else, for about
+half a minute at most.
 
 | What it shows | Then |
 |---|---|

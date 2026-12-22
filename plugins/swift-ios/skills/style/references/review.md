@@ -58,7 +58,7 @@ Go through **every item, for every file**. For each item write one line:
 
 - **§3.4 MARK order**, skipping empty sections: Types, Constants, Subviews, Public Callbacks, Public Properties, Private Properties, Initializers, `<Superclass>`, Public Methods, IBAction, Private Methods. Violations: missing MARKs in a type with several sections, misordered sections, empty MARKs.
 - **§3.6 Each protocol conformance in its own extension** with `// MARK: - <Protocol>`. Violation: `final class RXCell: UITableViewCell, UICollectionViewDelegate`.
-- **§3.10 No dead code**: commented-out code, empty placeholder methods, Xcode template boilerplate, `// TODO:` left in production code, unused imports. Not violations: a migration TODO that states why the change is needed, what the replacement is, and any lifecycle or threading concern; and an `@available(*, deprecated)` wrapper that forwards to its replacement, even if nothing in the diff calls it.
+- **§3.10 No dead code**: commented-out code, empty placeholder methods, Xcode template boilerplate, a `// TODO:` or `// FIXME:` with no reason, unused imports. Not violations: a `// TODO:` or `// FIXME:` that gives its reason; a migration TODO that states why the change is needed, what the replacement is, and any lifecycle or threading concern; and an `@available(*, deprecated)` wrapper that forwards to its replacement, even if nothing in the diff calls it.
 
 ### SwiftUI APIs
 

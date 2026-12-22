@@ -30,7 +30,7 @@ AGENT_TOOL_RULE = re.compile(
 MODEL_NAME = re.compile(r"\b(?:haiku|sonnet|opus)\b", re.I)
 MODEL_LINE = re.compile(r"^model:.*$", re.M)
 USAGE_RULES = Path.home() / ".config" / "agents" / "agent-usage" / "usage.md"
-TIER_ROW = re.compile(r"^\|\s*(fast|standard|strong)\s*\|[^|]*`claude-([a-z]+)-", re.M)
+TIER_ROW = re.compile(r"^\|\s*(fast|standard|strong)\s*\|[^|]*`(?:claude-)?([a-z]+)[-`]", re.M)
 ROLE_ROW = re.compile(r"^\|\s*`([\w-]+)`\s*\|[^|]*\|\s*(fast|standard|strong)\s*\|", re.M)
 NAME_END = re.compile(r"[.,;:()|]|\s[—–-]\s|\s(?:and|or)\s*$")
 
@@ -165,7 +165,9 @@ def check_role_models(plugin_dir, root):
     for role, tier in ROLE_ROW.findall(roles.read_text()):
         agent = plugin_dir / "agents" / f"{role}.md"
         model = re.search(r"^model:\s*(\S+)", agent.read_text(), re.M) if agent.is_file() else None
-        if model and tier in model_of_tier and model.group(1) != model_of_tier[tier]:
+        if model and tier not in model_of_tier:
+            report("ERROR", agent.relative_to(root), f"no model found for the {tier} tier in {USAGE_RULES}, so this role's model can't be checked")
+        elif model and model.group(1) != model_of_tier[tier]:
             report("ERROR", agent.relative_to(root), f"model is {model.group(1)}, but the {tier} tier is {model_of_tier[tier]}")
 
 

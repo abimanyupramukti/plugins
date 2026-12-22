@@ -41,8 +41,8 @@ another. Work on an up-to-date `main` (`git pull --ff-only`).
    field renamed, added or deprecated.
 3. Check the user's own agent-usage rules
    (`~/.config/agents/agent-usage/usage.md`) the same way, since every skill
-   relies on them: each model ID is still offered, each tool named still exists
-   under that name, and each coding agent's settings have no retired model and
+   relies on them: each model name still resolves to a current model, each tool
+   named still exists under that name, and each coding agent's settings have no retired model and
    an effort default for every current one. Report what is stale; changing those
    files is the user's call.
 4. Read each `SKILL.md` and flag:

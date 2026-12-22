@@ -6,6 +6,7 @@ description: >-
   routes it to the Tier A or Tier B worker. Use when the manager running
   migration-workflow:migrate reaches step 2 (Inventory). Never edits source.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash, Write
 ---
 
