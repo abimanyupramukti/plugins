@@ -14,7 +14,7 @@ description: >-
 # Opening a Pull Request
 
 A PR is a shared, permanent record: reviewers, release tooling and future
-readers see only what it says and links to. Every PR leaves your hands
+readers see only what it says and links to. Every PR you open or edit is
 **committed atomically**, **pushed against the right base**, **titled**,
 **assigned**, **labelled**, **templated**, and **self-contained**.
 
@@ -28,9 +28,8 @@ git branch --show-current
 ```
 
 Commit changes that belong to this PR with `git-workflow:commit` (or read
-`../commit/SKILL.md`) and follow it in full: one atomic commit per logical
-change, every message built the same way. A PR's history is only as consistent
-as its commits, so hand off even when the user said "just open the PR".
+`../commit/SKILL.md`) and follow it in full, even when the user said "just open
+the PR": the PR's history is only as consistent as its commits.
 
 - On the branch this PR would merge into (`main`, `develop`), first create a
   new branch named by the repo's branch convention, so the base stays
@@ -43,14 +42,14 @@ as its commits, so hand off even when the user said "just open the PR".
 
 ## 2. Push against the right base
 
-`<base>` is the branch this one merges into — resolve it the way
-`git-workflow:sync` resolves `<target>` (the PR's `baseRefName`, else
-the repo default). It is not always `main`: `gh pr create` without `--base`
-targets the default branch whatever the work was cut from.
+`<base>` is the branch this one merges into. Resolve it the way
+`git-workflow:sync` resolves `<target>` (the PR's `baseRefName`, else the repo
+default). It is not always `main`, and `gh pr create` without `--base` targets
+the default branch whatever the work was cut from.
 
 A new PR has no `baseRefName` yet. When the remote has other long-lived
-branches (`develop`, `release/*`), take the one this branch was cut from: the
-fewest commits between it and `HEAD`:
+branches (`develop`, `release/*`), take the one this branch was cut from, the
+one with the fewest commits between it and `HEAD`:
 
 ```bash
 git for-each-ref --format='%(refname:short)' refs/remotes/origin \
@@ -93,7 +92,7 @@ dashboards.
 ## 5. Label from the repo's own label set
 
 Labels drive release-note categories, filters and triage, and each repo names
-them differently, so learn its vocabulary first:
+them differently, so read its label set first:
 
 ```bash
 gh label list --limit 200                                   # names + descriptions
@@ -116,7 +115,8 @@ gh pr edit <n> --add-label <a>
 ## 6. Follow the repo's PR template
 
 The template is the team's contract for what a PR states; reviewers and bots
-read its sections. GitHub matches its name in any case, so search the same way:
+read its sections. GitHub matches its filename case-insensitively, so search the
+same way:
 
 ```bash
 find . -maxdepth 3 -ipath '*pull_request_template*' \
@@ -143,7 +143,7 @@ exactly as written. With no template at all, use that format or a short summary.
 Keep the prose to about 15 lines so a reviewer reads all of it; put longer
 detail in a `<details>` block. When later commits change what the PR does,
 rewrite the body from the current diff instead of appending: reviewers read it
-as the PR's state, not its history.
+as the PR's current state, not a changelog.
 
 Write the body to a file and pass `--body-file`; backticks and `$` in an inline
 `--body "..."` are expanded by the shell.
@@ -174,9 +174,8 @@ nothing settles it, ask the user and write it in plain words until they answer.
 Branch names follow the repo's branch convention, even when that includes a
 tracker id.
 
-A commit message that needs rewording after it was pushed is a history
-rewrite: run `git-workflow:sync`'s shared-branch check before
-force-pushing.
+Rewording a pushed commit message rewrites history: run
+`git-workflow:sync`'s shared-branch check before force-pushing.
 
 ## Done when
 

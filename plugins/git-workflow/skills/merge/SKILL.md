@@ -11,10 +11,10 @@ description: >-
 
 # Merge: From Changes to a Merged PR
 
-Merging cannot be quietly undone: commits land on the shared base, deploy
-pipelines and release tooling pick them up, and a revert is a new public
-commit. So this skill merges **only what GitHub would let any contributor
-merge** and otherwise stops with a report.
+Merging cannot be quietly undone: deploy pipelines and release tooling pick up
+the commits on the shared base, and a revert is a new public commit. So this
+skill merges **only what GitHub would let any contributor merge** and otherwise
+stops with a report.
 
 Everything up to an open PR is `git-workflow:open-pr` (or
 `../open-pr/SKILL.md`): branch, atomic commits, push, title, assignee, labels,
@@ -53,7 +53,7 @@ gh api 'repos/{owner}/{repo}' --jq '{squash: .allow_squash_merge, merge: .allow_
 git log --first-parent --format=%s -10 origin/<base>
 ```
 
-Use the method recent PRs on `<base>` landed with, if still allowed:
+Use the method recent PRs on `<base>` were merged with, if still allowed:
 
 | `git log --first-parent` subjects | Method |
 |---|---|
@@ -94,12 +94,13 @@ GitHub allows the merge, but a red check is a signal: ask the user
 
 **Never unblock it yourself.** No `gh pr merge --admin`, `gh pr ready`,
 dismissing reviews, approving your own PR, editing branch protection or
-rulesets, `--no-verify` or skipped checks. Each of those turns "nothing blocks it" into "I removed what blocked it". A stop is a
-finished run, not a failure: report it (step 5), leave the PR open.
+rulesets, `--no-verify` or skipped checks. Each of those turns "nothing blocks
+it" into "I removed what blocked it". A stop is a finished run, not a failure:
+report it (step 5) and leave the PR open.
 
 ## 4. Merge and delete the branch
 
-Count the worktrees first; that decides how the branch is deleted:
+The number of worktrees decides how the branch is deleted, so count them first:
 
 ```bash
 git worktree list
@@ -156,6 +157,7 @@ git ls-remote --heads origin <branch>
   blocker and the user knows which one.
 - After a merge, `git ls-remote` prints nothing, or the user knows why the
   remote branch remains.
-- With one worktree, the checkout is on `<base>`, up to date, and the merged
-  branch is gone from `git branch`. With several, the checkout is untouched.
+- After a merge with one worktree, the checkout is on `<base>`, up to date, and
+  the merged branch is gone from `git branch`. With several, the checkout is
+  untouched.
 - No `--admin`, `gh pr ready`, review dismissal or protection change happened.
