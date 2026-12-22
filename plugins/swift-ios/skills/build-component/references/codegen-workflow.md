@@ -67,4 +67,4 @@ Run the narrowest available verification:
 
 A slow `xcodebuild test` or large `swift test` run is no reason to skip it.
 
-If verification is unavailable or too expensive, report exactly what was skipped and why.
+If verification is unavailable, report exactly what was skipped and why.

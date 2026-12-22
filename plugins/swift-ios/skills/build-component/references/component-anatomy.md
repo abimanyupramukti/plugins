@@ -1,6 +1,6 @@
 # Component Anatomy — UIKit and SwiftUI shells
 
-Read this when generating component code. Pure architecture questions (pattern decisions, conflict surfacing, "should I use X or Y?") don't need it; `SKILL.md` is enough.
+Read this when generating component code. Pure architecture questions (pattern decisions, conflict surfacing, "should I use X or Y?") don't need it; `architecture.md` is enough.
 
 ---
 
@@ -13,18 +13,16 @@ Read this when generating component code. Pure architecture questions (pattern d
 ## UIKit shell
 
 ```swift
-//  <PREFIX>[Name]View.swift
-
 import UIKit
-// Add project layout DSL import if applicable (see project-context: Layout system)
-// Add project design system import if applicable (see project-context: Codebase Pointers)
+import <layout DSL, if the project-context Layout system is one>
+import <design system module, if Codebase Pointers names one>
 
 final class <PREFIX>[Name]View: UIView {
 
     // MARK: - Constants
     private enum Constant {
-        static let titleFont: UIFont = // font from project design system
-        static let cornerRadius: CGFloat = 12  // reused in background + shadow layer
+        static let titleFont: UIFont = <font from the project design system>
+        static let cornerRadius: CGFloat = 12
     }
 
     // MARK: - Subviews
@@ -82,10 +80,8 @@ final class <PREFIX>[Name]View: UIView {
 ## SwiftUI shell
 
 ```swift
-//  <PREFIX>[Name]View.swift
-
 import SwiftUI
-// Add project design system import if applicable
+import <design system module, if Codebase Pointers names one>
 
 public struct <PREFIX>[Name]View: View {
 
