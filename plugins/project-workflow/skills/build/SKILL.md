@@ -13,10 +13,9 @@ description: >-
 
 # Build a feature
 
-A feature is built in one flow: settle choices first, record them once, hand
-the work to an agent with a precise brief, and review the result before the
-user sees it. Each phase's detail is in `references/`; read it on entering that
-phase, not before.
+Settle the choices, record them once, brief an agent, and review its result
+before the user sees it. Each phase's detail is in `references/`; read it on
+entering that phase, not before.
 
 Project working files live in the git-ignored `.context/` folder. Read
 `references/context-layout.md` (layout, image sizes, the latest-only rule)
@@ -52,9 +51,9 @@ Read `references/decisions.md`. In short:
   cite knowledge IDs when a knowledge base exists.
 - `.context/DECISIONS.md` holds current decisions only (stable IDs, one-row
   edits). `.context/decision-log.md` is the append-only history.
-- When a sibling thread builds the same feature on another platform, keep the
-  behaviour the same on both: send each decision change to that thread, and
-  report a difference as a gap to close, not as an option.
+- When a sibling thread builds the same feature on another platform, keep
+  *feature parity* (the same behaviour on both): send each decision change to
+  that thread, and report a difference as a gap to close, not as an option.
 
 ## 2. Brief
 
@@ -67,11 +66,11 @@ Hand the build to an agent. Read `references/agent-brief.md` and
 - Use a worktree only for code that runs: the one this goal already has, or a
   new one in `.context/worktrees/<branch>`.
   Point the agent at the **main checkout's** `.context/` by absolute path.
-- Launch the agent and keep the conversation free while it works, so the user
-  can add to the round.
+- Launch the agent in the background, so the user can add to the round while it
+  works.
 - Hard rules come from the project (CLAUDE.md, memories, decisions) and the
-  task. If push, deploy or real data is not covered, ask the user (allowed or
-  not allowed), and wait.
+  task. If push, merge, deploy or real data is not covered, ask the user
+  (allowed or not allowed), and wait.
 - Save the brief to `.context/plans/YYYY-MM-DD-<topic>-brief.md`.
 - Settle any item with more than one reading before launching: an agent
   cannot ask mid-run.
@@ -84,9 +83,9 @@ Hand the build to an agent. Read `references/agent-brief.md` and
 
 When the work has UI, read `references/design-system.md`: tokens, then typed
 components, then a gallery, then screens. One look per state, interaction
-fixes made once in the shared piece, and a side-by-side check at the target
-sizes. For iOS component code, `swift-ios:build-component` does the
-building; this file adds the cross-screen rules.
+fixes made once in the shared component, and a side-by-side check at the target
+sizes. For iOS component code, `swift-ios:build-component` does the building,
+and `references/design-system.md` adds the cross-screen rules.
 
 Never add UI automation, end-to-end or snapshot tests. Screenshots are for
 review only.
