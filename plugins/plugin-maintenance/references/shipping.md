@@ -29,7 +29,15 @@ In the marketplace repo:
 5. Run `python3 -I <repo>/plugins/plugin-maintenance/skills/audit/scripts/static_check.py <repo>`
    and `python3 -I <repo>/plugins/plugin-maintenance/scripts/sync_manifests.py --check <repo>`,
    and fix any error.
-6. Commit following the repo's convention (check with
+6. When skill text was added or changed, have one fresh reviewer on the strong
+   tier run a prompt audit on it (the `claude-api` skill's `prompt-audit` when
+   available), because new rules often clash with text elsewhere. Nothing is
+   committed yet, so give it the list of changed files and a saved
+   `git diff origin/main` (after `git add -N` on new files), without your own
+   view. Check each finding against the files, fix the ones that hold up, run
+   step 5 again if you changed anything, and stop after one round. Tell the user
+   which wording they approved has changed, and why.
+7. Commit following the repo's convention (check with
    `git-workflow:commit`), with the version bump as its own commit in the same
    convention.
 
