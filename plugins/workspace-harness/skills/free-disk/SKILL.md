@@ -41,8 +41,12 @@ For each item, record whether it comes back on its own:
 - **Can't come back:** a worktree with uncommitted changes
   (`git status --porcelain` prints anything) or commits on no remote
   (`git log HEAD --branches --not --remotes`, run in that worktree, prints
-  anything), traces and results the user may still want, agent history that holds work not yet saved
-  elsewhere.
+  anything), traces and results the user may still want, agent history that
+  holds work not yet saved elsewhere.
+- **Git-ignored files in a worktree:** `git worktree remove` deletes them
+  without a warning, and `git status --porcelain` doesn't list them. Run
+  `git status --porcelain --ignored` there: build output rebuilds, but notes and
+  plans in `.context/` or a local `.env` can't come back.
 
 Always keep what is in use: a booted simulator, a simulator another tool has
 lent out or reserved, the worktree and session the current agent runs in, and
@@ -52,7 +56,9 @@ use only while a build is running.
 ## 3. Propose
 
 Show one table, biggest first: group, size, rebuilds or not, and what is kept
-and why. Below it, the total that could be freed.
+and why. Below it, the total that could be freed, and a warning that names the
+git-ignored files that can't come back in each worktree offered for removal.
+Such a worktree is never part of the groups that rebuild.
 
 When the user has already told you to delete what is safe, that consent
 covers the groups that rebuild: delete those without asking again, and ask
