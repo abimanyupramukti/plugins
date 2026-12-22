@@ -24,6 +24,7 @@ import {
   slugify,
   splitCells,
   splitLabel,
+  withoutCodeSpans,
 } from "./markdown.mts";
 import { BRIEF_SIZE, splitBriefPoint } from "./page-brief.mts";
 import { isSingleEmoji } from "./page-emoji.mts";
@@ -177,6 +178,9 @@ interface FieldRecord {
 const IDENTITY_RESOLVERS: Resolvers = { image: (source) => ({ thumb: source, original: source, type: "image" }), documentLink: (href) => href };
 const FENCE = /^\s*(`{3,}|~{3,})\s*(.*)$/;
 const HEADING = /^(#{1,6})\s+(.*?)\s*$/;
+const CODE_NAME = /^([A-Za-z_]\w*)(?:\(.*\))?$/;
+const CASE_SENSITIVE_NAME = /^(?=.*[a-z]).+[A-Z_]/;
+const IDENTIFIERS = /[A-Za-z_]\w*/g;
 const KEY_VALUE = /^([^\s:][^:]*?)\s*:\s*(.*)$/;
 const IMAGE_LINE = /^!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)\s*$/;
 const PROMPT_VALUE = /^prompt:(.*)$/i;
@@ -236,12 +240,12 @@ export function parseDocument(text: string, resolvers: Resolvers = IDENTITY_RESO
   const lines = toLines(text);
   const bodyStart = lines.findIndex((line, index) => index > 0 && line.text.trim() === "---") + 1;
   const promptOrigin = `I'm reading "${header.title}"${sourcePath === null ? "" : ` (${sourcePath})`}.`;
-  const context: ParseContext = { promptOrigin, resolvers, sources: [], warnings: [], sourcesBlocks: [], quizBlocks: [], explainScenes: [] };
+  const context: ParseContext = { promptOrigin, resolvers, sources: [], warnings: [], codeSpans: [], sourcesBlocks: [], quizBlocks: [], explainScenes: [] };
   return { ...header, ...parseContent(lines.slice(bodyStart), context), warnings: context.warnings };
 }
 
 export function parseSections(lines: SourceLine[], options: { resolvers: Resolvers; promptOrigin: string; reservedIds: string[] }): { bands: Band[]; warnings: string[] } {
-  const context: ParseContext = { promptOrigin: options.promptOrigin, resolvers: options.resolvers, sources: [], warnings: [], sourcesBlocks: [], quizBlocks: [], explainScenes: [] };
+  const context: ParseContext = { promptOrigin: options.promptOrigin, resolvers: options.resolvers, sources: [], warnings: [], codeSpans: [], sourcesBlocks: [], quizBlocks: [], explainScenes: [] };
   return { bands: parseContent(lines, context, options.reservedIds).bands, warnings: context.warnings };
 }
 
@@ -254,7 +258,24 @@ function parseContent(lines: SourceLine[], context: ParseContext, reservedIds: s
     block.sources = sources;
   }
   markQuizPositions(context.quizBlocks);
+  warnAboutPlainCodeNames(lines, context);
   return { lede, intro, bands, sources };
+}
+
+function warnAboutPlainCodeNames(lines: SourceLine[], context: ParseContext): void {
+  const codeNames = new Set((context.codeSpans ?? []).flatMap((code) => {
+    const name = CODE_NAME.exec(code)?.[1];
+    return name && CASE_SENSITIVE_NAME.test(name) ? [name] : [];
+  }));
+  for (const item of scanItems(lines)) {
+    if (item.kind !== "heading" || item.level === 1) {
+      continue;
+    }
+    const plainNames = new Set((plainText(withoutCodeSpans(item.text)).match(IDENTIFIERS) ?? []).filter((word) => codeNames.has(word)));
+    for (const name of plainNames) {
+      context.warnings.push(`line ${item.line}: heading writes ${name} as plain text, which shows in capitals; write \`${name}\``);
+    }
+  }
 }
 
 function markQuizPositions(quizBlocks: Extract<Block, { type: "quiz" }>[]): void {

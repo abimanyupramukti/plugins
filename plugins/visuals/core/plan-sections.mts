@@ -9,6 +9,7 @@ export interface PlanBand extends Band {
 
 export interface PlanSection {
   heading: string;
+  headingLine?: number;
   lines: SourceLine[];
 }
 
@@ -54,7 +55,7 @@ export function splitSections(lines: SourceLine[]): PlanSection[] {
   for (const { line, fenced } of withFences(lines)) {
     const heading = fenced ? null : SECTION_HEADING.exec(line.text);
     if (heading) {
-      sections.push({ heading: heading[1] ?? "", lines: [] });
+      sections.push({ heading: heading[1] ?? "", headingLine: line.number, lines: [] });
     } else if (sections.length > 0) {
       sections.at(-1)?.lines.push(line);
     } else if (!/^#\s/.test(line.text) && !HEADER_FIELD.test(line.text)) {
@@ -83,7 +84,7 @@ function slotOf(title: string): PlanSlot {
 
 function sectionLines(section: PlanSection, asWritten: boolean): SourceLine[] {
   const number = section.lines[0]?.number ?? 0;
-  const heading = { text: `## ${section.heading}`, number };
+  const heading = { text: `## ${section.heading}`, number: section.headingLine ?? number };
   if (asWritten) {
     return [heading, { text: `${RAW_FENCE}text`, number }, ...section.lines, { text: RAW_FENCE, number: section.lines.at(-1)?.number ?? number }];
   }

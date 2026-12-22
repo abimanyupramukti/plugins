@@ -39,6 +39,9 @@ Prose and blocks go here.
   section). Prose alone shows under the title in the hero; with a code block, or when `win`
   (lesson) or `mission` (index) in the frontmatter takes the hero, the intro becomes the page's
   first section, "Introduction", at full panel width, in source order.
+- `##` and `###` headings and their labels show in capitals, so put class, method and other code
+  names in backticks to keep their own capitals: ``### `CAMetalLayer`: Metal draws``. The build warns
+  about a plain mixed-case or underscored name that the body writes as code elsewhere.
 - `# ` headings are ignored: the title comes from the frontmatter. Deeper headings are an error.
 - `<!-- comments -->` are dropped.
 
@@ -86,6 +89,10 @@ Lists are `key:` followed by `- item` lines, or `[a, b]`.
 Name things by their precise term and verb (*idempotent*, *debounce*, *hoist*), not a roundabout
 description, and give a term its meaning with `[term]{meaning}` the first time each section uses
 it. The meaning is one plain-words phrase; braces can't appear in it.
+
+Mark the one phrase a reader skimming a section must not miss with `==…==`, usually its key
+claim or conclusion, at most once per `##` section. Leave a section without a mark when no single
+phrase stands out; a mark on every point means none stands out.
 
 HTML in the text is escaped, not rendered. Lists use `- ` or `1. `. A Markdown pipe table (a header
 row, a `|---|` row, then one row per line) renders as a data table that scrolls sideways when too
