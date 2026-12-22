@@ -11,9 +11,9 @@ description: >-
 
 # Preparing an item
 
-An item's first four steps get everything ready before any call site moves: what exists, what's decided, what the owner says, and the new API in place. Moving call sites (step 5) and deleting the old API (step 6) are `migration-workflow:migrate`; the overview of all six steps and what blocks each is in `../../references/item-steps.md`.
+This skill runs an item's first four steps, before any call site moves. Steps 5 (migrate call sites) and 6 (delete the old API) are `migration-workflow:migrate`. All six steps and what blocks each are in `../../references/item-steps.md`.
 
-This skill runs as the `lead` role on the standard tier, except step 2, which runs as `planner` (`../../references/roles.md`). Steps 1 and 4 are mechanical, so they go to subagents, except a step 4 that touches only a few files.
+It runs as the `lead` role on the standard tier, except step 2, which runs as `planner` (`../../references/roles.md`).
 
 ## Start of every session
 1. Read the **plan file** once. It holds the destination, profile, owner and project facts. Note its **Review skills** line: those are the reviews step 4's review gate runs.
@@ -34,7 +34,7 @@ Each step has a completion criterion. Stop at it.
 Steps 3 and 4 can run in parallel: step 4 is blocked only by the decisions that change which entries exist or how they're spelled, and by the module skeleton, not by the owner's answers.
 
 ## Review gate (step 4)
-Run the Review step exactly as `migration-workflow:migrate` step 8 defines it: style review on the diff, fix every FAIL, at most two passes; then a correctness review. This PR isn't stacked, so the correctness-review base is `origin/<base branch>`. Re-run both after any change made after the style passes, including correctness fixes. You run it yourself on the combined diff; the worker doesn't review its own patch.
+Run `migration-workflow:migrate` step 8 exactly: style review (fix every FAIL, at most two passes), then correctness review, re-running both after any later change, including correctness fixes. This PR isn't stacked, so the correctness base is `origin/<base branch>`. Run it yourself on the combined diff; the worker doesn't review its own patch.
 
 ## Ask before adding to the destination
 Any new token, colour, API or catalog entry needs the user's OK and a decision record, because the code would otherwise start defining its own truth. Present the candidates in one batch. When automating, see `migration-workflow:automate`: it never adds.

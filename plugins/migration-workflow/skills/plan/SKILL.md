@@ -17,7 +17,7 @@ This skill owns the **plan file**, the compact document every later session read
 - **A plan file exists:** say where the migration stands and what's next.
 - **Something changed** (a migration PR merged or the owner answered): update the records.
 
-Charting and an item's Decide step run as the `planner` role (strong tier); routing and records as `lead` (standard tier) (`../../references/roles.md`). A session can't change its own model, so on a mismatch ask the user to switch it in place when their agent can (`/model` in Claude Code keeps the context, since these roles only set the model); otherwise give the line to start the right one, `claude --agent migration-workflow:planner` (or `:lead`), then paste the context.
+Charting and an item's Decide step run as the `planner` role (strong tier), routing and records as `lead` (standard tier) (`../../references/roles.md`). On a mismatch, ask the user to switch the model in place if their agent can (`/model` in Claude Code keeps the context, and these roles only set the model). Otherwise give them `claude --agent migration-workflow:planner` (or `:lead`) and have them paste the context there.
 
 ## 1. Classify the request
 Pick the kind profile from `../../references/profiles/`: `design-tokens` (colours, fonts, spacing, shadows onto a design system), `ui-components` (legacy views or controls replaced), `networking` (an old service or client layer swapped), `code-style` (a style guide or lint rule adopted), `uikit-to-swiftui` (screens rewritten in SwiftUI). If none fits, charting copies the closest one and marks it *unproven*.
@@ -44,10 +44,10 @@ Every migration charted here keeps these. They aren't renegotiated per project; 
 8. **Decision records + one living plan**, edited in place.
 
 ## 4. No plan file: draft, then chart
-Implementation never starts in this session; it ends with a handoff.
+This session never implements; it ends with a handoff.
 
-1. **Draft.** A read-only scan of about 10 minutes, following the `auditor` brief (`../../references/roles/auditor.md`), over only the legacy surface the profile lists; on a large repo hand it to the `auditor` role. Draft in a line or two each: destination, source of truth (who owns values, who owns names), profile, candidate items in dependency order with rough counts by API, out of scope. These are defaults, not decisions: each becomes the **first option** of a grilling question.
-2. **Grill the destination.** Run it as `mattpocock-skills:grilling` with `mattpocock-skills:domain-modeling` when available: one round at a time, only questions whose prerequisites are settled, a recommended answer on each. Ask each round as multiple-choice questions: a decision written as a paragraph gets skimmed or answered half-way. Settle: destination, source of truth, kind profile, ordered items (foundations first), owner and channel for owner sync, tracker (Linear: `references/tracker-linear.md`), out of scope. Done when every field of `references/plan-file-template.md` is answered or listed as **fog** (a known unknown owned by a decision ticket).
+1. **Draft.** A read-only scan, timeboxed to about 10 minutes, following the `auditor` brief (`../../references/roles/auditor.md`), over only the legacy surface the profile lists; on a large repo hand it to the `auditor` role. Draft in a line or two each: destination, source of truth (who owns values, who owns names), profile, candidate items in dependency order with rough counts by API, out of scope. These are defaults, not decisions: each becomes the **first option** of a grilling question.
+2. **Grill the destination.** Run it as `mattpocock-skills:grilling` with `mattpocock-skills:domain-modeling` when available: one round at a time, only questions whose prerequisites are settled, a recommended answer on each. Ask each round as multiple-choice questions; a decision written as a paragraph gets skimmed or half-answered. Settle: destination, source of truth, kind profile, ordered items (foundations first), owner and channel for owner sync, tracker (Linear: `references/tracker-linear.md`), out of scope. Done when every field of `references/plan-file-template.md` is answered or listed as **fog** (a known unknown owned by a decision ticket).
 3. **Audit fan-out.** One read-only `auditor` per item (fast tier) reports every use by API and package, source values, code values, **drift** (one name, different values) and **off-source values** (used by the code, absent from the source), as one self-contained document you attach to the item's audit ticket. Approximate counts are fine; each item's step 1 refines them.
 4. **Tracker structure** (`references/ticket-templates.md`):
    - one map issue (destination, standing rules, decisions so far, fog, out of scope);
@@ -68,7 +68,7 @@ Read the plan file once and, for each item in its Items table, the living plan c
 | 5 Migrate (next slice), 6 Delete old API, or a slice reported and waiting for "commit" | `migration-workflow:migrate` |
 | Owner answers arrived, or a migration PR merged | §6 below, then route again |
 
-Then explain the path briefly, the part the user reads: the six steps in one line; where the migration is (item, step, last merged slice); what happens next and what they'll be asked to decide. Don't recite the red line; the next skill applies it.
+Then briefly explain the path, which is the part the user reads: the six steps in one line; where the migration is (item, step, last merged slice); what happens next and what they'll be asked to decide. Don't recite the red line; the next skill applies it.
 
 End with one question, once: **continue manually** (the next skill stops for the usual OKs) or **turn on automate** with a scope (`slice`, `item` or `migration`: `migration-workflow:automate` keeps going, decides at each stop and logs every choice). If they pick manual, don't offer again this session. Never offer without a plan file: automate doesn't chart.
 
@@ -82,7 +82,7 @@ Formats are in `../../references/records.md`.
 
 ## Writing for the tracker
 - **Self-contained.** Point only at tracker items, public URLs, and repo paths or branches on the remote: local scratch (`.context/`, `/tmp`, workspace names) dies with the machine.
-- **Edit in place.** Rewrite the original comment, including the living plan comment, and mark it "updated <date>": stacked amendments make every reader reconcile them.
+- **Edit in place.** Rewrite the original comment, including the living plan comment, and mark it "updated <date>", because stacked amendments make every reader reconcile them.
 - **Plain formatting.** Standard numbered lists: no circled digits, no arrows standing in for words.
 
 ## Done when

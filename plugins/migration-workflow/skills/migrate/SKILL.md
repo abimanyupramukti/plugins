@@ -11,9 +11,9 @@ description: >-
 
 # Migrating call sites
 
-A **slice** is one stacked PR: one scope (a package, a feature, or one legacy API inside the app) moved onto the destination, smallest consumer first. The loop below has two hard stops where the user decides; everything between them is yours. Once nothing calls the legacy API, the item's last PR deletes it (§Deleting the old API).
+A **slice** is one stacked PR: one scope (a package, a feature, or one legacy API inside the app) moved onto the destination, smallest consumer first. The loop below stops twice for the user to decide; everything between is yours. Once nothing calls the legacy API, the item's last PR deletes it (§Deleting the old API).
 
-Before starting, read the plan file, the item's living plan comment and the profile (`../../references/profiles/<kind>.md`), each once. With no plan file there's nothing to migrate against: use `migration-workflow:plan` first. `../../references/item-steps.md` says which step this is and what blocks it.
+Before starting, read the plan file, the item's living plan comment and the profile (`../../references/profiles/<kind>.md`), each once. With no plan file, use `migration-workflow:plan` first. `../../references/item-steps.md` says which step this is and what blocks it.
 
 ## Orchestration
 - **You are the manager**, the `lead` role (standard tier): you decide, talk to the user and write PR text. Subagents do the inventory, edits, builds, evidence and owner-list file (`../../references/roles.md`). A slice of a few sites in a few files you do yourself, with the same steps, stops and review.
@@ -33,11 +33,11 @@ State an estimate for the slice before step 3, for example "inventory 10 min, ed
 5. **Evidence** (Tier B only), per `references/evidence-kit.md`: one before/after per changed value, from a scratch mock of the most descriptive real component. Never-visible and server-driven sites get a PR note instead of a mock.
 6. **Fixture rows.** Add rows only for pairs the fixture doesn't already cover, then run the fixture test.
 7. **Verify** with `references/verify.md`: the plan's verify command, once, continuing after errors. Grep the scope for leftovers and give each a reason.
-8. **Review.** The one review gate for every migration PR; `migration-workflow:prepare` step 4 and §Deleting the old API run it too. Use the skills on the plan file's **Review skills** line.
+8. **Review.** The single review gate for every migration PR; `migration-workflow:prepare` step 4 and §Deleting the old API run it too. Use the skills on the plan file's **Review skills** line.
    - Style review on the diff: fix every FAIL, at most two passes.
-   - Correctness review, pinned to the right base (a review against the wrong range reviews someone else's diff): for a stacked slice, the **previous slice's branch** (`origin/<base branch>` for the stack's first slice); for an unstacked PR, `origin/<base branch>`.
+   - Correctness review, pinned to the right base, or it reviews someone else's diff. For a stacked slice that is the **previous slice's branch**; for the stack's first slice or an unstacked PR, `origin/<base branch>`.
    - **Review the final diff, not a draft.** Any change after the style passes, including correctness fixes, means running both reviews again.
-   - Pre-existing bugs on lines you only touched go unfixed in the PR's notes.
+   - Don't fix pre-existing bugs on lines you only touched; list them in the PR's notes.
    - Write the results as one line for the report and the PR's Evidence section: `Review: style <n> pass(es), <k> FAILs fixed; correctness vs <base>: <each finding, fixed or noted>`.
 9. **Owner list.** Add the off-source and deferred values to the item's owner list (`../../references/owner-sync.md`), pointing to existing rows instead of repeating them.
 10. **Report:** inventory counts, patches, verify results with time taken, review results, open questions, wall-clock time.
@@ -57,7 +57,7 @@ When a value has no exact or near source match, triage it in scratch, never in t
 Once the fixture covers every legacy row and nothing outside the module calls the legacy API except deferred rows, one PR removes what the item replaced. Turn on the final-sweep flag or check the plan names and drive the fixes from its error log (`references/verify.md` §Final sweep loop), handing the edits to `tier-a-worker`. Deferred values the owner hasn't answered block this step. After verify, run the review gate (step 8) against `origin/<base branch>`: this PR isn't stacked. *Done when* the legacy API is gone, the final sweep passes, and the PR merges with the review results in its Evidence section.
 
 ## Shipping
-Commit only after the user says "commit" for this slice; picking `Commit and ship this slice` counts as "commit" for this slice only. A plan or an earlier "go ahead" is not a commit instruction. `references/shipping.md` covers branch, commits, the stacked PR with its title and body, `pr-lint` and restacking; read it before the first commit. **No review, no commit:** the Review step must have run on the final diff.
+Commit only after the user says "commit" for this slice (`migration-workflow:automate` is the one exception); picking `Commit and ship this slice` counts as "commit" for this slice only. A plan or an earlier "go ahead" is not a commit instruction. `references/shipping.md` covers branch, commits, the stacked PR with its title and body, `pr-lint` and restacking; read it before the first commit. **No review, no commit:** the Review step must have run on the final diff.
 
 ## Token economy
-Read `references/token-economy.md` once per session. In short: downscale images before reading, read each render once, read the fixture instead of the tracker copy, and filter build logs down to the errors.
+Read `references/token-economy.md` once per session: it gives the cheaper way to handle renders, tracker fetches and build logs, and the shell traps.
