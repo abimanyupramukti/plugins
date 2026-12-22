@@ -86,7 +86,7 @@ dashboards.
 - Opening the PR for the user: `gh pr create ... --assignee @me`.
 - Fixing an existing PR: assign its author, who may not be you —
   `gh pr view <n> --json author -q .author.login`, then
-  `gh pr edit <n> --add-assignee <login>`. A bot author (`dependabot[bot]`)
+  `gh pr edit <n> --add-assignee <login>`. A bot author (`app/dependabot`)
   cannot be assigned; assign `@me`, the account doing the work.
 
 ## 5. Label from the repo's own label set
