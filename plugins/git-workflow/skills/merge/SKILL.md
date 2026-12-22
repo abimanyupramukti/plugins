@@ -81,9 +81,10 @@ half a minute at most.
 |---|---|
 | `CLEAN` or `HAS_HOOKS` | Merge (step 4) |
 | `BEHIND` | Catch up with `git-workflow:sync`, push, read again |
-| `BLOCKED` or `UNSTABLE`, checks still `PENDING` / `QUEUED` / `IN_PROGRESS`, no review needed | Arm auto-merge (step 4) |
+| `BLOCKED`, checks still `PENDING` / `QUEUED` / `IN_PROGRESS`, no review needed | Arm auto-merge (step 4) |
+| `UNSTABLE`, checks still `PENDING` / `QUEUED` / `IN_PROGRESS` | Wait for every check (`gh pr checks <n> --watch`), then read again. Don't arm auto-merge: `gh` treats `UNSTABLE` as ready and merges at once |
 | `BLOCKED` with `review` `REVIEW_REQUIRED` or `CHANGES_REQUESTED` | Stop: a person has to review |
-| A check `FAILURE`, `ERROR`, `TIMED_OUT`, `CANCELLED` or `ACTION_REQUIRED` | Stop: name the failing checks |
+| A check `FAILURE`, `ERROR`, `TIMED_OUT`, `CANCELLED` or `ACTION_REQUIRED` (except when the state is `UNSTABLE`: wait as above, then ask as below) | Stop: name the failing checks |
 | `DIRTY` (`mergeable` is `CONFLICTING`) | Stop: conflicts with `<base>`; offer `git-workflow:sync` |
 | `DRAFT` or `draft` is `true` | Stop: the author marked it not ready |
 | `BLOCKED` for any other reason | Stop: a ruleset or protection rule this skill cannot see |
@@ -116,8 +117,8 @@ made it. So:
 |---|---|
 | Ready, one worktree | `gh pr merge <n> --<method> --delete-branch` |
 | Ready, several worktrees | `gh pr merge <n> --<method>`, then `git push origin --delete <branch>` unless `deleteOnMerge` is `true` |
-| Checks pending, `auto` is `true` | `gh pr merge <n> --<method> --auto` |
-| Checks pending, `auto` is not `true` | Wait for the required checks to finish (`gh pr checks <n> --watch --required`), then back to step 3 |
+| `BLOCKED`, checks pending, `auto` is `true` | `gh pr merge <n> --<method> --auto` |
+| `BLOCKED`, checks pending, `auto` is not `true` | Wait for the required checks to finish (`gh pr checks <n> --watch --required`), then back to step 3 |
 
 A base with a merge queue needs no method: `gh pr merge <n>` adds the PR to
 the queue, or arms auto-merge until the checks pass. Treat it like `--auto`.
