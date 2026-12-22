@@ -21,8 +21,8 @@ means `node <this file's directory>/../../scripts/asc.mts`.
 - Do not change a workflow or start a build here. Offer `app-store-connect:configure-ci`
   or `app-store-connect:build` when the fix needs one.
 - Say what the API cannot show instead of reporting "no errors found".
-- Take endpoints, fields and enum values from the references. If one is missing, look
-  it up with `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
+- Take endpoints, fields and enum values from the references; look up a missing one with
+  `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
 
 ## Steps
 
@@ -30,9 +30,10 @@ means `node <this file's directory>/../../scripts/asc.mts`.
    workflow with `list_workflows`, then the newest failed run with `list_build_runs`.
    Follow `../../references/build-run.md` §Recipe: why did the latest build fail?
    Treat `FAILED` and `ERRORED` as failures; a `SKIPPED` run was superseded, not broken.
-2. **Read the run.** `get_build_run` returns the actions with their issues and test
-   failures. The fields and their values are in `../../references/build-run.md`
-   §CiBuildRun attributes, §CiBuildAction, §CiIssue and §CiTestResult.
+2. **Read the run.** `get_build_run` returns the actions, with issues and test failures for
+   those that did not succeed. The fields and their values are in
+   `../../references/build-run.md` §CiBuildRun attributes, §CiBuildAction, §CiIssue and
+   §CiTestResult.
 3. **Pick the failing action.** One that is required to pass and did not succeed. A
    post-action such as TestFlight distribution appears as an extra `TEST` action; do not
    mistake it for a test run (`../../references/build-run.md` §CiBuildAction).

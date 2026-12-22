@@ -11,17 +11,18 @@ description: >-
 
 # Syncing With the Target Branch
 
-**Never rewrite a branch someone else has.** Rebasing a shared branch replaces
-every commit with a new one. Anyone holding the old commits — a reviewer, a
-teammate mid-edit — is stranded, and git will not warn you.
+**Never rewrite a branch someone else has.** A rebase replaces the branch's own
+commits with new ones. Anyone holding the old commits, such as a
+reviewer or a teammate mid-edit, is stranded, and git will not warn you.
 
 ## Check who else is on the branch, before you decide
 
 `<target>` is the base branch: the PR's base
 (`gh pr view --json baseRefName -q .baseRefName`), else the repo default
-(`git symbolic-ref --short refs/remotes/origin/HEAD | sed 's@^origin/@@'`; if that
-fails — git older than 2.48, or a remote never fetched — ask the remote:
-`git remote show origin | sed -n 's/.*HEAD branch: //p'`). It is not always `main`.
+(`git symbolic-ref --short refs/remotes/origin/HEAD | sed 's@^origin/@@'`; if
+that fails because `origin/HEAD` is unset, ask the remote:
+`git remote show origin | sed -n 's/.*HEAD branch: //p'`). It is not always
+`main`.
 
 ```bash
 git fetch origin
@@ -46,16 +47,15 @@ with review comments, or anyone who has told you they pulled it.
 
 ## `--force-with-lease` does not make this safe
 
-The lease compares the remote against what you last fetched. **It cannot see a
-teammate's local clone.** If they have not pushed, your lease is valid and the
-push succeeds — stranding them anyway.
-
-Measured: a leased force-push on a branch carrying a second author's commits
-succeeded, and moved the teammate's orphaned-commit count from 1 to 4. The lease
-did nothing. It is protection against a stale remote, not against a colleague.
+The lease compares the remote branch with your remote-tracking ref, the copy
+from your last fetch. It guards against a stale ref, not against a colleague.
+**It cannot see a teammate's local clone.** If they have not pushed, your lease
+is valid, the push succeeds and they are stranded anyway. Measured: a leased
+force-push on a branch carrying a second author's commits succeeded, and moved
+the teammate's orphaned-commit count from 1 to 4.
 
 It does not protect their *pushed* commits either, once you have fetched them.
-Measured: `git fetch`, rebase, `push --force-with-lease` — the lease matched the
+Measured: after `git fetch` and a rebase, `push --force-with-lease` matched the
 freshly fetched ref, the push succeeded, and the teammate's pushed commit was
 gone from the remote. The author check above, reading `origin/<branch>`, is what
 catches this.
@@ -70,5 +70,5 @@ git reflog                       # find the commit before the rebase
 git reset --hard <that-sha>
 ```
 
-If you already pushed, tell the affected person before they pull — their
+If you already pushed, tell the affected person before they pull. Their
 recovery is also `git reflog`, and it is far easier while they still remember.

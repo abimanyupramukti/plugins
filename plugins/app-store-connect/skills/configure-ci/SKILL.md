@@ -10,8 +10,9 @@ description: >-
 
 # Configure Xcode Cloud workflows
 
-Goal: workflows changed or created without losing settings the user did not mention,
-and a checklist for what the API cannot reach. `asc` means
+Goal: workflows created, or changed by *read-modify-write* (start from the current remote
+state and change only what was asked), without losing settings the user did not mention, and
+a checklist for what the API cannot reach. `asc` means
 `node <this file's directory>/../../scripts/asc.mts`.
 
 ## Rules
@@ -21,17 +22,17 @@ and a checklist for what the API cannot reach. `asc` means
 - Before any write, show the review table with a diff against the remote workflow and
   wait for a yes: `../../references/writes.md` §Review before a write.
 - With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
-  `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
-  them under the facts it reads from the request and asks the user to confirm. If they
-  decline, don't send it again; ask what to change.
+  `--step <n>/<total>` for its place in the plan you showed. Claude Code's apply hook
+  shows both in its confirmation prompt. If the user declines there, don't send the write
+  again; ask what to change.
 - Ask separately before a write that replaces an array (`actions` left out are lost),
   before changing a workflow's Xcode or macOS version (the build environment changes),
   and before any DELETE (it cannot be undone). Put the consequence in the question, and
   wait.
 - The API has no environment variables, secrets or post-actions. Say so and give a
   checklist; never write a secret value into a file or a request.
-- Take endpoints, fields and enum values from the references. If one is missing, look
-  it up with `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
+- Take endpoints, fields and enum values from the references; look up a missing one with
+  `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
 
 ## Steps
 
@@ -46,8 +47,8 @@ and a checklist for what the API cannot reach. `asc` means
    (`../../references/toolchain.md` §Xcode and macOS versions) and send a compatible
    macOS version (`../../references/workflow.md` §5). Warn about custom aliases before
    touching versions.
-4. **Build the body from the remote state,** overlaying only the requested change, and
-   show the diff. Send it with `asc PATCH /v1/ciWorkflows/{id}` after the review.
+4. **Build the body from the remote state,** overlaying only the requested change. Show
+   the diff in the review, then send it with `asc PATCH /v1/ciWorkflows/{id}`.
 5. **Create a new workflow** only when none fits: §6 Creating a workflow, with the
    repository from `../../references/build-source.md` §Repositories. A new workflow
    starts with no variables and no post-actions.
@@ -62,13 +63,13 @@ and a checklist for what the API cannot reach. `asc` means
    each against the template, show a table of differences per app, and write app by app
    after approval, tracking one task per app. The bootstrap-secret pattern for variables is
    `../../references/environment-and-scripts.md` §4.
-9. **Verify.** After `--apply`, read the workflow again and compare with what you sent
+9. **Verify.** After `--apply`, read the workflow back and compare it with what you sent
    (`../../references/workflow.md` §7, last step). Report anything the server kept
    differently.
 
 ## Done when
 
-Each changed workflow was re-read and matches the request, and the user holds the
+Each changed workflow was read back and matches the request, and the user holds the
 checklist for everything the API could not set.
 
 For questions outside these steps, start from `../../references/README.md`.

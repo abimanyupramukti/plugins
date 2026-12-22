@@ -21,15 +21,15 @@ review handled when a group needs it. `asc` means
   `../../references/writes.md` §Review before a write. Show tester emails in full before adding or
   removing them; they are personal data.
 - With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
-  `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
-  them under the facts it reads from the request and asks the user to confirm. If they
-  decline, don't send it again; ask what to change.
+  `--step <n>/<total>` for its place in the plan you showed. Claude Code's apply hook
+  shows both in its confirmation prompt. If the user declines there, don't send the write
+  again; ask what to change.
 - Ask separately, naming the consequence in the question, and wait, before: deleting a
   group (testers lose access to its builds), deleting a tester (they lose access to
   every app), submitting a build for beta review (it goes to Apple), and expiring a
   build.
-- Take endpoints, fields and enum values from the references. If one is missing, look
-  it up with `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
+- Take endpoints, fields and enum values from the references; look up a missing one with
+  `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
 - Name the app and group back to the user before the first write. Group names repeat
   across apps, and the ids are what the API uses.
 
@@ -43,20 +43,19 @@ review handled when a group needs it. `asc` means
    `Use another group`), and wait.
 3. **Create or change a group.** §Groups lists the settings: public link, feedback,
    access to all builds. Internal or external is set at creation and cannot be patched.
-4. **Add or remove testers.** `../../references/testflight.md` §Testers. Ask for the
-   emails if the user did not give them, show the list, then the review table. Removing a
-   tester from a group is not deleting the tester; confirm which is meant
-   (`Remove from <group>` / `Delete the tester (every app)`), and wait.
+4. **Add or remove testers.** `../../references/testflight.md` §Testers. Ask for the emails
+   if the user did not give them, show the list, then the review table. Removing a tester
+   from a group is not deleting the tester; confirm which is meant (`Remove from <group>` /
+   `Delete the tester (every app)`), and wait.
 5. **Give a build to a group.** `../../references/testflight.md` §Give a build to a
    group.
 6. **Write test notes.** What to test, per locale, from the user's words:
    `../../references/testflight.md` §What to test.
-7. **Send an external group's build to beta review.** First read the beta app
-   localizations for the missing description, then follow
-   `../../references/testflight.md` §External beta review. Ask separately before
-   submitting, and read the state afterwards. Beta review can take a day: offer a check
-   that outlives the session when something can run one; otherwise tell the user to ask
-   for the state again later.
+7. **Send an external group's build to beta review.** First check that every beta app
+   localization has a description, then follow `../../references/testflight.md` §External
+   beta review. Ask separately before submitting, and read the state afterwards. Beta review
+   can take a day: offer a check that outlives the session when something can run one;
+   otherwise tell the user to ask for the state again later.
 8. **Remove access.** Deleting a group or a tester, or expiring a build, only after the
    separate yes (§Groups, §Testers, §Find the build).
 9. **Report.** Group names, tester counts, which build each group has, and each build's
@@ -67,5 +66,4 @@ review handled when a group needs it. `asc` means
 The user sees the final groups, their testers and builds, and the state of any beta
 review, read back from the API after the writes.
 
-To start a build first, use `app-store-connect:build`. For questions outside these
-steps, start from `../../references/README.md`.
+For questions outside these steps, start from `../../references/README.md`.

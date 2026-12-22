@@ -14,8 +14,8 @@ The harness has **targets**, and each one runs where it can:
 
 | Target | Installs | Gives you |
 |---|---|---|
-| Claude Code | `workspace-harness@abimanyupramukti-plugins` via `claude plugin` | `SessionStart` hook: the `<workspace_harness>` block and `.context/` setup in every session, and approved plans saved to `.context/plans/`. Hooks that move closed questions out of prose into selectable options, deny foreground polling and workflow agents with no model, and remind long sessions to keep a task list |
-| Codex | the same plugin via `codex plugin` | The same `SessionStart` hook. No plan saving, because Codex has no plan approval tool. The question, polling, task and workflow hooks are written for Claude Code's tools and untested in Codex |
+| Claude Code | `workspace-harness@abimanyupramukti-plugins` via `claude plugin` | `SessionStart` hook: the `<workspace_harness>` block and `.context/` setup in every session, and approved plans saved to `.context/plans/`. Hooks that move closed questions out of prose into selectable options, deny code-describing comments, foreground polling and workflow agents with no model, and remind long sessions to keep a task list |
+| Codex | the same plugin via `codex plugin` | The same `SessionStart` hook. No plan saving, because Codex has no plan approval tool. The question, comment, polling, task and workflow hooks are written for Claude Code's tools and untested in Codex |
 
 Conductor and Supacode run Claude Code or Codex underneath and get the harness from that target.
 
@@ -28,8 +28,8 @@ node "<this skill's directory>/scripts/detect.mts"
 ```
 
 It reports which agent CLIs exist (`claude`, `codex`), whether this marketplace is added, which
-apps exist (Conductor, Supacode) and what is installed. Read it before proposing anything: a
-target for an agent or app the user doesn't have is noise.
+apps exist (Conductor, Supacode) and what is installed. Read it before proposing anything, and
+propose no target for an agent or app the user doesn't have.
 
 ## 2. Propose the targets
 
@@ -93,7 +93,7 @@ leaves them with a broken setup they think works.
 
 | Target | Check | Pass |
 |---|---|---|
-| Claude Code | `claude -p "Quote your <workspace_harness> block verbatim."` in a git repo | The block names the repo, branch and base branch |
+| Claude Code | `claude -p "Quote your <workspace_harness> block verbatim."` in a git repo | The block names the working directory, branch and base branch |
 | Claude Code | `git check-ignore -v .context/x` in that repo | Reports `.git/info/exclude` |
 | Codex | New session after `/hooks` approval: ask it to quote `<workspace_harness>` | Same block |
 | Conductor | New chat in a Conductor workspace: ask for `<workspace_harness>` | The block says "a Conductor workspace" |

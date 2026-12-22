@@ -13,11 +13,8 @@ description: >-
 
 # Plugin update
 
-Lessons happen in project sessions; the plugins should learn them once, so
-every project benefits. This skill turns what happened in the current session
-into general improvements to the user's own plugin skills, and ships them as a
-PR in the marketplace repo (`~/Documents/Workspaces/plugins` unless the user
-names another).
+The marketplace repo is `~/Documents/Workspaces/plugins` unless the user names
+another.
 
 ## 1. Collect lessons from this session
 

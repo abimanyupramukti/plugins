@@ -11,16 +11,16 @@ description: >-
 
 # Automating a migration
 
-Automate runs the `migration-workflow` skills without stopping for the user. Every stop where the user would answer becomes an **automatic choice**, logged for review. It changes *who answers*, not *what's allowed*: every rule in `migration-workflow:plan`, `migration-workflow:prepare` and `migration-workflow:migrate` (including its shipping reference) still applies: tiers, separate commits, the review gate, `pr-lint`, `stack-preflight` and the budgets.
+Automate runs the `migration-workflow` skills without stopping for the user: every stop where they would answer becomes an **automatic choice**, logged for review. It changes *who answers*, not *what's allowed*: every rule in `migration-workflow:plan`, `migration-workflow:prepare` and `migration-workflow:migrate` (including its shipping reference) still applies: tiers, separate commits, the review gate, `pr-lint`, `stack-preflight` and the budgets.
 
-The user trades their stops for a reviewable record that works only if complete, so the one rule automate never bends is **log the row, then act**.
+The user trades their stops for a record that is only useful if complete, so automate never bends one rule: **log the row, then act**.
 
-`state` below means `node "<this skill's directory>/scripts/state.mts"`, run from inside the migrating repo: the script finds the repo root from the working directory and keeps its file there.
+`state` below means `node "<this skill's directory>/scripts/state.mts"`, run from inside the migrating repo; the script keeps its state file at that repo's root.
 
 ## Turning it on
 Trigger: "automate [slice|item|migration] [target]", "autopilot on …", or invoking this skill.
 
-1. **Require a plan file.** Automate never charts: the destination and source of truth are the user's call. With no plan file, stop and point to `migration-workflow:plan`.
+1. **Require a plan file.** Automate never charts, because the destination and source of truth are the user's call. With no plan file, stop and point to `migration-workflow:plan`.
 2. **Scope.** If the user gave none, ask once, with `item` first as the default, and wait:
    - `slice`: finish the slice in progress, or the next one, up to its open PR
    - `item`: run the item's remaining steps through deleting the old API
@@ -30,14 +30,14 @@ Trigger: "automate [slice|item|migration] [target]", "autopilot on …", or invo
    ```bash
    state on --scope item --target "<item>" --plan "<plan link>" --log "<log link>" --next "<one line>"
    ```
-   It writes `.context/migration-automate.json` at the repo root, which must be git-ignored (the script adds it to `.git/info/exclude` if needed). An older `.context/migration-autopilot.json` is renamed on first run. The Claude Code Stop hook reads the file to keep the session going.
+   It writes `.context/migration-automate.json`, which must be git-ignored (the script adds it to `.git/info/exclude` if needed) and which the Claude Code Stop hook reads to keep the session going. An older `.context/migration-autopilot.json` is renamed on first run.
 5. Tell the user in two lines: the scope, the log link, and how to stop ("automate off", "autopilot off" or "stop").
 
 ## Turning it off
-- **The user says** "automate off", "autopilot off" or "stop", or **scope done** (below): `state off`, then summarize.
+- **The user says** "automate off", "autopilot off" or "stop", or the **scope is done** (below): `state off`, then summarize.
 - **Hard stop** (below): `state hard-stop --reason "<why>"`, then summarize. The file stays so the next session sees why it stopped; turning automate on again clears the stop.
 
-**Summary**: rows logged and how many are `owner-pending`, PRs opened, what's blocked and on whom, and the next step. Link the log; don't paste it.
+The **summary** gives the rows logged and how many are `owner-pending`, PRs opened, what's blocked and on whom, and the next step. Link the log; don't paste it.
 
 ## The loop
 Run the skill the current step needs, exactly as written: `migration-workflow:prepare` for steps 1–4, `migration-workflow:migrate` for slices and for deleting the old API, with its shipping reference after each slice. At each stop, look it up in the override table, then:
@@ -46,7 +46,7 @@ Run the skill the current step needs, exactly as written: `migration-workflow:pr
 2. **Act** on the choice.
 3. **Mark progress**: `state progress --mark "<row # or HEAD sha>" --next "<what's next, one line>"`.
 
-The next session continues from the `--next` line after a compaction or a Stop-hook nudge, so make it specific: "slice Settings: run verify (step 7)", not "continue".
+After a compaction or a Stop-hook nudge, work resumes from the `--next` line, so make it specific: "slice Settings: run verify (step 7)", not "continue".
 
 ## Override table
 | Stop | Automate does | Decided by |
@@ -61,17 +61,17 @@ The next session continues from the `--next` line after a compaction or a Stop-h
 | Budget blown twice, or a subagent still stalled after moving up one tier | **Hard stop.** | — |
 | Merge | Never. PRs stay open for the team's review. | — |
 
-**Why never "add".** An add creates a value the source of truth lacks, so the code starts defining its own truth (`migration-workflow:plan` §The red line, rule 1). Map and drop follow the source, and the owner still sees each as a Tier B change in its PR. A deferred value blocks only its own deletion; the rest of the item keeps moving.
+**Why never "add".** Adding makes the code define its own truth, breaking the single source of truth (`migration-workflow:plan` §The red line, rule 1). Map and drop follow the source, and the owner still sees each as a Tier B change in its PR. A deferred value blocks only its own deletion; the rest of the item keeps moving.
 
-**Escalation.** Where a row says `decider`, spawn the `decider` role (`../../references/roles.md`) with the plan file link, the question, the options and the evidence. The session's own model makes the routine choices.
+**Escalation.** Where a row says `decider`, spawn the `decider` role (`../../references/roles.md`) with the plan file link, the question, the options and the evidence. Where it says `session`, choose yourself.
 
 **Owner-pending is not done.** If the owner later answers differently, the row's Revert column says what to undo, and `migration-workflow:plan` §Keep the records takes it from there. As without automate, deleting the old API stays blocked while any of the item's deferred values are unanswered.
 
 ## Hard stops
-Automate stops only when going on would mean grinding:
+Automate stops only when going on would mean grinding on without progress:
 - a build-fix loop has gone over its time budget twice in this slice
 - a subagent stalled, moved up one tier, and stalled again
-- the Stop hook continued the session 3 times in a row with no new `state.mts progress --mark` (so give each mark a new value)
+- the Stop hook continued the session 3 times in a row with no new `state progress --mark` value. A repeated value counts as no progress, so give each mark a new one. The hook records this stop itself
 
 Everything else is decided and logged: a failing baseline goes in the PR's notes, an unclear site is deferred, a CI formatter bot's changes are folded in as shipping says.
 
@@ -81,7 +81,7 @@ Everything else is decided and logged: a failing baseline goes in the PR's notes
 - `migration`: the `item` condition holds for every item in the plan file.
 
 ## Resuming
-After a Stop-hook message or in a fresh session after compaction: run `state show`, read the plan file once, read the last rows of the Automation log, then continue from `next`. Don't re-read what the state file and log already say.
+After a Stop-hook message, after a compaction, or in a new session: run `state show`, read the plan file once, read the last rows of the Automation log, then continue from `next`. Don't re-read what the state file and log already say.
 
 ## Agents without a Stop hook
-The hook (`hooks/automate-stop.mts`) is Claude Code only. Elsewhere, automate runs only as long as the session does; write each `--next` line so "continue migration automate" in a new session picks up the work.
+The hook (`hooks/automate-stop.mts`) is Claude Code only. Elsewhere, automate stops when the session does, so write each `--next` line for a new session told "continue migration automate".

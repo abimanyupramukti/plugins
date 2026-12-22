@@ -1,6 +1,6 @@
 {
   "name": "plugin-maintenance",
-  "version": "0.8.0+codex.20261222144011",
+  "version": "0.8.1+codex.20261222153105",
   "description": "Keeps your plugin marketplace current: creates skills and plugins by its rules, audits each skill for a keep, update, slim or retire verdict, and turns session lessons into project-neutral changes. Every change waits for your approval and ships as a PR, never merged automatically.",
   "author": {
     "name": "Abimanyu Pramukti"

@@ -14,16 +14,14 @@ description: >-
 
 # Explore
 
-An **exploration** finds out what is possible before anything is planned. Its
-docs read like a lab notebook: what is known and how, what is still a question,
-what might be tried, and the few things the user has chosen. Nothing in it is a
-plan until the user decides.
+An **exploration** finds out what is possible before anything is planned, and
+nothing in it is a plan until the user decides. Two records hold it:
 
-Two records hold it. The **notebook** (`references/notebook.md`) is the working
-page of one exploration. The **knowledge base** holds what the project has
-learned, as neutral claims with evidence, so any later agent can find a claim
-and know how far to trust it. The knowledge base also works on its own, in any
-project that keeps one.
+- the **notebook** (`references/notebook.md`), the working page of one
+  exploration: what is known, open questions, ideas and the user's decisions;
+- the **knowledge base**, what the project has learned, as neutral claims with
+  evidence, so a later agent knows how far to trust each one. It also works on
+  its own, in any project that keeps one.
 
 Grade and word every claim by `references/evidence.md`, in the notebook, the
 knowledge base, a `DECISIONS.md` "Facts checked" line or a chat reply. Read it
@@ -32,7 +30,7 @@ before writing the first claim of a session.
 ## 1. Confirm the mode
 
 Signals of an exploration: no code repo, hardware or firmware, reverse
-engineering, and phrasing such as "find out", "can it", "we don't know". With
+engineering, and phrasing such as "find out", "can it", "we don't know". On
 those signals, propose the mode once: **explore** (notebook) or **build**
 (`project-workflow:build` with `DECISIONS.md`). Record the answer as `mode:` in
 the notebook frontmatter (`mode: explore (unconfirmed)` when the user can't be
@@ -47,9 +45,10 @@ A request only to record or look up what a project knows needs no mode: go to
 Repeat for each open question:
 
 1. **Question.** Write it under Open questions with the next `Q` ID.
-2. **Experiment.** Pick the cheapest check that answers it: read code or docs, run
-   a read-only command, then a reversible change. A destructive check follows the
-   three confirmations in `references/entry-format.md` §Callouts.
+2. **Experiment.** Run the cheapest check that answers it, in this order of
+   preference: read code or docs, run a read-only command, make a reversible
+   change. A destructive check needs the three confirmations in
+   `references/entry-format.md` §Callouts.
 3. **Record.** Write the result to the Log, then capture it in the knowledge base
    (§3) with its level and evidence. Replace the Known line with the entry link
    and remove the answered question.
@@ -62,21 +61,23 @@ decision picks one up.
 
 ## 3. Keep the knowledge base
 
-It is reference, not a plan: no opinions, no advice, no steps that do things.
+It is reference, not a plan: no opinions, no advice, and no how-to steps beyond
+an entry's verify and undo callouts.
 It lives in the project's doc home as `Knowledge/` next to the project's notes
 (an Obsidian project folder, a `docs/` folder); with no doc home,
 `.context/knowledge/`. `references/entry-format.md` has the index, topic note
 and entry templates. Create `Index.md` with the first topic note.
 
-Capture as soon as a finding has a basis. Don't wait to be asked.
+Capture a finding as soon as it has a basis, without waiting to be asked.
 
 1. **Admit or drop.** A finding with evidence or a stated basis is admitted at its
    level. A preference or judgment with nothing observable behind it is dropped,
    or becomes a decision's why in the notebook.
 2. **Find the entry.** Read `Index.md`, then the one topic note it points to.
    - The claim exists: add an evidence row, then set the level by
-     `references/evidence.md` §Moving between levels (a contradicting device
-     test decides; other contradictions make it `disputed`).
+     `references/evidence.md` §Moving between levels (a newer device test
+     overrides other methods; other contradictions, two device tests included,
+     make it `disputed`).
    - The claim is narrower or broader than an entry: add new entries and mark the
      old one `superseded` with links.
    - New claim: add an entry with the next free ID, or a new topic note plus its
@@ -107,16 +108,17 @@ app or dependency version), run the report in `references/health-check.md`.
 
 ## 4. Research agents
 
-When a question needs reading at scale (decompiled code, firmware, forums), brief
-a research agent as in `../build/references/agent-brief.md` §4. Write the brief
-and launch it as a read-only agent. The brief names the `Q` IDs to answer and
-asks for each finding back as an entry: claim, level, environment and evidence
-rows. Capture the report in the knowledge base (§3) before telling the user what
-it found.
+When a question needs reading at scale (decompiled code, firmware, forums),
+launch a read-only research agent, briefed as in
+`../build/references/agent-brief.md` §4. The brief names the `Q` IDs to answer
+and asks for each finding back as an entry (claim, level, environment, evidence
+rows). Capture the report in the knowledge base (§3) before telling the user
+what it found.
 
 ## 5. Hand over to building
 
 When the exploration turns into building something, move to
 `project-workflow:build`. The knowledge base stays where it is.
 `DECISIONS.md` rows and agent briefs cite knowledge IDs instead of copying facts,
-and open questions that still matter move to its "Still needed" list.
+and open questions that still matter move to the "Still needed" list in
+`DECISIONS.md`.

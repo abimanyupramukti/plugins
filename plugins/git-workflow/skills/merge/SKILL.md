@@ -11,10 +11,10 @@ description: >-
 
 # Merge: From Changes to a Merged PR
 
-Merging cannot be quietly undone: commits land on the shared base, deploy
-pipelines and release tooling pick them up, and a revert is a new public
-commit. So this skill merges **only what GitHub would let any contributor
-merge** and otherwise stops with a report.
+Merging cannot be quietly undone: deploy pipelines and release tooling pick up
+the commits on the shared base, and a revert is a new public commit. So this
+skill merges **only what GitHub would let any contributor merge** and otherwise
+stops with a report.
 
 Everything up to an open PR is `git-workflow:open-pr` (or
 `../open-pr/SKILL.md`): branch, atomic commits, push, title, assignee, labels,
@@ -53,7 +53,7 @@ gh api 'repos/{owner}/{repo}' --jq '{squash: .allow_squash_merge, merge: .allow_
 git log --first-parent --format=%s -10 origin/<base>
 ```
 
-Use the method recent PRs on `<base>` landed with, if still allowed:
+Use the method recent PRs on `<base>` were merged with, if still allowed:
 
 | `git log --first-parent` subjects | Method |
 |---|---|
@@ -81,9 +81,10 @@ half a minute at most.
 |---|---|
 | `CLEAN` or `HAS_HOOKS` | Merge (step 4) |
 | `BEHIND` | Catch up with `git-workflow:sync`, push, read again |
-| `BLOCKED` or `UNSTABLE`, checks still `PENDING` / `QUEUED` / `IN_PROGRESS`, no review needed | Arm auto-merge (step 4) |
+| `BLOCKED`, checks still `PENDING` / `QUEUED` / `IN_PROGRESS`, no review needed | Arm auto-merge (step 4) |
+| `UNSTABLE`, checks still `PENDING` / `QUEUED` / `IN_PROGRESS` | Wait for every check (`gh pr checks <n> --watch`), then read again. Don't arm auto-merge: `gh` treats `UNSTABLE` as ready and merges at once |
 | `BLOCKED` with `review` `REVIEW_REQUIRED` or `CHANGES_REQUESTED` | Stop: a person has to review |
-| A check `FAILURE`, `ERROR`, `TIMED_OUT`, `CANCELLED` or `ACTION_REQUIRED` | Stop: name the failing checks |
+| A check `FAILURE`, `ERROR`, `TIMED_OUT`, `CANCELLED` or `ACTION_REQUIRED` (except when the state is `UNSTABLE`: wait as above, then ask as below) | Stop: name the failing checks |
 | `DIRTY` (`mergeable` is `CONFLICTING`) | Stop: conflicts with `<base>`; offer `git-workflow:sync` |
 | `DRAFT` or `draft` is `true` | Stop: the author marked it not ready |
 | `BLOCKED` for any other reason | Stop: a ruleset or protection rule this skill cannot see |
@@ -94,12 +95,13 @@ GitHub allows the merge, but a red check is a signal: ask the user
 
 **Never unblock it yourself.** No `gh pr merge --admin`, `gh pr ready`,
 dismissing reviews, approving your own PR, editing branch protection or
-rulesets, `--no-verify` or skipped checks. Each of those turns "nothing blocks it" into "I removed what blocked it". A stop is a
-finished run, not a failure: report it (step 5), leave the PR open.
+rulesets, `--no-verify` or skipped checks. Each of those turns "nothing blocks
+it" into "I removed what blocked it". A stop is a finished run, not a failure:
+report it (step 5) and leave the PR open.
 
 ## 4. Merge and delete the branch
 
-Count the worktrees first; that decides how the branch is deleted:
+The number of worktrees decides how the branch is deleted, so count them first:
 
 ```bash
 git worktree list
@@ -115,8 +117,8 @@ made it. So:
 |---|---|
 | Ready, one worktree | `gh pr merge <n> --<method> --delete-branch` |
 | Ready, several worktrees | `gh pr merge <n> --<method>`, then `git push origin --delete <branch>` unless `deleteOnMerge` is `true` |
-| Checks pending, `auto` is `true` | `gh pr merge <n> --<method> --auto` |
-| Checks pending, `auto` is not `true` | Wait for the required checks to finish (`gh pr checks <n> --watch --required`), then back to step 3 |
+| `BLOCKED`, checks pending, `auto` is `true` | `gh pr merge <n> --<method> --auto` |
+| `BLOCKED`, checks pending, `auto` is not `true` | Wait for the required checks to finish (`gh pr checks <n> --watch --required`), then back to step 3 |
 
 A base with a merge queue needs no method: `gh pr merge <n>` adds the PR to
 the queue, or arms auto-merge until the checks pass. Treat it like `--auto`.
@@ -156,6 +158,7 @@ git ls-remote --heads origin <branch>
   blocker and the user knows which one.
 - After a merge, `git ls-remote` prints nothing, or the user knows why the
   remote branch remains.
-- With one worktree, the checkout is on `<base>`, up to date, and the merged
-  branch is gone from `git branch`. With several, the checkout is untouched.
+- After a merge with one worktree, the checkout is on `<base>`, up to date, and
+  the merged branch is gone from `git branch`. With several, the checkout is
+  untouched.
 - No `--admin`, `gh pr ready`, review dismissal or protection change happened.

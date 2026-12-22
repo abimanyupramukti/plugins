@@ -12,9 +12,8 @@ description: >-
 
 # Free disk space
 
-Space on a development Mac goes to things that rebuild themselves and to
-things that can't come back. The job is to tell those apart, show the sizes,
-and let the user pick; a wrong delete costs far more than a smaller cleanup.
+Separate what rebuilds itself from what can't come back, show the sizes, and
+let the user pick: a wrong delete costs far more than a smaller cleanup.
 
 ## 1. Measure
 
@@ -41,20 +40,25 @@ For each item, record whether it comes back on its own:
   support for iOS versions no connected device runs. The cost is one slower build.
 - **Can't come back:** a worktree with uncommitted changes
   (`git status --porcelain` prints anything) or commits on no remote
-  (`git log --branches --not --remotes` prints anything), traces and results
-  the user may still want, agent history that holds work not yet saved
-  elsewhere.
+  (`git log HEAD --branches --not --remotes`, run in that worktree, prints
+  anything), traces and results the user may still want, agent history that
+  holds work not yet saved elsewhere.
+- **Git-ignored files in a worktree:** `git worktree remove` deletes them
+  without a warning, and `git status --porcelain` doesn't list them. Run
+  `git status --porcelain --ignored` there: build output rebuilds, but notes and
+  plans in `.context/` or a local `.env` can't come back.
 
 Always keep what is in use: a booted simulator, a simulator another tool has
 lent out or reserved, the worktree and session the current agent runs in, and
 any worktree or session modified in the last hour. A build cache counts as in
-use only while a build is running. Why: deleting something in use breaks work
-in progress rather than freeing idle space.
+use only while a build is running.
 
 ## 3. Propose
 
 Show one table, biggest first: group, size, rebuilds or not, and what is kept
-and why. Below it, the total that could be freed.
+and why. Below it, the total that could be freed, and a warning that names the
+git-ignored files that can't come back in each worktree offered for removal.
+Such a worktree is never part of the groups that rebuild.
 
 When the user has already told you to delete what is safe, that consent
 covers the groups that rebuild: delete those without asking again, and ask
@@ -64,7 +68,7 @@ Ask with one option per group (multi-select) and wait. Agent history
 goes only after the user says what they wanted from it has been saved. A
 subagent returns the table and stops.
 
-Done when every group is covered by the user's consent or picked or declined by the user.
+Done when the user has consented to, picked or declined every group.
 
 ## 4. Delete and report
 
@@ -75,4 +79,4 @@ Delete only the consented groups, with each tool's own command where one exists:
 anything that needs it.
 
 Then run `df -h /` again and report the free space before and after, and the
-size freed per group. Done when the report is sent.
+size freed per group.

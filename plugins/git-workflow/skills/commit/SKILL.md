@@ -11,9 +11,9 @@ description: >-
 
 # Commit
 
-Two decisions, in this order: where each commit ends (before staging), then
-how it is described. A good message cannot repair a bundled commit, and the
-repo, not habit, decides the message format.
+Decide where each commit ends before staging, then how to describe it: a good
+message cannot repair a bundled commit. The repo, not habit, sets the message
+format.
 
 ## 1. Read the repo's rules first
 
@@ -26,19 +26,20 @@ git log --format=%s -15
 ```
 
 - **A config exists: it wins over history.** History shows what people wrote;
-  the config shows what will be accepted. A type used fifty times in the log
-  but missing from `type-enum` is rejected. `chore` is the usual casualty, so a
-  dependency bump in such a repo is `build:`. Name the allowed types, and any
-  scope or length rule, in your answer so the user can see what the message
-  was checked against.
+  the config shows what will be accepted. A type missing from `type-enum` (the
+  allowlist of types) is rejected however often the log uses it. `chore` is the
+  usual casualty, so a dependency bump in such a repo is `build:`. Name the
+  allowed types, and any scope or length rule, in your answer so the user can
+  see what the message was checked against.
 - **No config: history is the convention.** Match the log exactly, including
   whether it uses types at all. A log of `Improve reference loading` does not
   want `docs: improve reference loading`.
 
 ## 2. One logical change per commit
 
-A bundled commit reports only one of its changes, so the rest never reach the
-changelog or move the version. Split before staging when any of these holds:
+Make each commit atomic. A bundled commit reports only one of its changes, so
+the rest never reach the changelog or move the version. Split before staging
+when any of these holds:
 
 - the description needs "and", a joining comma or a list;
 - more than one type would fit (`feat` and `fix`, `fix` and `refactor`);
@@ -57,11 +58,11 @@ git add path/to/file
 git diff --staged
 ```
 
-To stage part of a file, apply a patch of just those hunks to the index:
-`references/partial-staging.md` §Stage part of a file. `git add -p` is interactive,
-and an agent's shell cannot answer it. Use `git add -A`,
-`git add .` or `git commit -a` only when `git status` shows the whole tree is
-one change.
+To stage part of a file, apply a patch of just those hunks to the index
+(`references/partial-staging.md` §Stage part of a file), because `git add -p`
+is interactive and an agent's shell cannot answer it. Use `git add -A`,
+`git add .` or `git commit -a` only when `git status` shows the whole working
+tree is one change.
 
 ## 4. Write the message
 
@@ -89,17 +90,16 @@ printf '%s\n' "build: bump express to 4.19.2" | npx --no-install commitlint
 ```
 
 When a hook or CI rejects a message, read which rule failed, fix it by §1 and
-commit again. Never skip the hook with `--no-verify`. In Claude Code, this
-plugin's hook lints each new commit when commitlint is installed and reports a
-failure; amend the message before pushing.
+commit again. Never skip the hook with `--no-verify`. In Claude Code, when the
+repo has a commitlint config and commitlint is installed, this plugin's hook
+lints each new commit and reports a failure; amend the message before pushing.
 
 ## 6. After the last commit: offer the PR
 
-Once every logical change of the work is committed, ask once whether to open
-a pull request, with the table's question and two options: `Open a PR`, or
-`Push to update PR #<n>` when one is open, and `Not now`. A yes goes to
-`git-workflow:open-pr` (or `../open-pr/SKILL.md`); push nothing before the
-answer.
+Once every logical change of the work is committed, ask once, with the table's
+question and two options: `Open a PR` (`Push to update PR #<n>` when one is
+open) and `Not now`. A yes goes to `git-workflow:open-pr` (or
+`../open-pr/SKILL.md`); push nothing before the answer.
 
 ```bash
 git branch --show-current

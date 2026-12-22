@@ -19,15 +19,15 @@ information complete, submitted, and its state reported. `asc` means
 - Before any write, show the review table and wait for a yes:
   `../../references/writes.md` §Review before a write.
 - With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
-  `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
-  them under the facts it reads from the request and asks the user to confirm. If they
-  decline, don't send it again; ask what to change.
+  `--step <n>/<total>` for its place in the plan you showed. Claude Code's apply hook
+  shows both in its confirmation prompt. If the user declines there, don't send the write
+  again; ask what to change.
 - Also track each write of the plan as a task; the plan in chat stays the record.
 - Ask separately, naming the consequence in the question, and wait, before: submitting
   for review, a manual release request (Apple says it cannot be cancelled), deleting a
   version or an asset.
-- Take endpoints, fields and enum values from the references. If one is missing, look
-  it up with `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
+- Take endpoints, fields and enum values from the references; look up a missing one with
+  `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
 - Never write or guess release notes, age-rating answers or the demo account; ask the
   user. How to ask for the answers and the demo password:
   `../../references/age-rating.md` §Asking for the answers and
@@ -70,8 +70,9 @@ information complete, submitted, and its state reported. `asc` means
     App Store Connect for the details. Review takes hours to days: offer a check that
     outlives the session when something can run one; otherwise tell the user to ask for
     the state again later.
-12. **Cancel or release when asked.** §Cancel or remove in the same reference; a manual
-    release is `../../references/app-store-version.md` §Release type, asked separately.
+12. **Cancel or release when asked.** `../../references/review-submission.md` §Cancel or
+    remove; a manual release is `../../references/app-store-version.md` §Release type, asked
+    separately.
 
 ## Done when
 

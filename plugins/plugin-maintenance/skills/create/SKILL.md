@@ -13,9 +13,8 @@ description: >-
 # Create a skill or plugin
 
 A new skill costs a line in every session's skill list, so it has to earn its
-place, load on the right requests and say exactly what it does. Everything here
-follows `../../references/rules.md`; read the whole file first, since every
-section applies to a new skill.
+place. Read `../../references/rules.md` in full first, since every section
+applies to a new skill.
 
 The marketplace repo is `~/Documents/Workspaces/plugins` unless the user
 names another. Only the user's own marketplace is edited.
@@ -30,10 +29,10 @@ Settle three things, and state them to the user in one short message:
 - **Which plugin.** An existing plugin whose job it extends, or a new plugin
   only when none fits.
 - **Its nearest neighbour.** List the existing skills
-  (`grep -r '^description:' --include=SKILL.md <repo>/plugins` and the
-  third-party ones in `~/.claude/plugins/cache`) and name the one closest to
-  the idea, with what separates them. When one already covers it, say so and
-  hand the change to `plugin-maintenance:update`.
+  (`grep -r -A10 '^description:' --include=SKILL.md <repo>/plugins`, and the
+  same for third-party ones in `~/.claude/plugins/cache`) and name the one
+  closest to the idea, with what separates them. When one already covers it,
+  say so and hand the change to `plugin-maintenance:update`.
 
 When the type or the plugin is a real choice, ask, and wait. Done when the user
 has agreed to the type, the plugin and the boundary with the neighbour.
@@ -46,8 +45,8 @@ has agreed to the type, the plugin and the boundary with the neighbour.
    (`../../references/rules.md` §References). Explain the why of each rule.
    A step that asks, waits on a long run, shows a page or delegates says what,
    never how (`../../references/rules.md` §Agent usage).
-3. **Description** by `../../references/rules.md` §Descriptions. Check every
-   claim against the body you just wrote.
+3. **Description** by `../../references/rules.md` §Descriptions, written after
+   the body. Check every claim against the body.
 4. **A new plugin** also needs, besides `skills/`:
    - a neutral `plugin.json` with the same fields as an existing plugin's,
      `interface` included, each written by §Descriptions;
@@ -66,7 +65,7 @@ Done when the static check passes:
 
 ## 3. Test the trigger
 
-The description decides when the skill loads, so test it before shipping.
+The description is the trigger, so test it before shipping.
 
 1. **Probe.** Write about 6 realistic requests to a JSON file
    (`[{"query": "...", "should_trigger": true}]`): half that should load the
@@ -74,10 +73,10 @@ The description decides when the skill loads, so test it before shipping.
    the user, then run:
    `python3 -I <this skill>/scripts/trigger_probe.py <SKILL.md> <requests.json>`.
    It runs the requests through `claude -p`, four at a time (`--jobs`), which
-   can take several minutes. Writes are blocked, and a load anywhere in the
-   model's first 3 tool calls counts, so a model that reads the repo before
-   loading the skill still passes. An `UNSCORED` line is a usage limit or
-   timeout, not a miss: rerun it later.
+   can take several minutes. The file-editing tools are disallowed, and a load
+   anywhere in the model's first 3 tool calls counts, so reading the repo before
+   loading still passes. An `UNSCORED` line is an error (such as a usage limit)
+   or a timeout, not a miss: rerun it later.
 2. **Optimize only when the probe fails.** Rewrite the description by hand
    against §Descriptions and probe again. When two hand rewrites still fail and
    skill-creator is installed, offer its description optimization: ask
