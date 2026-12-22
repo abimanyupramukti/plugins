@@ -79,4 +79,4 @@ Set the page guide at column **100** in Xcode → Preferences → Text Editing �
 
 ## 17.4 Pre-commit hook
 
-Run SwiftLint (or swift-format `--lint`) as a pre-commit hook so style violations never reach review. Use `--fix` for autofixable rules to keep friction low.
+Run SwiftLint (or `swift-format lint`) as a pre-commit hook so style violations never reach review. Use `--fix` for autofixable rules to keep friction low.

@@ -28,7 +28,7 @@ This appendix records the conflict-resolution rationale, so future maintainers k
 | Default to `struct` vs `class` | default `struct` | — | — | **default `struct`** (RMR's rule adopted) |
 | Swift Testing test names | — | `lowerCamelCase` | sentence-case raw identifier for multi-word names | **Apple's** — raw identifier for multi-word `@Test` names only; everything else stays `lowerCamelCase` (user choice) |
 | Numeric literals | — | — | inline in examples | **`private enum Constant`; only `0` and `1` inline** (user choice), except font sizes (text styles or design-system fonts) and bar/home-indicator offsets (safe area), which Apple says shouldn't be fixed numbers |
-| SwiftUI view extraction | — | — | a `View` struct per distinct section, never computed `some View` properties | **Apple's** (user choice) — see `component-architecture` `swiftui-patterns.md` |
+| SwiftUI view extraction | — | — | a `View` struct per distinct section, never computed `some View` properties | **Apple's** (user choice) — see `swift-ios:build-component` → `references/swiftui-patterns.md` |
 
 ## Appendix B: Intentionally-out-of-scope
 
