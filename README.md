@@ -100,19 +100,19 @@ build time by Pele 1.13.0, vendored with its MIT licence in `core/vendor/`. The 
 
 ## Migration Workflow Roles
 
-`migration-workflow` names seven roles and the model size each runs on
-(`references/roles.md`). The skills only use role names and sizes; each
+`migration-workflow` names seven roles and the tier each runs on
+(`references/roles.md`). The skills only use role names and tiers; each
 adapter maps them to concrete models.
 
-| Role | Runs as | Size | Claude Code adapter |
+| Role | Runs as | Tier | Claude Code adapter |
 |---|---|---|---|
-| `planner`: charting in `plan`, `prepare` step 2 (Decide) | main session | largest | Opus, `claude --agent migration-workflow:planner` |
-| `lead`: `migrate`, the other `prepare` steps, `plan`'s routing and records | main session | mid-size | Sonnet, `claude --agent migration-workflow:lead` |
-| `auditor`: audits | subagent, read-only | smallest | Haiku |
-| `slice-inventory`: assigns each site's tier | subagent, read-only | mid-size | Sonnet |
-| `tier-a-worker`: Tier A edits, adding the new API, deleting the old one | subagent | smallest | Haiku |
-| `tier-b-worker`: Tier B edits and evidence | subagent | mid-size | Sonnet |
-| `decider`: `automate`'s Decide and owner-sync choices | subagent, read-only | largest | Opus |
+| `planner`: charting in `plan`, `prepare` step 2 (Decide) | main session | strong | Opus, `claude --agent migration-workflow:planner` |
+| `lead`: `migrate`, the other `prepare` steps, `plan`'s routing and records | main session | standard | Sonnet, `claude --agent migration-workflow:lead` |
+| `auditor`: audits | subagent, read-only | fast | Haiku |
+| `slice-inventory`: assigns each site's tier | subagent, read-only | standard | Sonnet |
+| `tier-a-worker`: Tier A edits, adding the new API, deleting the old one | subagent | fast | Haiku |
+| `tier-b-worker`: Tier B edits and evidence | subagent | standard | Sonnet |
+| `decider`: `automate`'s Decide and owner-sync choices | subagent, read-only | strong | Opus |
 
 The shared briefs for the five subagent roles are in `references/roles/`.
 The Claude Code agents in `agents/` add the model and tools and point at
