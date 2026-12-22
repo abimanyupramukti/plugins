@@ -103,8 +103,9 @@ Using it:
 - In chat, cite claims by ID and level, by `references/evidence.md` §Writing
   rules.
 
-When the user asks, or after an environment change (firmware update, reset, new
-app or dependency version), run the report in `references/health-check.md`.
+Run the report in `references/health-check.md` when the user asks, and offer it
+after an environment change (firmware update, reset, new app or dependency
+version).
 
 ## 4. Research agents
 
