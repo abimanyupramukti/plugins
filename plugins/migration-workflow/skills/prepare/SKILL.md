@@ -13,7 +13,7 @@ description: >-
 
 An item's first four steps get everything ready before any call site moves: what exists, what's decided, what the owner says, and the new API in place. Moving call sites (step 5) and deleting the old API (step 6) are `migration-workflow:migrate`; the overview of all six steps and what blocks each is in `../../references/item-steps.md`.
 
-This skill runs as the `lead` role on the standard tier, except step 2, which runs as `planner` (`../../references/roles.md`). Steps 1 and 4 are mechanical, so they go to subagents.
+This skill runs as the `lead` role on the standard tier, except step 2, which runs as `planner` (`../../references/roles.md`). Steps 1 and 4 are mechanical, so they go to subagents, except a step 4 that touches only a few files.
 
 ## Start of every session
 1. Read the **plan file** once. It holds the destination, profile, owner and project facts. Note its **Review skills** line: those are the reviews step 4's review gate runs.
@@ -29,7 +29,7 @@ Each step has a completion criterion. Stop at it.
 1. **Audit.** Count every use of the item by API and package, compare source values with code values, and list drift and off-source values. Hand it to the `auditor` role (fast tier, read-only) and spot-check what comes back. *Done when* the audit document is attached to its ticket and every API the legacy surface exposes appears in it with a count.
 2. **Decide.** Grill the open questions with the user as `migration-workflow:plan` §4 does: grilling's rounds and recommended answers. This runs as the `planner` role on the strong tier, in the main session, since it needs to ask the user. *Done when* each decision ticket has a `Decided YYYY-MM-DD.` comment, new terms are in the Glossary, and cross-item decisions are ADRs (`../../references/records.md`).
 3. **Owner sync.** Send the owner the rename list (source names → code word order) and the **owner list** (off-source values, each awaiting map / add / drop), as `../../references/owner-sync.md` describes. Until the owner answers, off-source values stay exactly where they are; when answers arrive, `migration-workflow:plan` §6 records them. *Done when* the owner has answered and the answers are recorded on the ticket.
-4. **Add.** One additive PR puts the new API in the destination module, with value tests against the source. No call site changes in this step. Hand the edits to the `tier-a-worker` role (fast tier) with the decided entries, and spot-check its patch. After verify and before shipping, run the review gate below, then ship it as `migration-workflow:migrate` §Shipping says (not stacked). *Done when* the PR merges with the review results in its Evidence section.
+4. **Add.** One additive PR puts the new API in the destination module, with value tests against the source. No call site changes in this step. Hand the edits to the `tier-a-worker` role (fast tier) with the decided entries, and spot-check its patch; when they touch only a few files, make them yourself. After verify and before shipping, run the review gate below, then ship it as `migration-workflow:migrate` §Shipping says (not stacked). *Done when* the PR merges with the review results in its Evidence section.
 
 Steps 3 and 4 can run in parallel: step 4 is blocked only by the decisions that change which entries exist or how they're spelled, and by the module skeleton, not by the owner's answers.
 
