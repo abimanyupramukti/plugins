@@ -42,7 +42,7 @@ with review comments, or anyone who has told you they pulled it.
 | Never pushed | `git rebase origin/<target>` | Nobody can be holding it |
 | Pushed, you are the only author, no PR reviews | `git rebase origin/<target>` then `git push --force-with-lease` | Only your own remote state is at risk |
 | **Another author's commits, or a PR under review** | `git merge origin/<branch>` if it has commits you lack, then `git merge origin/<target>`, then a plain `git push` | A rewrite strands checkouts you cannot see; taking their pushed work first means the push needs no force. A squash-merge at the PR collapses the merge commits anyway |
-| Base was squash-merged or itself rebased | `git rebase --onto origin/<target> <old-base> HEAD` | A plain rebase replays commits that already landed |
+| Base was squash-merged or itself rebased | `git rebase --onto origin/<target> <old-base>` with the branch checked out | A plain rebase replays commits that already landed |
 
 ## `--force-with-lease` does not make this safe
 
@@ -62,7 +62,8 @@ catches this.
 
 ## If you have already rewritten it
 
-Do not push again. `git reflog` still holds your pre-rebase tip:
+Do not push again. `git reflog` still holds your pre-rebase tip. The reset
+discards uncommitted changes for good, so commit or stash them first:
 
 ```bash
 git reflog                       # find the commit before the rebase
