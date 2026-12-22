@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { DocumentError, type Block, parseDocument, readDocumentHeader } from "../core/document.mts";
+import { parsePlanBands, splitSections } from "../core/plan-sections.mts";
 import { parsePlan } from "../core/visualize.mts";
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "documents");
@@ -331,4 +332,11 @@ test("a heading is not warned about for names in link targets, term meanings or 
 test("code names wrapped across lines or joined with underscores are recognised in headings", () => {
   const wrapped = "## Raise max_connections for CAMetalLayer\n\nA span `that\nwraps` before `CAMetalLayer` and `max_connections`.\n";
   assert.deepEqual(parse(wrapped).warnings.map((warning) => /writes (\w+)/.exec(warning)?.[1]), ["max_connections", "CAMetalLayer"]);
+});
+
+test("a plan section heading is reported with its own line", () => {
+  const lines = (text: string) => text.split("\n").map((line, index) => ({ text: line, number: index + 1 }));
+  const resolvers = { image: () => { throw new Error("no image"); }, documentLink: (url: string) => url };
+  const bandsOf = (text: string) => parsePlanBands(splitSections(lines(text)), resolvers, "");
+  assert.match(bandsOf("# Plan\n\n## Why CAMetalLayer matters\n\n`CAMetalLayer`\n").warnings[0] ?? "", /^line 3: /);
 });
