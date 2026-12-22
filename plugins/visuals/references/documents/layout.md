@@ -90,6 +90,10 @@ Name things by their precise term and verb (*idempotent*, *debounce*, *hoist*), 
 description, and give a term its meaning with `[term]{meaning}` the first time each section uses
 it. The meaning is one plain-words phrase; braces can't appear in it.
 
+Mark the one phrase a reader skimming a section must not miss with `==…==`, usually its key
+claim or conclusion, at most once per `##` section. Leave a section without a mark when no single
+phrase stands out; a mark on every point means none stands out.
+
 HTML in the text is escaped, not rendered. Lists use `- ` or `1. `. A Markdown pipe table (a header
 row, a `|---|` row, then one row per line) renders as a data table that scrolls sideways when too
 wide; every row needs as many cells as the header, and a pipe inside a cell is written `\|`. The
