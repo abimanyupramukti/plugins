@@ -10,8 +10,8 @@ description: >-
 
 # Make a build for testers
 
-Goal: an Xcode Cloud build run started from the right source, followed to the end, and
-the resulting TestFlight build `VALID` and handed over for delivery. `asc` means
+Goal: an Xcode Cloud build run started from the right source and followed to the end, and
+its TestFlight build `VALID` and handed over for delivery. `asc` means
 `node <this file's directory>/../../scripts/asc.mts`.
 
 ## Rules
@@ -22,14 +22,14 @@ the resulting TestFlight build `VALID` and handed over for delivery. `asc` means
 - Before any write, show the review table and wait for a yes:
   `../../references/writes.md` §Review before a write.
 - With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
-  `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
-  them under the facts it reads from the request and asks the user to confirm. If they
-  decline, don't send it again; ask what to change.
+  `--step <n>/<total>` for its place in the plan you showed. Claude Code's apply hook
+  shows both in its confirmation prompt. If the user declines there, don't send the write
+  again; ask what to change.
 - Ask separately before starting a build (it uses compute hours and cannot be
   undone) and before giving a build to an external group (testers may be notified).
   Put the consequence in the question, and wait.
-- Take endpoints, fields and enum values from the references. If one is missing, look
-  it up with `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
+- Take endpoints, fields and enum values from the references; look up a missing one with
+  `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
 - Name the app, workflow and source back to the user before the first write, so a
   wrong guess is caught before it costs compute hours.
 
@@ -50,20 +50,19 @@ the resulting TestFlight build `VALID` and handed over for delivery. `asc` means
    and tags with `list_git_references`. Pull request: §Pull requests. A build can only
    start from the workflow's own repository (§Repositories).
 4. **Start the run.** `../../references/build-run.md` §Starting a build. Review, ask,
-   then `--apply`; keep the new build run's id.
-5. **Follow it.** `executionProgress` and `completionStatus`
-   (`../../references/build-run.md` §CiBuildRun attributes), read no faster than once
-   a minute (`../../references/requests.md` §Rate limits), as in
-   `../../references/build-run.md` §Following a run. If it fails, hand over to
+   then `--apply`; keep the new run's id.
+5. **Follow it.** Read `executionProgress` and `completionStatus`
+   (`../../references/build-run.md` §CiBuildRun attributes) no more than once a minute
+   (`../../references/requests.md` §Rate limits), with the loop in
+   `../../references/build-run.md` §Following a run. If the run fails, hand over to
    `app-store-connect:diagnose`.
 6. **Find the TestFlight build.** The workflow's TestFlight post-action is not visible
    in the API (`../../references/workflow.md` §9 Not in the API). Find the build with
    `../../references/testflight.md` §Find the build and wait for `VALID` the same way
    (`../../references/build-run.md` §Following a run).
 7. **Hand over delivery.** Test notes, groups and external beta review belong to
-   `app-store-connect:manage-testers` (from its step 5), keeping the rules for testers'
-   personal data and beta review in one place. Pass it the app, the build and the
-   groups the user named.
+   `app-store-connect:manage-testers` (from its step 5), which holds the rules for testers'
+   personal data and beta review. Pass it the app, the build and the groups the user named.
 
 ## Done when
 

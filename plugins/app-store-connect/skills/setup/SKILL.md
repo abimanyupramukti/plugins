@@ -24,10 +24,10 @@ helper the user runs.
 
 ## Steps
 
-1. **Check whether it already works.** Call the MCP tool `list_apps` with a small
-   limit, or run `asc GET '/v1/apps?limit=1'`. Data back: tell the user and go to step 5
-   only if they asked about their own code. "Credentials not configured": continue. A
-   401 or 403: jump to step 6.
+1. **Check whether it already works.** Call the MCP tool `list_apps`, or run
+   `asc GET '/v1/apps?limit=1'`. Data back: tell the user and go to step 5 only if they
+   asked about their own code. "Credentials not configured": continue. A 401 or 403: jump to
+   step 6.
 2. **Choose the key.** Team or individual: `../../references/auth.md` §Keys: team vs
    individual. Say what an individual key cannot do (provisioning, which
    `app-store-connect:manage-signing` needs). The user creates the key in App Store
@@ -35,7 +35,7 @@ helper the user runs.
 3. **Run the setup helper.** It is interactive, so the user runs it themselves, for
    example `! node <plugin root>/mcp/setup.mts` in Claude Code. What it writes and the
    environment overrides: `../../references/auth.md` §Credentials this plugin reads.
-   `<plugin root>` is two directories above this file.
+   `<plugin root>` is `<this file's directory>/../..`.
 4. **Restart the session** so the MCP server picks up the key, then repeat step 1.
 5. **Sign a token in the user's own code.** Pick the language from
    `../../references/auth.md` §Signing code, with the claims in §Token claims and the

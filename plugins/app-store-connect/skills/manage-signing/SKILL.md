@@ -20,17 +20,17 @@ profiles that work for the intended certificates and devices. `asc` means
 - Before any write, show the review table and wait for a yes:
   `../../references/writes.md` §Review before a write.
 - With each `--apply`, pass `--summary '<what this write does, in plain words>'` and
-  `--step <n>/<total>` for its place in the plan you showed. In Claude Code a hook shows
-  them under the facts it reads from the request and asks the user to confirm. If they
-  decline, don't send it again; ask what to change.
+  `--step <n>/<total>` for its place in the plan you showed. Claude Code's apply hook
+  shows both in its confirmation prompt. If the user declines there, don't send the write
+  again; ask what to change.
 - Ask separately before revoking a certificate (profiles that contain it stop
   working), deleting a profile, deleting a bundle ID, and disabling a device. Put the
   consequence in the question, and wait.
 - Never print or save key material in the chat. Certificate and profile content is
   written to a file the user names. The private key for a certificate stays on the
   user's machine; the user supplies the signing request.
-- Take endpoints, fields and enum values from the references. If one is missing, look
-  it up with `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
+- Take endpoints, fields and enum values from the references; look up a missing one with
+  `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
 - Name the team's app, bundle ID and certificate back to the user before the first
   write. Several assets can share a display name.
 
@@ -50,8 +50,8 @@ profiles that work for the intended certificates and devices. `asc` means
 5. **Register a device.** Ask for the name, platform and UDID:
    `../../references/signing.md` §Devices. There is no delete; disable instead.
 6. **Create or refresh a profile.** `../../references/signing.md` §Profiles. List its
-   certificates and devices in the review table so the user sees exactly what it will
-   contain. To fix an invalid profile, replace it as that section describes.
+   certificates and devices in the review table. To fix an invalid profile, replace it as
+   that section describes.
 7. **Revoke or delete.** Before revoking a certificate, list the profiles that use it and
    show them, then ask separately. The same for a profile or bundle ID that an app still
    uses.
