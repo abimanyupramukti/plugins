@@ -89,7 +89,7 @@
       linear-gradient(var(--tick) var(--bw), transparent var(--bw)) 100% calc(-1 * var(--bw)) / var(--ruler-tick-minor) var(--paper-cell) repeat-y; }
   aside.side { background: var(--bg); }
   nav.top { background: var(--bg); }
-  .cells { position: relative; box-shadow: var(--shadow); }
+  .cells { position: relative; background: var(--panel); box-shadow: var(--shadow); }
   .cell { background: var(--panel); }
   :root { --grid: rgba(0, 0, 0, .03); --grid-major: rgba(0, 0, 0, .06); --tick: color-mix(in srgb, var(--accent) 60%, transparent); --shadow: 0 1px 0 rgba(0,0,0,.04), 0 12px 32px -12px rgba(0, 0, 0, .18), 0 2px 6px -2px rgba(0, 0, 0, .08); }
   :root[data-theme="dark"] { --grid: rgba(255, 255, 255, .025); --grid-major: rgba(255, 255, 255, .055); --tick: color-mix(in srgb, var(--accent) 60%, transparent); --shadow: 0 0 0 1px rgba(0,0,0,.6), 0 16px 40px -12px rgba(0, 0, 0, .9), 0 2px 8px rgba(0, 0, 0, .6); }
@@ -200,7 +200,6 @@
   .steps .phase { min-height: var(--row); padding: var(--s2) var(--s6); border-bottom: var(--bw) solid var(--line); background: var(--soft); }
   .steps .phase h3 { margin: 0; font: var(--t-title); font-stretch: 85%; text-transform: uppercase; letter-spacing: .02em; }
   .steps .item + .phase { border-top: var(--bw) solid var(--frame); }
-  #needs #needGrid:not([hidden]) + .cells { border-top: var(--bw) solid var(--frame); }
   .steps .id { font: 600 var(--fs-mono) var(--mono); }
   .steps .why { color: var(--muted); font: var(--t-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block !important; line-height: var(--line-box); }
   .steps .by { white-space: nowrap; }
@@ -217,7 +216,6 @@
   .acts form { display: flex; flex: 1 1 var(--answer-min); gap: var(--s2); }
   .acts input { flex: 1; min-width: 0; height: var(--ctl); padding: 0 var(--s3); border: var(--bw) solid var(--frame); border-radius: var(--r); background: var(--bg); color: var(--ink); font: var(--t-small); }
   .acts input:focus-visible { outline: var(--hair) solid var(--accent); outline-offset: calc(-1 * var(--bw)); }
-  #reply { border-top: var(--bw) solid var(--frame); }
   .prompt-box { position: relative; border: var(--bw) solid var(--frame); border-radius: var(--r); background: var(--bg); }
   .prompt-box > .btn { position: absolute; top: var(--s2); right: var(--s2); }
   .prompt-box pre { margin: 0; padding: var(--s4) calc(var(--ctl) + var(--s5)) var(--s4) var(--s4); font: 500 var(--fs-code)/1.6 var(--mono); color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; }

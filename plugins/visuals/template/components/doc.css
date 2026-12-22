@@ -8,7 +8,6 @@
   @keyframes title-glow { 0%, 35% { color: var(--accent); text-shadow: 0 0 var(--title-glow-blur) color-mix(in srgb, var(--accent) 75%, transparent); } }
   .mark svg { flex: none; width: var(--icon); height: var(--icon); color: var(--ink); }
   main.wrap > .band:last-of-type { padding-bottom: var(--s7); }
-  .band .cells + .cells { border-top: 0; }
   .cells.split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .cell > .body > * { min-width: 0; }
   .row > * { min-width: 0; overflow-wrap: anywhere; }
@@ -22,7 +21,7 @@
   .hero .lede .abstract { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s5); padding-top: var(--s5); border-top: var(--bw) solid var(--line); font: var(--t-body); }
   .hero .lede .abstract > .label { text-align: center; }
   .hero .lede .abstract > p { margin: 0; }
-  .hero .cells.strip { display: flex; flex-wrap: wrap; overflow: hidden; border-top: var(--bw) solid var(--frame); background: var(--panel); }
+  .hero .cells.strip { display: flex; flex-wrap: wrap; overflow: hidden; }
   .hero .strip > .cell { flex: 1 1 var(--w, var(--strip-cell)); border: 0; box-shadow: calc(-1 * var(--bw)) calc(-1 * var(--bw)) 0 var(--frame); }
   .points > .cell > .body { gap: var(--s2); }
   .points .label { color: var(--accent); }

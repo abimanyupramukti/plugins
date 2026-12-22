@@ -23,6 +23,7 @@ page; agents fill data and never write a page's CSS or HTML.
   meaning "nothing here yet": unstarted progress bars and placeholder cells.
 - Content sits between two rails, at most 1120px wide. Each section starts with a full-width rule,
   with a `+` where it crosses a rail. Panels sit edge to edge and share borders.
+  A rule separates stacked rows of panels.
 - Left: a mini table of contents (number, name, count only). The active section is tinted with a
   2px bar. Right: a helper rail with general information (waiting on you, file, branch,
   type, legend, keys), never details of one item. It hides below 1360px.
