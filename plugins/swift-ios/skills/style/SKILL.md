@@ -14,7 +14,7 @@ description: >-
 
 ## Before applying any rule
 
-**Read the project context first:** run `python3 <this-skill-dir>/../../scripts/resolve_project_context.py <project-root>` as `../../references/project-context.md` §Run the resolver now describes, and use its report for the project-specific values the topic files reference. If asked only what a project's Swift conventions are, answer with that report and write no code. The project can override three values; everything else is non-negotiable correctness, applied uniformly.
+**Read the project context first:** run `python3 <this-skill-dir>/../../scripts/resolve_project_context.py <project-root>` as `../../references/project-context.md` §Run the resolver now describes, and use its report for the project-specific values the topic files reference. If asked only what a project's Swift conventions are, answer with that report and write no code. The project can set the three values below, and a project's written `### Conventions` win over the rules here; a rule they don't mention applies as written.
 
 **Overridable defaults** (from the project-context report when set):
 
