@@ -37,20 +37,28 @@ class AgentUsageTest(unittest.TestCase):
         self.assertEqual(self.problems("---\nname: a\nmodel: haiku\n---\nEdit.", "agents/a.md"), [])
         self.assertEqual(self.problems("---\nmodel: haiku\n---\nUse opus.", "agents/a.md"), ["'opus'"])
 
-    def test_role_model_must_match_its_tier(self):
-        (self.root / "references").mkdir()
-        (self.root / "agents").mkdir()
+    def role_findings(self, usage_text, model):
+        (self.root / "references").mkdir(exist_ok=True)
+        (self.root / "agents").mkdir(exist_ok=True)
         (self.root / "references" / "roles.md").write_text("| `worker` | subagent | fast | x |\n")
+        (self.root / "agents" / "worker.md").write_text(f"---\nmodel: {model}\n---\n")
         usage = self.root / "usage.md"
-        usage.write_text("| fast | Haiku 5.5, `claude-haiku-5-5` |\n")
+        usage.write_text(usage_text)
         original = static_check.USAGE_RULES
         self.addCleanup(setattr, static_check, "USAGE_RULES", original)
         static_check.USAGE_RULES = usage
-        for model, expected in (("haiku", 0), ("opus", 1)):
-            (self.root / "agents" / "worker.md").write_text(f"---\nmodel: {model}\n---\n")
-            static_check.findings.clear()
-            static_check.check_role_models(self.root, self.root)
-            self.assertEqual(len(static_check.findings), expected)
+        static_check.findings.clear()
+        static_check.check_role_models(self.root, self.root)
+        return len(static_check.findings)
+
+    def test_role_model_must_match_its_tier(self):
+        for usage_text in ("| fast | `haiku` |\n", "| fast | Haiku 5.5, `claude-haiku-5-5` |\n"):
+            with self.subTest(usage_text=usage_text):
+                self.assertEqual(self.role_findings(usage_text, "haiku"), 0)
+                self.assertEqual(self.role_findings(usage_text, "opus"), 1)
+
+    def test_reports_a_tier_with_no_model_in_the_usage_rules(self):
+        self.assertEqual(self.role_findings("| tier | model |\n", "haiku"), 1)
 
 
 if __name__ == "__main__":
