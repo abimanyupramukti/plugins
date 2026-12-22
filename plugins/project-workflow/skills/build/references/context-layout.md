@@ -47,7 +47,13 @@ work. One layout keeps it findable by every session and agent, and small.
 
 ## Worktrees
 
-Create worktrees inside the project, in
+One worktree and one branch per *goal* (the whole feature, screen or project,
+across its briefs and feedback rounds) in each repo. Reuse the one
+`git worktree list` shows; create one only when there is none. Work in it is
+*serialized*, main session included: one writer at a time, committing before
+the next starts. Extra worktrees cost disk and scatter the work.
+
+Create a new one inside the project, in
 `<main checkout>/.context/worktrees/<branch-slug>`
 (`git worktree add .context/worktrees/feat-search -b feat/search <base>`).
 They stay git-ignored, next to their project, and easy to find and remove.

@@ -6,15 +6,18 @@ Copy, fill every `<…>`, and delete sections that don't apply.
 # Brief: <what is being built> (<decision IDs>)
 
 You are working on **<project>**, <one sentence: what it is, stack, who uses it>.
-Work **only** in `<worktree path>` on branch `<branch>`, branched from
-`<base branch>` at `<commit>`. <Dependencies are installed.> Run
-`<test command>` and `<typecheck/lint command>` first and note the baseline.
+Work **only** in `<worktree path>` on branch `<branch>` (cut from
+`<base branch>`), start commit `<commit>`. <Dependencies are installed.> Run
+`<targeted test command: the tests covering this brief>` and
+`<typecheck/lint command>` first and note the baseline.
 
 Project context lives outside the worktree, in `<main checkout>/.context/`:
 read `DECISIONS.md` there (rows <IDs>). <For research: `NOTEBOOK.md` questions
 <Q IDs>, and the knowledge entries <IDs>.>
 
 Model: <model>, <tier> tier, because <reason>.
+Invariants: <behaviour, files, interfaces that must stay the same>
+Timebox: <limit, or none>
 
 ## Read first
 - <files and why each matters>
@@ -43,7 +46,8 @@ Done when: <a check that can pass or fail>
 - <what the tests must prove; unit and rule tests only, no UI, e2e or snapshot tests>
 
 ## Checking your work
-- `<test command>` and `<typecheck/lint command>` pass.
+- `<targeted test command>` and `<typecheck/lint command>` pass, run once. The
+  main session runs the full suite.
 - Screenshots at <sizes>, review size (`deviceScaleFactor: 1` / downscaled to 1×),
   saved to `<main checkout>/.context/shots/<screen>/`. Capture: <states>.
   Include a side-by-side sheet of every element that shows the same state.

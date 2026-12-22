@@ -30,13 +30,13 @@ before writing any file there.
 | a new idea, feature or screen; choices not settled | 1. Decide |
 | "change decision N", "we're no longer doing X" | 1. Decide (a change only) |
 | decisions settled, work to hand off | 2. Brief |
-| feedback on something built or shown | 2. Brief (one round) |
+| feedback on something built or shown | 2. Brief (one round), or 3. Build for a small change |
 | building it yourself in this session | 3. Build |
 | an agent reported back, or a UI change is about to be shown | 4. Review |
 
 Phases run in order from there. Skip a phase only when its output already
-exists, for example decisions already recorded. A single edit the user has
-fully specified, such as one value or one string, goes straight to Build.
+exists, for example decisions already recorded. A small change to a few files
+with nothing left to decide goes straight to Build, in this session.
 
 Re-check this table on every user message: the skill loads once, but the flow
 applies to the fortieth message too.
@@ -64,7 +64,8 @@ Hand the build to an agent. Read `references/agent-brief.md` and
 - Pick a tier (fast / standard / strong). Models the project's rules name (any
   provider) and their bans win. Tell the user the runner, model and reason
   before launching.
-- Use a worktree only for code that runs, in `.context/worktrees/<branch>`.
+- Use a worktree only for code that runs: the one this goal already has, or a
+  new one in `.context/worktrees/<branch>`.
   Point the agent at the **main checkout's** `.context/` by absolute path.
 - Launch the agent and keep the conversation free while it works, so the user
   can add to the round.
@@ -74,9 +75,10 @@ Hand the build to an agent. Read `references/agent-brief.md` and
 - Save the brief to `.context/plans/YYYY-MM-DD-<topic>-brief.md`.
 - Settle any item with more than one reading before launching: an agent
   cannot ask mid-run.
-- Each round of user feedback is one brief. Feedback looks small one item at a
-  time, which is how a main session ends up building everything in its own
-  ever-slower context.
+- A round of user feedback larger than a small change to a few files is one
+  brief. Judge the round as a whole: feedback looks small one item at a time,
+  which is how a main session ends up building everything in its own ever-slower
+  context.
 
 ## 3. Build
 
@@ -91,19 +93,7 @@ review only.
 
 ## 4. Review
 
-Before merging or showing anything (the steps are in `references/agent-brief.md`, section 5):
-
-1. Read the agent's report, then the diff against the base. Every changed line
-   traces to a brief item, and every `Done when` has evidence.
-2. Re-run the project's checks yourself.
-3. Look at the side-by-side state screenshots.
-4. Fix a single fully specified edit yourself; send anything larger back to the
-   agent as a list.
-5. Once the round's shots are accepted, offer `project-workflow:tidy`
-   for that screen: older rounds' shots and its mockup.
-6. Merge or hand over with the `git-workflow` skills.
-7. After the merge, switch to the updated base, remove merged worktrees and
-   branches, and offer `project-workflow:tidy` for `before/` shots.
-
-If the user corrects something during review that must not recur, run
-`project-workflow:enforce`.
+Before merging or showing anything, follow `references/agent-brief.md`,
+section 5, in the main session. It is the gate for every round: the diff traces
+to the brief, each `Done when` has evidence, the checks pass when you run them,
+and the screenshots hold up side by side.

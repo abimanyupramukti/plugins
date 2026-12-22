@@ -1,7 +1,8 @@
 # Agent brief
 
-The main session plans and reviews; agents build. The brief is the agent's only
-context, so it carries the decisions, the rules and how to prove the work.
+The main session plans, reviews and makes small changes; agents build the rest.
+The brief is the agent's only context, so it carries the decisions, the rules
+and how to prove the work.
 Review is mandatory: an agent's report is a claim, not evidence.
 
 ## Contents
@@ -24,12 +25,13 @@ Pick a tier (fast / standard / strong) for the task.
 
 ## 2. Isolation
 
-- **Code that runs changes** → its own git worktree and branch, from the
-  live commit or the base branch, in `.context/worktrees/<branch-slug>`
-  (context-layout.md, "Worktrees"). Record the base commit in the brief. A
-  worktree contains only committed work: if the task depends on uncommitted
-  changes (a new rule, a check), ask the user to commit them first so the agent
-  starts from them, and wait.
+- **Code that runs changes** → the worktree and branch this goal already has,
+  otherwise a new one from the live commit or the base branch, in
+  `.context/worktrees/<branch-slug>` (context-layout.md, "Worktrees"). Record
+  the *start commit* (the branch's tip when the agent starts) in the brief. A
+  worktree contains only what is committed on its branch: if the task depends on
+  changes that are uncommitted or on another branch (a new rule, a check), ask
+  the user to get them onto this branch first, and wait.
 - **Research, probes, mockups** → no worktree; a folder in
   `.context/research/<topic>/` or `.context/mockups/<screen>/`.
 - A worktree has no `.context/` (git-ignored). The brief gives the **absolute
@@ -55,7 +57,10 @@ and wait, and offer to save the answer to the project's `CLAUDE.md`.
 
 Save it as `.context/plans/YYYY-MM-DD-<topic>-brief.md` and fill the template
 in `brief-template.md`. Write for an agent that has never seen the project:
-what to read first, what to change, how to check it, how to finish. For style,
+what to read first, what to change, how to check it, how to finish. Give the
+goal, its acceptance criteria (`Done when`), the *invariants* (what must stay
+the same) and any timebox; leave the steps to the agent, whose own plan usually
+beats a script. For style,
 follow `mattpocock-skills:writing-for-agents` when available.
 
 Before writing, settle every item with more than one reading: ask the user to
@@ -76,7 +81,8 @@ Scope rules to include:
 
 Evidence rules to include:
 
-- Run the test baseline first and report it (`N tests, N pass`).
+- Run the *targeted tests* (those covering the change) for a baseline first
+  (`N tests, N pass`), then once when done. The full suite is the main session's.
 - Screenshots: save every one to `<main>/.context/shots/<screen>/` at review
   size; **view at most 6 yourself** (fewer when images are large). A capture
   script worth rerunning goes in `<main>/.context/scripts/<topic>/`.
@@ -97,8 +103,8 @@ file: `Read <absolute path to brief> and follow it.` A project runner started
 from the shell (`codex exec`, `claude -p`) gets the same prompt; tell the user
 the command.
 
-Review when the agent finishes. A new user message meanwhile can add items to the
-running agent instead of starting a second one on the same files.
+Review when the agent finishes. Until then the agent is its worktree's only
+writer: send it a new message's items, small ones included, or hold them.
 
 ### Feedback rounds
 
@@ -107,25 +113,26 @@ builds and retries, keeping the main context small for the whole project.
 
 1. Collect the round's items into one brief; record any that change a decision
    in `DECISIONS.md` first.
-2. Items touching separate files can go to parallel agents, one brief each,
-   reviewed as each finishes. Work that needs one shared device, port or
-   install step runs one agent at a time.
+2. Items in different repos, or that change no code, can go to parallel agents,
+   one brief each, reviewed as each finishes. Work that shares a worktree, device,
+   port or install step runs one agent at a time.
 3. Review the result (section 5) before showing it, then wait for the next round.
 
-The main session makes only a single edit the user fully specified, such as one
-value or one string.
+The main session makes a small change to a few files itself; a round with more
+than that goes to an agent.
 
 ## 5. Review before merging or showing
 
 Do this yourself, in the main session:
 
-1. Read the report, then the diff (`git diff <base>...<branch>`). Check it
-   against the brief and the decisions it cites: every changed line traces to an
-   item, and every `Done when` has evidence.
-2. Re-run the project's checks yourself (tests, typecheck, lint); don't trust
-   the agent's counts.
+1. Read the report, then the diff since the start commit
+   (`git diff <start commit>...<branch>`). Check it against the brief and the
+   decisions it cites: every changed line traces to an item, and every
+   `Done when` has evidence.
+2. Run typecheck, lint and the targeted tests yourself; don't trust the agent's
+   counts. Run the full suite once per goal, on the final diff before merging.
 3. Look at the side-by-side state screenshots (design-system.md).
-4. Fix a single fully specified edit yourself; send anything larger back to the
+4. Make a small fix to a few files yourself; send anything larger back to the
    same agent as a list.
 5. Once the user accepts the round's screenshots, the screen's earlier rounds
    and its mockup are superseded: offer `project-workflow:tidy` for that screen
