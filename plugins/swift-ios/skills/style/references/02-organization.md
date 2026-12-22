@@ -232,7 +232,7 @@ func configure(with item: ListingItem) {
 Delete:
 - Xcode template boilerplate (`override func didReceiveMemoryWarning() { super.didReceiveMemoryWarning() }`).
 - Empty placeholder methods.
-- `// TODO:` comments left in production code.
+- `// TODO:` and `// FIXME:` comments that give no reason.
 - Commented-out code.
 - Unused imports.
 
