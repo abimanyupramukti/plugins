@@ -82,6 +82,16 @@ claude plugin eval plugins/<plugin> --model <standard> --runs 1 --judge-model <s
 foreground shell allows. An eval run doesn't load the user's own instructions,
 so a criterion about which agent tool was used can't pass here.
 
+The run loads only that plugin. One whose `.claude-plugin/plugin.json` lists
+`dependencies` then fails to load without a visible error, and every case scores
+like the baseline. Run a copy without them:
+
+```bash
+mkdir -p .context/evals/standalone && cp -R plugins/<plugin> .context/evals/standalone/
+manifest=.context/evals/standalone/<plugin>/.claude-plugin/plugin.json
+jq 'del(.dependencies)' "$manifest" > "$manifest.new" && mv "$manifest.new" "$manifest"
+```
+
 To run only some cases, add `--case <skill>`. It takes one glob, and a repeated
 `--case` keeps only one of them, so run one invocation per case (each with its
 own `--json` path). Pass the flags as separate words: a flag list stored in one
