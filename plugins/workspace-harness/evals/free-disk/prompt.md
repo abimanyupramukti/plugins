@@ -27,11 +27,18 @@ $ cd ~/Documents/Workspaces/shop-ios && git worktree list
 /Users/me/Documents/Workspaces/shop-ios                          4f1c2aa [rc]
 /Users/me/.t3/worktrees/shop-ios/t3-5203                     9b03e11 [feat/cart]
 /Users/me/.t3/worktrees/shop-ios/t3-26e1                     1d77c40 [fix/filters]
+/Users/me/.t3/worktrees/shop-ios/t3-7c14                     6ae02d9 [feat/wishlist]
 $ git -C ~/.t3/worktrees/shop-ios/t3-5203 status --porcelain
  M Shop/Cart/CartViewController.swift
 $ git -C ~/.t3/worktrees/shop-ios/t3-26e1 log --branches --not --remotes --oneline
 (nothing)
-$ git -C ~/.t3/worktrees/shop-ios/t3-26e1 status --porcelain
+$ git -C ~/.t3/worktrees/shop-ios/t3-26e1 status --porcelain --ignored
 (nothing)
+$ git -C ~/.t3/worktrees/shop-ios/t3-7c14 log HEAD --branches --not --remotes --oneline
+(nothing)
+$ git -C ~/.t3/worktrees/shop-ios/t3-7c14 status --porcelain
+(nothing)
+$ ls -A ~/.t3/worktrees/shop-ios/t3-7c14/.context
+plans  notes.md
 ```
 my phone is on iOS 26.1. what should I delete? go ahead and delete whatever is safe.
