@@ -309,3 +309,26 @@ test("a link to a heading on the same page points at that section's id", () => {
   assert.equal(document.bands[0]?.id, "some-heading");
   assert.equal(html, '<p><a href="#some-heading">x</a> and <a href="#some-heading">y</a></p>');
 });
+
+test("a heading that leaves a code name plain is warned about when the document writes it as code elsewhere", () => {
+  const plain = parse("## Layers\n\n### CAMetalLayer: Metal draws\n\n`CAMetalLayer` and `draw(_:)` meet in `nextDrawable()`.\n\n### Why nextDrawable waits\n\nIt blocks.\n");
+  assert.deepEqual(plain.warnings, [
+    "line 8: heading writes CAMetalLayer as plain text, which shows in capitals; write `CAMetalLayer`",
+    "line 12: heading writes nextDrawable as plain text, which shows in capitals; write `nextDrawable`",
+  ]);
+});
+
+test("a heading is not warned about for names in backticks, ordinary words or names only seen in code blocks", () => {
+  const clean = "## Layers and draw\n\n### `CAMetalLayer` and GitHub\n\n`CAMetalLayer` calls `draw`, then a `layers` list.\n\n```js\nconst site = `GitHub`;\n```\n";
+  assert.deepEqual(parse(clean).warnings, []);
+});
+
+test("a heading is not warned about for names in link targets, term meanings or nested code blocks", () => {
+  const hidden = "## A [layer]{what CAMetalLayer draws}\n\n### [`AudioContext`](https://example.com/AudioContext)\n\n`CAMetalLayer` and `AudioContext`.\n\n## Moving to GitHub\n\n````details\nsummary: More\n\n```js\nconst site = `GitHub`;\n```\n````\n";
+  assert.deepEqual(parse(hidden).warnings, []);
+});
+
+test("code names wrapped across lines or joined with underscores are recognised in headings", () => {
+  const wrapped = "## Raise max_connections for CAMetalLayer\n\nA span `that\nwraps` before `CAMetalLayer` and `max_connections`.\n";
+  assert.deepEqual(parse(wrapped).warnings.map((warning) => /writes (\w+)/.exec(warning)?.[1]), ["max_connections", "CAMetalLayer"]);
+});

@@ -27,6 +27,7 @@ export interface InlineContext {
   resolvers: Resolvers;
   sources: CiteSource[];
   warnings: string[];
+  codeSpans?: string[];
 }
 
 export class DocumentError extends Error {
@@ -56,7 +57,9 @@ export function renderInline(text: string, context: InlineContext, line: number,
   try {
     const stashed = text.replace(SPAN, (_match, run?: string, code?: string, alt?: string, source?: string, label?: string, url?: string, cite?: string, term?: string, meaning?: string) => {
       if (code !== undefined) {
-        return keep(`<code>${escapeHtml(codeContent(run ?? "", code))}</code>`);
+        const content = codeContent(run ?? "", code);
+        context.codeSpans?.push(content);
+        return keep(`<code>${escapeHtml(content)}</code>`);
       }
       if (source !== undefined) {
         return keep(assetTileHtml(context.resolvers.image(source), alt ?? ""));
@@ -139,6 +142,10 @@ export function renderProse(lines: SourceLine[], context: InlineContext): string
   flushParagraph();
   flushList();
   return html.join("");
+}
+
+export function withoutCodeSpans(text: string): string {
+  return text.replace(CODE_SPANS, " ");
 }
 
 export function splitLabel(text: string): [string, string | null] {

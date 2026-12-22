@@ -17,7 +17,7 @@ links:
 
 ## An intent is a struct the compiler describes
 
-### What it is | AppIntent
+### What it is | `AppIntent`
 
 An *app intent* is one action your app offers to the rest of the system: Siri, Spotlight, the Shortcuts app, the Action button, widgets. You write it as a type that adopts the `AppIntent` protocol.[AppIntent](https://developer.apple.com/documentation/appintents/appintent){cite} It needs two things:
 
