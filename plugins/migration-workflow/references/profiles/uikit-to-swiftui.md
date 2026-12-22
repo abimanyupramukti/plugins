@@ -1,6 +1,6 @@
 # Profile: UIKit to SwiftUI (unproven draft)
 
-Rewriting screens or components from UIKit (view controllers, XIBs, storyboards) to SwiftUI, hosted back into the existing navigation. This draft hasn't been run end to end: refine it the first time this kind is charted, and remove this line once proven.
+Rewriting screens or components from UIKit (view controllers, XIBs, storyboards) to SwiftUI, hosted back into the existing navigation. This draft hasn't been run end to end, so check each line against the codebase while charting and record what differs under the plan file's `Project deviations from the profile`.
 
 - **Source of truth:** the screen's current behaviour plus its design spec. Behaviour (states, navigation, analytics events, accessibility) must match; appearance follows the spec.
 - **Legacy surface:** per screen, the view controller, its XIBs and storyboards, cells, delegates and data sources, and the navigation entry points. Order the screens leaf-first, containers last.

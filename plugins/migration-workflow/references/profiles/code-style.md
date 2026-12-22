@@ -1,6 +1,6 @@
 # Profile: code style (unproven draft)
 
-Adopting a formatter, lint rule set, naming convention or language mode (strict concurrency, upcoming features) across the codebase. This draft hasn't been run end to end: refine it the first time this kind is charted, and remove this line once proven.
+Adopting a formatter, lint rule set, naming convention or language mode (strict concurrency, upcoming features) across the codebase. This draft hasn't been run end to end, so check each line against the codebase while charting and record what differs under the plan file's `Project deviations from the profile`.
 
 - **Source of truth:** the style guide or config file (formatter config, lint config, compiler settings). The team is the owner, and owner sync is a team agreement on each rule.
 - **Legacy surface:** violations per rule, per package. Count them with the tool itself (`lint --reporter json`, the compiler's warnings as errors).

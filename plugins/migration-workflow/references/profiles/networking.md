@@ -1,6 +1,6 @@
 # Profile: networking services (unproven draft)
 
-Moving endpoints from a legacy client (completion handlers, a third-party wrapper, hand-rolled mappers) to a new service layer (async/await, typed or generated client). This draft hasn't been run end to end: refine it the first time this kind is charted, and remove this line once proven.
+Moving endpoints from a legacy client (completion handlers, a third-party wrapper, hand-rolled mappers) to a new service layer (async/await, typed or generated client). This draft hasn't been run end to end, so check each line against the codebase while charting and record what differs under the plan file's `Project deviations from the profile`.
 
 - **Source of truth:** the API contract (an OpenAPI spec, or the backend's documented contract). It owns paths, parameters and response shapes; the code owns type and method names.
 - **Legacy surface:** each endpoint's call sites, request builders, response mappers, error mapping, retry and auth handling. Count them by endpoint group and feature.

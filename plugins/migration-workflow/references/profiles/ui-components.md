@@ -1,6 +1,6 @@
 # Profile: UI components (unproven draft)
 
-Replacing ad-hoc views (buttons, chips, cards, sheets) with design-system components. This draft hasn't been run end to end: refine it the first time this kind is charted, and remove this line once proven.
+Replacing ad-hoc views (buttons, chips, cards, sheets) with design-system components. This draft hasn't been run end to end, so check each line against the codebase while charting and record what differs under the plan file's `Project deviations from the profile`.
 
 - **Source of truth:** the design system's component library (variants, states, sizes). It owns appearance; the code owns the API names.
 - **Legacy surface:** custom subclasses, XIB-based views, SwiftUI one-offs, and style helpers applied to plain controls. Count each by component family and package.
