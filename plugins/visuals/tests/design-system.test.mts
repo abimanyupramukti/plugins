@@ -183,3 +183,13 @@ test("stacked rows of panels keep the rule between them", async () => {
     .map(show);
   assert.deepEqual(offenders, [], `Leave the .cells border-top in place:\n${offenders.join("\n")}`);
 });
+
+test("panel shadows never darken the row above", async () => {
+  const shell = await readFile(join(TEMPLATE_DIR, "core.html"), "utf8");
+  const shadows = [...shell.matchAll(/--shadow: ([^;]+);/g)].map((match) => match[1]);
+  assert.ok(shadows.length > 0);
+  for (const layer of shadows.flatMap((shadow) => shadow.split(/,\s*(?![^(]*\))/))) {
+    const [, offsetY = 0, blur = 0, spread = 0] = layer.replace(/rgba?\(.*$/, "").trim().split(/\s+/).map((length) => parseFloat(length));
+    assert.ok(blur + spread <= offsetY, `"${layer}" reaches ${blur + spread - offsetY}px above its panel`);
+  }
+});

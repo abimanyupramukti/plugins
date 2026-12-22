@@ -20,10 +20,10 @@
 :root[data-kind="evidence"] { --accent-hue: 230; }
 :root[data-kind="note"] { --accent-hue: 75; }
 :root { --st-done: var(--green); --st-fail: var(--rust); --st-ask: var(--ochre); --st-todo: var(--grey); --st-blocked: var(--grey); --st-on: var(--panel); }
-:root { --grid: rgba(0, 0, 0, .03); --grid-major: rgba(0, 0, 0, .06); --tick: color-mix(in srgb, var(--accent) 60%, transparent); --shadow: 0 1px 0 rgba(0,0,0,.04), 0 12px 32px -12px rgba(0, 0, 0, .18), 0 2px 6px -2px rgba(0, 0, 0, .08); }
-:root[data-theme="dark"] { --grid: rgba(255, 255, 255, .025); --grid-major: rgba(255, 255, 255, .055); --tick: color-mix(in srgb, var(--accent) 60%, transparent); --shadow: 0 0 0 1px rgba(0,0,0,.6), 0 16px 40px -12px rgba(0, 0, 0, .9), 0 2px 8px rgba(0, 0, 0, .6); }
+:root { --grid: rgba(0, 0, 0, .03); --grid-major: rgba(0, 0, 0, .06); --tick: color-mix(in srgb, var(--accent) 60%, transparent); --shadow: 0 1px 0 rgba(0,0,0,.04), 0 20px 32px -12px rgba(0, 0, 0, .18), 0 4px 6px -2px rgba(0, 0, 0, .08); }
+:root[data-theme="dark"] { --grid: rgba(255, 255, 255, .025); --grid-major: rgba(255, 255, 255, .055); --tick: color-mix(in srgb, var(--accent) 60%, transparent); --shadow: 0 1px 0 rgba(0,0,0,.6), 0 28px 40px -24px rgba(0, 0, 0, .9), 0 8px 8px -4px rgba(0, 0, 0, .6); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --grid: rgba(255, 255, 255, .025); --grid-major: rgba(255, 255, 255, .055); --tick: color-mix(in srgb, var(--accent) 60%, transparent); --shadow: 0 0 0 1px rgba(0,0,0,.6), 0 16px 40px -12px rgba(0, 0, 0, .9), 0 2px 8px rgba(0, 0, 0, .6); }
+  :root:not([data-theme="light"]) { --grid: rgba(255, 255, 255, .025); --grid-major: rgba(255, 255, 255, .055); --tick: color-mix(in srgb, var(--accent) 60%, transparent); --shadow: 0 1px 0 rgba(0,0,0,.6), 0 28px 40px -24px rgba(0, 0, 0, .9), 0 8px 8px -4px rgba(0, 0, 0, .6); }
 }
 :root { --code-plain: rgba(0, 0, 0, .85); --code-kw: #9b2393; --code-str: #c41a16; --code-num: #1c00cf; --code-com: #5d6c79; --code-ty: #3900a0; --code-fn: #6c36a9; --code-attr: #815f03; --code-var: #326d74; --code-key: #0f68a0; }
 :root[data-theme="dark"] { --code-plain: rgba(255, 255, 255, .85); --code-kw: #fc5fa3; --code-str: #fc6a5d; --code-num: #d0bf69; --code-com: #6c7986; --code-ty: #d0a8ff; --code-fn: #a167e6; --code-attr: #bf8555; --code-var: #67b7a4; --code-key: #41a1c0; }
