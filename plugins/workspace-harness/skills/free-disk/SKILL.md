@@ -12,9 +12,8 @@ description: >-
 
 # Free disk space
 
-Space on a development Mac goes to things that rebuild themselves and to
-things that can't come back. The job is to tell those apart, show the sizes,
-and let the user pick; a wrong delete costs far more than a smaller cleanup.
+Separate what rebuilds itself from what can't come back, show the sizes, and
+let the user pick: a wrong delete costs far more than a smaller cleanup.
 
 ## 1. Measure
 
@@ -41,15 +40,13 @@ For each item, record whether it comes back on its own:
   support for iOS versions no connected device runs. The cost is one slower build.
 - **Can't come back:** a worktree with uncommitted changes
   (`git status --porcelain` prints anything) or commits on no remote
-  (`git log --branches --not --remotes` prints anything), traces and results
-  the user may still want, agent history that holds work not yet saved
+  (`git log --branches --not --remotes` prints anything), traces and results the user may still want, agent history that holds work not yet saved
   elsewhere.
 
 Always keep what is in use: a booted simulator, a simulator another tool has
 lent out or reserved, the worktree and session the current agent runs in, and
 any worktree or session modified in the last hour. A build cache counts as in
-use only while a build is running. Why: deleting something in use breaks work
-in progress rather than freeing idle space.
+use only while a build is running.
 
 ## 3. Propose
 
@@ -64,7 +61,7 @@ Ask with one option per group (multi-select) and wait. Agent history
 goes only after the user says what they wanted from it has been saved. A
 subagent returns the table and stops.
 
-Done when every group is covered by the user's consent or picked or declined by the user.
+Done when the user has consented to, picked or declined every group.
 
 ## 4. Delete and report
 
@@ -75,4 +72,4 @@ Delete only the consented groups, with each tool's own command where one exists:
 anything that needs it.
 
 Then run `df -h /` again and report the free space before and after, and the
-size freed per group. Done when the report is sent.
+size freed per group.
