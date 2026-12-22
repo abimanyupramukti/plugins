@@ -1,6 +1,6 @@
 {
   "name": "project-workflow",
-  "version": "0.11.0+codex.20261222144011",
+  "version": "0.11.1+codex.20261222153105",
   "description": "Takes a project from idea to merge: settles choices in a decision log, briefs and reviews coding agents of any provider, and builds UI from the design system. It turns repeated corrections into enforced rules, runs evidence-graded explorations, and tidies .context/ only on your approval.",
   "author": {
     "name": "Abimanyu Pramukti"
