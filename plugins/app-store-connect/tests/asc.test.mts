@@ -16,6 +16,8 @@ function recordingIo(overrides: Partial<Io> = {}) {
     authorization: () => 'Bearer fake-token',
     print: (line) => printed.push(line),
     readFile: () => JSON.stringify(submissionBody),
+    fileExists: () => false,
+    writeNewFile: () => assert.fail('no file should be written'),
     ...overrides,
   }
   return { io, printed, calls }
@@ -104,6 +106,47 @@ test('an error response prints Apple\'s detail and fails', async () => {
 test('describeErrors falls back to the title', () => {
   assert.deepEqual(describeErrors({ errors: [{ code: 'X', title: 'Bad' }] }), ['X: Bad'])
   assert.deepEqual(describeErrors(undefined), [])
+})
+
+const certificateBytes = Buffer.from('fake certificate')
+const certificate = {
+  data: { type: 'certificates', id: 'c1', attributes: { name: 'Dist', certificateContent: certificateBytes.toString('base64') } },
+}
+const respondWith = (payload: unknown, status = 200) => (async () => new Response(JSON.stringify(payload), { status })) as typeof fetch
+
+test('GET hides certificate and profile content, in lists and included resources', async () => {
+  const profile = { type: 'profiles', id: 'p1', attributes: { name: 'Store', profileContent: 'cHJvZmlsZQ==' } }
+  const { io, printed } = recordingIo({ fetchImpl: respondWith({ data: [certificate.data], included: [profile] }) })
+  assert.equal(await run(['GET', '/v1/certificates'], io), 0)
+  const output = printed.join('\n')
+  assert.ok(!output.includes(certificate.data.attributes.certificateContent))
+  assert.ok(!output.includes('cHJvZmlsZQ=='))
+  assert.match(output, /"name": "Dist"/)
+  assert.match(output, /--content-file/)
+})
+
+test('--content-file saves the decoded content and prints the path', async () => {
+  const saved: { path: string; content: Buffer }[] = []
+  const { io, printed } = recordingIo({
+    fetchImpl: respondWith(certificate, 201),
+    writeNewFile: (path, content) => saved.push({ path, content }),
+  })
+  assert.equal(await run(['POST', '/v1/certificates', '--body-json', '{}', '--content-file', 'dist.cer', '--apply'], io), 0)
+  assert.deepEqual(saved, [{ path: 'dist.cer', content: certificateBytes }])
+  assert.ok(printed.includes('saved the content to dist.cer'))
+  assert.ok(!printed.join('\n').includes(certificate.data.attributes.certificateContent))
+})
+
+test('--content-file never sends a write when the file exists', async () => {
+  const { io, calls } = recordingIo({ fileExists: () => true })
+  assert.equal(await run(['POST', '/v1/certificates', '--body-json', '{}', '--content-file', 'dist.cer', '--apply'], io), 2)
+  assert.equal(calls.length, 0)
+})
+
+test('--content-file fails when the response does not hold exactly one content', async () => {
+  const { io, printed } = recordingIo({ fetchImpl: respondWith({ data: [certificate.data, certificate.data] }) })
+  assert.equal(await run(['GET', '/v1/certificates', '--content-file', 'dist.cer'], io), 1)
+  assert.match(printed.at(-1) ?? '', /nothing saved: the response holds 2 contents/)
 })
 
 test('usage errors exit 2 and print usage', async () => {

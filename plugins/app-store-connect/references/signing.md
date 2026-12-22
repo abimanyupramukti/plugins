@@ -10,7 +10,7 @@ allows them; a 403 means the role does not `[inferred]`.
 
 ## Certificates
 
-`GET /v1/certificates` lists and returns `certificateContent` for download; filters
+`GET /v1/certificates` lists and returns `certificateContent` (base64, hidden by `asc.mts`); filters
 `filter[certificateType]`, `filter[displayName]`, `filter[serialNumber]`, `filter[id]`.
 Attributes: `name`, `displayName`, `certificateType`, `platform`, `serialNumber`,
 `expirationDate`, `activated`. Create with `POST /v1/certificates`: required
@@ -41,7 +41,7 @@ rather than remove. Read-only attributes: `deviceClass` (`IPHONE`, `IPAD`, `APPL
 
 ## Profiles
 
-`GET /v1/profiles` lists and returns `profileContent`; related lists:
+`GET /v1/profiles` lists and returns `profileContent` (base64, hidden by `asc.mts`); related lists:
 `/v1/profiles/{id}/bundleId`, `/certificates`, `/devices`. Attributes: `name`, `profileType`,
 `profileState` (`ACTIVE`, `INVALID`), `uuid`, `expirationDate`, `platform`. Create with
 `POST /v1/profiles`: required `name`, `profileType`, `relationships.bundleId` and

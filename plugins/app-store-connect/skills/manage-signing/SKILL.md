@@ -26,9 +26,10 @@ profiles that work for the intended certificates and devices. `asc` means
 - Ask separately before revoking a certificate (profiles that contain it stop
   working), deleting a profile, deleting a bundle ID, and disabling a device. Put the
   consequence in the question, and wait.
-- Never print or save key material in the chat. Certificate and profile content is
-  written to a file the user names. The private key for a certificate stays on the
-  user's machine; the user supplies the signing request.
+- Never print or save key material in the chat. `asc` hides certificate and profile
+  content; `--content-file <new file>` saves it, decoded, to a file the user names. The
+  private key for a certificate stays on the user's machine; the user supplies the
+  signing request.
 - Take endpoints, fields and enum values from the references; look up a missing one with
   `fetch-doc.mts` (`../../references/docs-lookup.md` §Fetching a page).
 - Name the team's app, bundle ID and certificate back to the user before the first
@@ -43,8 +44,8 @@ profiles that work for the intended certificates and devices. `asc` means
    invalid: certificates, profiles and devices from `../../references/signing.md`
    §Certificates, §Profiles and §Devices.
 3. **Create a certificate.** Ask the user for the signing request and the type, then
-   `../../references/signing.md` §Certificates. Save the returned content to a file the
-   user chooses.
+   `../../references/signing.md` §Certificates. Save the content with
+   `--content-file`, on the create or on a later `GET` of that one certificate.
 4. **Create a bundle ID or enable a capability.** `../../references/signing.md`
    §Bundle IDs and capabilities. Look the capability type up before sending it.
 5. **Register a device.** Ask for the name, platform and UDID:
