@@ -1,17 +1,19 @@
 #!/usr/bin/env node
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { API_ORIGIN, loadCredentials, readPrivateKey, signToken } from '../mcp/asc.mts'
 
-const USAGE = `usage: node asc.mts <METHOD> <path> [--body <file.json> | --body-json '<json>'] [--summary '<text>'] [--step <n>/<total>] [--apply]
+const USAGE = `usage: node asc.mts <METHOD> <path> [--body <file.json> | --body-json '<json>'] [--summary '<text>'] [--step <n>/<total>] [--content-file <new file>] [--apply]
 
 GET sends immediately. Any other method prints a dry run unless --apply is given.
 --summary and --step describe the write for the dry run and the confirmation prompt.
+Certificate and profile content is never printed; --content-file saves it, decoded, to a new file.
 <path> is /v1/... or a full ${API_ORIGIN}/... URL (for links.next).`
 
 const METHODS = ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'] as const
 const REQUEST_TIMEOUT_MS = 30_000
+const HIDDEN_FIELDS: readonly string[] = ['certificateContent', 'profileContent']
 const STEP_FORMAT = /^[1-9]\d*\/[1-9]\d*$/
 
 type Method = (typeof METHODS)[number]
@@ -22,6 +24,7 @@ export interface ParsedArguments {
   body?: unknown
   summary?: string
   step?: string
+  contentFile?: string
   apply: boolean
 }
 
@@ -32,6 +35,8 @@ export interface Io {
   authorization: () => string
   print: (line: string) => void
   readFile: (path: string) => string
+  fileExists: (path: string) => boolean
+  writeNewFile: (path: string, content: Buffer) => void
 }
 
 export function parseArguments(argv: string[], readFile: (path: string) => string = (path) => readFileSync(path, 'utf8')): ParsedArguments {
@@ -40,17 +45,19 @@ export function parseArguments(argv: string[], readFile: (path: string) => strin
   let bodyJson: string | undefined
   let summary: string | undefined
   let step: string | undefined
+  let contentFile: string | undefined
   let apply = false
 
   for (let index = 0; index < argv.length; index++) {
     const argument = argv[index]
     if (argument === '--apply') apply = true
-    else if (['--body', '--body-json', '--summary', '--step'].includes(argument)) {
+    else if (['--body', '--body-json', '--summary', '--step', '--content-file'].includes(argument)) {
       const value = argv[++index]
       if (value === undefined) throw new UsageError(`${argument} needs a value`)
       if (argument === '--body') bodyFile = value
       else if (argument === '--body-json') bodyJson = value
       else if (argument === '--summary') summary = value
+      else if (argument === '--content-file') contentFile = value
       else step = value
     } else if (argument.startsWith('--')) throw new UsageError(`unknown option ${argument}`)
     else positional.push(argument)
@@ -64,7 +71,7 @@ export function parseArguments(argv: string[], readFile: (path: string) => strin
   if (step !== undefined && !STEP_FORMAT.test(step)) throw new UsageError('--step takes <n>/<total>, such as 2/3')
 
   const rawBody = bodyFile !== undefined ? readBodyFile(bodyFile, readFile) : bodyJson
-  return { method, path: positional[1], body: rawBody === undefined ? undefined : parseJson(rawBody), summary, step, apply }
+  return { method, path: positional[1], body: rawBody === undefined ? undefined : parseJson(rawBody), summary, step, contentFile, apply }
 }
 
 function readBodyFile(path: string, readFile: (path: string) => string): string {
@@ -98,9 +105,20 @@ export function describeDryRun(request: ParsedArguments, url: string): string[] 
   const lines = [`dry run: ${request.method} ${url}`]
   if (request.step !== undefined) lines.push(`step: ${request.step}`)
   if (request.summary !== undefined) lines.push(`summary: ${request.summary}`)
+  if (request.contentFile !== undefined) lines.push(`content file: ${request.contentFile}`)
   if (request.body !== undefined) lines.push(JSON.stringify(request.body, null, 2))
   lines.push('dry run: add --apply to send')
   return lines
+}
+
+export function withoutContent(payload: unknown): { shown: unknown; contents: string[] } {
+  const contents: string[] = []
+  const shown: unknown = JSON.parse(JSON.stringify(payload), (key, value: unknown) => {
+    if (!HIDDEN_FIELDS.includes(key) || typeof value !== 'string') return value
+    contents.push(value)
+    return '(hidden; save it with --content-file)'
+  })
+  return { shown, contents }
 }
 
 interface AppleError {
@@ -134,7 +152,18 @@ async function send(request: ParsedArguments, url: string, io: Io): Promise<numb
     return 1
   }
   if (request.method !== 'GET') io.print(`HTTP ${response.status}`)
-  if (payload !== undefined) io.print(JSON.stringify(payload, null, 2))
+  const { shown, contents } = payload === undefined ? { shown: undefined, contents: [] } : withoutContent(payload)
+  if (shown !== undefined) io.print(JSON.stringify(shown, null, 2))
+  return request.contentFile === undefined ? 0 : saveContent(request.contentFile, contents, io)
+}
+
+function saveContent(path: string, contents: string[], io: Io): number {
+  if (contents.length !== 1) {
+    io.print(`nothing saved: the response holds ${contents.length} contents, and --content-file needs exactly one`)
+    return 1
+  }
+  io.writeNewFile(path, Buffer.from(contents[0], 'base64'))
+  io.print(`saved the content to ${path}`)
   return 0
 }
 
@@ -156,6 +185,9 @@ export async function run(argv: string[], io: Io): Promise<number> {
   try {
     request = parseArguments(argv, io.readFile)
     url = requestUrl(request.path)
+    if (request.contentFile !== undefined && io.fileExists(request.contentFile)) {
+      throw new UsageError(`${request.contentFile} already exists; choose a new file`)
+    }
   } catch (error) {
     if (!(error instanceof UsageError)) throw error
     io.print(`${error.message}\n${USAGE}`)
@@ -183,6 +215,8 @@ if (invokedDirectly) {
     authorization: realAuthorization,
     print: (line) => console.log(line),
     readFile: (path) => readFileSync(path, 'utf8'),
+    fileExists: existsSync,
+    writeNewFile: (path, content) => writeFileSync(path, content, { flag: 'wx' }),
   })
     .then((code) => process.exit(code))
     .catch((error: unknown) => {

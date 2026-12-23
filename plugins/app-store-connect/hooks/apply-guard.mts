@@ -72,6 +72,7 @@ function describedWrite(words: readonly string[]): AppliedWrite {
     else if (word === '--body' && value !== undefined) write.bodyFile = words[++index]
     else if (word === '--summary' && value !== undefined) write.summary = words[++index]
     else if (word === '--step' && value !== undefined) write.step = words[++index]
+    else if (word === '--content-file' && value !== undefined) index++
     else if (!word.startsWith('--')) positional.push(word)
   }
   write.method = (positional[0] ?? '?').toUpperCase()
