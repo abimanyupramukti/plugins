@@ -28,7 +28,7 @@
     {
       "name": "git-workflow",
       "source": "./plugins/git-workflow",
-      "description": "Turns changes into atomic commits in each repo's convention, syncs branches without rewriting shared history, and opens self-contained pull requests. Merges only when unblocked; in agents that run plugin hooks, it reports commitlint-rejected messages and new PRs missing an assignee, labels or valid title.",
+      "description": "Turns changes into atomic commits in each repo's convention, syncs branches without rewriting shared history, opens self-contained pull requests, and sets up and repairs Git LFS. Merges only when unblocked; in agents that run plugin hooks, it reports commitlint-rejected messages, files committed whole that belong in LFS, and new PRs missing an assignee, labels or valid title.",
       "author": {
         "name": "Abimanyu Pramukti"
       },
@@ -48,7 +48,9 @@
         "force-push",
         "branch",
         "pull-request",
-        "auto-merge"
+        "auto-merge",
+        "git-lfs",
+        "large-files"
       ]
     },
     {

@@ -8,7 +8,10 @@ import {
   commitlintReport,
   contextOutput,
   isCommitCommand,
+  lfsPaths,
+  lfsReport,
   packageJsonHasCommitlint,
+  pathsStoredWhole,
 } from "./rules.mts";
 
 const RECENT_COMMIT_SECONDS = 300;
@@ -20,21 +23,43 @@ await runHook("after-commit", async () => {
     return;
   }
   const root = (await runOrThrow("git", ["rev-parse", "--show-toplevel"], hookCwd(input))).trim();
-  if (!(await hasCommitlintConfig(root)) || !(await headIsRecent(root))) {
-    return;
-  }
-  const commitlint = await findCommitlint(root);
-  if (!commitlint) {
-    return;
-  }
-  const message = await runOrThrow("git", ["log", "-1", "--format=%B"], root);
-  const lint = await run(commitlint, [], root, message);
-  if (lint.code === 0 || lint.code === null) {
+  if (!(await headIsRecent(root))) {
     return;
   }
   const sha = (await runOrThrow("git", ["rev-parse", "--short", "HEAD"], root)).trim();
-  process.stdout.write(contextOutput(commitlintReport(sha, lint.output)));
+  const reports = (await Promise.all([lintReport(root, sha), wholeLfsFilesReport(root, sha)])).filter((report) => report !== null);
+  if (reports.length > 0) {
+    process.stdout.write(contextOutput(reports.join("\n\n")));
+  }
 });
+
+async function lintReport(root: string, sha: string): Promise<string | null> {
+  if (!(await hasCommitlintConfig(root))) {
+    return null;
+  }
+  const commitlint = await findCommitlint(root);
+  if (!commitlint) {
+    return null;
+  }
+  const message = await runOrThrow("git", ["log", "-1", "--format=%B"], root);
+  const lint = await run(commitlint, [], root, message);
+  return lint.code === 0 || lint.code === null ? null : commitlintReport(sha, lint.output);
+}
+
+async function wholeLfsFilesReport(root: string, sha: string): Promise<string | null> {
+  const changed = await run("git", ["diff-tree", "-r", "--root", "--no-commit-id", "--name-only", "--diff-filter=d", "-z", "HEAD"], root);
+  if (changed.code !== 0 || !changed.stdout) {
+    return null;
+  }
+  const attributes = await run("git", ["check-attr", "-z", "--stdin", "filter"], root, changed.stdout);
+  const paths = new Set(lfsPaths(attributes.stdout));
+  if (paths.size === 0) {
+    return null;
+  }
+  const tree = await run("git", ["ls-tree", "-r", "-l", "-z", "--full-tree", "HEAD"], root);
+  const storedWhole = pathsStoredWhole(tree.stdout).filter((path) => paths.has(path));
+  return storedWhole.length > 0 ? lfsReport(sha, storedWhole) : null;
+}
 
 async function hasCommitlintConfig(root: string): Promise<boolean> {
   for (const file of COMMITLINT_CONFIG_FILES) {

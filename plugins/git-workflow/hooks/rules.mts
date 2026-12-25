@@ -15,6 +15,8 @@ const COMMIT_SEGMENT = new RegExp(String.raw`^\s*${ENV_ASSIGNMENTS}git${GIT_OPTI
 const PR_CREATE_SEGMENT = new RegExp(String.raw`^\s*${ENV_ASSIGNMENTS}gh\s+pr\s+create(?:\s|$)`);
 const T3_PR_WRITE = /^mcp__t3-code__pull_request_(?:create|update)$/;
 const CONVENTIONAL_HEADER = /^[a-z]+(?:\([^()\s][^()]*\))?!?: \S/;
+const LFS_POINTER_SIZE_LIMIT = 1024;
+const REGULAR_FILE_ENTRY = /^100\d{3} blob [0-9a-f]+ +(\d+)\t([^]+)$/;
 const GENERATED_SUBJECT = /^(?:Merge |Revert ")/;
 
 export interface PullRequestFacts {
@@ -155,6 +157,26 @@ export function commitlintReport(sha: string, output: string): string {
     `commitlint rejects the message of the new commit ${sha}:`,
     truncate(output.trim()),
     "Amend it with `git commit --amend` before pushing; git-workflow:commit §1 has the repo's rules.",
+  ].join("\n");
+}
+
+export function lfsPaths(checkAttrOutput: string): string[] {
+  const fields = checkAttrOutput.split("\0");
+  return fields.filter((_, index) => index % 3 === 0 && fields[index + 2] === "lfs");
+}
+
+export function pathsStoredWhole(lsTreeOutput: string): string[] {
+  return lsTreeOutput.split("\0").flatMap((entry) => {
+    const [, size, path] = entry.match(REGULAR_FILE_ENTRY) ?? [];
+    return path !== undefined && Number(size) >= LFS_POINTER_SIZE_LIMIT ? [path] : [];
+  });
+}
+
+export function lfsReport(sha: string, paths: readonly string[]): string {
+  return [
+    `The new commit ${sha} stores files whole that .gitattributes assigns to Git LFS:`,
+    truncate(paths.map((path) => `- ${path}`).join("\n")),
+    "Repair this commit before pushing, because a fix in a later commit still pushes the whole file; git-workflow:manage-lfs §3 has the steps.",
   ].join("\n");
 }
 
