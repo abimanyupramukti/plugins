@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0",
   "name": "git-workflow",
-  "version": "0.10.6",
-  "description": "Turns changes into atomic commits in each repo's convention, syncs branches without rewriting shared history, and opens self-contained pull requests. Merges only when unblocked; in agents that run plugin hooks, it reports commitlint-rejected messages and new PRs missing an assignee, labels or valid title.",
+  "version": "0.11.0",
+  "description": "Turns changes into atomic commits in each repo's convention, syncs branches without rewriting shared history, opens self-contained pull requests, and sets up and repairs Git LFS. Merges only when unblocked; in agents that run plugin hooks, it reports commitlint-rejected messages, files committed whole that belong in LFS, and new PRs missing an assignee, labels or valid title.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -20,13 +20,15 @@
     "force-push",
     "branch",
     "pull-request",
-    "auto-merge"
+    "auto-merge",
+    "git-lfs",
+    "large-files"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Git Workflow",
-    "shortDescription": "Atomic commits in each repo's own convention, safe branch syncing, self-contained pull requests and merging when nothing blocks",
-    "longDescription": "Use Git Workflow to decide commit boundaries before staging and keep every commit atomic, write each message in the repo's own convention (its commitlint config when it has one, else its history), catch a branch up with its target without rewriting history other people hold, open pull requests that are assigned, labelled, filled into the repo's template and free of references reviewers cannot open, and merge them with the repo's usual method when no review, check or protection rule blocks it.",
+    "shortDescription": "Atomic commits in each repo's own convention, safe branch syncing, self-contained pull requests, merging when nothing blocks, and Git LFS setup and repair",
+    "longDescription": "Use Git Workflow to decide commit boundaries before staging and keep every commit atomic, write each message in the repo's own convention (its commitlint config when it has one, else its history), catch a branch up with its target without rewriting history other people hold, open pull requests that are assigned, labelled, filled into the repo's template and free of references reviewers cannot open, merge them with the repo's usual method when no review, check or protection rule blocks it, and set up, repair or remove Git LFS with proof that files are stored as pointers and reach a fresh clone.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
@@ -38,7 +40,8 @@
       "Split my working tree into atomic commits and commit them.",
       "What commit types does this repo actually allow?",
       "My branch is behind main - get it up to date safely.",
-      "Open a pull request for this branch."
+      "Open a pull request for this branch.",
+      "Move our design files to Git LFS."
     ],
     "brandColor": "#F05033",
     "screenshots": []
