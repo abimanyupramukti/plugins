@@ -8,9 +8,12 @@ import {
   isConventionalHeader,
   createdOrEditedPr,
   isPrCreateCommand,
+  lfsPaths,
+  lfsReport,
   packageJsonHasCommitlint,
   parseLabelCount,
   parsePullRequest,
+  pathsStoredWhole,
   pullRequestProblems,
   usesConventionalCommits,
   type PullRequestFacts,
@@ -126,4 +129,28 @@ test("createdOrEditedPr reads both gh and the T3 pull request tools", () => {
   assert.deepEqual(createdOrEditedPr({ tool_name: "mcp__t3-code__pull_request_update", tool_input: { number: 7 } }), { selector: ["7"] });
   assert.equal(createdOrEditedPr({ tool_name: "mcp__t3-code__pull_request_update", tool_input: { number: 7, repository: "a/b" } }), null);
   assert.equal(createdOrEditedPr({ tool_name: "mcp__t3-code__pull_request_read", tool_input: { number: 7 } }), null);
+});
+
+test("lfsPaths keeps the paths whose filter is lfs", () => {
+  const output = ["a b.png", "filter", "lfs", "main.ts", "filter", "unspecified", "c.bin", "filter", "other", ""].join("\0");
+  assert.deepEqual(lfsPaths(output), ["a b.png"]);
+  assert.deepEqual(lfsPaths(""), []);
+});
+
+test("pathsStoredWhole skips pointers, symlinks and submodules", () => {
+  const output = [
+    "100644 blob 1111111  200000\ta b.png",
+    "100644 blob 2222222     131\tpointer.png",
+    "120000 blob 3333333    5000\tlink.png",
+    "160000 commit 4444444       -\tmodule",
+    "",
+  ].join("\0");
+  assert.deepEqual(pathsStoredWhole(output), ["a b.png"]);
+});
+
+test("lfsReport names the commit, the files and the repair", () => {
+  const report = lfsReport("abc1234", ["a b.png", "c.png"]);
+  assert.match(report, /abc1234/);
+  assert.match(report, /- a b\.png\n- c\.png/);
+  assert.match(report, /git-workflow:manage-lfs §3/);
 });
