@@ -64,6 +64,11 @@ is interactive and an agent's shell cannot answer it. Use `git add -A`,
 `git add .` or `git commit -a` only when `git status` shows the whole working
 tree is one change.
 
+Before committing a large binary that isn't in LFS, or when the repo uses LFS
+but `git config filter.lfs.clean` prints nothing, follow
+`git-workflow:manage-lfs` (or `../manage-lfs/SKILL.md`), then continue here: git
+reports success even when the whole file goes into history.
+
 ## 4. Write the message
 
 - **Type**: from what the change does for the code's users, not the files
