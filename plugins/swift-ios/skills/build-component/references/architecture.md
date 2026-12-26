@@ -1,6 +1,6 @@
 # Swift Component Architecture
 
-Architectural guidance for iOS UI components: reads the project's chosen patterns from the project-context report, evaluates their fit for the component being built, and surfaces conflicts before code generation.
+Architectural guidance for iOS UI components: takes the project's chosen patterns, evaluates their fit for the component being built, and surfaces conflicts before code generation.
 
 ## Contents
 
@@ -15,16 +15,14 @@ Architectural guidance for iOS UI components: reads the project's chosen pattern
 
 ## Before Applying Patterns
 
-Run the project-context resolver first (`../SKILL.md` step 4; the procedure is in `../../../references/project-context.md`). Read `## Resolved Style` for:
+Read the project's conventions first (`../../../references/project-conventions.md`; `../SKILL.md` step 4). This file uses:
 
-| Key | Drives | Applies to |
+| Convention | Drives | Applies to |
 |---|---|---|
-| `Layout system` | Which layout tool to use | UIKit |
-| `Callback style` | View communication pattern | UIKit + SwiftUI |
-| `ViewModel binding` | Data binding pattern | UIKit + SwiftUI |
-| `Subview lifecycle` | `lazy` vs init-time subview setup | UIKit only (SwiftUI has no equivalent concept) |
-
-If the report opens with a warning, prepend it to your response. When it says a context file has no `## Swift Project Context` section, read that file and follow its conventions over the generic defaults, which apply as-is only when no context file exists.
+| Layout system | Which layout tool to use | UIKit |
+| Callback style | View communication pattern | UIKit + SwiftUI |
+| View model binding | Data binding pattern | UIKit + SwiftUI |
+| Subview lifecycle | `lazy` vs init-time subview setup | UIKit only (SwiftUI has no equivalent concept) |
 
 ## Foundations
 
@@ -52,7 +50,7 @@ For architecture questions that don't generate code (pattern decisions, conflict
 
 ## View Communication
 
-Read `Callback style` from the project-context report, then evaluate fit against F.2:
+Take the project's callback style and evaluate its fit against F.2. When the project has none, pick by the variables in `view-communication.md` § Decision Variables; there is no convention to conflict with.
 
 | Convention | Apply | Conflict trigger |
 |---|---|---|
@@ -60,7 +58,7 @@ Read `Callback style` from the project-context report, then evaluate fit against
 | `delegate` | `<PREFIX><Name>ViewDelegate` protocol | Only 1 optional event → suggest closure; or events carry varying data → suggest enum-closure |
 | `combine` | `AnyPublisher<Event, Never>` via `PassthroughSubject` | Single subscriber, no transforms needed → suggest closure |
 
-For enum-closure pattern (not a project-context choice — evaluate when event payloads vary):
+For enum-closure pattern (rarely a project-wide convention — evaluate when event payloads vary):
 ```swift
 var onEvent: ((CardEvent) -> Void)?
 
@@ -75,7 +73,7 @@ enum CardEvent {
 
 ## Data Binding
 
-Read `ViewModel binding` from the project-context report. A value marked `(default)` means the project hasn't chosen one: pick from `data-binding.md` § Defaults for new code instead (for SwiftUI on iOS 17+, `@Observable`). Otherwise evaluate the project's choice for fit:
+Take the project's view model binding and evaluate its fit. When the project has none, pick from `data-binding.md` § Defaults for new code (for SwiftUI on iOS 17+, `@Observable`).
 
 | Convention | Apply | Conflict trigger |
 |---|---|---|
@@ -88,7 +86,7 @@ Read `ViewModel binding` from the project-context report. A value marked `(defau
 
 ## Layout
 
-Read `Layout system` from the project-context report.
+Use the project's layout system, or `NSLayoutConstraint` when it has none.
 
 For components with **4+ distinct constraint configurations** across states (loading / empty / error / full etc.), clearing and remaking constraints is safer than toggling individual ones: stale active constraints cause silent runtime layout conflicts.
 
@@ -115,7 +113,7 @@ Standard conflict block:
 ```
 [signal] [Category]: [2-line diagnosis]
 
-Convention: [what project-context says]
+Convention: [what the project does, and the file that shows it]
 [Why this matters — 1-2 sentences citing the principle]
 Recommended: [what fits better for this specific component]
 
@@ -126,7 +124,7 @@ Show the block as written, closing line included. Then, for each `🚫` conflict
 
 ## Related guidance
 
-- **Project context** — read first.
+- **`../../../references/project-conventions.md`** — read first.
 - **`swift-ios:style`** — apply after the architecture decisions; enforces naming, formatting, access control, `[weak self]`, `@MainActor`.
 - **`../SKILL.md`** — the build workflow that reads this file before code generation.
 

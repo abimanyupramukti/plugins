@@ -10,7 +10,7 @@ Patterns for synchronizing state between a ViewModel and a UIKit/SwiftUI view. R
 
 ## Defaults for new code
 
-If the project-context report doesn't pin a `ViewModel binding` convention, pick by **deployment target + framework**. Read the `Deployment target` line in Resolved Style; it is auto-discovered from `Package.swift` / `*.pbxproj`, so it reflects what the project actually compiles for.
+If the project has no view model binding convention, in its written rules or its existing view models, pick by **framework + the deployment target of the target that compiles the file**.
 
 | Framework | iOS deployment target | Default for new code |
 |---|---|---|
@@ -18,9 +18,7 @@ If the project-context report doesn't pin a `ViewModel binding` convention, pick
 | SwiftUI | iOS 13–16 | `ObservableObject` + `@Published` (pattern 5) |
 | UIKit | any | Single `@Published` state (pattern 2) or closure-based VM (pattern 1) — choose by Combine comfort and async-source count |
 
-If project-context reports "not detected" for deployment target, treat it as iOS 17 (the safe baseline), so `@Observable` is the SwiftUI default. When anything suggests an older floor (a Pod or package pinned below iOS 17, `ObservableObject` everywhere in the code), pick `ObservableObject` + `@Published` instead: `@Observable` doesn't compile below iOS 17.
-
-Project-context conventions still win when set; use these defaults only when the project hasn't chosen.
+If no deployment target is found, treat it as iOS 17, so `@Observable` is the SwiftUI default. When anything suggests an older floor (a Pod or package pinned below iOS 17, `ObservableObject` everywhere in the code), pick `ObservableObject` + `@Published` instead: `@Observable` doesn't compile below iOS 17.
 
 `data-binding-patterns.md` has the five patterns, with code and when each fits.
 

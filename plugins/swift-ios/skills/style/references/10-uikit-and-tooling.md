@@ -22,7 +22,7 @@ button.setTitle("Tap me", for: .normal)
 button.addTarget(self, action: #selector(handleTap), for: .touchUpInside)
 ```
 
-For buttons whose appearance depends on dynamic state (selected, highlighted, disabled, custom flags), use `configurationUpdateHandler` (**iOS 15+**, like `UIButton.Configuration` — check `Deployment target` from the project-context report before recommending it) instead of subclassing or manually toggling properties in setters. UIKit invokes the handler whenever a relevant state changes, keeping styling logic in one block:
+For buttons whose appearance depends on dynamic state (selected, highlighted, disabled, custom flags), use `configurationUpdateHandler` (**iOS 15+**, like `UIButton.Configuration` — check the project's deployment target before recommending it) instead of subclassing or manually toggling properties in setters. UIKit invokes the handler whenever a relevant state changes, keeping styling logic in one block:
 
 ```swift
 button.configurationUpdateHandler = { button in
@@ -59,7 +59,7 @@ Use `private` unless the action genuinely needs to be exposed.
 
 ## 17.1 SwiftLint
 
-Use the project's SwiftLint config from the project-context report → Tooling Paths. When the project has none, this skill bundles a starter at `assets/.swiftlint.yml`: it enables every built-in rule that maps to a guide rule, configures severities to match the guide's intent (force operators at `error`, formatting violations at `warning`), and adds custom regex rules where built-ins fall short (project type prefix, `-> ()` in closure types, leading-underscore identifiers, abbreviation blacklist, `#filePath` outside tests, etc.).
+Use the project's own SwiftLint config, usually `.swiftlint.yml` at the repo root. When the project has none, this skill bundles a starter at `assets/.swiftlint.yml`: it enables every built-in rule that maps to a guide rule, configures severities to match the guide's intent (force operators at `error`, formatting violations at `warning`), and adds custom regex rules where built-ins fall short (project type prefix, `-> ()` in closure types, leading-underscore identifiers, abbreviation blacklist, `#filePath` outside tests, etc.).
 
 The file's trailing comment block lists every guide section that is intentionally not enforced and why.
 
@@ -69,13 +69,13 @@ Run as a build phase, or `swiftlint lint` / `swiftlint analyze` from CI.
 
 ## 17.2 swift-format
 
-Use the project's swift-format config from the project-context report → Tooling Paths; the bundled starter is `assets/.swift-format`. It pairs with the SwiftLint config — swift-format owns formatting (indentation, line breaks, semicolons-as-separators, no block comments, single-line getters, synthesized initializers) and SwiftLint owns lint-style violations. Running both avoids duplicate diagnostics. Where both have a rule for the same thing, keep swift-format's (Apple's own tool) and turn the SwiftLint rule off.
+Use the project's own swift-format config, usually `.swift-format` at the repo root; the bundled starter is `assets/.swift-format`. It pairs with the SwiftLint config — swift-format owns formatting (indentation, line breaks, semicolons-as-separators, no block comments, single-line getters, synthesized initializers) and SwiftLint owns lint-style violations. Running both avoids duplicate diagnostics. Where both have a rule for the same thing, keep swift-format's (Apple's own tool) and turn the SwiftLint rule off.
 
 Run as a build phase via `swift-format lint --configuration .swift-format <paths>` or autofix with `swift-format format -i --configuration .swift-format <paths>`.
 
 ## 17.3 Xcode page guide
 
-Set the page guide at column **100** in Xcode → Preferences → Text Editing → Display.
+Set the page guide at the project's line length (**100** by default) in Xcode → Preferences → Text Editing → Display.
 
 ## 17.4 Pre-commit hook
 

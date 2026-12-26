@@ -25,13 +25,13 @@
 
 ## 4.1 Indentation
 
-Four (4) spaces. No tabs.
+The project's indentation; four (4) spaces when it sets none. No tabs, unless the project indents with them.
 
 ## 4.2 Line length
 
-Maximum **100 characters**. Configure Xcode's page guide and SwiftLint accordingly.
+The project's limit; **100 characters** when it sets none. Configure Xcode's page guide and SwiftLint accordingly.
 
-**Migration note.** If the project's `<LINE_LENGTH>` (from the project-context report) differs from the codebase's historical limit, adopting this guide produces a reflow diff: many delegate signatures, generic constraints, and chained method calls may need wrapping. Recommend running `swift-format --in-place` (or SwiftLint's `--fix`) in a single isolated commit so reviewers can skip the mechanical reformat and focus on the semantic changes. Some declarations may need manual restructuring (e.g., breaking long type-inheritance lists across lines, see §4.10).
+**Migration note.** Lowering a codebase's line limit produces a reflow diff: many delegate signatures, generic constraints, and chained method calls may need wrapping. Recommend running `swift-format --in-place` (or SwiftLint's `--fix`) in a single isolated commit so reviewers can skip the mechanical reformat and focus on the semantic changes. Some declarations may need manual restructuring (e.g., breaking long type-inheritance lists across lines, see §4.10).
 
 **Exceptions** (still try to break, but allowed when unavoidable):
 - Long URLs in comments.
@@ -147,7 +147,7 @@ Use parentheses to group sub-expressions where operator precedence is non-obviou
 
 ## 4.10 Multi-line function declarations and calls
 
-When a signature or call exceeds 100 chars, put each argument on its own line indented +4 (one indent level), with the closing parenthesis on a new line at the original indent.
+When a signature or call exceeds the line limit, put each argument on its own line indented +4 (one indent level), with the closing parenthesis on a new line at the original indent.
 
 ```swift
 // ✅ — declaration

@@ -6,9 +6,9 @@ Read this after the component spec is ready and before writing UIKit or SwiftUI 
 
 `SKILL.md` step 4 sets the order. What to take from each step:
 
-1. The project-context report (`../../../references/project-context.md`)
-   - Read `Resolved Style` for type prefix, line length, indentation, layout system, callback style, ViewModel binding, subview lifecycle, Swift version, and deployment target.
-   - Read `Codebase Pointers` for design-system colors, fonts, assets, base classes, helpers, and localization.
+1. The project's conventions (`../../../references/project-conventions.md`)
+   - Take the written rules, type prefix, line length, indentation, layout system, callback style, view model binding, subview lifecycle, Swift version, and deployment target.
+   - Find the design-system colors and fonts, assets, base classes, helpers, and localization.
 2. `architecture.md` (this skill's architecture guidance)
    - Resolve component anatomy, communication, binding, layout, and SwiftUI deployment-target gates.
    - Surface conflicts before generating code.
@@ -23,18 +23,18 @@ For agents without direct skill invocation, treat `swift-ios:style` as a pointer
 Use this order:
 
 1. User explicitly specifies UIKit or SwiftUI.
-2. Project context specifies a framework for the feature.
+2. The project's written rules specify a framework for the feature.
 3. Existing files in the target feature folder use one framework.
 4. SwiftUI for SwiftUI-first projects or iOS 17+ greenfield UI.
 5. UIKit for hybrid or UIKit-primary apps.
 
-Gate `@Observable`, `NavigationStack`, `#Preview`, `registerForTraitChanges`, and modern UIKit configuration APIs on the deployment target in the project-context report. `swiftui-patterns.md` lists the version floors and fallbacks at the top.
+Gate `@Observable`, `NavigationStack`, `#Preview`, `registerForTraitChanges`, and modern UIKit configuration APIs on the project's deployment target. `swiftui-patterns.md` lists the version floors and fallbacks at the top.
 
 ## Implementation Checklist
 
 - Match target-folder imports, base classes, access levels, and dependency style.
 - Reuse existing components before creating new ones — see the reuse search in this skill's `SKILL.md`, step 2.
-- Use design-system colors, fonts, images, spacing tokens, and localization helpers when the project context points to them.
+- Use design-system colors, fonts, images, spacing tokens, and localization helpers when the project has them.
 - Use a ViewModel or display-state struct for business decisions; views render state, not interpret domain models.
 - Keep public API small: display properties in, explicit events out.
 - Implement all states in the spec, including empty/error/loading when applicable.

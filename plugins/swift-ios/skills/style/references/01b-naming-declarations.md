@@ -41,7 +41,7 @@ When there are additional arguments:
 
 Use a project-specific type prefix on first-party types. Apple's modern Swift-native frameworks (SwiftUI, Combine, Concurrency, Observation) deliberately dropped prefixes, but they sit at the module boundary, where module namespacing alone is enough. **Inside an application module**, which imports many libraries and adds many local types, a prefix is the most defensive way to prevent collisions with future Swift stdlib additions. (`Result`, `Task`, `MainActor`, `Sendable`, `Observable`, `Predicate`, `Duration`, `Regex` were all added in recent Swift releases.)
 
-**Each project follows its own established prefix format.** Find it in the project-context report (swift-ios `references/project-context.md`) under `## Resolved Style → Type prefix`. If none is configured, prefix enforcement is disabled for that project. The point is *consistency within the codebase*, not the specific letters.
+**Each project follows its own established prefix format.** Find it in the project's written rules or in its existing first-party types. If the project uses none, add none. The point is *consistency within the codebase*, not the specific letters.
 
 ```swift
 // ✅ Project with "AB" prefix configured

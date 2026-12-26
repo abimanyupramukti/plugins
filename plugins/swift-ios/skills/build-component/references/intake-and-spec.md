@@ -12,7 +12,7 @@ Use the Figma tool available in the current environment to retrieve design conte
 - Convert URL node IDs from `1-2` to `1:2`.
 - If the URL has no `node-id`, ask for a node-specific URL.
 - Treat generated design code as reference material, not final Swift.
-- Use the project-context report's design-system pointers for colors, fonts, spacing tokens, icons, and assets, not raw hex or pixel values copied from Figma.
+- Use the project's design system for colors, fonts, spacing tokens, icons, and assets, not raw hex or pixel values copied from Figma.
 - If no Figma tool is connected and no screenshot is available, ask for a screenshot/export or for Figma tooling to be enabled.
 
 ### Image or Screenshot
@@ -46,7 +46,7 @@ Ask one focused round of questions, then write the spec. Cover only what affects
 - Anatomy: title, subtitle, image, icon, badge, action, list, input, etc.
 - Public API: data passed in and events emitted.
 - States: default, loading, empty, error, disabled, selected, highlighted.
-- Framework: UIKit or SwiftUI, when the project context and target folder don't settle it.
+- Framework: UIKit or SwiftUI, when the project's rules and target folder don't settle it.
 - Location: shared design-system component or feature-local view.
 
 Ask Framework and Location as choices, States as a multi-select, and Purpose, Anatomy and Public API as free text, and wait.

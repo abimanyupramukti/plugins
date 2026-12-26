@@ -14,8 +14,8 @@ Read this when generating component code. Pure architecture questions (pattern d
 
 ```swift
 import UIKit
-import <layout DSL, if the project-context Layout system is one>
-import <design system module, if Codebase Pointers names one>
+import <layout DSL, if the project uses one>
+import <design system module, if the project has one>
 
 final class <PREFIX>[Name]View: UIView {
 
@@ -69,11 +69,11 @@ final class <PREFIX>[Name]View: UIView {
 
 **Root container stack view**: when a UIKit component has multiple subviews to arrange linearly, use a `UIStackView` named `mainStackView` as the single root container added to the view. All child subviews go into `mainStackView` as arranged subviews instead of being added individually to `self`, which keeps `setupViews()` and `setupConstraints()` simple: one `addSubview`, one edge-pinning constraint. Omit `mainStackView` only when the component has a single subview or needs non-stack layout (e.g., overlapping layers, absolute positioning).
 
-**Subview lifecycle** (from project-context `Subview lifecycle`):
+**Subview lifecycle** (follow the project's existing views):
 - `lazy` (default): `private lazy var label: UILabel = { ... }()` — deferred initialization, the configuration closure captures `self`
 - `init-time`: declare as `private let` or `private var`, initialize in `init(frame:)` before `setupViews()`
 
-**Layout system**: the shell above uses SnapKit (`.snp.makeConstraints`); substitute the project's `Layout system` from project-context. For native constraints, set `translatesAutoresizingMaskIntoConstraints = false` on subviews and use `NSLayoutConstraint.activate([...])`.
+**Layout system**: the shell above uses SnapKit (`.snp.makeConstraints`); substitute the project's layout system. For native constraints, set `translatesAutoresizingMaskIntoConstraints = false` on subviews and use `NSLayoutConstraint.activate([...])`.
 
 ---
 
@@ -81,7 +81,7 @@ final class <PREFIX>[Name]View: UIView {
 
 ```swift
 import SwiftUI
-import <design system module, if Codebase Pointers names one>
+import <design system module, if the project has one>
 
 public struct <PREFIX>[Name]View: View {
 
