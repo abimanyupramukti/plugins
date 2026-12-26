@@ -6,7 +6,9 @@ import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { isCheck } from "../scripts/session-stats/checks.mts";
 import { claudeCodeReader } from "../scripts/session-stats/claude-code.mts";
+import { compareWithSaved } from "../scripts/session-stats/compare.mts";
 import { endsInQuestion } from "../scripts/session-stats/prose.mts";
 import { buildReport } from "../scripts/session-stats/report.mts";
 import { inspectSleeps } from "../scripts/session-stats/shell.mts";
@@ -278,4 +280,217 @@ test("prints JSON from the command line", async () => {
   const report = JSON.parse(stdout);
   assert.equal(report.window.days, 2);
   assert.equal(report.sessions, 1);
+});
+
+const minutesIn = (minutes: number) => new Date(NOW - DAY_MS + minutes * 60_000).toISOString();
+const ask = (value: string, minute: number) => prompt(value, { timestamp: minutesIn(minute), promptSource: "sdk" });
+const result = (id: string, minute: number) =>
+  entry("user", { timestamp: minutesIn(minute), message: { content: [{ type: "tool_result", tool_use_id: id }] } });
+const call = (name: string, input: object, id: string, minute: number) =>
+  reply([toolUse(name, input, id)], { timestamp: minutesIn(minute) });
+
+test("measures the wait per typed request without the time a question was open", async () => {
+  const report = await reportFor({
+    "project/a.jsonl": [
+      ask("one", 0),
+      call("AskUserQuestion", {}, "q1", 2),
+      result("q1", 12),
+      prompt("<task-notification>", { timestamp: minutesIn(13), promptSource: "system" }),
+      answer("done", { timestamp: minutesIn(20) }),
+      ask("two", 60),
+      answer("done", { timestamp: minutesIn(64) }),
+    ],
+  });
+  assert.equal(report.requests, 2);
+  assert.equal(report.scores.medianWaitMinutes, 10);
+  assert.equal(report.scores.questionMinutesPerRequest, 5);
+  assert.deepEqual(report.requestSamples.slowest.map(({ waitMinutes }) => waitMinutes), [10, 4]);
+});
+
+test("counts check rounds from subagents and background commands, and skips quick ones", async () => {
+  const build = (id: string, minute: number, extra: object = {}) => call("Bash", { command: "swift test", ...extra }, id, minute);
+  const report = await reportFor({
+    "project/a.jsonl": [
+      ask("one", 0),
+      build("c1", 1), result("c1", 3),
+      build("c2", 4), result("c2", 4),
+      build("c3", 5, { run_in_background: true }), result("c3", 5),
+      answer("done", { timestamp: minutesIn(9) }),
+    ],
+    "project/a/subagents/agent-1.jsonl": [build("c4", 6), result("c4", 8)],
+  });
+  assert.equal(report.scores.checkRoundsPerCheckedRequest, 3);
+  assert.equal(report.scores.percentCheckedOverRoundLimit, 0);
+  assert.equal(report.scores.foregroundCheckMinutesPerRequest, 4);
+});
+
+test("counts a request copied into a forked session once", async () => {
+  const history = [ask("one", 0), answer("done", { timestamp: minutesIn(1) })];
+  const report = await reportFor({ "project/a.jsonl": history, "project/fork.jsonl": history });
+  assert.equal(report.requests, 1);
+});
+
+test("counts requests the user interrupted", async () => {
+  const report = await reportFor({
+    "project/a.jsonl": [
+      ask("one", 0),
+      answer("working", { timestamp: minutesIn(1) }),
+      prompt("[Request interrupted by user]", { timestamp: minutesIn(2) }),
+      ask("two", 3),
+      answer("done", { timestamp: minutesIn(4) }),
+    ],
+  });
+  assert.equal(report.scores.percentInterrupted, 50);
+});
+
+test("recognizes checks but not commands that only read or mention them", () => {
+  for (const command of ["cd app && xcodebuild test", "npm run test", "./scripts/check.sh", "xq run -- xcodebuild build", "node --test tests/*.mts",
+    "make test", "just test", "npx eslint .", "pnpm --filter web test", "pnpm -r build", "node scripts/check.mjs",
+    "claude plugin eval plugins/a", '"$ROOT/check.sh" --all']) {
+    assert.ok(isCheck(command), command);
+  }
+  for (const command of ["cat build.sh", "git commit -m 'fix tsc'", "grep -rn xcodebuild .", "cat > run.sh <<'EOF'\nswift test\nEOF", "ls",
+    "pip install pytest", "brew install ffmpeg", "xcrun simctl boot X", 'gh pr create --body "Ran\nswift test"']) {
+    assert.ok(!isCheck(command), command);
+  }
+});
+
+test("shows message text only when asked", async () => {
+  const root = await fixture({ "project/a.jsonl": [ask("secret words", 0), answer("ok", { timestamp: minutesIn(1) })] });
+  assert.doesNotMatch(JSON.stringify(await buildReport(claudeCodeReader, root, 7, NOW)), /secret/);
+  const { requestSamples } = await buildReport(claudeCodeReader, root, 7, NOW, { withText: true });
+  assert.match(JSON.stringify(requestSamples.slowest), /secret words/);
+});
+
+test("compares scores with a saved run and refuses one scored differently", async () => {
+  const root = await fixture({ "project/a.jsonl": [ask("one", 0), answer("ok", { timestamp: minutesIn(6) })] });
+  const report = await buildReport(claudeCodeReader, root, 7, NOW);
+  const saved = join(root, "saved.json");
+  await writeFile(saved, JSON.stringify({ ...report, scores: { ...report.scores, medianWaitMinutes: 8 } }));
+  const { scores } = await compareWithSaved(saved, report);
+  assert.deepEqual(scores.medianWaitMinutes, { before: 8, now: 6, change: -2 });
+  await writeFile(saved, JSON.stringify({ ...report, scoresVersion: 0 }));
+  await assert.rejects(compareWithSaved(saved, report), /scored differently/);
+  await writeFile(saved, JSON.stringify({ ...report, window: { ...report.window, days: 3 } }));
+  await assert.rejects(compareWithSaved(saved, report), /covers 3 days/);
+});
+
+const derivedFrom = (via: string) => ({ type: "derived-from", sessions: [{ via }] });
+
+test("keeps a compacted session and folds messages sent while the agent works into the running request", async () => {
+  const queued = (value: string, minute: number, commandMode = "prompt") => ({
+    ...entry("user"),
+    type: "attachment",
+    timestamp: minutesIn(minute),
+    attachment: { type: "queued_command", commandMode, prompt: value },
+  });
+  const report = await reportFor({
+    "project/a.jsonl": [
+      derivedFrom("compact"),
+      ask("one", 0),
+      reply([text("working")], { timestamp: minutesIn(2) }),
+      queued("also this", 3),
+      queued("<task-notification>", 4, "task-notification"),
+      queued('[T3 Code: the agent in T3 thread "x" sent this]', 5),
+      answer("done", { timestamp: minutesIn(9) }),
+    ],
+  });
+  assert.deepEqual(report.requestSamples.slowest.map(({ waitMinutes }) => waitMinutes), [9]);
+  assert.equal(report.requestSamples.followedUp.length, 1);
+});
+
+test("leaves out requests written by agents and sessions started by another session", async () => {
+  const report = await reportFor({
+    "project/a.jsonl": [
+      ask("mine", 0),
+      answer("waiting", { timestamp: minutesIn(1) }),
+      ask('[T3 Code: the agent in T3 thread "x" finished]', 5),
+      answer("done", { timestamp: minutesIn(8) }),
+    ],
+    "project/scripted.jsonl": [derivedFrom("subprocess"), ask("Draw a cat", 0), answer("drawn", { timestamp: minutesIn(1) })],
+  });
+  assert.equal(report.requests, 1);
+  assert.equal(report.scores.medianWaitMinutes, 1);
+  assert.equal(report.sessions, 1);
+  assert.equal(report.headlessSessions, 1);
+});
+
+const notification = (id: string, minute: number) =>
+  prompt(`<task-notification>\n<tool-use-id>${id}</tool-use-id>`, { timestamp: minutesIn(minute), promptSource: "system" });
+const slowestWaits = (report: Awaited<ReturnType<typeof reportFor>>) =>
+  report.requestSamples.slowest.map(({ waitMinutes }) => waitMinutes);
+
+test("counts a gap after a finished turn as waiting only while background work runs", async () => {
+  const report = await reportFor({
+    "project/idle.jsonl": [
+      ask("one", 0),
+      answer("done", { timestamp: minutesIn(1) }),
+      ask("Continue where you left off. Your last turn stopped", 300),
+      answer("done", { timestamp: minutesIn(301) }),
+    ],
+    "project/background.jsonl": [
+      ask("two", 0.5),
+      call("Bash", { command: "swift test", run_in_background: true }, "bg", 1),
+      result("bg", 1),
+      answer("running", { timestamp: minutesIn(2) }),
+      notification("bg", 20),
+      answer("done", { timestamp: minutesIn(21) }),
+    ],
+    "project/delegated.jsonl": [
+      ask("three", 0.7),
+      answer("sent", { timestamp: minutesIn(1.7) }),
+      ask("Delegated task node:x finished", 30),
+      answer("done", { timestamp: minutesIn(30.7) }),
+    ],
+  });
+  assert.deepEqual(slowestWaits(report), [30, 19.5, 1]);
+});
+
+test("counts time a plan waits for approval as question time", async () => {
+  const report = await reportFor({
+    "project/a.jsonl": [
+      ask("one", 0),
+      call("ExitPlanMode", {}, "plan", 2),
+      result("plan", 32),
+      answer("done", { timestamp: minutesIn(33) }),
+    ],
+  });
+  assert.deepEqual(slowestWaits(report), [3]);
+  assert.equal(report.scores.questionMinutesPerRequest, 30);
+});
+
+test("counts one usage limit once however many agents hit it", async () => {
+  const hit = (minute: number) => limitMessage("You've hit your weekly limit", { timestamp: minutesIn(minute) });
+  const report = await reportFor({
+    "project/a.jsonl": [ask("one", 0), hit(1)],
+    "project/a/subagents/agent-1.jsonl": [hit(2)],
+    "project/a/subagents/agent-2.jsonl": [hit(3), hit(200)],
+  });
+  assert.equal(report.scores.limitHitsPer100Requests, 200);
+  assert.equal(report.limitHits.total, 4);
+});
+
+test("keeps a request interrupted before any reply", async () => {
+  const report = await reportFor({
+    "project/a.jsonl": [
+      ask("one", 0),
+      prompt("[Request interrupted by user]", { timestamp: minutesIn(0.2) }),
+      ask("two", 1),
+      answer("done", { timestamp: minutesIn(2) }),
+    ],
+  });
+  assert.equal(report.requests, 2);
+  assert.equal(report.scores.percentInterrupted, 50);
+});
+
+test("leaves out long stretches in which no session did anything", async () => {
+  const asleep = [
+    ask("one", 0),
+    call("Bash", { command: "ls" }, "slow", 1),
+    result("slow", 301),
+    answer("done", { timestamp: minutesIn(302) }),
+  ];
+  assert.deepEqual(slowestWaits(await reportFor({ "project/a.jsonl": asleep })), [3]);
+  const busy = [ask("two", 100.5), answer("done", { timestamp: minutesIn(101) }), answer("done", { timestamp: minutesIn(200) })];
+  assert.equal(slowestWaits(await reportFor({ "project/a.jsonl": asleep, "project/b.jsonl": busy }))[0], 302);
 });

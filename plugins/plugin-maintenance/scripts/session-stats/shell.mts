@@ -10,8 +10,12 @@ export type ShellSleeps = {
   pollsInLoop: boolean;
 };
 
+export function withoutHeredocs(command: string): string {
+  return command.replace(HEREDOC_BODY, "$1");
+}
+
 export function inspectSleeps(command: string): ShellSleeps {
-  const code = command.replace(HEREDOC_BODY, "$1").replace(QUOTED_OR_COMMENT, '""');
+  const code = withoutHeredocs(command).replace(QUOTED_OR_COMMENT, '""');
   const sleeps: ShellSleeps = { count: 0, seconds: 0, pollsInLoop: false };
   let loopDepth = 0;
   for (const [, word, duration, unit] of code.matchAll(COMMAND_WORD)) {
