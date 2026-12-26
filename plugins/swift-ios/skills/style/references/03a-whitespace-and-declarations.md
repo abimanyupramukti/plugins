@@ -175,11 +175,10 @@ When a type's inheritance list (superclass + protocols) exceeds the line, break 
 
 ```swift
 // ✅
-final class FeedCoordinator:
-    UIViewController,
-    UICollectionViewDataSource,
-    UICollectionViewDelegate,
-    SearchResultsObserver
+struct ListingSearchResultsSection<Listing: ListingRepresentable, Header: View>:
+    View,
+    Equatable,
+    Sendable
 {
     // ...
 }

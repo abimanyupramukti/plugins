@@ -56,8 +56,8 @@ Go through **every item, for every file**. For each item write one line:
 
 ### Organization
 
-- **§3.4 MARK order**, skipping empty sections: Types, Constants, Subviews, Public Callbacks, Public Properties, Private Properties, Initializers, `<Superclass>`, Public Methods, IBAction, Private Methods. Violations: missing MARKs in a type with several sections, misordered sections, empty MARKs.
-- **§3.6 Each protocol conformance in its own extension** with `// MARK: - <Protocol>`. Violation: `final class RXCell: UITableViewCell, UICollectionViewDelegate`.
+- **§3.4 MARK order**, skipping empty sections: Types, Constants, Subviews, Public Callbacks, Public Properties, Private Properties, Initializers, `<Superclass>` or `<Main protocol>`, Public Methods, IBAction, Private Methods. Violations: missing MARKs in a type with several sections, misordered sections, empty MARKs.
+- **§3.6 Extensions only for additional protocols that need code**, each under `// MARK: - <Protocol>`. Violations: `final class RXCell: UITableViewCell, UICollectionViewDelegate` with the delegate methods in the class; `extension RXCard: Sendable {}` or another empty extension that the declaration could replace; `extension RXCard: View { … }`, because the main protocol belongs on the declaration with its code inside the type. Not violations: `struct RXCard: View, Equatable` with synthesized `==`, a type that exists to implement one protocol (`struct RXLiveSearch: RXSearching`), a conditional conformance in an empty extension, a conformance Swift rejects in an extension (an `@objc` protocol on a generic class), and a private nested type with all its conformances on the declaration.
 - **§3.10 No dead code**: commented-out code, empty placeholder methods, Xcode template boilerplate, a `// TODO:` or `// FIXME:` with no reason, unused imports. Not violations: a `// TODO:` or `// FIXME:` that gives its reason; a migration TODO that states why the change is needed, what the replacement is, and any lifecycle or threading concern; and an `@available(*, deprecated)` wrapper that forwards to its replacement, even if nothing in the diff calls it.
 
 ### SwiftUI APIs

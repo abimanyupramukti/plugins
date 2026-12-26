@@ -41,7 +41,7 @@ Gate `@Observable`, `NavigationStack`, `#Preview`, `registerForTraitChanges`, an
 - Add accessibility labels for icon-only controls and preserve minimum tap targets.
 - Put layout numbers in the type's `private enum Constant`, even single-use ones — only `0` and `1` stay inline (`swift-ios:style` rule 5). Font sizes become text styles or design-system fonts, and bar or home-indicator offsets become safe-area constraints, not constants.
 - For nesting constants into a sub-enum by scope, follow `swift-ios:style` → `references/04a-types.md` §5.7.
-- Put protocol conformances in their own extensions with `// MARK: -`.
+- Keep the main protocol (`View`) and protocols that need no code on the declaration; give an additional protocol that needs code its own extension with `// MARK: - <Protocol>` (`swift-ios:style` → `references/02-organization.md` §3.6).
 - Prefer the project's own test, snapshot, preview, or fixture patterns when adding verification.
 
 ## Naming Defaults
