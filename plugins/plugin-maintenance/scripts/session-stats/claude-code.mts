@@ -3,7 +3,7 @@ import { readdir, realpath, stat } from "node:fs/promises";
 import { basename, join, sep } from "node:path";
 import type { EventBody, LimitKind, ToolCall, Transcript, TranscriptEvent, TranscriptReader } from "./events.mts";
 
-type Block = { type?: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> };
+type Block = { type?: string; text?: string; id?: string; tool_use_id?: string; name?: string; input?: Record<string, unknown> };
 
 type Entry = {
   type?: string;
@@ -14,6 +14,10 @@ type Entry = {
   effort?: string;
   error?: string;
   isMeta?: boolean;
+  sessions?: { via?: string }[];
+  attachment?: { type?: string; commandMode?: string; prompt?: string | Block[] };
+  promptSource?: unknown;
+  turnOrigin?: unknown;
   isCompactSummary?: boolean;
   isApiErrorMessage?: boolean;
   forkedFrom?: { messageUuid?: string };
@@ -28,6 +32,14 @@ type Entry = {
 };
 
 const INTERACTIVE_ENTRYPOINTS = new Set(["cli", "t3-code"]);
+const USER_PROMPT_SOURCES = new Set<unknown>(["sdk", "typed"]);
+const USER_TURN_ORIGINS = new Set<unknown>(["sdk", "human"]);
+const STARTED_BY_SESSION = "derived-from";
+const AGENT_PROMPT =
+  /^\s*(?:Delegated task node:|\[T3 Code: the agent in T3 thread|Update on pull request #|Continue where you left off\. Your last turn)/;
+const DELEGATE_REPORT = /^\s*Delegated task node:/;
+const FINISHED_TOOL = /^\s*<task-notification>[\s\S]*?<tool-use-id>([^<]+)<\/tool-use-id>/;
+const INTERRUPTION = /^\s*\[Request interrupted by user/;
 const SYNTHETIC_MODEL = "<synthetic>";
 const SUBAGENT_DIRECTORY = "subagents";
 const TRANSCRIPT_SUFFIX = ".jsonl";
@@ -49,6 +61,7 @@ export const claudeCodeReader: TranscriptReader = {
       if (line.trim() === "") continue;
       const entry = parseEntry(line);
       if (entry === null) yield { kind: "malformed" };
+      else if (isStartedByAnotherSession(entry)) yield { kind: "startedBySession" };
       else yield* normalize(entry);
     }
   },
@@ -106,10 +119,15 @@ function parseEntry(line: string): Entry | null {
   }
 }
 
+function isStartedByAnotherSession({ type, sessions }: Entry): boolean {
+  return type === STARTED_BY_SESSION && (sessions ?? []).some(({ via }) => via === "subprocess");
+}
+
 function* normalize(entry: Entry): Iterable<TranscriptEvent> {
-  if (entry.type !== "user" && entry.type !== "assistant") return;
   const at = Date.parse(entry.timestamp ?? "");
   if (Number.isNaN(at)) return;
+  for (const body of queuedEvents(entry)) yield { ...body, at };
+  if (entry.type !== "user" && entry.type !== "assistant") return;
   const bodies = entry.type === "user" ? userEvents(entry) : assistantEvents(entry);
   yield {
     kind: "activity",
@@ -120,17 +138,38 @@ function* normalize(entry: Entry): Iterable<TranscriptEvent> {
   for (const body of bodies) yield { ...body, at };
 }
 
+function queuedEvents({ type, attachment }: Entry): EventBody[] {
+  if (type !== "attachment" || attachment?.type !== "queued_command") return [];
+  const text = textOf(attachment.prompt);
+  if (attachment.commandMode === "prompt" && !AGENT_PROMPT.test(text)) return [{ kind: "followUp", text }];
+  return agentNotices(text);
+}
+
+function agentNotices(text: string): EventBody[] {
+  const finishedTool = FINISHED_TOOL.exec(text)?.[1];
+  if (finishedTool !== undefined) return [{ kind: "backgroundDone", id: finishedTool.trim() }];
+  return DELEGATE_REPORT.test(text) ? [{ kind: "delegateReport" }] : [];
+}
+
 function userEvents(entry: Entry): EventBody[] {
   const content = entry.message?.content;
-  const isToolResult = Array.isArray(content) && content.some((block) => block.type === "tool_result");
-  if (isToolResult || entry.isCompactSummary) return [];
+  const results = Array.isArray(content) ? content.filter((block) => block.type === "tool_result") : [];
+  if (results.length > 0) return results.map((block) => ({ kind: "toolResult", id: block.tool_use_id ?? "" }));
+  if (entry.isCompactSummary) return [];
   const text = textOf(content);
-  const events: EventBody[] = entry.isMeta ? [] : [{ kind: "prompt" }];
+  if (INTERRUPTION.test(text)) return [{ kind: "interruption" }];
+  const events: EventBody[] = entry.isMeta ? [] : [{ kind: "prompt" }, ...agentNotices(text)];
   const command = COMMAND_PREFIX.test(text) ? COMMAND_NAME.exec(text)?.[1] : undefined;
   if (command !== undefined) {
     events.push({ kind: "skillCommand", id: entry.forkedFrom?.messageUuid ?? entry.uuid ?? "", name: command });
   }
+  if (isUserRequest(entry, text, command !== undefined)) events.push({ kind: "request", text });
   return events;
+}
+
+function isUserRequest(entry: Entry, text: string, isCommand: boolean): boolean {
+  if (entry.isMeta || AGENT_PROMPT.test(text)) return false;
+  return USER_PROMPT_SOURCES.has(entry.promptSource) || (isCommand && USER_TURN_ORIGINS.has(entry.turnOrigin));
 }
 
 function assistantEvents(entry: Entry): EventBody[] {
@@ -190,6 +229,8 @@ function toolCall(block: Block): ToolCall {
       return { tool: "workflow", script: textInput("script") };
     case "AskUserQuestion":
       return { tool: "askUser" };
+    case "ExitPlanMode":
+      return { tool: "askPlanApproval" };
     case "TaskCreate":
       return { tool: "taskCreate" };
     case "Monitor":

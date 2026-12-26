@@ -1,5 +1,6 @@
 import type { LimitKind, Reply, ToolCall, Transcript, TranscriptEvent, TranscriptReader } from "./events.mts";
 import { endsInQuestion } from "./prose.mts";
+import { countChecked, MachineActivity, measureRequests, requestSamples, requestScores, rounded, Timeline } from "./requests.mts";
 import { inspectSleeps } from "./shell.mts";
 import { countAgentCalls } from "./workflow-script.mts";
 
@@ -7,6 +8,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const LONG_SESSION_TOOL_CALLS = 30;
 const FLAGGED_SESSION_LIMIT = 15;
 const PROGRESS_EVERY_FILES = 100;
+const SCORES_VERSION = 1;
+const SAME_LIMIT_MS = 60 * 60 * 1000;
 const SEVERITY = {
   limitHit: 10,
   pollingLoop: 5,
@@ -20,6 +23,7 @@ type TimeRange = { since: number; until: number };
 type Loop = "main" | "subagent";
 type PerLoop<Value> = Record<Loop, Value>;
 type SleepTally = { count: number; seconds: number; pollingLoops: number };
+type TimedEvent = Extract<TranscriptEvent, { at: number }>;
 type SkillSource = "tool" | "command";
 
 type Session = {
@@ -27,6 +31,7 @@ type Session = {
   path: string;
   hasMainTranscript: boolean;
   interactive: boolean;
+  startedBySession: boolean;
   versions: Set<string>;
   skills: Record<SkillSource, Map<string, number>>;
   sleeps: PerLoop<SleepTally>;
@@ -37,7 +42,11 @@ type Session = {
   limits: LimitKind[];
   agentCalls: number;
   agentCallsWithoutModel: number;
+  timeline: Timeline;
 };
+
+export type ReportOptions = { withText?: boolean };
+export type Report = Awaited<ReturnType<typeof buildReport>>;
 
 type MessageUsage = {
   session: Session;
@@ -47,6 +56,7 @@ type MessageUsage = {
   effort: string | null;
 };
 
+type LimitMoment = { session: Session; limit: LimitKind; at: number };
 type TurnEnd = { session: Session; isQuestion: boolean };
 
 class Tally {
@@ -54,6 +64,8 @@ class Tally {
   messages = new Map<string, MessageUsage>();
   turnEnds = new Map<string, TurnEnd>();
   countedIds = new Set<string>();
+  limitMoments: LimitMoment[] = [];
+  machine = new MachineActivity();
   malformedLines = 0;
 
   sessionFor({ sessionId, path, isSubagent }: Transcript): Session {
@@ -64,6 +76,7 @@ class Tally {
         path,
         hasMainTranscript: false,
         interactive: false,
+        startedBySession: false,
         versions: new Set(),
         skills: { tool: new Map(), command: new Map() },
         sleeps: { main: emptySleeps(), subagent: emptySleeps() },
@@ -74,6 +87,7 @@ class Tally {
         limits: [],
         agentCalls: 0,
         agentCallsWithoutModel: 0,
+        timeline: new Timeline(),
       };
       this.sessions.set(sessionId, session);
     }
@@ -91,7 +105,7 @@ class Tally {
   }
 }
 
-export async function buildReport(reader: TranscriptReader, root: string, days: number, now = Date.now()) {
+export async function buildReport(reader: TranscriptReader, root: string, days: number, now = Date.now(), { withText = false }: ReportOptions = {}) {
   const since = now - days * DAY_MS;
   const tally = new Tally();
   let files = 0;
@@ -105,7 +119,7 @@ export async function buildReport(reader: TranscriptReader, root: string, days: 
     if (files % PROGRESS_EVERY_FILES === 0) process.stderr.write(`scanned ${files} files\n`);
   }
   process.stderr.write(`scanned ${files} files in total\n`);
-  return summarize(tally, { days, since: new Date(since).toISOString(), until: new Date(now).toISOString() });
+  return summarize(tally, { days, since: new Date(since).toISOString(), until: new Date(now).toISOString() }, withText);
 }
 
 async function scanTranscript(reader: TranscriptReader, transcript: Transcript, tally: Tally, window: TimeRange) {
@@ -113,17 +127,20 @@ async function scanTranscript(reader: TranscriptReader, transcript: Transcript, 
   let askedThisTurn = false;
   for await (const event of reader.events(transcript)) {
     if (event.kind === "malformed") tally.malformedLines += 1;
+    else if (event.kind === "startedBySession") tally.sessionFor(transcript).startedBySession ||= loop === "main";
     else if (event.at >= window.since && event.at <= window.until) {
       if (event.kind === "prompt") askedThisTurn = false;
       else if (event.kind === "toolCall" && event.call.tool === "askUser") askedThisTurn = true;
       const session = tally.sessionFor(transcript);
+      tally.machine.record(event.at);
       record(event, session, loop, tally);
+      recordTiming(event, session, loop, tally);
       if (event.kind === "reply" && loop === "main") recordTurnEnd(event, session, askedThisTurn, tally);
     }
   }
 }
 
-function record(event: Exclude<TranscriptEvent, { kind: "malformed" }>, session: Session, loop: Loop, tally: Tally) {
+function record(event: TimedEvent, session: Session, loop: Loop, tally: Tally) {
   switch (event.kind) {
     case "activity":
       session.interactive ||= event.interactive;
@@ -137,11 +154,48 @@ function record(event: Exclude<TranscriptEvent, { kind: "malformed" }>, session:
       if (tally.countsFirstTime(`tool:${event.id}`)) recordToolCall(event.call, session, loop);
       break;
     case "limitHit":
-      if (tally.countsFirstTime(`limit:${event.id}`)) session.limits.push(event.limit);
+      if (tally.countsFirstTime(`limit:${event.id}`)) recordLimit(event.limit, event.at, session, tally);
       break;
     case "reply":
       recordUsage(event, session, loop, tally);
       break;
+  }
+}
+
+function recordLimit(limit: LimitKind, at: number, session: Session, tally: Tally) {
+  session.limits.push(limit);
+  tally.limitMoments.push({ session, limit, at });
+}
+
+function recordMainActivity(event: TimedEvent, timeline: Timeline) {
+  if (["reply", "toolResult", "interruption", "limitHit"].includes(event.kind)) timeline.mainActivity.push(event.at);
+  if (event.kind === "reply" && event.endsTurn) timeline.turnEnds.push(event.at);
+}
+
+function countLimitEpisodes(moments: LimitMoment[]): number {
+  const lastSeen = new Map<LimitKind, number>();
+  let episodes = 0;
+  for (const { limit, at } of [...moments].sort((left, right) => left.at - right.at)) {
+    if (at - (lastSeen.get(limit) ?? -Infinity) > SAME_LIMIT_MS) episodes += 1;
+    lastSeen.set(limit, at);
+  }
+  return episodes;
+}
+
+function recordTiming(event: TimedEvent, session: Session, loop: Loop, tally: Tally) {
+  const { timeline } = session;
+  if (loop === "main") recordMainActivity(event, timeline);
+  if (event.kind === "toolCall" && tally.countsFirstTime(`timing:${event.id}`)) timeline.openCall(event.id, event.call, event.at);
+  else if (event.kind === "toolResult") timeline.closeCall(event.id, event.at);
+  else if (event.kind === "backgroundDone") timeline.finishBackground(event.id, event.at);
+  else if (event.kind === "delegateReport") timeline.delegateReports.push(event.at);
+  else if (event.kind === "followUp" && loop === "main" && tally.countsFirstTime(`request:${event.at}`)) {
+    timeline.followUps.push({ at: event.at, text: event.text });
+  }
+  else if (event.kind === "request" && loop === "main" && tally.countsFirstTime(`request:${event.at}`)) {
+    timeline.requests.push({ at: event.at, text: event.text });
+  } else if (event.kind === "interruption" && loop === "main" && tally.countsFirstTime(`interruption:${event.at}`)) {
+    timeline.interruptions.push(event.at);
   }
 }
 
@@ -192,13 +246,13 @@ function recordTurnEnd(reply: Reply, session: Session, askedThisTurn: boolean, t
   tally.turnEnds.set(reply.messageId, { session, isQuestion: !askedThisTurn && endsInQuestion(reply.text) });
 }
 
-function summarize(tally: Tally, window: { days: number; since: string; until: string }) {
+function summarize(tally: Tally, window: { days: number; since: string; until: string }, withText: boolean) {
   const all = [...tally.sessions.values()];
-  const sessions = all.filter((session) => session.interactive);
-  const messages = [...tally.messages.values()].filter((message) => message.session.interactive);
+  const sessions = all.filter(isUserSession);
+  const messages = [...tally.messages.values()].filter((message) => isUserSession(message.session));
   const questions = new Map<Session, number>();
   for (const { session, isQuestion } of tally.turnEnds.values()) {
-    if (isQuestion && session.interactive) increment(questions, session);
+    if (isQuestion && isUserSession(session)) increment(questions, session);
   }
   const total = (value: (session: Session) => number) => sessions.reduce((sum, session) => sum + value(session), 0);
   const sleepTotals = (loop: Loop): SleepTally => ({
@@ -207,9 +261,23 @@ function summarize(tally: Tally, window: { days: number; since: string; until: s
     pollingLoops: total((session) => session.sleeps[loop].pollingLoops),
   });
   const limits = sessions.flatMap((session) => session.limits);
+  const measured = measureRequests(sessions, tally.machine.quietSpans());
+  const perHundredRequests = (count: number) => (measured.length === 0 ? null : rounded((100 * count) / measured.length));
 
   return {
     window,
+    scoresVersion: SCORES_VERSION,
+    requests: measured.length,
+    requestsWithChecks: countChecked(measured),
+    scores: {
+      ...requestScores(measured),
+      limitHitsPer100Requests: perHundredRequests(countLimitEpisodes(tally.limitMoments.filter(({ session }) => isUserSession(session)))),
+      proseQuestionsPer100Requests: perHundredRequests(total((session) => questions.get(session) ?? 0)),
+      pollingLoopsPer100Requests: perHundredRequests(
+        total((session) => session.sleeps.main.pollingLoops + session.sleeps.subagent.pollingLoops),
+      ),
+    },
+    requestSamples: requestSamples(measured, withText),
     sessions: sessions.length,
     headlessSessions: all.length - sessions.length,
     malformedLines: tally.malformedLines,
@@ -235,6 +303,10 @@ function summarize(tally: Tally, window: { days: number; since: string; until: s
     models: modelUsage(messages),
     flaggedSessions: flagged(sessions, questions),
   };
+}
+
+function isUserSession({ interactive, startedBySession }: Session): boolean {
+  return interactive && !startedBySession;
 }
 
 function skillLoads(sessions: Session[]) {

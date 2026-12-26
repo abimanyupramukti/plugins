@@ -255,7 +255,7 @@
     {
       "name": "plugin-maintenance",
       "displayName": "Plugin Maintenance",
-      "description": "Keeps your plugin marketplace current: creates skills and plugins by its rules, audits each skill for a keep, update, slim or retire verdict, and turns session lessons into project-neutral changes. Every change waits for your approval and ships as a PR, never merged automatically.",
+      "description": "Keeps your plugin marketplace current: creates skills and plugins by its rules, audits each skill for a keep, update, slim or retire verdict, measures how your real sessions go from one period to the next, and turns session lessons into project-neutral changes. Every change waits for your approval and ships as a PR, never merged automatically.",
       "path": "./plugins/plugin-maintenance",
       "manifest": "./plugins/plugin-maintenance/plugin.json",
       "category": "Developer Tools",

@@ -3,11 +3,15 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { claudeCodeReader } from "./session-stats/claude-code.mts";
+import { compareWithSaved } from "./session-stats/compare.mts";
 import { buildReport } from "./session-stats/report.mts";
 
 const { values } = parseArgs({
   options: {
     days: { type: "string", default: "7" },
+    until: { type: "string" },
+    compare: { type: "string" },
+    text: { type: "boolean", default: false },
     root: { type: "string", default: join(homedir(), ".claude", "projects") },
   },
 });
@@ -18,5 +22,12 @@ if (!(days > 0)) {
   process.exit(2);
 }
 
-const report = await buildReport(claudeCodeReader, values.root, days);
-process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+const until = values.until === undefined ? Date.now() : Date.parse(values.until);
+if (Number.isNaN(until)) {
+  process.stderr.write(`--until must be a date, got ${values.until}\n`);
+  process.exit(2);
+}
+
+const report = await buildReport(claudeCodeReader, values.root, days, until, { withText: values.text });
+const comparison = values.compare === undefined ? {} : { comparison: await compareWithSaved(values.compare, report) };
+process.stdout.write(`${JSON.stringify({ ...report, ...comparison }, null, 2)}\n`);
