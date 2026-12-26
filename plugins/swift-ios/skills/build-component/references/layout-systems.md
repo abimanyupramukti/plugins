@@ -47,7 +47,7 @@ private func setupConstraints() {
 ```
 
 **Fits when:**
-- Project has SnapKit as a dependency (check project-context: Layout system)
+- Project has SnapKit as a dependency and its views use it
 - Common layout patterns (edges, insets, center, fixed size): SnapKit is far less verbose
 - Multi-state layouts: `snp.remakeConstraints` is cleaner than activate/deactivate (see below)
 
@@ -59,7 +59,7 @@ private func setupConstraints() {
 
 ### Other DSLs (Cartography, PinLayout, TinyConstraints)
 
-Same principle as SnapKit: check project-context for the declared layout system and use the project's DSL consistently; don't mix layout systems in one codebase without a clear reason.
+Same principle as SnapKit: check which layout system the neighbouring views use and use it consistently; don't mix layout systems in one codebase without a clear reason.
 
 ---
 
@@ -145,6 +145,6 @@ private func applyState(_ state: ViewState) {
 | Signal | Convention | Raise |
 |---|---|---|
 | 4+ distinct constraint states with activate/deactivate toggling | Any | `⚠️` — suggest clear-and-remake approach |
-| Using SnapKit in a project that declared `NSLayoutConstraint` | SnapKit | `⚠️` — inconsistency; check project-context |
+| Using SnapKit in a project that uses `NSLayoutConstraint` | SnapKit | `⚠️` — inconsistency; follow the project's layout system |
 | Mixing layout systems in one component | Any | `⚠️` — pick one |
 | Manual frame layout (`frame =`, `bounds =`) in new code | Any | `ℹ️` — Auto Layout is preferred for adaptive layouts; frame-based layout is fine for performance-critical custom drawing |

@@ -18,13 +18,13 @@ Create production-ready UIKit or SwiftUI components that fit both the project's 
 
 This skill owns the component workflow and its architecture decisions. It does not define style rules or project facts. Use:
 
-- The project-context report (`../../references/project-context.md`, resolver `../../scripts/resolve_project_context.py`) for project facts: style values, UI conventions, design-system paths, tooling, deployment target and Swift version.
+- `../../references/project-conventions.md` for where to find project facts: written rules, style values, UI conventions, design system, tooling, deployment target and Swift version.
 - `references/architecture.md` for component anatomy (including *where* the `Constant` enum sits), communication, data binding, layout, SwiftUI patterns and conflict detection.
 - `swift-ios:style` for the style rules (including how `Constant` is scoped, nested and named), tooling guidance, and the rule-by-rule review of the finished code.
 
 If your agent cannot invoke namespaced skills directly, read `../style/SKILL.md` and follow the relevant section inline.
 
-**Only an architecture question** ("should this use a delegate or closures?", "how should the view model feed this view?"): run the resolver, follow `references/architecture.md`, and stop at the decision and any conflicts, skipping the spec and code steps below.
+**Only an architecture question** ("should this use a delegate or closures?", "how should the view model feed this view?"): read the project's conventions (`../../references/project-conventions.md`), follow `references/architecture.md`, and stop at the decision and any conflicts, skipping the spec and code steps below.
 
 ## Workflow
 
@@ -37,7 +37,7 @@ Track steps 2–7 as tasks.
    - **Assets**: match the format of recently added image assets — `git log --diff-filter=A --name-only --format= -- '*.imageset/*' | head -40`. If they are PNGs, export `@2x` and `@3x` PNGs from the design; don't add SVG or PDF just because the design tool exports it.
 3. Produce or confirm a written spec. Ask only about blocking ambiguity (API fields, visibility rules, target framework, component location, missing assets, unsupported states), in one round: framework and location as choices, API fields, flags and rules as free text, then wait.
 4. After the spec is ready, do these in order, before writing any Swift. They supply the project's type prefix, design tokens, layout system, and callback conventions; code written without them compiles but does not match the codebase.
-   1. Run the project-context resolver: `python3 <this-skill-dir>/../../scripts/resolve_project_context.py <project-root>` (`../../references/project-context.md` §Run the resolver now).
+   1. Read the project's conventions, following `../../references/project-conventions.md`.
    2. Apply `references/architecture.md` and surface any conflict.
    3. Load `swift-ios:style`.
 

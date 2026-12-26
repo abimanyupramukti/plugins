@@ -113,7 +113,7 @@ lazy var onTap: () -> Void = { self.handleTap() }
 
 This section is deliberately narrow: it covers the most common mistakes when adding `async/await` to a UIKit codebase. Deeper topics (actor design, `Sendable` conformance migration, the full Swift 6 strict-concurrency mode) belong in a dedicated guide; these heuristics are the ones that come up daily in component code.
 
-**Before applying Swift-6-specific guidance** (§13.2's type-level `@MainActor` rationale, the "compiler proves stored properties safe to mutate" claim, any `Sendable` recommendation): read `Swift version` from the project-context report (auto-discovered from `Package.swift` / `*.pbxproj` / `.swift-version`). The async/await + `@MainActor` basics (§13.1, §13.3) work from Swift 5.5+ everywhere; the strict-concurrency phrasing in §13.2 matters only once the project is on Swift 6 with strict-concurrency mode enabled.
+**Before applying Swift-6-specific guidance** (§13.2's type-level `@MainActor` rationale, the "compiler proves stored properties safe to mutate" claim, any `Sendable` recommendation): check the Swift version of the target that compiles the file (swift-ios `references/project-conventions.md` §Where to look). The async/await + `@MainActor` basics (§13.1, §13.3) work from Swift 5.5+ everywhere; the strict-concurrency phrasing in §13.2 matters only once the project is on Swift 6 with strict-concurrency mode enabled.
 
 ## 13.1 `@MainActor` for UI-touching methods
 

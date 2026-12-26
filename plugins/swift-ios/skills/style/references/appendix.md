@@ -7,8 +7,8 @@ This appendix records the conflict-resolution rationale, so future maintainers k
 | Topic | RMR | Google | Apple | Decision |
 |---|---|---|---|---|
 | Line length | 120 | 100 | — | **100** (user choice; tighter than RMR's existing convention) |
-| Indentation | 4 spaces | 2 spaces | — | **4 spaces** (generic default; project context can override) |
-| Type prefix | "no prefix by default with project exception" | no prefix (Swift-native) | no prefix in modern Swift | **Project-specific prefix when configured** (project context provides the value; disabled when not set) |
+| Indentation | 4 spaces | 2 spaces | — | **4 spaces** (default; the project's own setting wins) |
+| Type prefix | "no prefix by default with project exception" | no prefix (Swift-native) | no prefix in modern Swift | **The project's prefix when it uses one**; none otherwise |
 | Multi-line guard wrapping | each binding on own line at consistent indent | column-aligned to keyword | — | **Column-aligned to keyword** (user choice) |
 | Permitted abbreviations | `url`, `id`, `html`, `api` | — | discouraged generally | **Expanded list** including networking, file formats, and team-conventional acronyms |
 | Constants casing | `UpperCamelCase` (legacy) / `lowerCamelCase` (modern) | `lowerCamelCase` | `lowerCamelCase` | **`lowerCamelCase`** |

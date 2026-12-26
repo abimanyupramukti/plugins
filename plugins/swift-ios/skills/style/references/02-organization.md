@@ -10,7 +10,7 @@
 - 3.4 MARK section ordering inside a type
 - 3.5 Property ordering within a section
 - 3.5.1 Macro-annotated properties
-- 3.6 Protocol conformance — separate extensions
+- 3.6 Protocol conformance
 - 3.7 Vertical whitespace
 - 3.8 Overloaded declarations
 - 3.9 Setup and configure methods
@@ -59,7 +59,7 @@ Use `// MARK: -` to organize a type's members. Skip empty sections; leave no emp
 // MARK: - Public Properties
 // MARK: - Private Properties
 // MARK: - Initializers
-// MARK: - <SuperclassName>     (e.g., UIViewController)
+// MARK: - <Superclass> or <Main protocol>     (e.g., UIViewController, View)
 // MARK: - Public Methods
 // MARK: - IBAction
 // MARK: - Private Methods
@@ -79,6 +79,7 @@ private let titleLabel: UILabel = { … }()
 
 `Public Callbacks` holds closure-based event outputs (`var onTap: (() -> Void)?`), separate from data-bearing public properties so the external event surface is easy to scan. It precedes `Public Properties` because call-site readers usually care about outputs (events) before inputs (data).
 
+- The superclass section holds its overrides; the main protocol's section (§3.6) holds the members that protocol requires, such as `body` under `// MARK: - View`. A stored property that meets a requirement stays in its property section. A type with both a superclass and a main protocol puts the superclass first.
 - One blank line between methods and after each `// MARK: -` comment.
 
 ## 3.5 Property ordering within a section
@@ -127,25 +128,33 @@ This overrides §3.5's "computed → let → var" ordering *within the macro'd g
 
 **Rationale**: Macros, especially `@Published` and `@State`, declare the type's *reactive contract*, so grouping them at the top makes it obvious. Ordering by mutability mirrors call-site usage: inputs (bindings the view writes), then outputs (read-only state the view consumes).
 
-## 3.6 Protocol conformance — separate extensions
+## 3.6 Protocol conformance
 
-Each protocol conformance lives in its own extension with a matching MARK comment:
+| Protocol | Goes | Its code |
+|---|---|---|
+| **Main**: says what the type is (`View`, `Shape`, `ViewModifier`, `Layout`), or is the one protocol the type exists to implement (`LiveListingService: ListingService`) | On the declaration | Inside the type, under `// MARK: - <Protocol>` in the §3.4 order |
+| **Additional, needs code** (a view controller's delegate methods, a computed `id`, a custom `==`) | Its own extension | In that extension, under a matching `// MARK: - <Protocol>` |
+| **Additional, needs no code** (`Sendable`, synthesized `Equatable`, `Identifiable` met by a stored `id`) | On the declaration, not in an empty extension | None |
 
 ```swift
-final class MyViewController: UIViewController { }
+struct ListingCard: View, Equatable {
+    // MARK: - Public Properties
 
-// MARK: - UITableViewDataSource
-extension MyViewController: UITableViewDataSource {
-    // table view data source methods
+    let title: String
+
+    // MARK: - View
+
+    var body: some View { Text(verbatim: title) }
 }
 
-// MARK: - UIScrollViewDelegate
-extension MyViewController: UIScrollViewDelegate {
-    // scroll view delegate methods
-}
+// MARK: - UITableViewDelegate
+
+extension ListingsViewController: UITableViewDelegate { ... }
 ```
 
-**Exception:** `@objc` methods that override a superclass method or sit in a generic class stay in the main type; they can't live in an extension.
+- **Private nested types** keep every conformance on the declaration, with any code inside the type: an extension sits at file scope, where a `private` nested type isn't visible, so it would need wider access.
+- **Swift needs the extension** for a conditional conformance (`extension Box: Equatable where T: Equatable { }`) or a type declared elsewhere, even when it is empty.
+- **Swift rejects the extension** for an `@objc` protocol on a generic class, and for a requirement a class meets with a designated initializer (`Decodable`'s `init(from:)`). Keep those on the declaration with their code inside the type. `@objc` methods that override a superclass method or sit in a generic class stay there too.
 
 ## 3.7 Vertical whitespace
 

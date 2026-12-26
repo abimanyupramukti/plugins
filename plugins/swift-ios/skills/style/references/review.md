@@ -7,12 +7,12 @@ Checks Swift changes against the style rules one at a time: holding ~130 rules w
 - **After writing** (your own code, or `swift-ios:build-component`'s review step): review → fix every `FAIL` → review again. Stop after two passes and report anything still failing.
 - **Standalone** ("review this PR / file for style"): report only. Do not edit unless the user asks.
 
-Run the review in the current session. Hand it to a sub-agent only when your context is nearly full, on a smaller, cheaper tier (checking a list against a diff doesn't need the strongest). Give it the file list, the `## Resolved Style` report, the mode and this file's path; it starts with none of your context.
+Run the review in the current session. Hand it to a sub-agent only when your context is nearly full, on a smaller, cheaper tier (checking a list against a diff doesn't need the strongest). Give it the file list, the project conventions you found, the mode and this file's path; it starts with none of your context.
 
 ## Before checking
 
 1. **Scope**: the Swift files you created or changed, or the files in the diff under review (`git diff --name-only <base>`). Check only those files; in a standalone review of an existing file, flag only lines the change touches unless a full audit is requested.
-2. **Project facts**: reuse the `## Resolved Style` report from the project-context resolver if it is already in the conversation; otherwise run it (`../SKILL.md` §Before applying any rule). It supplies the type prefix and design-system pointers.
+2. **Project facts**: reuse the project conventions already found in this conversation; otherwise look them up (`../SKILL.md` §Before applying any rule). This checklist needs the written rules, the type prefix and the design system.
 3. **Lint first**: run the lint step in `../SKILL.md` §Run the linter after writing on the same files. This checklist covers what SwiftLint can't check; don't re-report lint findings.
 
 ## How to check
@@ -35,7 +35,7 @@ Go through **every item, for every file**. For each item write one line:
   Two kinds get a different fix, because naming the number keeps a value that shouldn't be fixed:
   - **Font sizes** — `.font(.system(size: 16))`, `UIFont.systemFont(ofSize: 12)`. Fix: a text style (`.body`, `.preferredFont(forTextStyle:)`) or the design-system font, never `Constant.titleFontSize`.
   - **Bar and home-indicator offsets** — `20`, `44`, `64`, `88`, `34`, `49`, `83` used to clear the status bar, navigation bar, tab bar, or home indicator. Fix: constrain to `safeAreaLayoutGuide` (UIKit) or let SwiftUI's safe area apply. A `44` that is a tap-target size or row height is an ordinary constant.
-- **Design system over raw values.** When the project-context report lists design-system colors or fonts, flag `UIColor.systemX` / `Color.gray` / `.font(.system(size:))` / `UIFont.systemFont` that bypass them. Fix: the project's token. (Owned by `swift-ios:build-component`'s implementation checklist.)
+- **Design system over raw values.** When the project has design-system colors or fonts, flag `UIColor.systemX` / `Color.gray` / `.font(.system(size:))` / `UIFont.systemFont` that bypass them. Fix: the project's token. (Owned by `swift-ios:build-component`'s implementation checklist.)
 
 ### Memory
 
@@ -56,8 +56,8 @@ Go through **every item, for every file**. For each item write one line:
 
 ### Organization
 
-- **§3.4 MARK order**, skipping empty sections: Types, Constants, Subviews, Public Callbacks, Public Properties, Private Properties, Initializers, `<Superclass>`, Public Methods, IBAction, Private Methods. Violations: missing MARKs in a type with several sections, misordered sections, empty MARKs.
-- **§3.6 Each protocol conformance in its own extension** with `// MARK: - <Protocol>`. Violation: `final class RXCell: UITableViewCell, UICollectionViewDelegate`.
+- **§3.4 MARK order**, skipping empty sections: Types, Constants, Subviews, Public Callbacks, Public Properties, Private Properties, Initializers, `<Superclass>` or `<Main protocol>`, Public Methods, IBAction, Private Methods. Violations: missing MARKs in a type with several sections, misordered sections, empty MARKs.
+- **§3.6 Extensions only for additional protocols that need code**, each under `// MARK: - <Protocol>`. Violations: `final class RXCell: UITableViewCell, UICollectionViewDelegate` with the delegate methods in the class; `extension RXCard: Sendable {}` or another empty extension that the declaration could replace; `extension RXCard: View { … }`, because the main protocol belongs on the declaration with its code inside the type. Not violations: `struct RXCard: View, Equatable` with synthesized `==`, a type that exists to implement one protocol (`struct RXLiveSearch: RXSearching`), a conditional conformance in an empty extension, a conformance Swift rejects in an extension (an `@objc` protocol on a generic class), and a private nested type with all its conformances on the declaration.
 - **§3.10 No dead code**: commented-out code, empty placeholder methods, Xcode template boilerplate, a `// TODO:` or `// FIXME:` with no reason, unused imports. Not violations: a `// TODO:` or `// FIXME:` that gives its reason; a migration TODO that states why the change is needed, what the replacement is, and any lifecycle or threading concern; and an `@available(*, deprecated)` wrapper that forwards to its replacement, even if nothing in the diff calls it.
 
 ### SwiftUI APIs
@@ -72,7 +72,7 @@ Go through **every item, for every file**. For each item write one line:
 
 ### Naming
 
-- **§2.12 Project prefix** on new types when the project-context report has one.
+- **§2.12 Project prefix** on new types when the project uses one.
 - **§2.5 Booleans read as assertions**: `isEnabled`, `hasUnread`, `shouldReload` — not `enabled`, `unread`, `reload`.
 - **§2.3 Clear at the call site**: argument labels make the call read as a phrase; no names that need the declaration to understand.
 

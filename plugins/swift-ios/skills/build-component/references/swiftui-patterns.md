@@ -16,7 +16,7 @@ Architecture patterns specific to SwiftUI components. Read when designing or rev
 
 ## Before applying any version-gated pattern
 
-Several patterns below depend on the iOS deployment target: `@Observable` (iOS 17+), `NavigationStack` / `NavigationSplitView` (iOS 16+; `NavigationView` is soft-deprecated, so the compiler doesn't warn), `#Preview` macro (iOS 17+ / Xcode 15+), `UIButton.Configuration` / `configurationUpdateHandler` (iOS 15+), `registerForTraitChanges` (iOS 17+; below that, override `traitCollectionDidChange(_:)`). **Read `Deployment target` from the project-context report** before recommending any of them. It is auto-discovered from `Package.swift` / `*.pbxproj`, so it is the build floor, not an assumption. If the target is below the requirement, fall back to the older alternative in the tables below; never silently produce code that won't compile.
+Several patterns below depend on the iOS deployment target: `@Observable` (iOS 17+), `NavigationStack` / `NavigationSplitView` (iOS 16+; `NavigationView` is soft-deprecated, so the compiler doesn't warn), `#Preview` macro (iOS 17+ / Xcode 15+), `UIButton.Configuration` / `configurationUpdateHandler` (iOS 15+), `registerForTraitChanges` (iOS 17+; below that, override `traitCollectionDidChange(_:)`). **Check the deployment target of the target that compiles the file** (`../../../references/project-conventions.md` §Where to look) before recommending any of them. If the target is below the requirement, fall back to the older alternative in the tables below; never silently produce code that won't compile.
 
 ---
 
@@ -81,7 +81,7 @@ var body: some View {
 | View receives an injected VM (parent owns) | plain `let viewModel: VM`, or `@Bindable var viewModel: VM` for read-write bindings to its properties | `@ObservedObject var viewModel: VM` |
 | Pass binding to a property to a child | `$viewModel.title` (via `@Bindable` wrapper) | `$viewModel.title` (native) |
 
-**Pick by deployment target** (`Deployment target` in the project-context report): iOS 17+ → `@Observable`; iOS 13–16 → `ObservableObject` + `@Published`; not detected → `data-binding.md` § Defaults (iOS 17 baseline, so `@Observable` unless something points to an older floor).
+**Pick by deployment target**: iOS 17+ → `@Observable`; iOS 13–16 → `ObservableObject` + `@Published`; not found → `data-binding.md` § Defaults (iOS 17 baseline, so `@Observable` unless something points to an older floor).
 
 ---
 

@@ -14,17 +14,9 @@ description: >-
 
 ## Before applying any rule
 
-**Read the project context first:** run `python3 <this-skill-dir>/../../scripts/resolve_project_context.py <project-root>` (`../../references/project-context.md` §Run the resolver now), where `<this-skill-dir>` is the directory containing this `SKILL.md` (some agents show it as the skill's base directory). Its report supplies the project-specific values the reference files use. If asked only what a project's Swift conventions are, answer with that report and write no code. The project can set the three placeholders below, and its written `### Conventions` win over the rules here; a rule they don't mention applies as written.
+**Read the project's own conventions first**, following `../../references/project-conventions.md`: its written rules, lint and format configs, project files and surrounding code supply the values this guide leaves open, such as the type prefix (`<PREFIX>` in the examples), line length and indentation. The project's written rules win over the rules here; a rule they don't mention applies as written.
 
-**Overridable defaults** (from the project-context report when set):
-
-| Placeholder | Default | Project context key |
-|---|---|---|
-| `<PREFIX>` | *(none — prefix enforcement disabled)* | `Type prefix` in `### Style` |
-| `<LINE_LENGTH>` | `100` (§4.2) | `Line length` in `### Style` |
-| `<INDENT>` | `4 spaces` (§4.1) | `Indentation` in `### Style` |
-
-If the report opens with a warning, prepend it to your response. When it says a context file has no `## Swift Project Context` section, read that file and follow its conventions over the defaults above; the defaults apply as-is only when no context file exists.
+If asked only what a project's Swift conventions are, answer as `../../references/project-conventions.md` §Reporting the conventions says.
 
 ---
 
@@ -42,8 +34,8 @@ The guide has about 130 rules, split by who checks them:
 3. **`struct` by default; `final class`** only when you need reference semantics or subclass a framework type. §8.1–8.2
 4. **No `!`, `try!`, or `as!`** — except `@IBOutlet`; tests use `try #require` (Swift Testing) or `try XCTUnwrap` (XCTest). §6.1
 5. **Numbers go in the type's `private enum Constant`** with semantic names — spacing, sizes, radii, durations, line counts. Only `0` and `1` stay inline. SwiftUI modifier arguments too: `VStack(spacing: Constant.rowSpacing)`, not `VStack(spacing: 16)`. Two kinds of number get no constant, because they shouldn't be fixed: a font size becomes a text style (`.body`, `.headline`) or the design-system font; a status-bar, navigation-bar, tab-bar, or home-indicator offset (`20`, `44`, `64`, `88`, `34`, `49`, `83`) becomes a constraint to the safe area. §5.7
-6. **MARK sections in this order**, skipping empty ones: Types, Constants, Subviews, Public Callbacks, Public Properties, Private Properties, Initializers, `<Superclass>`, Public Methods, IBAction, Private Methods. §3.4
-7. **Each protocol conformance in its own extension** with a matching `// MARK: - <Protocol>` — not on the type declaration. §3.6
+6. **MARK sections in this order**, skipping empty ones: Types, Constants, Subviews, Public Callbacks, Public Properties, Private Properties, Initializers, `<Superclass>` or `<Main protocol>`, Public Methods, IBAction, Private Methods. §3.4
+7. **The main protocol goes on the declaration, an additional one in an extension only when it needs code.** The main protocol says what the type is (`View`, `Shape`, `ListingService` for `LiveListingService`); its code stays inside the type. An additional protocol with code (delegate methods, a computed `id`) gets its own extension under `// MARK: - <Protocol>`; one without code (`Sendable`, synthesized `Equatable`) stays on the declaration, not in an empty extension. Private nested types keep every conformance on the declaration. §3.6
 8. **`@MainActor` on the type** for ViewModels, view controllers, and coordinators; on the method for UI updates from async code. §13.1–13.2
 9. **Exhaustive `switch` over enums** — list every case, no `default:`, so a new case is a compile error. `default:` is fine when the input isn't enumerable (`Int`, `String`) or when many cases share one fallback. §11.4
 10. **`guard` for early exits** — keep the happy path unindented. §11.1–11.2
@@ -54,7 +46,7 @@ The guide has about 130 rules, split by who checks them:
 
 ### Run the linter after writing
 
-Use the project's own tool, per `Tooling Paths` in the project-context report:
+Use the project's own tool and config, found as `../../references/project-conventions.md` §Where to look says:
 
 | The project has | Run on the files you created or changed |
 |---|---|
@@ -66,7 +58,7 @@ Don't add the bundled SwiftLint config to a project that lints with swift-format
 
 **Always pass the config.** Without `--config` / `--configuration` the tool uses whatever config it finds on its own, or its default rules, so a clean result proves nothing.
 
-Fix every violation on lines you wrote or changed, rerunning until those lines are clean. Leave violations on untouched lines: fixing them turns a focused change into an unreviewable reformat. End your response with the command you ran and its final result. If the tool is not installed, say so and skip this step; don't install tools without asking.
+Fix every violation on lines you wrote or changed, rerunning until those lines are clean. With the bundled config, also leave a violation that the project's written rules or existing code contradict, such as a longer line limit, and say so. Leave violations on untouched lines: fixing them turns a focused change into an unreviewable reformat. End your response with the command you ran and its final result. If the tool is not installed, say so and skip this step; don't install tools without asking.
 
 ## Reviewing a change
 
@@ -136,7 +128,7 @@ Cross-references use section numbers (e.g., §4.14); search `references/` for on
 | `references/01a-naming-usage.md` | **§2.1–2.9 Naming** — case conventions, language, clear and fluent usage, booleans, mutating/nonmutating pairs, factory methods, protocol naming, generics |
 | `references/01b-naming-declarations.md` | **§2.10–2.17 Naming** — delegate methods, argument labels, project-specific type prefix (`<PREFIX>*`), abbreviations, optional names, static/class properties, nested types, closure parameters |
 | `references/02-organization.md` | **§3 File & Code Organization** — file names, encoding, imports, MARK ordering, property ordering, macro-annotated properties such as `@Published`/`@State`/`@Binding` (§3.5.1), protocol conformance, vertical whitespace, overloaded declarations, dead code |
-| `references/03a-whitespace-and-declarations.md` | **§4.1–4.10 Formatting** — indentation (4 spaces), line length (100), braces, semicolons, colons, whitespace, alignment, parentheses, multi-line function declarations and conformance lists |
+| `references/03a-whitespace-and-declarations.md` | **§4.1–4.10 Formatting** — indentation, line length, braces, semicolons, colons, whitespace, alignment, parentheses, multi-line function declarations and conformance lists |
 | `references/03b-statements.md` | **§4.11–4.17 Formatting** — multi-line collections, switch, enum cases, multi-line `guard`/`if let`, empty bodies, closures, trailing closures |
 | `references/03c-literals-and-attributes.md` | **§4.18–4.21 Formatting** — multi-line strings, string content, numeric literals, attributes, no emoji |
 | `references/04a-types.md` | **§5 Types & Type Inference** — native types, `let`/`var`, type inference, numeric coercion, syntactic sugar, `Void`, namespaced constants |
@@ -146,7 +138,7 @@ Cross-references use section numbers (e.g., §4.14); search `references/` for on
 | `references/07-control-flow.md` | **§11 Control Flow** — golden path, `guard` else exit, `defer` cleanup, exhaustive switch, ternary, `for-in`, `for-where`, `fallthrough` |
 | `references/08-memory-and-concurrency.md` | **§12 Memory Management & `self`**, **§13 Concurrency** — `self` omission, `[weak self]` discipline, `weak` vs `unowned`, lazy properties, `@MainActor` |
 | `references/09-documentation-and-practices.md` | **§14 Documentation Comments** (for existing ones; new code adds none), **§15 Programming Practices** — `///` format, summary, markup tags, Optional vs sentinel, error types, `try!`/`as!`, reference cycles |
-| `references/10-uikit-and-tooling.md` | **§16 UIKit & Apple Platform**, **§17 Tooling** — modern UIButton, IBOutlet/IBAction, SwiftLint config, swift-format config, Xcode page guide at col 100, pre-commit hook |
+| `references/10-uikit-and-tooling.md` | **§16 UIKit & Apple Platform**, **§17 Tooling** — modern UIButton, IBOutlet/IBAction, SwiftLint config, swift-format config, Xcode page guide, pre-commit hook |
 | `references/appendix.md` | **Appendices A, B, C** — conflict-resolution rationale, intentionally-out-of-scope rules, source guide links |
 
 ---
@@ -158,7 +150,7 @@ To configure SwiftLint or swift-format for a project (not for a code review), co
 - `assets/.swiftlint.yml` — SwiftLint config.
 - `assets/.swift-format` — swift-format config: `lineLength: 100`, 4-space indent.
 
-Both cite the guide's §-numbers. Surface them only when configuring tooling; never paste config contents during a code review. If the project-context report lists existing tooling paths, inspect and patch those project-local configs rather than replacing them with these.
+Both cite the guide's §-numbers. Surface them only when configuring tooling; never paste config contents during a code review. When the project already has a config, inspect and patch it rather than replacing it with these.
 
 ---
 
