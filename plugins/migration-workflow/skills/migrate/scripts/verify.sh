@@ -13,7 +13,7 @@ usage: verify.sh --project <App.xcodeproj> --scheme <scheme> [--test-plan <plan>
                  [--base <ref>] [--ib-base <ref>] [--logs <dir>] [--tests]
 
   SIM_ID=<udid>   simulator to build and test on (required; pick one with
-                  `xcrun simctl list devices available`, one per parallel agent)
+                  `xcrun simctl list devices available`)
   --project       Xcode project or workspace (.xcworkspace uses -workspace)
   --scheme        app scheme that hosts the tests
   --test-plan     test plan to pin (recommended when the scheme lists several)

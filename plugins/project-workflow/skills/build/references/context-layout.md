@@ -20,7 +20,10 @@ work. One layout keeps it findable by every session and agent, and small.
   decision-log.md         append-only history of decision changes
   NOTEBOOK.md             an exploration's notebook (project-workflow:explore)
   knowledge/              the knowledge base (project-workflow:explore)
-  plans/                  YYYY-MM-DD-<topic>.md and YYYY-MM-DD-<topic>-brief.md
+  loop.md                 failures of the running build loop (agent-brief.md,
+                          section 5); deleted when the goal is done
+  plans/                  YYYY-MM-DD-<topic>.md and one
+                          YYYY-MM-DD-<topic>-<task>-brief.md per agent
   shots/<screen>/         latest screenshots of one screen or component
   shots/<screen>/before/  "before" evidence for an open PR
   mockups/<screen>/       latest mockup of one screen or component
@@ -34,8 +37,8 @@ work. One layout keeps it findable by every session and agent, and small.
   worktrees/<branch>/     git worktrees for agents' branches (see Worktrees)
 ```
 
-- Nothing goes loose at the top level except the two decision files and
-  `NOTEBOOK.md`.
+- Nothing goes loose at the top level except the two decision files,
+  `NOTEBOOK.md` and `loop.md`.
 - Scripts worth running again go in `scripts/<topic>/`, not `tmp/`: `tmp/` may
   be wiped at any time.
 - Name screens and topics in kebab-case, after the screen or component
@@ -50,8 +53,8 @@ work. One layout keeps it findable by every session and agent, and small.
 One worktree and one branch per *goal* (the whole feature, screen or project,
 across its briefs and feedback rounds) in each repo. Reuse the one
 `git worktree list` shows; create one only when there is none. Work in it is
-*serialized*, main session included: one writer at a time, committing before
-the next starts. Extra worktrees cost disk and scatter the work.
+*serialized*, main session included: one wave of agents at a time, each agent on
+its own files, and only the main session commits. Extra worktrees cost disk and scatter the work.
 
 Create a new one inside the project, in
 `<main checkout>/.context/worktrees/<branch-slug>`

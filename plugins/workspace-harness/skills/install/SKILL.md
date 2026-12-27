@@ -17,7 +17,7 @@ The harness has **targets**, and each one runs where it can:
 | Claude Code | `workspace-harness@abimanyupramukti-plugins` via `claude plugin` | `SessionStart` hook: the `<workspace_harness>` block and `.context/` setup in every session, and approved plans saved to `.context/plans/`. Hooks that move closed questions out of prose into selectable options, deny code-describing comments, foreground polling and workflow agents with no model, and remind long sessions to keep a task list |
 | Codex | the same plugin via `codex plugin` | The same `SessionStart` hook. No plan saving, because Codex has no plan approval tool. The question, comment, polling, task and workflow hooks are written for Claude Code's tools and untested in Codex |
 
-Conductor and Supacode run Claude Code or Codex underneath and get the harness from that target.
+Conductor, Supacode and T3 Code run Claude Code or Codex underneath and get the harness from that target.
 
 ## 1. Detect the setup
 
@@ -38,7 +38,7 @@ already installed and running needs nothing: say so and move on, since reinstall
 breaking a working setup. Unless the user already named targets, ask which to install: with
 more than one available, give one option per target, and wait. Recommend:
 
-- **Claude Code** whenever `claude` is available. It also covers Conductor and Supacode.
+- **Claude Code** whenever `claude` is available. It also covers Conductor, Supacode and T3 Code.
 - **Codex** only when `codex` is on the PATH. Conductor bundles its own Codex binary, which
   doesn't count as an install the user can manage.
 
@@ -97,6 +97,7 @@ leaves them with a broken setup they think works.
 | Claude Code | `git check-ignore -v .context/x` in that repo | Reports `.git/info/exclude` |
 | Codex | New session after `/hooks` approval: ask it to quote `<workspace_harness>` | Same block |
 | Conductor | New chat in a Conductor workspace: ask for `<workspace_harness>` | The block says "a Conductor workspace" |
+| T3 Code | New thread in T3 Code: ask for `<workspace_harness>` | The block says "a T3 Code workspace" |
 | Every target | New session: ask it to name the headings of its "Agent usage" instructions | It names them, so the user's agent-usage rules are loaded |
 
 The skills in this marketplace carry no tool fallbacks of their own; the user's agent-usage
