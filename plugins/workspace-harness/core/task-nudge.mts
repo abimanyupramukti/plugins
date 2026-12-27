@@ -4,8 +4,7 @@ export interface TaskState {
 }
 
 const TRACKING_TOOL = "TaskCreate";
-const FIRST_NUDGE_AT = 30;
-const NUDGE_EVERY = 50;
+const NUDGE_AT = 30;
 const UNSAFE_FILE_CHARACTERS = /[^A-Za-z0-9_-]/g;
 const MAX_FILE_STEM = 128;
 
@@ -16,7 +15,7 @@ export function recordToolCall(state: TaskState, toolName: string): { state: Tas
     return { state: { calls: 0, tracked: true }, nudge: false };
   }
   const calls = state.calls + 1;
-  const nudge = !state.tracked && calls >= FIRST_NUDGE_AT && (calls - FIRST_NUDGE_AT) % NUDGE_EVERY === 0;
+  const nudge = !state.tracked && calls === NUDGE_AT;
   return { state: { calls, tracked: state.tracked }, nudge };
 }
 

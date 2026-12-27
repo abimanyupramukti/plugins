@@ -15,9 +15,9 @@ const bash = (count: number): string[] => Array<string>(count).fill("Bash");
 
 const sessions: ReadonlyArray<readonly [string, string[], number[]]> = [
   ["a short session", bash(29), []],
-  ["a long untracked session", bash(180), [30, 80, 130, 180]],
+  ["a long untracked session", bash(180), [30]],
   ["a session that creates a task early", [...bash(5), "TaskCreate", ...bash(200)], []],
-  ["a session that creates a task after the first nudge", [...bash(30), "TaskCreate", ...bash(200)], [30]],
+  ["a session that creates a task after the nudge", [...bash(30), "TaskCreate", ...bash(200)], [30]],
 ];
 
 for (const [name, toolNames, expected] of sessions) {

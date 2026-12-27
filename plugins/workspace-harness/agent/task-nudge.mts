@@ -5,7 +5,7 @@ import { parseTaskState, recordToolCall, stateFileName, type TaskState, UNTRACKE
 import { readHookInput, runHook } from "./hook-io.mts";
 
 const STATE_DIRECTORY = join(tmpdir(), "workspace-harness-task-nudge");
-const NUDGE = "Create tasks with TaskCreate now. Every status update gives done/total from the task list, the current step and the time left.";
+const NUDGE = "If this work has 3 or more steps, create tasks with TaskCreate. Every status update then gives done/total from the task list, the current step and the time left.";
 
 await runHook("task-nudge", async () => {
   const { session_id: sessionId, tool_name: toolName, agent_id: subagentId } = await readHookInput();
