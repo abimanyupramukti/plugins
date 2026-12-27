@@ -283,6 +283,36 @@
           "manifest": "./plugins/plugin-maintenance/.claude-plugin/plugin.json"
         }
       }
+    },
+    {
+      "name": "learning",
+      "displayName": "Learning",
+      "description": "Teaches by asking before explaining. It finds what you already know, goes faster or slower with each answer, shows ideas on a page you can change, and checks them again on later days until you know them. What you showed is saved in your concept notes, after you say yes.",
+      "path": "./plugins/learning",
+      "manifest": "./plugins/learning/plugin.json",
+      "category": "Developer Tools",
+      "keywords": [
+        "learning",
+        "teaching",
+        "socratic",
+        "quiz",
+        "spaced-repetition",
+        "concept-notes"
+      ],
+      "capabilities": [
+        "Read",
+        "Write"
+      ],
+      "agentTargets": {
+        "codex": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/learning/.codex-plugin/plugin.json"
+        },
+        "claude": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/learning/.claude-plugin/plugin.json"
+        }
+      }
     }
   ]
 }
