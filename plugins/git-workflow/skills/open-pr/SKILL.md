@@ -140,7 +140,7 @@ Another skill's body format goes inside the template's main "what changed"
 section, its headings turned into bold lead-ins so the template's headings stay
 exactly as written. With no template at all, use that format or a short summary.
 
-Keep the prose to about 15 lines so a reviewer reads all of it; put longer
+Keep the prose short enough that a reviewer reads all of it; put longer
 detail in a `<details>` block. When later commits change what the PR does,
 rewrite the body from the current diff instead of appending: reviewers read it
 as the PR's current state, not a changelog.
