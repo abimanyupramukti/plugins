@@ -6,11 +6,11 @@ description: >-
   with proof and activity; a document page renders lessons with quizzes and
   animated explainers that open part by part, reference sheets, course maps, PR
   evidence, decision records and notes. Use for "/visualize", "show me the
-  plan", "what's left on this plan?", "make a lesson page", "I'm new to this,
-  help me learn it", "explain how this works, visually", "show the PR
-  evidence", after updating a plan's progress, to check a plan's steps or sync
-  it with the team's issue tracker, or when any other visual output should
-  share the same look.
+  plan", "what's left on this plan?", "make a lesson page", "explain how this
+  works, visually", "show the PR evidence", after updating a plan's progress, to
+  check a plan's steps or sync it with the team's issue tracker, or when any
+  other visual output should share the same look. Learning a topic by questions
+  goes to learning:teach.
 ---
 
 # Render a plan or a document
