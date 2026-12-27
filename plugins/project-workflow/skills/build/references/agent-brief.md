@@ -12,7 +12,7 @@ Review is mandatory: an agent's report is a claim, not evidence.
 - 2. Isolation
 - 3. Hard rules (dynamic)
 - 4. Write the brief
-- 5. Check each wave and send back fixes
+- 5. Run the loop
 - 6. Review before merging or showing
 
 ## 1. Choose the runner and model
@@ -79,11 +79,12 @@ observable result, and give each change a `Done when` line that can pass or
 fail.
 
 Split work too big for one agent into *atomic tasks*: one result each, with its
-files, the tasks it depends on and its test cases. Group them into *waves*:
+files, the tasks it depends on and its test cases. A *wave* is the tasks of one
+round of the loop (section 5):
 
 - Tasks share a wave only when they touch different files and don't need each
   other's results. Two tasks that need the same file become one task, or go in
-  different waves.
+  different waves. A task that depends on a failing one waits.
 - Every wave builds on its own, so a failure belongs to that wave.
 - Shared types and function signatures go in the first wave, so later tasks
   write against something real.
@@ -148,32 +149,35 @@ edits, keeping the main context small for the whole project.
 The main session makes a small change to a few files itself; a round with more
 than that goes to an agent.
 
-## 5. Check each wave and send back fixes
+## 5. Run the loop
 
 Run the targeted tests (those covering the brief) once before the first wave, as
-a baseline: a test that already fails is not the wave's failure. Then loop, one
-wave at a time:
+a baseline: a test that already fails is not the wave's failure. Then repeat these
+steps until every task is done and the checks pass:
 
-1. When every agent in the wave has finished, build, typecheck and run the wave's
+1. Create the round's tasks from the open failures and the remaining work, update
+   the plan, and launch one agent per task (section 4). The first round has no
+   failures.
+2. When every agent in the wave has finished, build, typecheck and run the wave's
    targeted tests yourself, in one run. Write the full log to a file and read only the
    errors and failed tests, so build output doesn't fill the context that has to
    last the whole project.
-2. If something fails, decide whether the code or the test is wrong, group the
-   failures by cause, and send each group to the agent that owns the file. Don't
-   fix it yourself. When they finish, go back to step 1.
-3. Record failures in `.context/loop.md`: open ones in full, and one line for each
+3. If something fails, decide whether the code or the test is wrong, and group the
+   failures by cause. Each group becomes a fix task in the next round, for the agent
+   that owns the file, beside new tasks that don't depend on it. Don't fix it
+   yourself.
+4. Record failures in `.context/loop.md`: open ones in full, and one line for each
    fixed one (cause and fix). That line is how you notice a failure that comes
    back, or two fixes that undo each other. Give each agent only its own open
    failures.
-4. A failure that survives two fixes, or comes back after being fixed, goes to one
+5. A failure that survives two fixes, or comes back after being fixed, goes to one
    debugging agent (strong tier) with everything tried so far. Only that agent may
    build for itself, and only while no other agent is editing. If it can't fix it
    either, stop the loop and tell the user what fails, what was tried and what is
    left.
-5. Once the wave passes, commit it in the repo's convention
+6. Commit only when everything passes, in the repo's convention
    (`git-workflow:commit`, without its pull request offer, since more work
-   follows) and start the next wave. Each commit is a working
-   version to go back to.
+   follows). Each commit is then a working version to go back to.
 
 Delete `loop.md` when the goal is done. A small change you make yourself needs no
 loop: check it once.

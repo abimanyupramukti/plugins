@@ -54,7 +54,7 @@ One worktree and one branch per *goal* (the whole feature, screen or project,
 across its briefs and feedback rounds) in each repo. Reuse the one
 `git worktree list` shows; create one only when there is none. Work in it is
 *serialized*, main session included: one wave of agents at a time, each agent on
-its own files, and the main session commits before the next wave starts. Extra worktrees cost disk and scatter the work.
+its own files, and only the main session commits. Extra worktrees cost disk and scatter the work.
 
 Create a new one inside the project, in
 `<main checkout>/.context/worktrees/<branch-slug>`

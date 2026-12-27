@@ -97,6 +97,7 @@ review only.
 
 Before merging or showing anything, follow `references/agent-brief.md`,
 sections 5 and 6, in the main session. Section 5 is the loop: build and test each
-wave, send its failures back as fixes, and commit it once it passes. Section 6 is
-the gate for every round: the diff traces to the brief, each `Done when` has
-evidence, and the screenshots hold up side by side.
+wave, then turn its failures and the remaining work into the next round's tasks,
+until every task is done and the checks pass. Section 6 is the gate before the
+user sees anything: the diff traces to the brief, each `Done when` has evidence,
+and the screenshots hold up side by side.
