@@ -40,9 +40,9 @@ other `##` section keeps its name and comes after Steps. Only the title is requi
 ```
 # <title>
 Outcome: <one line: the result for the user, not how it is built>
-Problem: <what goes wrong today, at most 25 words>
-Idea: <how the plan fixes it, at most 25 words>
-Result: <what the user gets, and what it costs, at most 25 words>
+Problem: <what goes wrong today, in one short sentence>
+Idea: <how the plan fixes it, in one short sentence>
+Result: <what the user gets, and what it costs, in one short sentence>
 Type: <Plan|Suggestion>
 Emoji: <one emoji that fits the topic>
 
