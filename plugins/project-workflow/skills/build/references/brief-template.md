@@ -7,9 +7,8 @@ Copy, fill every `<…>`, and delete sections that don't apply.
 
 You are working on **<project>**, <one sentence: what it is, stack, who uses it>.
 Work **only** in `<worktree path>` on branch `<branch>` (cut from
-`<base branch>`), start commit `<commit>`. <Dependencies are installed.> Run
-`<targeted test command: the tests covering this brief>` and
-`<typecheck/lint command>` first and note the baseline.
+`<base branch>`), start commit `<commit>`. <Dependencies are installed.>
+<Other agents are editing other files in this worktree at the same time.>
 
 Project context lives outside the worktree, in `<main checkout>/.context/`:
 read `DECISIONS.md` there (rows <IDs>). <For research: `NOTEBOOK.md` questions
@@ -28,9 +27,9 @@ Timebox: <limit, or none>
 
 ## Hard rules
 - <project layer: rules from CLAUDE.md, memories, decisions>
-- <task layer: branch/worktree only, throwaway port and data folder, files not to touch>
+- <task layer: branch/worktree only, files not to touch>
+- Edit only these files: <this task's files>
 - <data: fake/public only? which sample files may be used, which may never be opened>
-- <push / merge / deploy: not allowed unless stated>
 - Every changed line traces to an item below; a style or behaviour change applies only to what its item names.
 - Report anything else worth changing instead of changing it. Remove only what your own change left unused.
 - If an item turns out unclear, stop that item, report the readings, and carry on with the others.
@@ -42,20 +41,20 @@ Done when: <a check that can pass or fail>
 ## 2. <Next change>
 …
 
-## Tests
-- <what the tests must prove; unit and rule tests only, no UI, e2e or snapshot tests>
+## Test cases
+- Interface under test: `<exact types and function signatures>`
+- <input> → <expected result>
+- <For the agent writing the tests: turn these into unit and rule tests, no UI, e2e or snapshot tests.>
+- <For agents writing the feature: another agent writes the tests; don't edit them.>
 
 ## Checking your work
-- `<targeted test command>` and `<typecheck/lint command>` pass, run once. The
-  main session runs the full suite.
-- Screenshots at <sizes>, review size (`deviceScaleFactor: 1` / downscaled to 1×),
-  saved to `<main checkout>/.context/shots/<screen>/`. Capture: <states>.
-  Include a side-by-side sheet of every element that shows the same state.
-- View at most <6> images yourself.
+- `<lint or syntax command, limited to this task's files>` passes.
+- Don't build, run tests, start the app or use a simulator. The main session does
+  that when this wave is finished, and sends you any failure in your files.
+  <For the debugging agent, replace this with the build and test commands.>
 
 ## Finishing
-- Small commits on `<branch>` in the repo's commit convention (<convention>), each ending with `<trailer>`.
-- Do not push, merge, rebase or deploy.
-- Report: commits, test counts before → after, the screenshot folder, what you
-  could not check, the assumptions you made, and every departure from this brief.
+- Leave your changes uncommitted. Do not push, merge, rebase or deploy.
+- Report: files changed, what you could not check, the assumptions you made, and
+  every departure from this brief.
 ```

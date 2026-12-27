@@ -66,16 +66,19 @@ Hand the build to an agent. Read `references/agent-brief.md` and
 - Use a worktree only for code that runs: the one this goal already has, or a
   new one in `.context/worktrees/<branch>`.
   Point the agent at the **main checkout's** `.context/` by absolute path.
-- Launch the agent in the background, so the user can add to the round while it
-  works.
+- Work too big for one agent is split into atomic tasks, grouped into waves,
+  with the test cases written before launch.
+- Launch the agents in the background, so the user can add to the round while
+  they work. Agents write code; you build, test and commit.
 - Hard rules come from the project (CLAUDE.md, memories, decisions) and the
   task. If push, merge, deploy or real data is not covered, ask the user
   (allowed or not allowed), and wait.
-- Save the brief to `.context/plans/YYYY-MM-DD-<topic>-brief.md`.
+- Save the plan to `.context/plans/YYYY-MM-DD-<topic>.md`, and each agent's brief
+  beside it as `YYYY-MM-DD-<topic>-<task>-brief.md`.
 - Settle any item with more than one reading before launching: an agent
   cannot ask mid-run.
 - A round of user feedback larger than a small change to a few files is one
-  brief. Judge the round as a whole: feedback looks small one item at a time,
+  plan, with one brief per agent. Judge the round as a whole: feedback looks small one item at a time,
   which is how a main session ends up building everything in its own ever-slower
   context.
 
@@ -93,6 +96,7 @@ review only.
 ## 4. Review
 
 Before merging or showing anything, follow `references/agent-brief.md`,
-section 5, in the main session. It is the gate for every round: the diff traces
-to the brief, each `Done when` has evidence, the checks pass when you run them,
-and the screenshots hold up side by side.
+sections 5 and 6, in the main session. Section 5 is the loop: build and test each
+wave, send its failures back as fixes, and commit it once it passes. Section 6 is
+the gate for every round: the diff traces to the brief, each `Done when` has
+evidence, and the screenshots hold up side by side.
