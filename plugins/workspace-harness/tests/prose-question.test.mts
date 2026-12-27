@@ -31,6 +31,7 @@ const user = (content: unknown, extra: TranscriptEntry = {}): TranscriptEntry =>
 const assistant = (...content: unknown[]): TranscriptEntry => ({ type: "assistant", entrypoint: "cli", message: { content } });
 const text = (value: string) => ({ type: "text", text: value });
 const askTool = { type: "tool_use", name: "AskUserQuestion", input: {} };
+const skillTool = (skill: string) => ({ type: "tool_use", name: "Skill", input: { skill } });
 const toolResult = [{ type: "tool_result", content: "ok" }];
 
 const transcripts: ReadonlyArray<readonly [string, TranscriptEntry[], boolean]> = [
@@ -40,6 +41,14 @@ const transcripts: ReadonlyArray<readonly [string, TranscriptEntry[], boolean]> 
   ["a meta entry between tool and answer", [user("go"), assistant(askTool), user("note", { isMeta: true }), assistant(text("Push it?"))], false],
   ["a t3-code session", [user("go", { entrypoint: "t3-code" }), { ...assistant(text("Push it?")), entrypoint: "t3-code" }], true],
   ["a headless session", [user("go", { entrypoint: "sdk-cli" }), { ...assistant(text("Push it?")), entrypoint: "sdk-cli" }], false],
+  ["a teaching question", [user("teach me shaders"), assistant(skillTool("learning:teach")), user(toolResult), assistant(text("How many calls?"))], false],
+  ["a teaching question in a later turn", [user("teach me"), assistant(skillTool("learning:teach")), user("one"), assistant(text("Why?"))], false],
+  ["a teaching question after the page was updated", [user("teach me"), assistant(skillTool("learning:teach")), assistant(skillTool("learning:show")), user("one"), assistant(text("Why?"))], false],
+  ["a review started by typing its command", [user("<command-name>/learning:review</command-name>"), assistant(text("What does it print?"))], false],
+  ["a teaching question after the conversation was compacted", [user("teach me"), assistant(skillTool("learning:teach")), user("<command-name>/compact</command-name>"), user("one"), assistant(text("Why?"))], false],
+  ["a question after a typed command without a plugin name", [user("teach me"), assistant(skillTool("learning:teach")), user("<command-name>/code-review</command-name>"), assistant(text("Fix it?"))], true],
+  ["a question once another skill has started", [user("teach me"), assistant(skillTool("learning:teach")), user("commit"), assistant(skillTool("git-workflow:commit")), assistant(text("Push it?"))], true],
+  ["a question after only opening a learning page", [user("show my page"), assistant(skillTool("learning:show")), assistant(text("Push it?"))], true],
   ["a session without an entrypoint", [{ type: "assistant", message: { content: [text("Push it?")] } }], false],
 ];
 

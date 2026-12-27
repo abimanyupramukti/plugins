@@ -4,6 +4,10 @@ type ContentBlock = Record<string, unknown>;
 
 const INTERACTIVE_ENTRYPOINTS: ReadonlySet<unknown> = new Set(["cli", "t3-code"]);
 const QUESTION_TOOL = "AskUserQuestion";
+const TEACHING_SKILL = /^learning:(?:teach|review)$/;
+const LESSON_HELPERS: ReadonlySet<string> = new Set(["learning:show", "visuals:render", "dataviz"]);
+const SESSION_COMMANDS: ReadonlySet<string> = new Set(["clear", "compact", "config", "context", "copy", "cost", "effort", "fast", "help", "model", "status", "usage"]);
+const TYPED_SKILL = /<command-name>\/?([\w:-]+)<\/command-name>/;
 const DECISION_LABEL = "**Decision:**";
 const FENCE = /^\s*(`{3,}|~{3,})/;
 const TRAILING_DECORATION = /[\s*_"'”’]+$/;
@@ -21,7 +25,7 @@ export function parseTranscript(jsonl: string): TranscriptEntry[] {
 }
 
 export function shouldAskViaTool(entries: readonly TranscriptEntry[], lastAssistantMessage?: unknown): boolean {
-  if (!isInteractiveSession(entries)) {
+  if (!isInteractiveSession(entries) || isTeaching(entries)) {
     return false;
   }
   const turn = lastTurn(entries);
@@ -34,6 +38,11 @@ export function shouldAskViaTool(entries: readonly TranscriptEntry[], lastAssist
 export function isInteractiveSession(entries: readonly TranscriptEntry[]): boolean {
   const latest = entries.findLast((entry) => typeof entry.entrypoint === "string");
   return INTERACTIVE_ENTRYPOINTS.has(latest?.entrypoint);
+}
+
+export function isTeaching(entries: readonly TranscriptEntry[]): boolean {
+  const latest = entries.flatMap(startedSkills).findLast((skill) => !LESSON_HELPERS.has(skill));
+  return latest !== undefined && TEACHING_SKILL.test(latest);
 }
 
 export function lastTurn(entries: readonly TranscriptEntry[]): TranscriptEntry[] {
@@ -50,6 +59,25 @@ export function asksInProse(message: string): boolean {
   const hasDecisionQuestion = lines.some((line) => line.trimStart().startsWith(DECISION_LABEL) && endsAsQuestion(line));
   const lastParagraph = lines.join("\n").split(/\n\s*\n/).at(-1) ?? "";
   return hasDecisionQuestion || endsAsQuestion(lastParagraph);
+}
+
+function startedSkills(entry: TranscriptEntry): string[] {
+  if (entry.isSidechain) {
+    return [];
+  }
+  if (entry.type === "user") {
+    const typed = TYPED_SKILL.exec(userText(entry))?.[1];
+    return typed && !SESSION_COMMANDS.has(typed) ? [typed] : [];
+  }
+  return assistantBlocks([entry]).flatMap((block) => {
+    const skill = (block.input as { skill?: unknown } | null | undefined)?.skill;
+    return block.type === "tool_use" && block.name === "Skill" && typeof skill === "string" ? [skill] : [];
+  });
+}
+
+function userText(entry: TranscriptEntry): string {
+  const content = messageContent(entry);
+  return typeof content === "string" ? content : contentBlocks(entry).map((block) => (block.type === "text" ? String(block.text) : "")).join("\n");
 }
 
 function usedQuestionTool(turn: readonly TranscriptEntry[]): boolean {
