@@ -31,6 +31,5 @@ The same rules apply, with a different input from the manager:
 - time taken
 - leftovers in the scope, each with a reason
 - the patch path
-- review results (filled by the manager)
 
 Every count and name you report gets checked against the diff, so report what the diff shows.

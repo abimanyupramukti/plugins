@@ -7,9 +7,9 @@ A migration is a list of **items**: one foundation area each, such as palette, t
 | 1 Audit | `migration-workflow:prepare` | `auditor` | the audit document is attached to its ticket, every legacy API with a count |
 | 2 Decide | `migration-workflow:prepare` | `planner` | each decision ticket has a `Decided YYYY-MM-DD.` comment |
 | 3 Owner sync | `migration-workflow:prepare` | `lead` | the owner has answered and the answers are recorded |
-| 4 Add | `migration-workflow:prepare` | `tier-a-worker` | the additive PR merges with its review results |
+| 4 Add | `migration-workflow:prepare` | `lead` + `tier-a-worker` | the additive PR merges with its review results |
 | 5 Migrate | `migration-workflow:migrate` | `lead` + workers | the fixture covers every legacy row and nothing outside the module calls the legacy API except deferred rows |
-| 6 Delete old API | `migration-workflow:migrate` | `tier-a-worker` | the legacy API is gone and the final sweep passes |
+| 6 Delete old API | `migration-workflow:migrate` | `lead` + `tier-a-worker` | the legacy API is gone and the final sweep passes |
 
 Each skill holds the full completion criteria for its steps. Roles and their tiers are in `roles.md`.
 
