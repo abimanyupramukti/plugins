@@ -65,6 +65,6 @@ Run the narrowest available verification:
 - Lint: `swift-ios:style`'s lint step on the changed files: the project's own SwiftLint or swift-format config, or the bundled SwiftLint config only when the project has neither.
 - UI component: snapshot tests, SwiftUI previews, or existing component fixtures if the project has them.
 
-A slow `xcodebuild test` or large `swift test` run is no reason to skip it.
+When your brief says another session builds and tests, run only the lint step and report the rest as not checked. Otherwise, a slow `xcodebuild test` or large `swift test` run is no reason to skip it.
 
 If verification is unavailable, report exactly what was skipped and why.
