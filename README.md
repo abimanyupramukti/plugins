@@ -111,7 +111,7 @@ adapter maps them to concrete models.
 | `auditor`: audits | subagent, read-only | fast | Haiku |
 | `slice-inventory`: assigns each site's tier | subagent, read-only | standard | Sonnet |
 | `tier-a-worker`: Tier A edits, adding the new API, deleting the old one | subagent | fast | Haiku |
-| `tier-b-worker`: Tier B edits and evidence | subagent | standard | Sonnet |
+| `tier-b-worker`: Tier B edits and evidence mocks | subagent | standard | Sonnet |
 | `decider`: `automate`'s Decide and owner-sync choices | subagent, read-only | strong | Opus |
 
 The shared briefs for the five subagent roles are in `references/roles/`.

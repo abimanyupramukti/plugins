@@ -3,10 +3,11 @@ name: tier-a-worker
 description: >-
   Tier A detail worker for a migration-workflow slice or item step. Use when
   the manager running migration-workflow:migrate hands over an inventoried
-  list of Tier A sites (no observable change) to edit, add fixture rows for,
-  build and verify, or has it delete the old API (step 6), or when
-  migration-workflow:prepare runs step 4 (Add). Not for inventory, Tier B
-  sites, evidence, or talking to the user.
+  list of Tier A sites (no observable change) to edit and add fixture rows
+  for, or has it delete the old API (step 6), or when
+  migration-workflow:prepare runs step 4 (Add), or to fix what the manager's
+  verify run found in its patch. Not for inventory, building, Tier B sites,
+  evidence, or talking to the user.
 model: haiku
 effort: medium
 ---
