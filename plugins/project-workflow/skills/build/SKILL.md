@@ -67,7 +67,7 @@ Hand the build to an agent. Read `references/agent-brief.md` and
   new one in `.context/worktrees/<branch>`.
   Point the agent at the **main checkout's** `.context/` by absolute path.
 - Work too big for one agent is split into atomic tasks, grouped into waves,
-  with the test cases written before launch.
+  with the test cases written before launch. A small round you do yourself.
 - Launch the agents in the background, so the user can add to the round while
   they work. Agents write code; you build, test and commit.
 - Hard rules come from the project (CLAUDE.md, memories, decisions) and the

@@ -155,32 +155,34 @@ Run the targeted tests (those covering the brief) once before the first wave, as
 a baseline: a test that already fails is not the wave's failure. Then repeat these
 steps until every task is done and the checks pass:
 
-1. Create the round's tasks from the open failures and the remaining work, update
-   the plan, and launch one agent per task (section 4). The first round has no
-   failures.
-2. When every agent in the wave has finished, build, typecheck and run the wave's
-   targeted tests yourself, in one run. Write the full log to a file and read only the
-   errors and failed tests, so build output doesn't fill the context that has to
-   last the whole project.
-3. If something fails, decide whether the code or the test is wrong, and group the
-   failures by cause. Each group becomes a fix task in the next round, for the agent
-   that owns the file, beside new tasks that don't depend on it. Don't fix it
-   yourself.
-4. Record failures in `.context/loop.md`: open ones in full, and one line for each
+1. Create the round's tasks from the open failures and the remaining work. The
+   first round has no failures.
+2. Decide who does them, again every round. When they add up to a small change in a
+   few files, do them all yourself, tests included, without a written plan or
+   briefs: an agent starts without context, so a brief would cost more than the
+   edit. Otherwise update the plan and launch one agent per task (section 4).
+3. When the round's edits are finished, build, typecheck and run its targeted tests
+   yourself, in one run. Write the full log to a file and read only the errors and
+   failed tests, so build output doesn't fill the context that has to last the
+   whole project.
+4. If something fails, decide whether the code or the test is wrong, and group the
+   failures by cause. Each group becomes a fix task in the next round, beside new
+   tasks that don't depend on it. A delegated fix goes to the agent that owns the
+   file.
+5. Record failures in `.context/loop.md`: open ones in full, and one line for each
    fixed one (cause and fix). That line is how you notice a failure that comes
    back, or two fixes that undo each other. Give each agent only its own open
    failures.
-5. A failure that survives two fixes, or comes back after being fixed, goes to one
+6. A failure that survives two fixes, or comes back after being fixed, goes to one
    debugging agent (strong tier) with everything tried so far. Only that agent may
    build for itself, and only while no other agent is editing. If it can't fix it
    either, stop the loop and tell the user what fails, what was tried and what is
    left.
-6. Commit only when everything passes, in the repo's convention
+7. Commit only when everything passes, in the repo's convention
    (`git-workflow:commit`, without its pull request offer, since more work
    follows). Each commit is then a working version to go back to.
 
-Delete `loop.md` when the goal is done. A small change you make yourself needs no
-loop: check it once.
+Delete `loop.md` when the goal is done.
 
 ## 6. Review before merging or showing
 
@@ -197,8 +199,7 @@ Do this yourself, in the main session:
    `<main>/.context/shots/<screen>/` at review size, and look at them side by side
    (design-system.md). A capture script worth rerunning goes in
    `<main>/.context/scripts/<topic>/`.
-4. Make a small fix to a few files yourself and check it once; send anything larger
-   back to the agent that owns the files, as a list, and check it as in section 5.
+4. Turn review findings into tasks for another round of section 5.
 5. Once the user accepts the round's screenshots, the screen's earlier rounds
    and its mockup are superseded: offer `project-workflow:tidy` for that screen
    (older shots in `shots/<screen>/`, `mockups/<screen>/`, with sizes). Left
