@@ -58,7 +58,7 @@ After a compaction or a Stop-hook nudge, work resumes from the `--next` line, so
 | `prepare` step 2: Decide (grilling) | Write the question and options, choose the one most faithful to the source of truth and the profile's rules, then write the usual `Decided YYYY-MM-DD.` record, Glossary entry or ADR. | `decider` |
 | `prepare` step 3: Owner sync | Prepare the rename list and owner list as `../../references/owner-sync.md` says. Answer each off-source value as the owner would, with **map** (within the profile's near rule) or **drop** (when the value is never shown or a near entry covers its use) only; otherwise **defer** (leave it exactly where it is). Mark every answer `owner-pending`. | `decider` |
 | Ask before adding to the destination | **Defer** the value and log it. Automate never adds a token, colour, API or catalog entry. | session |
-| Budget blown twice, or a subagent still stalled after moving up one tier | **Hard stop.** | — |
+| Budget blown twice, a subagent still stalled after moving up one tier, or a failure the debugging agent could not fix | **Hard stop.** | — |
 | Merge | Never. PRs stay open for the team's review. | — |
 
 **Why never "add".** Adding makes the code define its own truth, breaking the single source of truth (`migration-workflow:plan` §The red line, rule 1). Map and drop follow the source, and the owner still sees each as a Tier B change in its PR. A deferred value blocks only its own deletion; the rest of the item keeps moving.
@@ -71,6 +71,7 @@ After a compaction or a Stop-hook nudge, work resumes from the `--next` line, so
 Automate stops only when going on would mean grinding on without progress:
 - a build-fix loop has gone over its time budget twice in this slice
 - a subagent stalled, moved up one tier, and stalled again
+- the debugging agent could not fix a failure that survived two fixes (`migrate` step 7)
 - the Stop hook continued the session 3 times in a row with no new `state progress --mark` value. A repeated value counts as no progress, so give each mark a new one. The hook records this stop itself
 
 Everything else is decided and logged: a failing baseline goes in the PR's notes, an unclear site is deferred, a CI formatter bot's changes are folded in as shipping says.
