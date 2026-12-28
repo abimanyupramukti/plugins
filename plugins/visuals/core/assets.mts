@@ -87,6 +87,13 @@ export function createResolvers(sourcePath: string, pagePath: string, options: R
       }
       return `${relative(dirname(pagePath), targetPage)}${fragment === undefined ? "" : sectionAnchor(fragment)}`;
     },
+    scene(source) {
+      const file = resolve(sourceDirectory, source);
+      if (extname(file) !== ".js" || !existsSync(file)) {
+        throw new Error(`Scene not found: ${file}; a scene is a .js file next to the document`);
+      }
+      return readFileSync(file, "utf8");
+    },
   };
 }
 

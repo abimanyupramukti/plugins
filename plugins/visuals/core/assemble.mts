@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 
 const TEMPLATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "template");
 
-const BLOCK_STYLES = ["layout", "marker", "doc", "code", "diagram", "quiz", "gallery", "evidence", "table", "placeholder", "metric", "bars", "explain", "print"];
-const BLOCK_SCRIPTS = ["core.js", "sidebars.js", "quiz.js", "gallery.js", "viewer.js", "explain.js", "blocks.js"];
+const BLOCK_STYLES = ["layout", "marker", "doc", "code", "diagram", "quiz", "gallery", "evidence", "table", "placeholder", "metric", "bars", "explain", "sim", "print"];
+const BLOCK_SCRIPTS = ["core.js", "sidebars.js", "quiz.js", "gallery.js", "viewer.js", "explain.js", "sim-kit.js", "sim.js", "blocks.js"];
 
 interface TemplateParts {
   mark: string;

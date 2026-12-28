@@ -44,6 +44,10 @@ Read this index, then only the file and section you need.
 | Explain going deeper into a part | `explain` | `blocks-explain.md` §Going deeper |
 | Explain drawings of your own, in checked SVG | `explain` | `blocks-explain.md` §Drawing your own |
 | Rules for a good explain scene | `explain` | `blocks-explain.md` §Rules for a good scene |
+| Sim, a figure the reader plays, with a guess first | `sim` | `blocks-sim.md` §Sim |
+| Sim scenes: the drawing's file, and what the build checks | `sim` | `blocks-sim.md` §Sim scenes |
+| Sim kit: what a scene can draw with | `sim` | `blocks-sim.md` §The sim kit |
+| Rules for a good sim | `sim` | `blocks-sim.md` §Rules for a good sim |
 | Evidence | `evidence` | `blocks-records.md` §Evidence |
 | Options | `options` | `blocks-records.md` §Options |
 

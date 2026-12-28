@@ -191,6 +191,9 @@ node "<this skill's directory>/../../scripts/render.mts" --all <folder>
 - When a document of any kind introduces how something new works, open with an `explain` block
   that shows the topic's real shape, following `../../references/documents/blocks-explain.md`,
   including its §Rules for a good scene.
+- When an idea in a lesson is about something happening, let the reader guess and then watch it in a
+  `sim` block, following `../../references/documents/blocks-sim.md`. It is the only block with a
+  drawing file of its own; write that file with the kit, then play every mode yourself.
 - Give a lesson the reader can try a `## Steps` section with a `steps` block; otherwise leave the
   section out.
 - A bad block stops the build and names its line. Fix the markdown and rebuild; never patch the

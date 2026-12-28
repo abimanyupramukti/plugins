@@ -765,6 +765,98 @@
     .xp-print-list { display: block; margin: 0; padding: var(--s3) var(--s4) var(--s3) var(--s6); }
     .xp-print-list li { margin: var(--s1) 0; }
   }
+  :root {
+    --sim-fs: 10.5px; --sim-code-fs: 13px; --sim-diagonal: 320px; --sim-diagonal-tall: 554px; --sim-stroke: 1px; --sim-stroke-bold: 1.8px;
+    --sim-read-w: 120px; --sim-speed-w: 150px; --sim-play-w: 84px; --sim-read-font: 800 24px/1.1 var(--display); --sim-swatch-w: 14px; --sim-swatch-h: 8px;
+    --sim-left: color-mix(in srgb, var(--accent) 14%, var(--panel)); --sim-right: color-mix(in srgb, var(--accent) 30%, var(--panel));
+  }
+  .cell > .body:has(> .sim-wrap:only-child) { padding: 0; }
+  .sim-wrap { container-type: inline-size; min-width: 0; }
+  .sim { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; grid-template-areas: "text figure" "ask figure" "after figure"; min-width: 0; }
+  .sim-text { grid-area: text; padding: var(--s5) var(--s6) 0; }
+  .sim-ask { grid-area: ask; padding: var(--s4) var(--s6) 0; }
+  .sim-after { grid-area: after; padding: var(--s4) var(--s6) var(--s5); }
+  .sim-after [hidden] { display: none; }
+  .sim-after p { margin: 0; }
+  .sim-ask .btn { height: auto; min-height: var(--row); padding-block: var(--s2); white-space: normal; text-align: left; }
+  .sim-ask .btn[aria-pressed="true"] { background: var(--pick-soft); box-shadow: inset var(--hair) 0 0 var(--accent); }
+  .sim-ask .btn[aria-disabled="true"]:not([aria-pressed="true"]), .sim-bar .btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+  .sim-note { flex: 1 1 100%; margin: 0; font: var(--t-small); color: var(--muted); }
+  .sim-note:empty { display: none; }
+
+  .sim-figure { grid-area: figure; margin: 0; min-width: 0; border-left: var(--bw) solid var(--line); }
+  .sim-figure > figcaption { padding: var(--s3) var(--s4); border-bottom: var(--bw) solid var(--line); }
+  .sim-stage {
+    background:
+      linear-gradient(var(--tick) var(--bw), transparent var(--bw)) 0 calc(-1 * var(--bw)) / var(--ruler-tick) var(--paper-cell-major) repeat-y,
+      linear-gradient(var(--tick) var(--bw), transparent var(--bw)) 100% calc(-1 * var(--bw)) / var(--ruler-tick) var(--paper-cell-major) repeat-y,
+      linear-gradient(var(--tick) var(--bw), transparent var(--bw)) 0 calc(-1 * var(--bw)) / var(--ruler-tick-minor) var(--paper-cell) repeat-y,
+      linear-gradient(var(--tick) var(--bw), transparent var(--bw)) 100% calc(-1 * var(--bw)) / var(--ruler-tick-minor) var(--paper-cell) repeat-y,
+      linear-gradient(var(--grid-major) var(--bw), transparent var(--bw)) 0 calc(-1 * var(--bw)) / var(--paper-cell-major) var(--paper-cell-major),
+      linear-gradient(90deg, var(--grid-major) var(--bw), transparent var(--bw)) calc(-1 * var(--bw)) 0 / var(--paper-cell-major) var(--paper-cell-major),
+      linear-gradient(var(--grid) var(--bw), transparent var(--bw)) 0 calc(-1 * var(--bw)) / var(--paper-cell) var(--paper-cell),
+      linear-gradient(90deg, var(--grid) var(--bw), transparent var(--bw)) calc(-1 * var(--bw)) 0 / var(--paper-cell) var(--paper-cell),
+      linear-gradient(to bottom right, transparent calc(50% - var(--bw)), var(--grid-major) 50%, transparent calc(50% + var(--bw))) 0 0 / var(--sim-diagonal) var(--sim-diagonal),
+      linear-gradient(to bottom left, transparent calc(50% - var(--bw)), var(--grid-major) 50%, transparent calc(50% + var(--bw))) 0 0 / var(--sim-diagonal) var(--sim-diagonal-tall);
+  }
+  .sim-stage svg { display: block; width: 100%; height: auto; }
+  .sim-stage svg * { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+  .sim-top, .sim-left, .sim-right, .sim-shape, .sim-line { stroke: var(--accent); stroke-width: var(--sim-stroke); }
+  .sim-line { fill: none; }
+  .sim-top, .sim-outline { fill: var(--panel); }
+  .sim-left { fill: var(--sim-left); }
+  .sim-right { fill: var(--sim-right); }
+  .sim-sheer { fill-opacity: .72; }
+  .sim-solid { fill: var(--accent); }
+  .sim-shade { fill: var(--accent); stroke: none; }
+  .sim-dash { stroke-dasharray: var(--s1) var(--s1); }
+  .sim-bold { stroke-width: var(--sim-stroke-bold); }
+  .sim-ink { stroke: var(--ink); }
+  .sim-mark > .sim-top, .sim-mark > .sim-left, .sim-mark > .sim-right { stroke: var(--ink); fill: var(--ink); }
+  .sim-mark.sim-waiting > .sim-top { fill: var(--panel); stroke-width: var(--hair); }
+  .sim-stage text { font-family: var(--mono); font-size: var(--sim-fs); fill: var(--accent); stroke: none; letter-spacing: .03em; }
+  .sim-stage text.sim-ink { fill: var(--ink); }
+  .sim-stage text.sim-code { font-size: var(--sim-code-fs); letter-spacing: 0; }
+
+  .sim-stage [data-part] { transition: opacity 180ms; }
+  .sim-dim { opacity: .16; }
+  .sim-absent { display: none; }
+  .sim-gone { visibility: hidden; }
+  .sim-pointing .sim-absent.sim-lit { display: inline; }
+  .sim-pointing [data-part]:not(.sim-lit, .sim-holds) { opacity: .2; }
+  .sim-pointing [data-part]:not(.sim-lit, .sim-holds) [data-part], .sim-pointing .sim-lit [data-part]:not(.sim-lit, .sim-holds), .sim-pointing .sim-dim:not(:has(.sim-lit)) [data-part]:not(.sim-lit, .sim-holds) { opacity: 1; }
+  .sim-pointing .sim-dim[data-part]:not(.sim-lit, .sim-holds) { opacity: .16; }
+  .sim-pointing .sim-dim:has(.sim-lit), .sim-pointing .sim-dim.sim-lit { opacity: 1; }
+
+  .sim-reads { display: flex; flex-wrap: wrap; border-top: var(--bw) solid var(--line); }
+  .sim-reads > div { flex: 1 1 var(--sim-read-w); padding: var(--s3) var(--s4); }
+  .sim-reads > div + div { border-left: var(--bw) solid var(--line); }
+  .sim-reads b { font: var(--sim-read-font); font-stretch: 85%; font-variant-numeric: tabular-nums; }
+  .sim-bar { padding: var(--s3) var(--s4) var(--s4); border-top: var(--bw) solid var(--line); }
+  .sim-bar .segmented { flex: 1 1 100%; }
+  .sim-bar .segmented .btn { flex: 1 1 0; justify-content: center; }
+  .sim-bar .btn.primary { min-width: var(--sim-play-w); justify-content: center; }
+  .sim-speed { display: flex; align-items: center; gap: var(--s2); flex: 1 1 var(--sim-speed-w); font: var(--t-small); color: var(--muted); }
+  .sim-speed input { flex: 1; min-width: 0; accent-color: var(--accent); }
+
+  .sim-word { color: var(--accent); font-weight: 600; cursor: help; }
+  .sim-word::before { content: ""; display: inline-block; width: var(--sim-swatch-w); height: var(--sim-swatch-h); margin-right: var(--s1); background: currentColor; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .sim-word[data-sim-part="mark"] { color: var(--ink); }
+  .sim-word:focus-visible { outline: var(--hair) solid var(--blue); outline-offset: var(--hair); }
+
+  @container (max-width: 860px) {
+    .sim { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "text" "ask" "figure" "after"; }
+    .sim-figure { margin-top: var(--s5); border-left: 0; border-top: var(--bw) solid var(--line); border-bottom: var(--bw) solid var(--line); }
+  }
+  @container (max-width: 700px) {
+    .sim { --sim-fs: 15px; --sim-code-fs: 16px; --sim-read-font: 800 18px/1.1 var(--display); }
+    .sim-text, .sim-ask, .sim-after { padding-inline: var(--s4); }
+  }
+  @media print {
+    .sim-bar, .sim-ask .sim-note { display: none; }
+    .sim-after [hidden] { display: flex !important; }
+    .sim-figure { break-inside: avoid; }
+  }
   @media print {
     :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
       --bg: #fff; --panel: #fff; --ink: #000; --ink2: #333; --muted: #666;
@@ -2438,6 +2530,346 @@ function hydrateExplainOne(element) {
     watcher.observe(element);
   }
 }
+const SVG_NS = "http://www.w3.org/2000/svg";
+const ISO_X = Math.cos(Math.PI / 6);
+const ISO_Y = 0.5;
+const SIM_LOOKS = ["outline", "solid", "shade", "dash", "bold", "ink", "code", "sheer", "mark"];
+
+function simClamp(value) {
+  return Math.max(0, Math.min(1, value));
+}
+
+function simEase(value) {
+  const t = simClamp(value);
+  return t * t * (3 - 2 * t);
+}
+
+function simMix(from, to, amount) {
+  return from + (to - from) * amount;
+}
+
+function simIso(centreX, centreY) {
+  return (x, y, z = 0) => [centreX + (x - y) * ISO_X, centreY + (x + y) * ISO_Y - z];
+}
+
+function simFaces(project, { x, y, z = 0, width, depth, height = 0 }) {
+  const top = z + height;
+  const [right, front] = [x + width, y + depth];
+  return {
+    top: [project(x, y, top), project(right, y, top), project(right, front, top), project(x, front, top)],
+    left: [project(x, front, top), project(right, front, top), project(right, front, z), project(x, front, z)],
+    right: [project(right, y, top), project(right, front, top), project(right, front, z), project(right, y, z)],
+  };
+}
+
+function simPoints(points) {
+  return points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+}
+
+function simLook(look) {
+  const words = look.split(" ").filter(Boolean);
+  const unknown = words.find((word) => !SIM_LOOKS.includes(word));
+  if (unknown) {
+    throw new Error(`"${unknown}" is not a look; use ${SIM_LOOKS.join(", ")}`);
+  }
+  return words.map((word) => `sim-${word}`).join(" ");
+}
+
+function createSimKit(svg) {
+  const node = (tag, attributes, parent) => {
+    const element = svg.ownerDocument.createElementNS(SVG_NS, tag);
+    Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, String(value)));
+    parent.append(element);
+    return element;
+  };
+  const kit = {
+    svg,
+    clamp: simClamp,
+    ease: simEase,
+    mix: simMix,
+    iso: simIso,
+    faces: simFaces,
+    group(parent, part = "", look = "") {
+      return node("g", { class: simLook(look), ...(part ? { "data-part": part } : {}) }, parent);
+    },
+    shape(parent, points, look = "outline") {
+      return node("polygon", { class: `sim-shape ${simLook(look)}`, points: simPoints(points) }, parent);
+    },
+    line(parent, points, look = "") {
+      return node("polyline", { class: `sim-line ${simLook(look)}`, points: simPoints(points) }, parent);
+    },
+    dot(parent, [cx, cy], radius = 2) {
+      return node("circle", { class: "sim-shape sim-solid", cx, cy, r: radius }, parent);
+    },
+    box(parent, project, bounds) {
+      const faces = simFaces(project, bounds);
+      const face = (side) => node("polygon", { class: `sim-${side}`, points: simPoints(faces[side]) }, parent);
+      return { left: face("left"), right: face("right"), top: face("top") };
+    },
+    reshape(box, project, bounds) {
+      const faces = simFaces(project, bounds);
+      Object.keys(faces).forEach((side) => box[side].setAttribute("points", simPoints(faces[side])));
+    },
+    points(element, points) {
+      element.setAttribute("points", simPoints(points));
+    },
+    text(parent, [x, y], words, { look = "", anchor = "start" } = {}) {
+      const element = node("text", { class: simLook(look), x, y, "text-anchor": anchor }, parent);
+      element.textContent = words;
+      return element;
+    },
+    flatText(parent, project, [x, y, z = 0], words, look = "") {
+      const [left, top] = project(x, y, z);
+      const element = node("text", { class: simLook(look), transform: `matrix(${ISO_X} ${ISO_Y} ${-ISO_X} ${ISO_Y} ${left} ${top})` }, parent);
+      element.textContent = words;
+      return element;
+    },
+    callout(parent, from, to, words, look = "") {
+      kit.line(parent, [from, to], look);
+      kit.dot(parent, from);
+      return kit.text(parent, [to[0] + 6, to[1] + 4], words, { look });
+    },
+    write(element, words) {
+      element.textContent = words;
+    },
+    move(element, x, y) {
+      element.setAttribute("transform", `translate(${x} ${y})`);
+    },
+    fade(element, amount) {
+      element.setAttribute("opacity", String(simClamp(amount)));
+      element.classList.toggle("sim-gone", !(amount > 0));
+    },
+    dim(element, on) {
+      element.classList.toggle("sim-dim", on);
+    },
+    show(element, on) {
+      element.classList.toggle("sim-absent", !on);
+    },
+    mark(element, on) {
+      element.classList.toggle("sim-waiting", !on);
+    },
+    clear(element) {
+      element.replaceChildren();
+    },
+  };
+  return kit;
+}
+const SIM_FRAME_LIMIT = 0.05;
+const SIM_UNSURE = "I'm not sure";
+const SIM_SCENES = [];
+
+function isSimModeOpen(sim, index, guessed) {
+  return guessed || sim.question === null || (index === 0 && sim.modes.length > 1);
+}
+
+function simTimeAfter(time, elapsed, speed, length) {
+  return Math.min(length, time + Math.max(0, Math.min(SIM_FRAME_LIMIT, elapsed)) * 2 ** speed);
+}
+
+function simVerdict(question, chosen) {
+  const option = question.options[chosen];
+  if (!option) {
+    return "You weren't sure.";
+  }
+  return option.key === question.answer ? "Your guess was right." : `You guessed “${option.text}”.`;
+}
+
+function simLockText(sim, guessed) {
+  const closed = sim.modes.filter((mode, index) => !isSimModeOpen(sim, index, guessed)).map((mode) => `“${mode.label}”`);
+  if (closed.length === 0) {
+    return "";
+  }
+  return sim.modes.length === 1 ? "Play opens after your guess." : `${closed.join(" and ")} ${closed.length > 1 ? "open" : "opens"} after your guess.`;
+}
+
+function renderSimQuestion(question) {
+  if (!question) {
+    return "";
+  }
+  const options = [...question.options.map((option) => option.text), SIM_UNSURE]
+    .map((text, index) => `<button type="button" class="btn" aria-pressed="false" data-sim-guess="${index}">${escapeText(text)}</button>`)
+    .join("");
+  return `<div class="sim-ask l-stack" style="--gap: var(--s2)" role="group" aria-label="Your guess"><b class="text">${question.html}</b>${options}<p class="sim-note" role="status">Pick one, even if it's only a feeling.</p></div>` +
+    `<div class="sim-after l-stack" aria-live="polite"><div class="l-stack" data-sim-answer hidden><p class="text"><b data-sim-verdict></b> ${question.truth}</p><div class="prose text">${question.explain}</div></div></div>`;
+}
+
+function renderSimBlock({ sim }) {
+  const reads = sim.reads.map((label) => `<div class="l-stack" style="--gap: var(--s1)"><span class="label">${escapeText(label)}</span><b data-sim-read></b></div>`).join("");
+  const modes = sim.modes.length > 1 ? renderSegmented("What runs", "sim-mode", sim.modes.map(({ id, label }) => ({ value: id, label })), sim.modes[0].id) : "";
+  return `<div class="sim-wrap" data-sim="${escapeText(JSON.stringify(sim))}"><div class="sim"><div class="sim-text prose text">${sim.text}</div>${renderSimQuestion(sim.question)}` +
+    `<figure class="sim-figure"><figcaption class="label">${escapeText(sim.title)}</figcaption><div class="sim-stage"><svg viewBox="0 0 ${sim.size.width} ${sim.size.height}" role="img" aria-label="${escapeText(sim.title)}"></svg></div>` +
+    `<div class="sim-reads">${reads}</div><div class="sim-bar l-row">${modes}<button type="button" class="btn primary" data-sim-play>Play</button><button type="button" class="btn" data-sim-restart>Restart</button>` +
+    `<label class="sim-speed">Slow<input type="range" min="-1.6" max="2.2" step="0.1" value="0" aria-label="Speed">Fast</label><p class="sim-note" data-sim-lock></p></div></figure></div></div>`;
+}
+
+function loadSimScene(root, source) {
+  const index = SIM_SCENES.length;
+  const script = root.createElement("script");
+  script.textContent = `SIM_SCENES[${index}] = (${source}\n);`;
+  root.body.append(script);
+  script.remove();
+  return SIM_SCENES[index];
+}
+
+function pointAtSimPart(element, part) {
+  element.classList.toggle("sim-pointing", part !== null);
+  element.querySelectorAll("[data-part]").forEach((candidate) => {
+    const isPart = candidate.dataset.part === part;
+    candidate.classList.toggle("sim-lit", isPart);
+    candidate.classList.toggle("sim-holds", part !== null && !isPart && candidate.querySelector(`[data-part="${part}"]`) !== null);
+  });
+}
+
+function hydrateSimWords(element) {
+  element.querySelectorAll("[data-sim-part]").forEach((word) => {
+    const point = () => pointAtSimPart(element, word.dataset.simPart);
+    const release = () => pointAtSimPart(element, null);
+    word.addEventListener("mouseenter", point);
+    word.addEventListener("focus", point);
+    word.addEventListener("mouseleave", () => {
+      if (word !== document.activeElement) {
+        release();
+      }
+    });
+    word.addEventListener("blur", release);
+  });
+}
+
+function startSim(root, element) {
+  const sim = JSON.parse(element.dataset.sim);
+  const scene = loadSimScene(root, sim.scene);
+  const find = (selector) => element.querySelector(selector);
+  const kit = createSimKit(find(".sim-stage svg"));
+  const play = find("[data-sim-play]");
+  const speed = find(".sim-speed input");
+  const reads = [...element.querySelectorAll("[data-sim-read]")];
+  const segments = [...element.querySelectorAll('[data-action="sim-mode"]')];
+  const guesses = [...element.querySelectorAll("[data-sim-guess]")];
+  const state = { mode: 0, time: 0, playing: false, last: 0, guess: null, watched: 0, answered: false };
+
+  const modeId = () => sim.modes[state.mode].id;
+  const length = () => scene.length?.(modeId()) ?? Infinity;
+  const isOpen = (index) => isSimModeOpen(sim, index, state.guess !== null);
+
+  const paint = () => {
+    scene.paint(kit, state.time, modeId()).forEach((value, index) => {
+      reads[index].textContent = String(value);
+    });
+    play.textContent = state.playing ? "Pause" : state.time >= length() ? "Again" : "Play";
+  };
+  const showLocks = () => {
+    segments.forEach((segment, index) => segment.setAttribute("aria-disabled", String(!isOpen(index))));
+    play.setAttribute("aria-disabled", String(!isOpen(state.mode)));
+    find("[data-sim-lock]").textContent = simLockText(sim, state.guess !== null);
+  };
+  const stop = () => {
+    state.playing = false;
+    paint();
+  };
+  const revealAnswer = () => {
+    state.answered = true;
+    find("[data-sim-verdict]").textContent = simVerdict(sim.question, state.guess);
+    find("[data-sim-answer]").hidden = false;
+    find(".sim-ask .sim-note").textContent = "";
+    guesses.forEach((guess) => guess.setAttribute("aria-disabled", "true"));
+  };
+  const watch = (seconds) => {
+    if (sim.question === null || state.answered || state.guess === null || (state.mode === 0 && sim.modes.length > 1)) {
+      return;
+    }
+    state.watched += seconds;
+    if (state.watched >= sim.question.after) {
+      revealAnswer();
+    }
+  };
+  const tick = (now) => {
+    if (!state.playing) {
+      return;
+    }
+    const before = state.time;
+    state.time = simTimeAfter(before, (now - state.last) / 1000, Number(speed.value), length());
+    state.last = now;
+    state.playing = state.time < length();
+    watch(state.time - before);
+    paint();
+    if (state.playing) {
+      requestAnimationFrame(tick);
+    }
+  };
+  const chooseMode = (index) => {
+    if (!isOpen(index) || index === state.mode) {
+      return;
+    }
+    state.mode = index;
+    state.time = scene.keepsTime ? Math.min(state.time, length()) : 0;
+    segments.forEach((segment, position) => {
+      segment.setAttribute("aria-checked", String(position === index));
+      segment.tabIndex = position === index ? 0 : -1;
+    });
+    paint();
+  };
+  const chooseGuess = (index) => {
+    if (state.answered) {
+      return;
+    }
+    const isFirst = state.guess === null;
+    state.guess = index;
+    guesses.forEach((guess, position) => guess.setAttribute("aria-pressed", String(position === index)));
+    find(".sim-ask .sim-note").textContent = "Now press Play on the figure and watch.";
+    if (isFirst) {
+      state.playing = false;
+      chooseMode(Math.min(1, sim.modes.length - 1));
+      showLocks();
+      paint();
+    }
+  };
+
+  scene.draw(kit);
+  play.addEventListener("click", () => {
+    if (!isOpen(state.mode)) {
+      return;
+    }
+    if (state.playing) {
+      stop();
+      return;
+    }
+    state.time = state.time >= length() ? 0 : state.time;
+    state.playing = true;
+    state.last = performance.now();
+    paint();
+    requestAnimationFrame(tick);
+  });
+  find("[data-sim-restart]").addEventListener("click", () => {
+    state.time = 0;
+    stop();
+  });
+  segments.forEach((segment, index) => {
+    segment.addEventListener("click", () => chooseMode(index));
+    segment.addEventListener("keydown", (event) => {
+      const next = segmentAfterKey(index, event.key, segments.length);
+      if (next !== index) {
+        event.preventDefault();
+        if (isOpen(next)) {
+          segments[next].focus();
+          chooseMode(next);
+        }
+      }
+    });
+  });
+  guesses.forEach((guess, index) => guess.addEventListener("click", () => chooseGuess(index)));
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && state.playing) {
+      stop();
+    }
+  }).observe(find(".sim-figure"));
+  hydrateSimWords(element);
+  showLocks();
+  paint();
+}
+
+function hydrateSims(root) {
+  root.querySelectorAll("[data-sim]").forEach((element) => startSim(root, element));
+}
 const STATUS_LABELS = { done: "Proven", fail: "Failed", ask: "Waiting for you", todo: "Not started", blocked: "Blocked" };
 const OPTION_LABELS = { chosen: "Chosen", rejected: "Rejected", open: "Open" };
 const OPTION_TONES = { chosen: "green", rejected: "grey", open: null };
@@ -2621,6 +3053,7 @@ const BLOCK_RENDERERS = {
   details: renderDetailsBlock,
   quote: renderQuoteBlock,
   explain: renderExplainBlock,
+  sim: renderSimBlock,
 };
 
 function renderBlocks(blocks) {
@@ -2786,6 +3219,7 @@ function hydrateBlocks(root, bands, page) {
   viewer.hidden = true;
   hydrateViewer(root, viewer);
   hydrateExplain(root);
+  hydrateSims(root);
   hydrateCopy(root);
   hydrateReveals(root);
   hydrateTips(root);

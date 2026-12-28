@@ -41,3 +41,4 @@
 }
 :root { --placeholder-stripe: 1.5px; --placeholder-pitch: 8px; }
 :root { --quiz-mark: 20px; --quiz-result-h: 160px; }
+:root { --sim-fs: 10.5px; --sim-code-fs: 13px; --sim-diagonal: 320px; --sim-diagonal-tall: 554px; --sim-stroke: 1px; --sim-stroke-bold: 1.8px; --sim-read-w: 120px; --sim-speed-w: 150px; --sim-play-w: 84px; --sim-read-font: 800 24px/1.1 var(--display); --sim-swatch-w: 14px; --sim-swatch-h: 8px; --sim-left: color-mix(in srgb, var(--accent) 14%, var(--panel)); --sim-right: color-mix(in srgb, var(--accent) 30%, var(--panel)); }

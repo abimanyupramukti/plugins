@@ -14,7 +14,7 @@ Every kind has the same header: title and a summary with a label, three points (
 
 | Kind | Header shows | Helper rail shows | Usual blocks |
 |---|---|---|---|
-| `lesson` | Lesson number, goals, abstract; points: `brief`, else the ideas; facts: time, last quiz score (jumps to the quiz) | Course links, example file, quiz colours | explain, callout, code, terms, compare, steps, predict, quiz, next, mermaid |
+| `lesson` | Lesson number, goals, abstract; points: `brief`, else the ideas; facts: time, last quiz score (jumps to the quiz) | Course links, example file, quiz colours | explain, sim, callout, code, terms, compare, steps, predict, quiz, next, mermaid |
 | `reference` | "Scope:" (the intro); no facts | Lessons it serves | explain, terms, code, compare, callout |
 | `index` | Course, "Goals:" (the mission); facts: lessons ready with a bar, total time | Progress and last scores, read in the browser | explain in an intro section; the course map is built from the folder |
 | `evidence` | "Claim:" (the intro); facts: verdict, claims proven with a bar, PR, branch | Build and devices | evidence, gallery, diff-images, code, explain |

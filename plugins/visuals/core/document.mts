@@ -16,6 +16,7 @@ import {
   type CiteSource,
   type ImageAsset,
   type InlineContext,
+  type PartWord,
   type Resolvers,
   type SourceLine,
   plainText,
@@ -28,6 +29,7 @@ import {
 } from "./markdown.mts";
 import { BRIEF_SIZE, splitBriefPoint } from "./page-brief.mts";
 import { isSingleEmoji } from "./page-emoji.mts";
+import { type SimRehearsal, rehearseScene } from "./sim-scene.mts";
 
 export { DocumentError } from "./markdown.mts";
 export type { AssetType, CiteSource, ImageAsset, Resolvers } from "./markdown.mts";
@@ -37,7 +39,7 @@ export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
 export const BLOCK_TYPES = [
   "prose", "code", "mermaid", "quiz", "gallery", "diff-images", "callout", "steps", "predict", "terms", "compare", "sources", "next",
-  "options", "evidence", "course", "details", "quote", "explain",
+  "options", "evidence", "course", "details", "quote", "explain", "sim",
 ] as const;
 
 export type EvidenceStatus = "done" | "fail" | "ask" | "todo" | "blocked";
@@ -96,6 +98,25 @@ export interface ExplainScene {
   parts: ExplainPart[];
 }
 
+export interface SimQuestion {
+  html: string;
+  options: { key: string; text: string }[];
+  answer: string;
+  truth: string;
+  after: number;
+  explain: string;
+}
+
+export interface Sim {
+  title: string;
+  scene: string | null;
+  size: { width: number; height: number };
+  text: string;
+  modes: { id: string; label: string }[];
+  reads: string[];
+  question: SimQuestion | null;
+}
+
 export type Block =
   | { type: "prose"; html: string }
   | { type: "code"; language: string; title: string | null; shell: boolean; html: string; raw: string }
@@ -115,7 +136,8 @@ export type Block =
   | { type: "course"; groups: { title: string; items: CourseItem[] }[] }
   | { type: "details"; summary: string; blocks: Block[] }
   | { type: "quote"; html: string; source: string | null }
-  | { type: "explain"; scene: ExplainScene };
+  | { type: "explain"; scene: ExplainScene }
+  | { type: "sim"; sim: Sim };
 
 export interface Cell {
   title: string | null;
@@ -175,7 +197,7 @@ interface FieldRecord {
   fields: Field[];
 }
 
-const IDENTITY_RESOLVERS: Resolvers = { image: (source) => ({ thumb: source, original: source, type: "image" }), documentLink: (href) => href };
+const IDENTITY_RESOLVERS: Resolvers = { image: (source) => ({ thumb: source, original: source, type: "image" }), documentLink: (href) => href, scene: () => null };
 const FENCE = /^\s*(`{3,}|~{3,})\s*(.*)$/;
 const HEADING = /^(#{1,6})\s+(.*?)\s*$/;
 const CODE_NAME = /^([A-Za-z_]\w*)(?:\(.*\))?$/;
@@ -195,6 +217,12 @@ const BLOCK_VALUE = "|";
 const CODE_OPTION = /(\w+)=(?:"([^"]*)"|(\S+))/g;
 const EXPLAIN_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const EXPLAIN_SIZE = /^(\d+)\s*x\s*(\d+)$/;
+const SIM_KEYS: readonly string[] = ["title", "scene", "size", "text", "modes", "reads", "question", "answer", "truth", "after", "explain"];
+const SIM_QUESTION_KEYS: readonly string[] = ["answer", "truth", "after", "explain"];
+const SIM_MODE = /^([a-z0-9-]+)\s*=\s*(.+)$/;
+const OPTION_KEY = /^[a-d]$/i;
+const SIM_SIZE_LIMIT = { min: 200, max: 800 };
+const SIM_READS_LIMIT = 3;
 const EXPLAIN_NOTE_WORDS = 16;
 const EXPLAIN_DETAIL_WORDS = 60;
 
@@ -573,6 +601,8 @@ function blockFromFence(item: Extract<Item, { kind: "fence" }>, context: ParseCo
       return quoteBlock(item, context);
     case "explain":
       return explainBlock(item, context);
+    case "sim":
+      return simBlock(item, context);
     default:
       return codeBlock(item, type, rest);
   }
@@ -1028,6 +1058,140 @@ function explainBlock(item: Extract<Item, { kind: "fence" }>, context: ParseCont
   }
   context.explainScenes.push({ scene, line: item.line, links });
   return { type: "explain", scene };
+}
+
+function simBlock(item: Extract<Item, { kind: "fence" }>, context: ParseContext): Block {
+  const [record, extra] = parseRecords(item.body);
+  if (!record || extra) {
+    throw new DocumentError(record ? "a sim block holds one figure; start another block for the next one" : "the sim block is empty; start it with title: and scene:", extra?.line ?? item.line);
+  }
+  rejectUnknownKeys(record, (key) => SIM_KEYS.includes(key) || OPTION_KEY.test(key), "the sim block");
+  const partWords: PartWord[] = [];
+  const inner: ParseContext = { ...context, partWords };
+  const modes = simModes(record);
+  const reads = simList(record, "reads");
+  if (reads.length > SIM_READS_LIMIT) {
+    throw new DocumentError(`a sim shows at most ${SIM_READS_LIMIT} reads, found ${reads.length}`, field(record, "reads")?.line ?? record.line);
+  }
+  const sim: Sim = {
+    title: plainText(requiredText(record, "title", "the sim block")),
+    scene: simScene(record, context),
+    size: simSize(record),
+    text: simProse(record, "text", "the sim block", inner),
+    modes,
+    reads,
+    question: simQuestion(record, inner),
+  };
+  checkSimScene(sim, partWords, field(record, "scene")?.line ?? record.line, field(record, "after")?.line ?? record.line);
+  return { type: "sim", sim };
+}
+
+function simList(record: FieldRecord, key: string): string[] {
+  const entries = requiredText(record, key, "the sim block").split("|").map((entry) => entry.trim());
+  if (entries.includes("")) {
+    throw new DocumentError(`${key}: has an empty entry; separate entries with one |`, field(record, key)?.line ?? record.line);
+  }
+  return entries;
+}
+
+function simProse(record: FieldRecord, key: string, owner: string, context: ParseContext): string {
+  const html = quizText(record, key, owner, context);
+  const source = field(record, key);
+  return source && isBlockValue(source) ? html : `<p>${html}</p>`;
+}
+
+function simSentence(record: FieldRecord, key: string, context: ParseContext): string {
+  const source = field(record, key);
+  if (source && isBlockValue(source)) {
+    throw new DocumentError(`${key}: is one sentence on its own line, without |`, source.line);
+  }
+  return quizText(record, key, "the sim question", context);
+}
+
+function simModes(record: FieldRecord): Sim["modes"] {
+  const line = field(record, "modes")?.line ?? record.line;
+  const modes = simList(record, "modes").map((entry) => {
+    const match = SIM_MODE.exec(entry);
+    if (!match?.[1] || !match[2]) {
+      throw new DocumentError(`a mode is "id = Label", found "${entry}"`, line);
+    }
+    return { id: match[1], label: match[2] };
+  });
+  if (new Set(modes.map((mode) => mode.id)).size !== modes.length) {
+    throw new DocumentError("two modes have the same id", line);
+  }
+  return modes;
+}
+
+function simScene(record: FieldRecord, context: ParseContext): string | null {
+  const file = requiredText(record, "scene", "the sim block");
+  const line = field(record, "scene")?.line ?? record.line;
+  try {
+    return context.resolvers.scene(file)?.trim().replace(/;$/, "") ?? null;
+  } catch (error) {
+    throw new DocumentError(error instanceof Error ? error.message : String(error), line);
+  }
+}
+
+function simSize(record: FieldRecord): Sim["size"] {
+  const match = EXPLAIN_SIZE.exec(requiredText(record, "size", "the sim block"));
+  const [width, height] = [Number(match?.[1]), Number(match?.[2])];
+  const fits = (length: number) => length >= SIM_SIZE_LIMIT.min && length <= SIM_SIZE_LIMIT.max;
+  if (!fits(width) || !fits(height)) {
+    throw new DocumentError(`size: is WIDTHxHEIGHT, each from ${SIM_SIZE_LIMIT.min} to ${SIM_SIZE_LIMIT.max}`, field(record, "size")?.line ?? record.line);
+  }
+  return { width, height };
+}
+
+function simQuestion(record: FieldRecord, context: ParseContext): SimQuestion | null {
+  const options = record.fields.filter((candidate) => OPTION_KEY.test(candidate.key)).map((option) => ({ key: option.key.toLowerCase(), text: plainText(option.lines.join(" ")) }));
+  if (!field(record, "question")) {
+    const stray = record.fields.find((candidate) => SIM_QUESTION_KEYS.includes(candidate.key.toLowerCase()) || OPTION_KEY.test(candidate.key));
+    if (stray) {
+      throw new DocumentError(`${stray.key}: belongs to a question, and this sim block has no question:`, stray.line);
+    }
+    return null;
+  }
+  const answer = requiredText(record, "answer", "the sim question").toLowerCase();
+  if (options.length < 2 || !options.some((option) => option.key === answer)) {
+    throw new DocumentError(options.length < 2 ? "the sim question needs two or more options, a: and b:" : `answer: is "${answer}", which is not one of the options`, field(record, "answer")?.line ?? record.line);
+  }
+  if (new Set(options.map((option) => option.key)).size !== options.length) {
+    throw new DocumentError("the sim question repeats an option letter", field(record, "question")?.line ?? record.line);
+  }
+  const after = Number(requiredText(record, "after", "the sim question"));
+  if (!(after > 0)) {
+    throw new DocumentError("after: is the number of seconds to watch before the explanation opens", field(record, "after")?.line ?? record.line);
+  }
+  return {
+    html: simSentence(record, "question", context),
+    options,
+    answer,
+    truth: simSentence(record, "truth", context),
+    after,
+    explain: simProse(record, "explain", "the sim question", context),
+  };
+}
+
+function checkSimScene(sim: Sim, partWords: PartWord[], sceneLine: number, afterLine: number): void {
+  if (sim.scene === null) {
+    return;
+  }
+  let rehearsal: SimRehearsal;
+  try {
+    rehearsal = rehearseScene(sim.scene, sim.modes.map((mode) => mode.id), sim.reads.length);
+  } catch (error) {
+    throw new DocumentError(`the scene does not run: ${error instanceof Error ? error.message : String(error)}`, sceneLine);
+  }
+  const stray = partWords.find(({ part }) => !rehearsal.parts.has(part));
+  if (stray) {
+    throw new DocumentError(`the scene draws no part "${stray.part}"; it has ${[...rehearsal.parts].join(", ") || "none"}`, stray.line);
+  }
+  const asked = sim.modes[Math.min(1, sim.modes.length - 1)];
+  const length = rehearsal.lengths.get(asked?.id ?? "") ?? Infinity;
+  if (sim.question && sim.question.after > length) {
+    throw new DocumentError(`after: is ${sim.question.after} s, but "${asked?.label}" stops at ${length} s, so the explanation would not open`, afterLine);
+  }
 }
 
 function explainId(record: FieldRecord, key: string): string | null {
