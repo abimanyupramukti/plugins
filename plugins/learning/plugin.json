@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0",
+  "name": "learning",
+  "version": "0.1.0",
+  "description": "Teaches by asking before explaining. It finds what you already know, goes faster or slower with each answer, shows ideas as figures you play, and checks them again on later days until you know them. What you showed is saved in your concept notes, after you say yes.",
+  "author": {
+    "name": "Abimanyu Pramukti"
+  },
+  "repository": "https://github.com/abimanyupramukti/plugins",
+  "license": "UNLICENSED",
+  "keywords": [
+    "learning",
+    "teaching",
+    "socratic",
+    "quiz",
+    "spaced-repetition",
+    "concept-notes"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Learning",
+    "shortDescription": "Learn by answering: questions first, figures you play, and checks on later days",
+    "longDescription": "Use Learning to understand a topic and still know it next month. It asks before it explains, one question at a time, and sets the pace by how you got to each answer. It can start from a topic or from an article you hand over. Each topic gets one page of figures that ask for your guess, let you watch what happens, and only then explain (it needs the Visuals plugin). The page never contains the answer to an idea you haven't tried. A concept counts as known only after right answers on two different days, worked out by a script from dated lines in your own concept notes. Nothing is written to your notes until you say yes.",
+    "developerName": "Abimanyu Pramukti",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Teach me how shaders work.",
+      "Teach me from this article.",
+      "What should I review?",
+      "Show me what I know about Git."
+    ],
+    "brandColor": "#2453C7",
+    "screenshots": []
+  },
+  "agentTargets": {
+    "codex": {
+      "support": "installable-adapter",
+      "manifest": "./.codex-plugin/plugin.json"
+    },
+    "claude": {
+      "support": "installable-adapter",
+      "manifest": "./.claude-plugin/plugin.json"
+    }
+  }
+}

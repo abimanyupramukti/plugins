@@ -181,6 +181,7 @@ const BLOCK_RENDERERS = {
   details: renderDetailsBlock,
   quote: renderQuoteBlock,
   explain: renderExplainBlock,
+  sim: renderSimBlock,
 };
 
 function renderBlocks(blocks) {
@@ -346,6 +347,7 @@ function hydrateBlocks(root, bands, page) {
   viewer.hidden = true;
   hydrateViewer(root, viewer);
   hydrateExplain(root);
+  hydrateSims(root);
   hydrateCopy(root);
   hydrateReveals(root);
   hydrateTips(root);

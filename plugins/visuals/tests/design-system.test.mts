@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { COMPONENTS } from "../core/components.mts";
 
 const TEMPLATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "template");
-const MARKUP_FILES = ["core.html", "plan.html", "doc.html", "core.js", "sidebars.js", "quiz.js", "gallery.js", "viewer.js", "explain.js", "blocks.js", "plan.js", "doc.js"];
+const MARKUP_FILES = ["core.html", "plan.html", "doc.html", "core.js", "sidebars.js", "quiz.js", "gallery.js", "viewer.js", "explain.js", "sim-kit.js", "sim.js", "blocks.js", "plan.js", "doc.js"];
 const RAW_PX = /(?<![\w.])-?(?!0px)\d*\.?\d+px\b/;
 const RAW_COLOUR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/i;
 const INTERACTIVE = /(?:^|[\s>+~(,])(?:button|summary|input|select|textarea|a)(?=$|[\s.:#[>+~),])|\.btn\b|\.item\b|\[role="?(?:button|tab|radio|link)/;

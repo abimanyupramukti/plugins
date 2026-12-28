@@ -187,6 +187,26 @@
         "versioning",
         "authoring"
       ]
+    },
+    {
+      "name": "learning",
+      "source": "./plugins/learning",
+      "description": "Teaches by asking before explaining. It finds what you already know, goes faster or slower with each answer, shows ideas as figures you play, and checks them again on later days until you know them. What you showed is saved in your concept notes, after you say yes.",
+      "author": {
+        "name": "Abimanyu Pramukti"
+      },
+      "homepage": "https://github.com/abimanyupramukti/plugins",
+      "repository": "https://github.com/abimanyupramukti/plugins",
+      "license": "UNLICENSED",
+      "category": "Developer Tools",
+      "keywords": [
+        "learning",
+        "teaching",
+        "socratic",
+        "quiz",
+        "spaced-repetition",
+        "concept-notes"
+      ]
     }
   ]
 }

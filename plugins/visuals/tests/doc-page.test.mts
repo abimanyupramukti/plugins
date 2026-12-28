@@ -28,7 +28,7 @@ const { renderDocument, BLOCK_RENDERERS, tipShift } = await loadTemplateScripts<
   renderDocument: (data: unknown) => View;
   BLOCK_RENDERERS: Record<string, unknown>;
   tipShift: (left: number, right: number, viewportWidth: number) => number;
-}>(["core.js", "quiz.js", "gallery.js", "explain.js", "blocks.js", "doc.js"], ["renderDocument", "BLOCK_RENDERERS", "tipShift"]);
+}>(["core.js", "quiz.js", "gallery.js", "explain.js", "sim-kit.js", "sim.js", "blocks.js", "doc.js"], ["renderDocument", "BLOCK_RENDERERS", "tipShift"]);
 
 async function workspace(): Promise<string> {
   const root = await realpath(await mkdtemp(join(tmpdir(), "doc-page-")));

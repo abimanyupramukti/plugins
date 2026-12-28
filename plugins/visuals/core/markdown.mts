@@ -21,6 +21,7 @@ export interface ImageAsset {
 export interface Resolvers {
   image(source: string): ImageAsset;
   documentLink(href: string): string | null;
+  scene(source: string): string | null;
 }
 
 export interface InlineContext {
@@ -28,6 +29,12 @@ export interface InlineContext {
   sources: CiteSource[];
   warnings: string[];
   codeSpans?: string[];
+  partWords?: PartWord[] | null;
+}
+
+export interface PartWord {
+  part: string;
+  line: number;
 }
 
 export class DocumentError extends Error {
@@ -213,7 +220,18 @@ export function escapeAttribute(text: string): string {
   return escapeHtml(text).replace(/"/g, "&quot;");
 }
 
+function renderPartWord(label: string, part: string, context: InlineContext, line: number): string {
+  if (!context.partWords) {
+    throw new DocumentError(`[${label}](part:${part}) points at a part of a figure, so it only works inside a sim block`, line);
+  }
+  context.partWords.push({ part, line });
+  return `<span class="sim-word" tabindex="0" data-sim-part="${escapeAttribute(part)}">${renderInline(label, context, line)}</span>`;
+}
+
 function renderLink(label: string, url: string, cite: boolean, context: InlineContext, line: number): string {
+  if (url.startsWith("part:")) {
+    return renderPartWord(label, url.slice("part:".length), context, line);
+  }
   const absolute = /^[a-z][a-z0-9+.-]*:/i.test(url);
   if ((absolute && !/^(https?|mailto):/i.test(url)) || url.startsWith("//")) {
     throw new DocumentError(`link "${url}" is not http, https or mailto`, line);

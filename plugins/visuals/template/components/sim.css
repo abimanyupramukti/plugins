@@ -1,0 +1,92 @@
+  :root {
+    --sim-fs: 10.5px; --sim-code-fs: 13px; --sim-diagonal: 320px; --sim-diagonal-tall: 554px; --sim-stroke: 1px; --sim-stroke-bold: 1.8px;
+    --sim-read-w: 120px; --sim-speed-w: 150px; --sim-play-w: 84px; --sim-read-font: 800 24px/1.1 var(--display); --sim-swatch-w: 14px; --sim-swatch-h: 8px;
+    --sim-left: color-mix(in srgb, var(--accent) 14%, var(--panel)); --sim-right: color-mix(in srgb, var(--accent) 30%, var(--panel));
+  }
+  .cell > .body:has(> .sim-wrap:only-child) { padding: 0; }
+  .sim-wrap { container-type: inline-size; min-width: 0; }
+  .sim { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; grid-template-areas: "text figure" "ask figure" "after figure"; min-width: 0; }
+  .sim-text { grid-area: text; padding: var(--s5) var(--s6) 0; }
+  .sim-ask { grid-area: ask; padding: var(--s4) var(--s6) 0; }
+  .sim-after { grid-area: after; padding: var(--s4) var(--s6) var(--s5); }
+  .sim-after [hidden] { display: none; }
+  .sim-after p { margin: 0; }
+  .sim-ask .btn { height: auto; min-height: var(--row); padding-block: var(--s2); white-space: normal; text-align: left; }
+  .sim-ask .btn[aria-pressed="true"] { background: var(--pick-soft); box-shadow: inset var(--hair) 0 0 var(--accent); }
+  .sim-ask .btn[aria-disabled="true"]:not([aria-pressed="true"]), .sim-bar .btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+  .sim-note { flex: 1 1 100%; margin: 0; font: var(--t-small); color: var(--muted); }
+  .sim-note:empty { display: none; }
+
+  .sim-figure { grid-area: figure; margin: 0; min-width: 0; border-left: var(--bw) solid var(--line); }
+  .sim-figure > figcaption { padding: var(--s3) var(--s4); border-bottom: var(--bw) solid var(--line); }
+  .sim-stage {
+    background:
+      linear-gradient(var(--tick) var(--bw), transparent var(--bw)) 0 calc(-1 * var(--bw)) / var(--ruler-tick) var(--paper-cell-major) repeat-y,
+      linear-gradient(var(--tick) var(--bw), transparent var(--bw)) 100% calc(-1 * var(--bw)) / var(--ruler-tick) var(--paper-cell-major) repeat-y,
+      linear-gradient(var(--tick) var(--bw), transparent var(--bw)) 0 calc(-1 * var(--bw)) / var(--ruler-tick-minor) var(--paper-cell) repeat-y,
+      linear-gradient(var(--tick) var(--bw), transparent var(--bw)) 100% calc(-1 * var(--bw)) / var(--ruler-tick-minor) var(--paper-cell) repeat-y,
+      linear-gradient(var(--grid-major) var(--bw), transparent var(--bw)) 0 calc(-1 * var(--bw)) / var(--paper-cell-major) var(--paper-cell-major),
+      linear-gradient(90deg, var(--grid-major) var(--bw), transparent var(--bw)) calc(-1 * var(--bw)) 0 / var(--paper-cell-major) var(--paper-cell-major),
+      linear-gradient(var(--grid) var(--bw), transparent var(--bw)) 0 calc(-1 * var(--bw)) / var(--paper-cell) var(--paper-cell),
+      linear-gradient(90deg, var(--grid) var(--bw), transparent var(--bw)) calc(-1 * var(--bw)) 0 / var(--paper-cell) var(--paper-cell),
+      linear-gradient(to bottom right, transparent calc(50% - var(--bw)), var(--grid-major) 50%, transparent calc(50% + var(--bw))) 0 0 / var(--sim-diagonal) var(--sim-diagonal),
+      linear-gradient(to bottom left, transparent calc(50% - var(--bw)), var(--grid-major) 50%, transparent calc(50% + var(--bw))) 0 0 / var(--sim-diagonal) var(--sim-diagonal-tall);
+  }
+  .sim-stage svg { display: block; width: 100%; height: auto; }
+  .sim-stage svg * { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+  .sim-top, .sim-left, .sim-right, .sim-shape, .sim-line { stroke: var(--accent); stroke-width: var(--sim-stroke); }
+  .sim-line { fill: none; }
+  .sim-top, .sim-outline { fill: var(--panel); }
+  .sim-left { fill: var(--sim-left); }
+  .sim-right { fill: var(--sim-right); }
+  .sim-sheer { fill-opacity: .72; }
+  .sim-solid { fill: var(--accent); }
+  .sim-shade { fill: var(--accent); stroke: none; }
+  .sim-dash { stroke-dasharray: var(--s1) var(--s1); }
+  .sim-bold { stroke-width: var(--sim-stroke-bold); }
+  .sim-ink { stroke: var(--ink); }
+  .sim-mark > .sim-top, .sim-mark > .sim-left, .sim-mark > .sim-right { stroke: var(--ink); fill: var(--ink); }
+  .sim-mark.sim-waiting > .sim-top { fill: var(--panel); stroke-width: var(--hair); }
+  .sim-stage text { font-family: var(--mono); font-size: var(--sim-fs); fill: var(--accent); stroke: none; letter-spacing: .03em; }
+  .sim-stage text.sim-ink { fill: var(--ink); }
+  .sim-stage text.sim-code { font-size: var(--sim-code-fs); letter-spacing: 0; }
+
+  .sim-stage [data-part] { transition: opacity 180ms; }
+  .sim-dim { opacity: .16; }
+  .sim-absent { display: none; }
+  .sim-gone { visibility: hidden; }
+  .sim-pointing .sim-absent.sim-lit { display: inline; }
+  .sim-pointing [data-part]:not(.sim-lit, .sim-holds) { opacity: .2; }
+  .sim-pointing [data-part]:not(.sim-lit, .sim-holds) [data-part], .sim-pointing .sim-lit [data-part]:not(.sim-lit, .sim-holds), .sim-pointing .sim-dim:not(:has(.sim-lit)) [data-part]:not(.sim-lit, .sim-holds) { opacity: 1; }
+  .sim-pointing .sim-dim[data-part]:not(.sim-lit, .sim-holds) { opacity: .16; }
+  .sim-pointing .sim-dim:has(.sim-lit), .sim-pointing .sim-dim.sim-lit { opacity: 1; }
+
+  .sim-reads { display: flex; flex-wrap: wrap; border-top: var(--bw) solid var(--line); }
+  .sim-reads > div { flex: 1 1 var(--sim-read-w); padding: var(--s3) var(--s4); }
+  .sim-reads > div + div { border-left: var(--bw) solid var(--line); }
+  .sim-reads b { font: var(--sim-read-font); font-stretch: 85%; font-variant-numeric: tabular-nums; }
+  .sim-bar { padding: var(--s3) var(--s4) var(--s4); border-top: var(--bw) solid var(--line); }
+  .sim-bar .segmented { flex: 1 1 100%; }
+  .sim-bar .segmented .btn { flex: 1 1 0; justify-content: center; }
+  .sim-bar .btn.primary { min-width: var(--sim-play-w); justify-content: center; }
+  .sim-speed { display: flex; align-items: center; gap: var(--s2); flex: 1 1 var(--sim-speed-w); font: var(--t-small); color: var(--muted); }
+  .sim-speed input { flex: 1; min-width: 0; accent-color: var(--accent); }
+
+  .sim-word { color: var(--accent); font-weight: 600; cursor: help; }
+  .sim-word::before { content: ""; display: inline-block; width: var(--sim-swatch-w); height: var(--sim-swatch-h); margin-right: var(--s1); background: currentColor; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .sim-word[data-sim-part="mark"] { color: var(--ink); }
+  .sim-word:focus-visible { outline: var(--hair) solid var(--blue); outline-offset: var(--hair); }
+
+  @container (max-width: 860px) {
+    .sim { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "text" "ask" "figure" "after"; }
+    .sim-figure { margin-top: var(--s5); border-left: 0; border-top: var(--bw) solid var(--line); border-bottom: var(--bw) solid var(--line); }
+  }
+  @container (max-width: 700px) {
+    .sim { --sim-fs: 15px; --sim-code-fs: 16px; --sim-read-font: 800 18px/1.1 var(--display); }
+    .sim-text, .sim-ask, .sim-after { padding-inline: var(--s4); }
+  }
+  @media print {
+    .sim-bar, .sim-ask .sim-note { display: none; }
+    .sim-after [hidden] { display: flex !important; }
+    .sim-figure { break-inside: avoid; }
+  }
