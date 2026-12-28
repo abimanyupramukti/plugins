@@ -19,6 +19,19 @@ const messages: ReadonlyArray<readonly [string, string, boolean]> = [
   ["Decision line inside a fence", "Template:\n\n```md\n**Decision:** merge?\n```\n\nThat is all.", false],
   ["question only inside the trailing table", "Done.\n\n| Open point |\n|---|\n| Why?", false],
   ["empty message", "", false],
+  ["open question", "Both sticks get longer.\n\nWhat happens to the angle between them?", false],
+  ["open question after an opening clause", "With the short pair on top, where does the slanted stick end up?", false],
+  ["open question in Decision", "**Done.**\n\n**Decision:** what should the plugin be called?\n\n---\n\nDetails.", false],
+  ["open question after a bold label", "**Question 1.** Why does it print that?", false],
+  ["open question wrapped over two lines", "When the pair is on top,\nwhere does it end up?", false],
+  ["open question about a time", "When did it start?", false],
+  ["choice that starts with a question word", "What should I use, rebase or merge?", true],
+  ["which question", "Which branch should I use?", true],
+  ["yes/no question that contains a question word", "Should I explain how it works?", true],
+  ["yes/no question after an opening clause", "When the tests pass, should I push?", true],
+  ["yes/no question after an open one", "What happened? The cache was stale. Should I clear it?", true],
+  ["open question that follows a yes/no one", "Do you want me to ask an admin? If so, who should I ask?", true],
+  ["suggestion worded with a question word", "How about I push it now?", true],
 ];
 
 for (const [name, message, expected] of messages) {
