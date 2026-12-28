@@ -46,8 +46,8 @@ neighbours from different topics when you can:
 3. Label the answer by `../../references/questioning.md` §Pace. A right answer
    moves on at once.
 4. After a miss, ask one narrow question. If that misses too, explain it in a few
-   lines and move on. A miss that needed the explanation is `wrong`. One they corrected
-   themselves is `shifted`, or `reasoned` when they had only left something out.
+   lines and move on. A miss that needed the explanation is `wrong`,
+   because no right answer follows it here. One they corrected themselves is `shifted`, or `reasoned` when they had only left something out.
 
 Don't open the topic's page before the answers, because it holds them.
 

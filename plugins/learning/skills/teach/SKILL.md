@@ -50,8 +50,7 @@ Done when they have answered each idea, right or explained.
 ## 3. See
 
 Add the ideas they tried to the topic's page with `learning:show`, and show it.
-Ideas still to come go on it only as questions. A new concept has no note yet, so
-leave `note` out until step 5.
+Ideas still to come go on it only as open questions.
 
 ## 4. Prove
 
@@ -65,7 +64,6 @@ Done when each idea has one answer on a case they hadn't seen, or they stopped.
 
 1. Say what they showed and what is still open, in a few lines.
 2. Save it by `../../references/records.md` §Before writing. Ask once, and wait.
-3. Rebuild the page, so it shows the new status and next check.
-4. Tell them the date of the next check, and that `learning:review` runs it.
+3. Tell them the date of the next check, and that `learning:review` runs it.
 
 When they stop early, go straight to this step with what was answered.

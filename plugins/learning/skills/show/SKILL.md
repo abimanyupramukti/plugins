@@ -1,47 +1,55 @@
 ---
 name: show
 description: >-
-  Opens or updates a topic's learning page: where the user stands on each idea,
-  what they used to believe, pictures they can change, and a box to answer ideas
-  they haven't tried, with no answer in the file. Use for "show me what I know
-  about X", "open my X page", "add this to my learning page", and when
-  learning:teach reaches an idea worth seeing. It never starts a lesson: that is
-  learning:teach. Plans, lesson pages, evidence and other documents go to
+  Opens or updates a topic's learning page: a lesson with figures the user
+  plays, where each figure asks for a guess first and explains only after they
+  have watched. Ideas they haven't tried stay open questions. Use for "show me
+  what I know about X", "open my X page", "add this to my learning page", and
+  when learning:teach reaches an idea worth seeing. It never starts a lesson:
+  that is learning:teach. Plans, evidence and other documents go to
   visuals:render.
 ---
 
 # Show
 
 A learning page is for acting on, not for reading. It asks before it tells, and
-it answers when the learner changes something.
+the answer comes from what the learner sees happen.
+
+The page is a `lesson` document built by `visuals:render`. When that skill isn't
+available, say the page needs the `visuals` plugin, give the status from step 1
+in the chat, and stop.
 
 ## 1. Find the topic
 
-Look for its folder (`../../references/page.md` §Files).
+Look for its folder (`../../references/page.md` §Files), and get each concept's
+status and next check:
 
-- **The page exists and nothing new was learned:** rebuild it, because the
-  status and next check may have changed, and go to step 3.
+```bash
+node "<this skill's directory>/../../scripts/concepts.mts" list "<notes folder>"
+```
+
+- **The page exists and nothing new was learned:** go to step 3.
 - **New answers came from a session:** update it in step 2.
 - **No page:** build one from the topic's concept notes. An idea with a labelled
   evidence line (`../../references/records.md` §Evidence line) is tried. One
-  without is a question only. When there are no notes on the topic either, say
-  so, offer to teach it, and stop.
+  without is an open question only. When there are no notes on the topic either,
+  say so, offer to teach it, and stop.
 
-## 2. Write the data and the pictures
+## 2. Write the lesson
 
-Follow `../../references/page.md` §Page parts and §Only what was tried. Draw a
-picture for an idea when seeing it change explains more than words, by
-`../../references/page.md` §Pictures that respond. Take answers
-from the session, the evidence lines or the note's one-line summary, and old
-beliefs only from what the learner said. When none of them holds the answer,
-leave the idea as a question.
+Follow `../../references/page.md` §From an idea to a figure and §Only what was
+tried. Take answers from the session, the evidence lines or the note's one-line
+summary, and old beliefs only from what the learner said. When none of them
+holds the answer, leave the idea as a question.
 
-## 3. Build, look, show
+## 3. Build, play, show
 
-Build it by `../../references/page.md` §Build and look. Look at the result, fix
-what is wrong in the data or the picture, then show the page with one line on
-what is new. Check that no name or question gives away an untried idea.
+Build it with `visuals:render`, and follow its rules for the `sim` block. Play
+every mode of every figure yourself and fix what is wrong in the lesson or the
+scene, never in the built page. Check that no title, label or header line gives
+an answer away.
 
-Done when the page is in front of the user and you have moved every
-picture once. Don't ask the page's open questions in the chat, unless a teaching
-session is running.
+Then show the page, and say in one line per concept its status and next check.
+
+Done when the page is in front of the user and you have played every figure.
+Don't ask the page's questions in the chat, unless a teaching session is running.

@@ -18,7 +18,7 @@ GitHub: https://github.com/abimanyupramukti/plugins
 | `project-workflow` | `build`, `explore`, `enforce`, `tidy` | How personal projects are built. `build` is one flow that starts at whichever phase a request is in: decide (grilling, `.context/DECISIONS.md` with current decisions only plus an append-only `decision-log.md`), brief a coding agent of any provider (model tier announced, a worktree only for code that runs, hard rules taken from the project, one brief per feedback round larger than a small change, a checkable `Done when` per change), run the work as waves of agents that only write code while the main session builds, tests, turns failures into the next round's tasks and commits, build UI from tokens and components with one look per state, and review before merging. `enforce` turns a repeated correction into one `CLAUDE.md` rule plus a static test or lint rule (never UI tests). `explore` runs a project whose goal is to find out what something can do as a lab notebook (Known, Open questions, Ideas, and decisions only when the user makes one, each marked reversible or not) and keeps a per-project knowledge base, captured as findings appear: one claim per entry with a level (tested, seen, read in code or docs, guess, disputed, disproved, superseded), its environment and folded evidence, with no opinions, and agents cite entries by ID in chat. `tidy` reorganizes and shrinks `.context/`, on request or when `build` offers it after a review round or a merge. Worktrees live in `.context/worktrees/`, and agents run in the background |
 | `plugin-maintenance` | `create`, `audit`, `measure`, `update` | Keeping these plugins current as models and agent tools change: making a new skill or plugin by the rules below, with an eval case and a trigger test; a static check script (catalogs, manifests, skill names, descriptions split across lines, section pointers, contents lists, eval cases) plus a review against current docs for every skill, an optional with/without-skill comparison on the skills you pick, a keep / update / slim / retire verdict per skill, scoring real sessions with `measure` (time waited per request, check rounds, interruptions, corrections, limit hits) against an earlier run, with ranked improvements and an eval case for each skill failure you pick, built on a `session-stats.mts` script that uses no model, and turning what a working session taught into project-neutral skill changes, with version bumps through `sync_manifests.py`, shipped as a PR that is never merged automatically. `references/rules.md` holds the rules every plugin follows: skill, reference or hook; brief verb-first skill names; descriptions; section pointers and contents lists; agent usage (skills say what to do, and the user's own agent-usage rules say which tool and model do it) |
 | `migration-workflow` | `plan`, `prepare`, `migrate`, `automate` + PR and Stop hooks | Large codebase migrations that replace an old API everywhere, with a profile for each kind of migration: turning a one-sentence request into a charted plan file or the right next step and keeping its records, preparing each item (audit, decide, owner sync, add the new API), migrating Tier A / Tier B slices with fixtures and before/after evidence as stacked PRs that stay accurate across rebases, deleting the old API with a final sweep, a hook that lints migration PRs before they open, and an automate mode that keeps going without stopping for OKs and logs every automatic choice for review |
-| `learning` | `teach`, `show`, `review` | Learning something so that it stays. `teach` asks before it explains, one question at a time, and sets the pace by how you got to each answer; it starts from a topic or from an article. `show` keeps one page per topic with your status, your old beliefs next to the corrected ones, pictures you can change, and no answer to an idea you haven't tried. `review` asks again on later days, and a concept counts as known only after right answers on two different days. Evidence lives in your own concept notes, written only after a yes |
+| `learning` | `teach`, `show`, `review` | Learning something so that it stays. `teach` asks before it explains, one question at a time, and sets the pace by how you got to each answer; it starts from a topic or from an article. `show` keeps one page per topic, built by `visuals`: figures you play, each asking for a guess before it explains, and no answer to an idea you haven't tried. `review` asks again on later days, and a concept counts as known only after right answers on two different days. Evidence lives in your own concept notes, written only after a yes |
 
 Every plugin has one eval case per skill in `evals/<skill>/`. `claude plugin eval plugins/<plugin>`
 runs each case with and without the plugin and reports the difference;
@@ -84,8 +84,7 @@ installs and checks the right targets.
 
 ## Visuals
 
-`visuals` owns the look of every visual output, so pages stay the same whatever they are for. The
-one exception is the learning page, which has its own template in `learning` and shares the colours.
+`visuals` owns the look of every visual output, so pages stay the same whatever they are for.
 A `Stop` hook (`hooks/check-plan.mts`, `core/checks.mts`) runs the `run:` commands of the tracked
 plan's steps when the working tree or plan changed since the last check, records proof and drift in
 the plan's `.progress.json`, and blocks once on a false "done", new drift or a board to sync. The
@@ -106,11 +105,9 @@ build time by Pele 1.13.0, vendored with its MIT licence in `core/vendor/`. The 
 [`socratic-tutor`](https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md)
 skill (janestreet/agent_skills, MIT) and adds checks on later days, saved evidence and a page.
 `scripts/concepts.mts` works out each concept's status and next check from the dated, labelled lines
-in its note (`core/concept-notes.mts`), and lists what is due. `scripts/page.mts` builds a topic's
-page from its `topic.json` (`core/topic-page.mts`), and refuses one that holds an answer to an idea
-not tried yet. `assets/tokens.css` is a copy of the file in `visuals`, so the plugin works without
-it; a test fails when the two differ, and copying the file again fixes it. The tests run with
-`node --test plugins/learning/tests/`.
+in its note (`core/concept-notes.mts`), and lists what is due. A topic's page is a `lesson`
+document with `sim` blocks, so `show` needs the `visuals` plugin; `teach` and `review` work without
+it. The tests run with `node --test plugins/learning/tests/`.
 
 ## Migration Workflow Roles
 

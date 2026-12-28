@@ -1,97 +1,58 @@
 # The learning page
 
-One page per topic, which the learner acts on and which grows with each session.
-A script builds the page. You write its data and draw its pictures.
+One page per topic, which grows with each session. It is a `lesson` document for
+`visuals:render`, with one figure per idea that the learner plays.
 
 ## Contents
 
 - Files
-- Page parts
+- From an idea to a figure
 - Only what was tried
-- Pictures that respond
-- Build and look
 
 ## Files
 
 ```text
-<pages folder>/learning/<topic>/topic.json
-<pages folder>/learning/<topic>/<picture>.html
-<pages folder>/learning/<topic>.html          (built)
+<pages folder>/learning/<topic>/<topic>.md      the lesson
+<pages folder>/learning/<topic>/<scene>.js      one drawing per figure
+<pages folder>/learning/<topic>.html            (built)
 ```
 
 The pages folder is where the user keeps visual pages. In an Obsidian vault that
 is `Visuals/` at the vault root. When there is none, use the project's
-`.context/visuals/`.
+`.context/visuals/`. Set `kind: lesson`, `course: Learning` and `id: <topic>`, so
+the page is built at the path above.
 
-```json
-{
-  "title": "Shaders and drawing",
-  "ideas": [
-    {
-      "name": "One call per pixel",
-      "note": "Shader.md",
-      "question": "How many times does a colour function run to fill a 100 × 100 pixel square?",
-      "tried": true,
-      "before": "The shader runs once and draws all the pixels.",
-      "answer": "About 10,000 times, once per pixel.",
-      "picture": "calls.html",
-      "pictureLabel": "A grid of pixels that counts one call for each",
-      "sources": [{ "label": "Metal documentation", "url": "https://developer.apple.com/metal/" }]
-    },
-    { "name": "Reading a neighbour", "question": "What can one call know about the pixel next to it?", "tried": false }
-  ]
-}
-```
+## From an idea to a figure
 
-Leave `note` out until the concept note exists, and add it after saving.
-`code` is optional and holds the lines a question is about. Text fields take
-`` `inline code` `` and no other markup.
+Each tried idea is one section with one `sim` block. The block's keys and the
+drawing kit are in the `visuals` reference `documents/blocks-sim.md`.
 
-## Page parts
-
-| Part | Comes from |
+| Part of the block | Comes from |
 |---|---|
-| Where you stand | `note`: the status and next check, read from the concept note |
-| Predict | an idea with `tried: false`: a box for a typed answer, and a button that copies it for the chat |
-| Before and now | `before` and `answer`, for a `shifted` answer |
-| Play | `picture`: the drawing the learner can change |
+| `text` | What the learner already knew, and what to watch in the first mode |
+| first mode | The case they already understand, so they can play it before guessing |
+| `question` | What will happen in the next case. It must be answerable by watching |
+| options | The right answer, the learner's own old belief when they had one, and one other likely mistake |
+| other modes | The same drawing with one thing changed |
+| `truth` | What they just saw, in one sentence |
+| `explain` | Why it happened, and where the drawing is simpler than the real thing |
+
+- Follow one marked part through every figure on the page.
+- Two or three figures are enough for one page. Give a new session its own
+  sections below the old ones.
+- An idea with nothing to watch, such as a name or a rule, gets a `quiz` or a
+  `predict` block instead of a figure.
+- Write the header (`brief:`) as questions, because it is read before the first
+  guess.
 
 ## Only what was tried
 
-An idea the learner hasn't answered has only a name, a question and optional
-code. The build refuses an answer, an old belief, a picture or a source on it,
-because anything in the file can be found. Name the idea so that the name isn't
-the answer either.
+Anything in the file can be found, so an idea the learner hasn't answered in the
+chat goes only into the last section, "One to take with you", as an open question
+with no options, no answer and no figure. Word it so that it doesn't hint. Then
+read every `explain` and drawing again against the open questions, because the
+reason for one idea can give away the next.
 
-Set `tried: true` once they have answered in the chat and the right answer has
-been settled there. A `wrong` idea whose answer was left open stays
-`tried: false`. The page keeps each answer closed until the learner opens it, so
-they can recall it first. A picture shown after a first miss goes in the
-chat, not on the page.
-
-## Pictures that respond
-
-A picture is one HTML fragment: markup, a `<style>` and a `<script>`.
-
-- **One thing to change.** A slider or a button changes one input, and the
-  picture answers at once. A picture with nothing to change is allowed when the
-  idea has no input.
-- **Show the real shape of the idea**, such as the pixels, the two names for one
-  array or the branches. Don't draw boxes with words in them.
-- **Show the values behind it**, so the learner can compare cases.
-- **Label the parts, not the lesson.** The learner says what it means.
-- Use the page's variables: `--ink`, `--ink2`, `--panel`, `--frame`, `--accent`,
-  `--green`, `--rust`, `--r`, `--t-strong`, `--t-small`. Use other colours only
-  when colour is the subject.
-- Set heights in pixels. Load nothing from the internet: the page blocks it.
-- Give every control a `<label>`.
-
-## Build and look
-
-```bash
-node "<plugin>/scripts/page.mts" "<topic folder>/topic.json" --notes "<concept notes folder>"
-```
-
-It prints the page's path. A refused build names the idea and the reason. Fix the
-data, never the built page. Look at the page yourself before showing it: move
-each control, and check that nothing is cut off on a narrow screen.
+Give an idea its figure once they have answered it in the chat and the right
+answer has been settled there. A `wrong` idea whose answer was left open stays a
+question. A picture shown after a first miss goes in the chat, not on the page.
