@@ -18,6 +18,10 @@
       "type": "http",
       "url": "https://mcp.linear.app/mcp"
     },
+    "panggil": {
+      "type": "http",
+      "url": "https://panggil.net/mcp"
+    },
     "slack": {
       "type": "http",
       "url": "https://mcp.slack.com/mcp",
