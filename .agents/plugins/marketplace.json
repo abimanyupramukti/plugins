@@ -113,10 +113,10 @@
       "category": "Developer Tools"
     },
     {
-      "name": "shared-mcp",
+      "name": "mcp-servers",
       "source": {
         "source": "local",
-        "path": "./plugins/shared-mcp"
+        "path": "./plugins/mcp-servers"
       },
       "policy": {
         "installation": "AVAILABLE",
