@@ -19,6 +19,7 @@ GitHub: https://github.com/abimanyupramukti/plugins
 | `plugin-maintenance` | `create`, `audit`, `measure`, `update` | Keeping these plugins current as models and agent tools change: making a new skill or plugin by the rules below, with an eval case and a trigger test; a static check script (catalogs, manifests, skill names, descriptions split across lines, section pointers, contents lists, eval cases) plus a review against current docs for every skill, an optional with/without-skill comparison on the skills you pick, a keep / update / slim / retire verdict per skill, scoring real sessions with `measure` (time waited per request, check rounds, interruptions, corrections, limit hits) against an earlier run, with ranked improvements and an eval case for each skill failure you pick, built on a `session-stats.mts` script that uses no model, and turning what a working session taught into project-neutral skill changes, with version bumps through `sync_manifests.py`, shipped as a PR that is never merged automatically. `references/rules.md` holds the rules every plugin follows: skill, reference or hook; brief verb-first skill names; descriptions; section pointers and contents lists; agent usage (skills say what to do, and the user's own agent-usage rules say which tool and model do it) |
 | `migration-workflow` | `plan`, `prepare`, `migrate`, `automate` + PR and Stop hooks | Large codebase migrations that replace an old API everywhere, with a profile for each kind of migration: turning a one-sentence request into a charted plan file or the right next step and keeping its records, preparing each item (audit, decide, owner sync, add the new API), migrating Tier A / Tier B slices with fixtures and before/after evidence as stacked PRs that stay accurate across rebases, deleting the old API with a final sweep, a hook that lints migration PRs before they open, and an automate mode that keeps going without stopping for OKs and logs every automatic choice for review |
 | `learning` | `teach`, `show`, `review` | Learning something so that it stays. `teach` asks before it explains, one question at a time, and sets the pace by how you got to each answer; it starts from a topic or from an article. `show` keeps one page per topic, built by `visuals`: figures you play, each asking for a guess before it explains, and no answer to an idea you haven't tried. `review` asks again on later days, and a concept counts as known only after right answers on two different days. Evidence lives in your own concept notes, written only after a yes |
+| `shared-mcp` | none; MCP servers only | The MCP servers every agent and account should have, listed once: the `xq` build queue, Figma, Atlassian (Jira and Confluence) and Linear |
 
 Every plugin has one eval case per skill in `evals/<skill>/`. `claude plugin eval plugins/<plugin>`
 runs each case with and without the plugin and reports the difference;
@@ -63,6 +64,16 @@ replaces marked. The agent's own
 `--summary` comes last, labelled "Claude says". When the hook can't read the command it asks
 anyway, and in `claude -p` that write is denied. Its logic is tested with
 `node --test plugins/app-store-connect/tests/`.
+
+### Shared servers
+
+`shared-mcp` lists the servers that serve no single plugin. To add or change one, edit
+`plugins/shared-mcp/.mcp.json`, make the same change in `.codex-plugin/plugin.json`, and bump the
+version. A server that only one plugin's skills use belongs to that plugin instead.
+
+- This repository is public, so never put a key, token or client secret in either file.
+- Remote servers ask for a browser sign-in on first use, once per account and agent.
+- `xq` runs from `/opt/homebrew/bin/xq` and fails to connect on a machine without it.
 
 ## Workspace Harness
 
@@ -180,6 +191,7 @@ codex plugin add workspace-harness@abimanyupramukti-plugins
 codex plugin add visuals@abimanyupramukti-plugins
 codex plugin add project-workflow@abimanyupramukti-plugins
 codex plugin add plugin-maintenance@abimanyupramukti-plugins
+codex plugin add shared-mcp@abimanyupramukti-plugins
 ```
 
 After updating plugin contents, reinstall the plugin and start a new Codex thread
@@ -199,6 +211,7 @@ claude plugin install workspace-harness@abimanyupramukti-plugins
 claude plugin install visuals@abimanyupramukti-plugins
 claude plugin install project-workflow@abimanyupramukti-plugins
 claude plugin install plugin-maintenance@abimanyupramukti-plugins
+claude plugin install shared-mcp@abimanyupramukti-plugins
 ```
 
 Or from inside a Claude Code session:
@@ -213,6 +226,7 @@ Or from inside a Claude Code session:
 /plugin install visuals@abimanyupramukti-plugins
 /plugin install project-workflow@abimanyupramukti-plugins
 /plugin install plugin-maintenance@abimanyupramukti-plugins
+/plugin install shared-mcp@abimanyupramukti-plugins
 ```
 
 Validate the adapters before publishing with `claude plugin validate .` (marketplace)

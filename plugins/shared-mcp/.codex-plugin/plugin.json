@@ -1,0 +1,54 @@
+{
+  "name": "shared-mcp",
+  "version": "0.1.0+codex.20261229031039",
+  "description": "Connects every agent to the same MCP servers from one list, so a server is added once instead of per account. Remote servers use your own browser sign-in, and no keys are stored in the plugin.",
+  "author": {
+    "name": "Abimanyu Pramukti"
+  },
+  "repository": "https://github.com/abimanyupramukti/plugins",
+  "license": "UNLICENSED",
+  "keywords": [
+    "mcp",
+    "mcp-servers",
+    "integrations",
+    "build-queue",
+    "design",
+    "issue-tracker"
+  ],
+  "mcpServers": {
+    "xq": {
+      "command": "/opt/homebrew/bin/xq",
+      "args": [
+        "mcp"
+      ]
+    },
+    "figma": {
+      "url": "https://mcp.figma.com/mcp"
+    },
+    "atlassian": {
+      "url": "https://mcp.atlassian.com/v2/mcp"
+    },
+    "linear": {
+      "url": "https://mcp.linear.app/mcp"
+    }
+  },
+  "interface": {
+    "displayName": "Shared MCP",
+    "shortDescription": "One list of MCP servers for every agent and account",
+    "longDescription": "Use Shared MCP to give every agent and account the same MCP servers without registering each one by hand. The servers are listed once in the plugin, so adding or changing one reaches every agent that installs it. Remote servers open their own sign-in page the first time you use them, and each account signs in separately. The plugin holds no keys or tokens.",
+    "developerName": "Abimanyu Pramukti",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "What is running in the build queue?",
+      "Show me the design behind this Figma link.",
+      "Find the Jira issues assigned to me.",
+      "List my open Linear issues."
+    ],
+    "brandColor": "#0F766E",
+    "screenshots": []
+  }
+}

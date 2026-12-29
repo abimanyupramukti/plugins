@@ -313,6 +313,36 @@
           "manifest": "./plugins/learning/.claude-plugin/plugin.json"
         }
       }
+    },
+    {
+      "name": "shared-mcp",
+      "displayName": "Shared MCP",
+      "description": "Connects every agent to the same MCP servers from one list, so a server is added once instead of per account. Remote servers use your own browser sign-in, and no keys are stored in the plugin.",
+      "path": "./plugins/shared-mcp",
+      "manifest": "./plugins/shared-mcp/plugin.json",
+      "category": "Developer Tools",
+      "keywords": [
+        "mcp",
+        "mcp-servers",
+        "integrations",
+        "build-queue",
+        "design",
+        "issue-tracker"
+      ],
+      "capabilities": [
+        "Read",
+        "Write"
+      ],
+      "agentTargets": {
+        "codex": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/shared-mcp/.codex-plugin/plugin.json"
+        },
+        "claude": {
+          "support": "installable-adapter",
+          "manifest": "./plugins/shared-mcp/.claude-plugin/plugin.json"
+        }
+      }
     }
   ]
 }
