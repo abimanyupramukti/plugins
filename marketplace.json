@@ -317,7 +317,7 @@
     {
       "name": "mcp-servers",
       "displayName": "MCP Servers",
-      "description": "Connects every agent to the same MCP servers from one list, so a server is added once instead of per account. Remote servers use your own browser sign-in, and no keys are stored in the plugin.",
+      "description": "Connects every agent to the same MCP servers from one list, so a server is added once instead of per account. Remote servers use your own browser sign-in or key, and no keys are stored in the plugin.",
       "path": "./plugins/mcp-servers",
       "manifest": "./plugins/mcp-servers/plugin.json",
       "category": "Developer Tools",
