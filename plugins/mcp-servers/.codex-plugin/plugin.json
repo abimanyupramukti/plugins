@@ -1,7 +1,7 @@
 {
   "name": "mcp-servers",
-  "version": "0.1.0+codex.20261229031039",
-  "description": "Connects every agent to the same MCP servers from one list, so a server is added once instead of per account. Remote servers use your own browser sign-in, and no keys are stored in the plugin.",
+  "version": "0.1.1+codex.20261229222626",
+  "description": "Connects every agent to the same MCP servers from one list, so a server is added once instead of per account. Remote servers use your own browser sign-in or key, and no keys are stored in the plugin.",
   "author": {
     "name": "Abimanyu Pramukti"
   },
@@ -32,13 +32,14 @@
       "url": "https://mcp.linear.app/mcp"
     },
     "panggil": {
-      "url": "https://panggil.net/mcp"
+      "url": "https://panggil.net/mcp",
+      "bearer_token_env_var": "PANGGIL_KEY"
     }
   },
   "interface": {
     "displayName": "MCP Servers",
     "shortDescription": "One list of MCP servers for every agent and account",
-    "longDescription": "Use MCP Servers to give every agent and account the same MCP servers without registering each one by hand. The servers are listed once in the plugin, so adding or changing one reaches every agent that installs it. Remote servers open their own sign-in page the first time you use them, and each account signs in separately. The plugin holds no keys or tokens.",
+    "longDescription": "Use MCP Servers to give every agent and account the same MCP servers without registering each one by hand. The servers are listed once in the plugin, so adding or changing one reaches every agent that installs it. Most remote servers open their own sign-in page the first time you use them, and each account signs in separately. Panggil reads its key from the PANGGIL_KEY environment variable instead. The plugin holds no keys or tokens.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [

@@ -20,7 +20,10 @@
     },
     "panggil": {
       "type": "http",
-      "url": "https://panggil.net/mcp"
+      "url": "https://panggil.net/mcp",
+      "headers": {
+        "Authorization": "Bearer ${PANGGIL_KEY}"
+      }
     },
     "slack": {
       "type": "http",

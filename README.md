@@ -72,7 +72,9 @@ anyway, and in `claude -p` that write is denied. Its logic is tested with
 version. A server that only one plugin's skills use belongs to that plugin instead.
 
 - This repository is public, so never put a key, token or client secret in either file.
-- Remote servers ask for a browser sign-in on first use, once per account and agent.
+- Remote servers other than Panggil ask for a browser sign-in on first use, once per account and agent.
+- Panggil reads its key from the `PANGGIL_KEY` environment variable, so export it before starting the
+  agent. Its browser sign-in only covers the Sites tools.
 - Slack has no automatic client registration, so its entry carries the public client ID from Slack's
   own Claude Code plugin. Messages sent through it are marked "Sent using Claude". Codex has no Slack
   entry, because that client ID is for Claude Code.
