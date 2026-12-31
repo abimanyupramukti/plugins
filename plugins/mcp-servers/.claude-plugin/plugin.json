@@ -2,7 +2,7 @@
   "name": "mcp-servers",
   "displayName": "MCP Servers",
   "description": "Connects every agent to the same MCP servers from one list, so a server is added once instead of per account. Remote servers use your own browser sign-in or key, and no keys are stored in the plugin.",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "author": {
     "name": "Abimanyu Pramukti"
   },

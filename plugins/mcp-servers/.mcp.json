@@ -10,20 +10,30 @@
       "type": "http",
       "url": "https://mcp.figma.com/mcp"
     },
+    "figma-framelink": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/server.mts",
+        "figma"
+      ]
+    },
     "atlassian": {
       "type": "http",
       "url": "https://mcp.atlassian.com/v2/mcp"
     },
     "linear": {
-      "type": "http",
-      "url": "https://mcp.linear.app/mcp"
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/server.mts",
+        "linear"
+      ]
     },
     "panggil": {
-      "type": "http",
-      "url": "https://panggil.net/mcp",
-      "headers": {
-        "Authorization": "Bearer ${PANGGIL_KEY}"
-      }
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/server.mts",
+        "panggil"
+      ]
     },
     "slack": {
       "type": "http",
