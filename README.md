@@ -72,9 +72,23 @@ anyway, and in `claude -p` that write is denied. Its logic is tested with
 version. A server that only one plugin's skills use belongs to that plugin instead.
 
 - This repository is public, so never put a key, token or client secret in either file.
-- Remote servers other than Panggil ask for a browser sign-in on first use, once per account and agent.
-- Panggil reads its key from the `PANGGIL_KEY` environment variable, so export it before starting the
-  agent. Its browser sign-in only covers the Sites tools.
+- Linear, Panggil and `figma-framelink` need no sign-in. `plugins/mcp-servers/mcp/server.mts` reads one
+  key file per service, so every account and agent on the machine shares it. Save each key as one line
+  in a file only you can read (mode 600), then restart the agent session:
+
+  | Server | Key file | Where to create the key |
+  |---|---|---|
+  | `figma-framelink` | `~/.config/figma/token` | Figma: Settings → Security → Personal access tokens |
+  | `linear` | `~/.config/linear/key` | Linear: Settings → Security & access → Personal API keys |
+  | `panggil` | `~/.config/panggil/key` | Panggil.net |
+
+  Without its key file, a server fails to start and names the file it needs. The script needs Node 22.18
+  or later, and its tests run with `node --test plugins/mcp-servers/tests/`.
+- `figma-framelink` runs [Framelink](https://github.com/GLips/Figma-Context-MCP), which only reads
+  designs and downloads images. The official `figma` server can also write, but Figma refuses sign-in
+  from agents it hasn't approved, such as Pi, and doesn't accept keys.
+- Figma's official server, Atlassian and Slack ask for a browser sign-in on first use, once per account
+  and agent. Atlassian accepts API tokens only when the organization's admin allows them.
 - Slack has no automatic client registration, so its entry carries the public client ID from Slack's
   own Claude Code plugin. Messages sent through it are marked "Sent using Claude". Codex has no Slack
   entry, because that client ID is for Claude Code.

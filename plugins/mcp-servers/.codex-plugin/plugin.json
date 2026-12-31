@@ -1,6 +1,6 @@
 {
   "name": "mcp-servers",
-  "version": "0.1.1+codex.20261229222626",
+  "version": "0.2.0+codex.20261231033116",
   "description": "Connects every agent to the same MCP servers from one list, so a server is added once instead of per account. Remote servers use your own browser sign-in or key, and no keys are stored in the plugin.",
   "author": {
     "name": "Abimanyu Pramukti"
@@ -25,21 +25,38 @@
     "figma": {
       "url": "https://mcp.figma.com/mcp"
     },
+    "figma-framelink": {
+      "command": "node",
+      "args": [
+        "mcp/server.mts",
+        "figma"
+      ],
+      "cwd": "."
+    },
     "atlassian": {
       "url": "https://mcp.atlassian.com/v2/mcp"
     },
     "linear": {
-      "url": "https://mcp.linear.app/mcp"
+      "command": "node",
+      "args": [
+        "mcp/server.mts",
+        "linear"
+      ],
+      "cwd": "."
     },
     "panggil": {
-      "url": "https://panggil.net/mcp",
-      "bearer_token_env_var": "PANGGIL_KEY"
+      "command": "node",
+      "args": [
+        "mcp/server.mts",
+        "panggil"
+      ],
+      "cwd": "."
     }
   },
   "interface": {
     "displayName": "MCP Servers",
     "shortDescription": "One list of MCP servers for every agent and account",
-    "longDescription": "Use MCP Servers to give every agent and account the same MCP servers without registering each one by hand. The servers are listed once in the plugin, so adding or changing one reaches every agent that installs it. Most remote servers open their own sign-in page the first time you use them, and each account signs in separately. Panggil reads its key from the PANGGIL_KEY environment variable instead. The plugin holds no keys or tokens.",
+    "longDescription": "Use MCP Servers to give every agent and account the same MCP servers without registering each one by hand. The servers are listed once in the plugin, so adding or changing one reaches every agent that installs it. Figma reading, Linear and Panggil use a key you save once in a private file on your machine, so no agent or account signs in to them. Figma's official server, Atlassian and Slack open their own sign-in page the first time each account uses them. The plugin holds no keys or tokens.",
     "developerName": "Abimanyu Pramukti",
     "category": "Developer Tools",
     "capabilities": [
