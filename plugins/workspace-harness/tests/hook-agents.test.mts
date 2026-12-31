@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -83,6 +83,17 @@ test("no-poll-loop denies a foreground loop", () => {
 
 test("no-poll-loop allows the same loop in the background", () => {
   assert.deepEqual(runAgent("no-poll-loop", bashInput("while true; do sleep 5; done", { run_in_background: true })), silent);
+});
+
+test("no-poll-loop allows a Monitor loop", () => {
+  const input = { tool_name: "Monitor", tool_input: { command: "until [ -f out.log ]; do sleep 5; done", timeout_ms: 20_000 } };
+  assert.deepEqual(runAgent("no-poll-loop", input), silent);
+});
+
+test("the polling hook matches Monitor by name, because a Bash-only matcher receives Monitor calls as Bash", () => {
+  const { hooks } = JSON.parse(readFileSync(new URL("../hooks/hooks.json", import.meta.url), "utf8"));
+  const entry = hooks.PreToolUse.find((each: { hooks: { command: string }[] }) => each.hooks.some(({ command }) => command.includes("no-poll-loop")));
+  assert.deepEqual(entry.matcher.split("|").sort(), ["Bash", "Monitor"]);
 });
 
 test("task-nudge asks for tasks on the thirtieth call and ignores subagents", () => {
