@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hasForegroundPolling } from "../core/poll-loop.mts";
+import { canWaitOverAMinute, hasForegroundPolling } from "../core/poll-loop.mts";
 
 const denied: ReadonlyArray<readonly [string, string]> = [
   ["while loop", "while ! curl -s localhost:3000; do sleep 5; done"],
@@ -20,6 +20,9 @@ const denied: ReadonlyArray<readonly [string, string]> = [
   ["long sleep split over arguments", "echo start; sleep 10 15"],
   ["long sleep in a condition", "if true; then sleep 60; fi"],
   ["long sleep in a substitution", "echo \"$(sleep 45)\""],
+  ["loop that pauses with perl", "until [ -f out.log ]; do perl -e 'select(undef,undef,undef,5)'; done"],
+  ["loop that pauses with read", "until [ -f out.log ]; do read -t 5 < /dev/zero; done"],
+  ["long perl pause", "echo start; perl -e 'select undef, undef, undef, 45'"],
   ["long sleep after a backgrounded server", "npm start & sleep 25; curl localhost"],
 ];
 
@@ -53,5 +56,41 @@ for (const [name, script] of denied) {
 for (const [name, script] of allowed) {
   test(`allows a ${name}`, () => {
     assert.equal(hasForegroundPolling(script), false);
+  });
+}
+
+const longWaits: ReadonlyArray<readonly [string, string]> = [
+  ["until loop with a short sleep", "until [ -f out.log ]; do sleep 1; done"],
+  ["while loop on a process", "while pgrep -f build.sh >/dev/null; do sleep 3; done; tail out.log"],
+  ["counted loop over a minute", "for i in $(seq 1 50); do grep -q done out.log && break; sleep 2; done"],
+  ["brace range over a minute", "for i in {1..90}; do grep -q done out.log && break; /bin/sleep 1; done"],
+  ["listed loop over a minute", "for i in 1 2 3 4 5 6 7 8; do grep -q done out.log && break; perl -e 'select(undef,undef,undef,9)'; done"],
+  ["loop that pauses with read", "until grep -q done out.log; do read -t 2 < /dev/zero; done"],
+  ["loop inside perl", "perl -e 'until (-e \"out.log\") { select(undef,undef,undef,1) }'"],
+  ["log that is followed", "tail -f out.log | grep -m1 done"],
+  ["loop nested in a loop", "for a in 1 2; do until [ -f $a ]; do sleep 1; done; done"],
+];
+
+const shortWaits: ReadonlyArray<readonly [string, string]> = [
+  ["counted loop of a minute", "for i in $(seq 60); do grep -q done out.log && break; sleep 1; done"],
+  ["loop of unknown length", "for i in $(seq $tries); do grep -q done out.log && break; sleep 2; done"],
+  ["loop that drives an app", "for i in $(seq 100); do press next; sleep 1.5; done"],
+  ["loop over lines", "while IFS= read -r line; do open $line; sleep 1; done < urls.txt"],
+  ["condition loop without a pause", "while [ $n -lt 90 ]; do n=$((n + 1)); done"],
+  ["backgrounded loop", "until [ -f out.log ]; do sleep 1; done & echo started"],
+  ["last lines of a log", "tail -n 20 out.log"],
+  ["perl that edits text", "perl -pe 's/for/while/' notes.txt"],
+  ["loop text in a heredoc", "cat > wait.sh <<'EOF'\nuntil [ -f out.log ]; do sleep 1; done\nEOF"],
+];
+
+for (const [name, script] of longWaits) {
+  test(`finds a wait over a minute in a ${name}`, () => {
+    assert.equal(canWaitOverAMinute(script), true);
+  });
+}
+
+for (const [name, script] of shortWaits) {
+  test(`finds no wait over a minute in a ${name}`, () => {
+    assert.equal(canWaitOverAMinute(script), false);
   });
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -83,6 +83,32 @@ test("no-poll-loop denies a foreground loop", () => {
 
 test("no-poll-loop allows the same loop in the background", () => {
   assert.deepEqual(runAgent("no-poll-loop", bashInput("while true; do sleep 5; done", { run_in_background: true })), silent);
+});
+
+const openEndedWait = "until [ -f out.log ]; do sleep 2; done";
+
+test("no-poll-loop denies a wait that can pass a minute", () => {
+  const { stdout } = runAgent("no-poll-loop", bashInput(openEndedWait));
+  assert.match(JSON.parse(stdout).hookSpecificOutput.permissionDecisionReason, /more than a minute.*timeout to 60000/s);
+});
+
+test("no-poll-loop allows the same wait with a short timeout", () => {
+  assert.deepEqual(runAgent("no-poll-loop", bashInput(openEndedWait, { timeout: 60_000 })), silent);
+});
+
+test("no-poll-loop allows the same wait in a subagent, which can't end its turn to wait", () => {
+  assert.deepEqual(runAgent("no-poll-loop", { ...bashInput(openEndedWait), agent_id: "child" }), silent);
+});
+
+test("no-poll-loop allows a Monitor loop", () => {
+  const input = { tool_name: "Monitor", tool_input: { command: "until [ -f out.log ]; do sleep 5; done", timeout_ms: 20_000 } };
+  assert.deepEqual(runAgent("no-poll-loop", input), silent);
+});
+
+test("the polling hook matches Monitor by name, because a Bash-only matcher receives Monitor calls as Bash", () => {
+  const { hooks } = JSON.parse(readFileSync(new URL("../hooks/hooks.json", import.meta.url), "utf8"));
+  const entry = hooks.PreToolUse.find((each: { hooks: { command: string }[] }) => each.hooks.some(({ command }) => command.includes("no-poll-loop")));
+  assert.deepEqual(entry.matcher.split("|").sort(), ["Bash", "Monitor"]);
 });
 
 test("task-nudge asks for tasks on the thirtieth call and ignores subagents", () => {
