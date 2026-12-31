@@ -85,6 +85,21 @@ test("no-poll-loop allows the same loop in the background", () => {
   assert.deepEqual(runAgent("no-poll-loop", bashInput("while true; do sleep 5; done", { run_in_background: true })), silent);
 });
 
+const openEndedWait = "until [ -f out.log ]; do sleep 2; done";
+
+test("no-poll-loop denies a wait that can pass a minute", () => {
+  const { stdout } = runAgent("no-poll-loop", bashInput(openEndedWait));
+  assert.match(JSON.parse(stdout).hookSpecificOutput.permissionDecisionReason, /more than a minute.*timeout to 60000/s);
+});
+
+test("no-poll-loop allows the same wait with a short timeout", () => {
+  assert.deepEqual(runAgent("no-poll-loop", bashInput(openEndedWait, { timeout: 60_000 })), silent);
+});
+
+test("no-poll-loop allows the same wait in a subagent, which can't end its turn to wait", () => {
+  assert.deepEqual(runAgent("no-poll-loop", { ...bashInput(openEndedWait), agent_id: "child" }), silent);
+});
+
 test("no-poll-loop allows a Monitor loop", () => {
   const input = { tool_name: "Monitor", tool_input: { command: "until [ -f out.log ]; do sleep 5; done", timeout_ms: 20_000 } };
   assert.deepEqual(runAgent("no-poll-loop", input), silent);
