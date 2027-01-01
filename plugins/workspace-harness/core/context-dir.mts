@@ -5,9 +5,13 @@ import { runGit } from "./git.mts";
 const CONTEXT_DIR_NAME = ".context";
 const EXCLUDE_ENTRY = ".context/";
 
-/** Creates `<cwd>/.context` and keeps it out of git through the repository's exclude file. */
-export async function ensureContextDir(cwd: string): Promise<void> {
-  const root = await realpath(cwd);
+export async function findWorkspaceRoot(cwd: string): Promise<string> {
+  return (await runGit(cwd, ["rev-parse", "--show-toplevel"])) || cwd;
+}
+
+/** Creates `<workspaceRoot>/.context` and keeps it out of git through the repository's exclude file. */
+export async function ensureContextDir(workspaceRoot: string): Promise<void> {
+  const root = await realpath(workspaceRoot);
   const contextDir = join(root, CONTEXT_DIR_NAME);
 
   await mkdir(contextDir, { recursive: true });

@@ -16,19 +16,20 @@ export const HARNESS_SKILLS: readonly string[] = SKILL_USES.map(({ skill }) => s
 export interface HarnessPromptInput {
   app: HarnessApp;
   cwd: string;
+  workspaceRoot: string;
   git: GitInfo | null;
   skills: ReadonlyMap<string, ResolvedSkill>;
 }
 
-export function buildHarnessBlock({ app, cwd, git, skills }: HarnessPromptInput): string {
+export function buildHarnessBlock({ app, cwd, workspaceRoot, git, skills }: HarnessPromptInput): string {
   const instructions = [
     app.workspaceLabel ? `You are working in ${app.workspaceLabel} at ${cwd}.` : `You are working in ${cwd}.`,
     ...(git ? gitInstructions(git, app) : []),
     ...skillInstructions(skills),
-    "The .context directory in the workspace root is ignored by git.",
+    `The .context directory in the workspace root, ${workspaceRoot}, is ignored by git.`,
     "Use .context for notes, plans, and handoff files that other agents in this workspace can read.",
     "Approved plans are saved under .context/plans; read the newest one before continuing planned work.",
-    `Save screenshots under .context and embed them in your reply with Markdown image syntax, for example ![Screenshot](<${cwd}/.context/shots/login/screenshot.png>).`,
+    `Save screenshots under .context and embed them in your reply with Markdown image syntax, for example ![Screenshot](<${workspaceRoot}/.context/shots/login/screenshot.png>).`,
     "Files the user attaches may be placed in .context, for example .context/pull-requests/<number>.md.",
     "When you create a git worktree yourself, put it in the main checkout's .context/worktrees/<branch-slug>.",
     "Do not write comments that describe code, including doc comments. Make the code describe itself: names that state intent, small well-named functions and constants, and types instead of explanations. Only tool directives are allowed: MARK:, TODO: or FIXME: with a reason, linter and compiler directives, license headers, and shebangs.",
