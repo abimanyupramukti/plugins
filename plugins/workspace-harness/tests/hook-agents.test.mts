@@ -94,3 +94,8 @@ for (const toolInput of [{ name: "saved-workflow" }, { scriptPath: "/nonexistent
     assert.deepEqual(runAgent("workflow-models", { tool_name: "Workflow", tool_input: toolInput }), silent);
   });
 }
+
+test("the start hook also runs for resumed sessions", () => {
+  const { hooks } = JSON.parse(readFileSync(new URL("../hooks/hooks.json", import.meta.url), "utf8"));
+  assert.deepEqual(hooks.SessionStart[0].matcher.split("|").sort(), ["clear", "compact", "resume", "startup"]);
+});
