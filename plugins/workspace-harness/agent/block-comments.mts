@@ -1,5 +1,7 @@
 import { readFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
+import { inlineFileWrites } from "../core/bash-writes.mts";
 import { type BannedComment, findBannedComments } from "../core/comments.mts";
 import { type HookInput, hookCwd, readHookInput, runHook } from "./hook-io.mts";
 
@@ -24,6 +26,9 @@ await runHook("block-comments", async () => {
 
 async function bannedCommentsIn(input: HookInput): Promise<BannedComment[]> {
   const toolInput = asRecord(input.tool_input);
+  if (input.tool_name === "Bash") {
+    return bannedCommentsInBash(input, stringField(toolInput, "command") ?? "");
+  }
   const filePath = stringField(toolInput, "file_path") ?? stringField(toolInput, "notebook_path");
   if (!filePath) {
     return [];
@@ -40,6 +45,15 @@ async function bannedCommentsIn(input: HookInput): Promise<BannedComment[]> {
     default:
       return [];
   }
+}
+
+async function bannedCommentsInBash(input: HookInput, command: string): Promise<BannedComment[]> {
+  const bannedPerWrite = await Promise.all(
+    inlineFileWrites(command).map(async ({ path, text, appends }) =>
+      findBannedComments(path, text, appends ? "" : await existingText(input, path.replace(/^~(?=\/)/, homedir()))),
+    ),
+  );
+  return bannedPerWrite.flat();
 }
 
 function denialReason(banned: readonly BannedComment[]): string {
