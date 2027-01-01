@@ -33,6 +33,8 @@ const allowed: ReadonlyArray<readonly [string, string, string]> = [
   ["CSS url without quotes", "a.css", ".hero { background: url(http://example.com/a.png); }"],
   ["Swift compiler directives", "A.swift", "#if DEBUG\nlet verbose = true\n#endif"],
   ["MARK and swiftlint directives", "A.swift", "// MARK: - Layout\nlet view = cell as! Cell // swiftlint:disable:this force_cast"],
+  ["Swift package tools version", "Package.swift", "// swift-tools-version: 6.2\nimport PackageDescription"],
+  ["oxlint directive", "a.ts", "// oxlint-disable-next-line no-console\nconsole.log(1)"],
   ["TODO with a reason", "A.swift", "// TODO: remove once API v2 ships"],
   ["TypeScript directives", "a.ts", "// @ts-expect-error legacy types\nconst a = load() // eslint-disable-line no-undef\n/// <reference types=\"node\" />"],
   ["bundler annotations", "a.ts", "const lazy = import(/* webpackChunkName: \"chart\" */ \"./chart\")\nconst x = /* @__PURE__ */ make()"],
