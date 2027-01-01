@@ -94,3 +94,30 @@ for (const toolInput of [{ name: "saved-workflow" }, { scriptPath: "/nonexistent
     assert.deepEqual(runAgent("workflow-models", { tool_name: "Workflow", tool_input: toolInput }), silent);
   });
 }
+
+test("the start hook also runs for resumed sessions", () => {
+  const { hooks } = JSON.parse(readFileSync(new URL("../hooks/hooks.json", import.meta.url), "utf8"));
+  assert.deepEqual(hooks.SessionStart[0].matcher.split("|").sort(), ["clear", "compact", "resume", "startup"]);
+});
+
+const writeThroughBash = (path: string, text: string) => ({ ...bashInput(`cat > ${path} <<'EOF'\n${text}\nEOF`), cwd: workspace });
+
+test("block-comments denies a code file written through Bash with a new comment", () => {
+  const { stdout } = runAgent("block-comments", writeThroughBash("new.ts", "// adds one\nexport const a = 1;"));
+  const output = JSON.parse(stdout).hookSpecificOutput;
+  assert.equal(output.permissionDecision, "deny");
+  assert.match(output.permissionDecisionReason, /\/\/ adds one/);
+});
+
+test("block-comments allows Bash writes that add no comment", () => {
+  writeFileSync(join(workspace, "old.ts"), "// kept\nexport const a = 1;");
+  assert.deepEqual(runAgent("block-comments", writeThroughBash("old.ts", "// kept\nexport const a = 2;")), silent);
+  assert.deepEqual(runAgent("block-comments", writeThroughBash("notes.md", "// a note")), silent);
+  assert.deepEqual(runAgent("block-comments", bashInput("git status")), silent);
+});
+
+test("the comment hook receives Bash calls", () => {
+  const { hooks } = JSON.parse(readFileSync(new URL("../hooks/hooks.json", import.meta.url), "utf8"));
+  const entry = hooks.PreToolUse.find((each: { hooks: { command: string }[] }) => each.hooks.some(({ command }) => command.includes("block-comments")));
+  assert.ok(entry.matcher.split("|").includes("Bash"));
+});

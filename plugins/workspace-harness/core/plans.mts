@@ -11,7 +11,7 @@ export interface SavedPlan {
 }
 
 export interface PlanApproval {
-  cwd: string;
+  workspaceRoot: string;
   text: string;
   /** Who approved it, e.g. "agent 1234 (claude)"; written into the file header. */
   approvedBy: string;
@@ -27,9 +27,9 @@ const SUMMARY_SECTION = /^(?:context|problem|summary|goals?|overview|background|
 const METADATA_LINE = /^(?:\*\*)?(?:source|sources|status|date|updated|owner|author|ticket|issue|branch|pr|linear|jira)s?(?:\*\*)?\s*:/i;
 
 /** Writes an approved plan to `.context/plans/<date>-<slug>.md` without overwriting. Returns the path. */
-export async function savePlan({ cwd, text, approvedBy }: PlanApproval): Promise<string> {
-  await ensureContextDir(cwd);
-  const dir = join(cwd, PLANS_DIR);
+export async function savePlan({ workspaceRoot, text, approvedBy }: PlanApproval): Promise<string> {
+  await ensureContextDir(workspaceRoot);
+  const dir = join(workspaceRoot, PLANS_DIR);
   await mkdir(dir, { recursive: true });
   const header = `<!-- approved ${new Date().toISOString()} by ${approvedBy} -->`;
   const content = `${header}\n\n${text.trim()}\n`;

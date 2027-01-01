@@ -1,4 +1,5 @@
 // PostToolUse hook on ExitPlanMode: saves the approved plan to .context/plans/.
+import { findWorkspaceRoot } from "../core/context-dir.mts";
 import { savePlan } from "../core/plans.mts";
 import { hookCwd, readHookInput, runHook } from "./hook-io.mts";
 
@@ -12,7 +13,7 @@ await runHook("save-plan", async () => {
     return;
   }
   const session = typeof input.session_id === "string" ? input.session_id : "unknown";
-  await savePlan({ cwd: hookCwd(input), text, approvedBy: `session ${session}` });
+  await savePlan({ workspaceRoot: await findWorkspaceRoot(hookCwd(input)), text, approvedBy: `session ${session}` });
 });
 
 function planFrom(value: unknown): string | null {
