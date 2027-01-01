@@ -14,7 +14,7 @@ The harness has **targets**, and each one runs where it can:
 
 | Target | Installs | Gives you |
 |---|---|---|
-| Claude Code | `workspace-harness@abimanyupramukti-plugins` via `claude plugin` | `SessionStart` hook: the `<workspace_harness>` block and `.context/` setup in every session, and approved plans saved to `.context/plans/`. Hooks that move closed questions out of prose into selectable options, deny code-describing comments, foreground polling and workflow agents with no model, and remind long sessions to keep a task list |
+| Claude Code | `workspace-harness@abimanyupramukti-plugins` via `claude plugin` | `SessionStart` hook: the `<workspace_harness>` block and `.context/` setup in every session, and approved plans saved to `.context/plans/`. Hooks that deny code-describing comments, foreground polling and workflow agents with no model, and remind long sessions to keep a task list |
 | Codex | the same plugin via `codex plugin` | The same `SessionStart` hook. No plan saving, because Codex has no plan approval tool. The question, comment, polling, task and workflow hooks are written for Claude Code's tools and untested in Codex |
 
 Conductor, Supacode and T3 Code run Claude Code or Codex underneath and get the harness from that target.

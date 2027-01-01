@@ -65,17 +65,6 @@
           }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/agent/ask-via-tool.mts\"",
-            "timeout": 10
-          }
-        ]
-      }
     ]
   }
 }

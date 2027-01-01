@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -20,57 +20,13 @@ function runAgent(script: string, input: unknown): { stdout: string; status: num
 
 const silent = { stdout: "", status: 0 };
 
-for (const script of ["ask-via-tool", "no-poll-loop", "task-nudge", "workflow-models"]) {
+for (const script of ["no-poll-loop", "task-nudge", "workflow-models"]) {
   for (const malformed of ["not json", "", "null", "{}"]) {
     test(`${script} stays silent on ${JSON.stringify(malformed)}`, () => {
       assert.deepEqual(runAgent(script, malformed), silent);
     });
   }
 }
-
-function project(name: string, automateState?: string): string {
-  const root = join(workspace, name);
-  mkdirSync(join(root, ".context"), { recursive: true });
-  if (automateState !== undefined) {
-    writeFileSync(join(root, ".context", "migration-automate.json"), automateState);
-  }
-  return root;
-}
-
-function stopInput(cwd: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
-  const transcriptPath = join(workspace, "transcript.jsonl");
-  const entries = [
-    { type: "user", entrypoint: "cli", message: { content: "go" } },
-    { type: "assistant", entrypoint: "cli", message: { content: [{ type: "text", text: "Push it?" }] } },
-  ];
-  writeFileSync(transcriptPath, entries.map((entry) => JSON.stringify(entry)).join("\n"));
-  return { hook_event_name: "Stop", cwd, transcript_path: transcriptPath, stop_hook_active: false, ...extra };
-}
-
-test("ask-via-tool blocks a prose question", () => {
-  const { stdout, status } = runAgent("ask-via-tool", stopInput(project("plain")));
-  assert.equal(status, 0);
-  assert.equal(JSON.parse(stdout).decision, "block");
-  assert.match(JSON.parse(stdout).reason, /AskUserQuestion/);
-});
-
-test("ask-via-tool blocks once the automation hit a hard stop", () => {
-  const input = stopInput(project("stopped", '{"hardStop":"needs owner"}'));
-  assert.equal(JSON.parse(runAgent("ask-via-tool", input).stdout).decision, "block");
-});
-
-test("ask-via-tool stays silent while a migration is automating", () => {
-  assert.deepEqual(runAgent("ask-via-tool", stopInput(project("running", '{"hardStop":null}'))), silent);
-});
-
-test("ask-via-tool stays silent when the stop hook already ran", () => {
-  assert.deepEqual(runAgent("ask-via-tool", stopInput(project("again"), { stop_hook_active: true })), silent);
-});
-
-test("ask-via-tool stays silent when the transcript is missing", () => {
-  const input = stopInput(project("missing"), { transcript_path: join(workspace, "none.jsonl") });
-  assert.deepEqual(runAgent("ask-via-tool", input), silent);
-});
 
 const bashInput = (command: string, extra: Record<string, unknown> = {}) => ({ tool_name: "Bash", tool_input: { command, ...extra } });
 
